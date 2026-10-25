@@ -11,6 +11,8 @@
 
 ## Resumo executivo
 
+Habilidades de ovo e vagas e árvore enxuta em 2026-10-25 (REQ-082; GD-019, PRG-091): a cortadeira recolhe o pedaço caído perto dela; o Berçário ganhou ovo mais barato por classe e duas linhas de vagas de adulta; a árvore só mostra o nó (e as linhas dele) quando os requisitos estão cumpridos. Valores assumidos, a aprovar.
+
 Ferramenta Coletar implementada em 2026-10-25 (REQ-081; GD-018, PRG-090): as formigas não coletam mais folha nem água da superfície sozinhas, só o que o jogador marca (inclusive a grama do chão, que volta a crescer); depósitos e áreas de resíduos não puxam mais o corte. O bloco tirado vai primeiro ao canteiro, à folha da sala de orvalho ou à obra marcada que o pedem, depois ao depósito e ao despejo. Suíte EditMode verde na Unity; Play Mode não conferido.
 
 Papel da área externa decidido em 2026-10-23 (REQ-070; GD-012, ART-026): o interior produz volume, com teto, e cada bioma da superfície, em faixas para os lados do formigueiro, fornece um insumo que só existe nele; entradas secundárias (postos avançados) encurtam a viagem. Biomas, insumos e lista de arte são proposta do agente no [documento 44](../Docs/02_World_Art_UI/44_Biomas_da_superficie_e_postos_avancados.md), a aprovar; nada implementado. No mesmo dia foram implementados os dois primeiros biomas (PRG-074): a Serapilheira à direita (chão de serapilheira como insumo, folhas que voltam) e o Canteiro de flores à esquerda (terra adubada, flores que soltam gotas de néctar), cada um com depósito próprio, cenário só no bioma e gramado limpo; suíte EditMode 457/457, falta o playtest do desenvolvedor. O uso dos insumos foi adiado pelo desenvolvedor.
@@ -194,6 +196,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | Fazenda de pulgões, fazendeira, depósitos de areia e de cogumelos e pulgão preto | IMPLEMENTED | PRG-066, PRG-067, PRG-068, PRG-069, PRG-070 |
 | Salas construídas com visual próprio (reboco em volta da sala e fundo da sala pronta) | IMPLEMENTED | PRG-071, ART-023 |
 | Ferramenta Coletar e entrega do bloco a quem precisa | IMPLEMENTED | PRG-090 |
+| Cortadeira recolhe o pedaço caído; ovos e vagas no Berçário; árvore esconde o bloqueado | IMPLEMENTED | PRG-091 |
 
 ## Problemas e riscos
 
@@ -279,6 +282,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | REQ-079 | Árvore experimental: grupos de habilidades, habilidades novas e velocidades da operária com teto | IMPLEMENTED | UNDEFINED |
 | REQ-080 | Árvore experimental: mais habilidades da operária e criação das outras classes | IMPLEMENTED | UNDEFINED |
 | REQ-081 | Ferramenta Coletar e entrega do bloco a quem precisa | IMPLEMENTED | UNDEFINED |
+| REQ-082 | Cortadeira recolhe o pedaço caído, habilidades de ovo e vagas, árvore só com o que dá para comprar | IMPLEMENTED | UNDEFINED |
 
 Registro completo: [REQUESTS.md](REQUESTS.md)
 
@@ -313,6 +317,7 @@ Registro completo: [REQUESTS.md](REQUESTS.md)
 
 ## Decisões necessárias
 
+- Ovos e vagas (REQ-082, GD-019): aprovar os valores assumidos (ovo −6%/nível, vagas +5%/célula e −4% de espaço por nível) e decidir se soldado, cuspideira, lixeira e fazendeira ganham ovo mais barato; dizer se os buracos dos grupos também devem sumir com os nós escondidos.
 - Coleta da superfície (REQ-081, GD-018): confirmar que a água de dentro do formigueiro segue automática e se a areia da fazenda e o reboco das salas devem receber o bloco direto da escavação.
 
 - Ritmo das evoluções (REQ-077, GD-015, PRG-083): calibrar curva, custos e ovo depois de medir um save novo; efeito dos marcos visíveis nos níveis 5, 10 e 25 ([documento 47](../Docs/01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md)).

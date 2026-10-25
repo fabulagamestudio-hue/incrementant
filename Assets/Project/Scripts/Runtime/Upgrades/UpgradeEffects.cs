@@ -45,6 +45,9 @@ namespace Fabula.Incrementant.Upgrades
         // ---- berçário e rainha
         public float LarvaTime, PupaTime, NurseryCellsFactor, NurseryCapacityFactor, AdultSlotCellsFactor;
         public float LayTime, BroodCostFactor, QueenHealthFactor, VitalityFactor;
+        /// <summary>VCC: fator sobre as vagas de adulta por célula útil (o espaço por formiga é <see cref="AdultSlotCellsFactor"/>, VEF).</summary>
+        public float AdultCapacityFactor;
+        readonly float[] _eggCost = new float[Enum.GetValues(typeof(AntRole)).Length];
         public float CarePauseFactor;
         public int NurseCapacityBonus;
 
@@ -108,6 +111,9 @@ namespace Fabula.Incrementant.Upgrades
                 default: return DepotCellsBonus;
             }
         }
+
+        /// <summary>Fator sobre o custo do ovo da classe (VO, VF, VL, VE, VJ, VN); 1 nas classes sem galeria.</summary>
+        public float EggCostFactor(AntRole role) => _eggCost[(int)role];
 
         public UpgradeLevels Levels => _levels;
 
@@ -195,7 +201,16 @@ namespace Fabula.Incrementant.Upgrades
             PupaTime = (Owns("B2") ? 0.8f : 1f) * M("B+1");
             NurseryCellsFactor = M("B+2");
             NurseryCapacityFactor = Owns("B3") ? 1.5f : 1f;
-            AdultSlotCellsFactor = M("H+1");
+            AdultSlotCellsFactor = M("H+1") * Line("VEF");
+            AdultCapacityFactor = Line("VCC");
+            for (int i = 0; i < _eggCost.Length; i++)
+                _eggCost[i] = 1f;
+            _eggCost[(int)AntRole.Worker] = M("VO");
+            _eggCost[(int)AntRole.Cutter] = M("VF");
+            _eggCost[(int)AntRole.Carrier] = M("VL");
+            _eggCost[(int)AntRole.Digger] = M("VE");
+            _eggCost[(int)AntRole.Gardener] = M("VJ");
+            _eggCost[(int)AntRole.Nurse] = M("VN");
             LayTime = M("Q+1");
             BroodCostFactor = Owns("N3") ? Math.Max(0.6f, M("Q+2") - 0.1f) : M("Q+2");
             QueenHealthFactor = M("Q+3");

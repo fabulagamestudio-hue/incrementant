@@ -4471,6 +4471,134 @@ MonoBehaviour:
     m_Localized: COLLECT
     m_Metadata:
       m_Items: []
+  - m_Id: 2557132967915520
+    m_Localized: Worker egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887040
+    m_Localized: Worker eggs cost 6% less per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887041
+    m_Localized: Cutter egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887042
+    m_Localized: Cutter eggs cost 6% less per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887043
+    m_Localized: Carrier egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887044
+    m_Localized: Carrier eggs cost 6% less per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887045
+    m_Localized: Digger egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887046
+    m_Localized: Digger eggs cost 6% less per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887047
+    m_Localized: Gardener egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887048
+    m_Localized: Gardener eggs cost 6% less per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887049
+    m_Localized: Nurse egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887050
+    m_Localized: Nurse eggs cost 6% less per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081344
+    m_Localized: Roomy chambers I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081345
+    m_Localized: Each anthill cell houses 5% more ants per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081346
+    m_Localized: Roomy chambers II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081347
+    m_Localized: Each anthill cell houses 5% more ants per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081348
+    m_Localized: Roomy chambers III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081349
+    m_Localized: Each anthill cell houses 5% more ants per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081350
+    m_Localized: Roomy chambers IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081351
+    m_Localized: Each anthill cell houses 5% more ants per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081352
+    m_Localized: Roomy chambers V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081353
+    m_Localized: Each anthill cell houses 5% more ants per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081354
+    m_Localized: Tucked in I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081355
+    m_Localized: Each ant takes up 4% less anthill space per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081356
+    m_Localized: Tucked in II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081357
+    m_Localized: Each ant takes up 4% less anthill space per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081358
+    m_Localized: Tucked in III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081359
+    m_Localized: Each ant takes up 4% less anthill space per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081360
+    m_Localized: Tucked in IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081361
+    m_Localized: Each ant takes up 4% less anthill space per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081362
+    m_Localized: Tucked in V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081363
+    m_Localized: Each ant takes up 4% less anthill space per level
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

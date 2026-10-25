@@ -640,6 +640,13 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("FO", "Forja", "Libera o pincel da forja, que transforma barras em equipamento", "Forge", "Unlocks the forge brush, which turns bars into equipment"),
             ("AF", "Armazém de ferramentas e armas", "Libera o pincel do armazém de ferramentas e armas", "Tools and weapons storage", "Unlocks the tools and weapons storage brush"),
             ("OP", "Passo", "Operárias andam 2,5% mais rápido por nível, sem passar da formiga mais lenta das outras classes", "Stride", "Workers walk 2.5% faster per level, never faster than the slowest ant of the other classes"),
+            // Ovos (2026-10-25): ovo mais barato de cada classe.
+            ("VO", "Ovo de operária", "O ovo de operária custa 6% menos por nível", "Worker egg", "Worker eggs cost 6% less per level"),
+            ("VF", "Ovo de cortadeira", "O ovo de cortadeira custa 6% menos por nível", "Cutter egg", "Cutter eggs cost 6% less per level"),
+            ("VL", "Ovo de carregadora", "O ovo de carregadora custa 6% menos por nível", "Carrier egg", "Carrier eggs cost 6% less per level"),
+            ("VE", "Ovo de escavadora", "O ovo de escavadora custa 6% menos por nível", "Digger egg", "Digger eggs cost 6% less per level"),
+            ("VJ", "Ovo de jardineira", "O ovo de jardineira custa 6% menos por nível", "Gardener egg", "Gardener eggs cost 6% less per level"),
+            ("VN", "Ovo de cuidadora", "O ovo de cuidadora custa 6% menos por nível", "Nurse egg", "Nurse eggs cost 6% less per level"),
             ("AR", "Armazém de roupas e armaduras", "Libera o pincel do armazém de roupas e armaduras", "Clothing and armor storage", "Unlocks the clothing and armor storage brush"),
             ("T0", "Túnel comum", "Os túneis do formigueiro", "Common tunnel", "The anthill tunnels"),
             ("C5", "Jardim da rainha", "Nutrientes prontos perto da rainha entram direto no saldo, sem transporte", "Queen's garden", "Ready nutrients near the queen go straight to the balance, with no carrying"),
@@ -749,6 +756,8 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("LCT", "Caçamba", "Carregadoras levam +1 de terra por viagem", "Soil bucket", "Carriers carry +1 soil per trip"),
             ("FQF", "Lâmina", "Cortadeiras cortam folha 5% mais rápido por nível", "Blade", "Cutters cut leaves 5% faster per level"),
             ("FQC", "Recolha", "Cortadeiras pegam a folha caída 5% mais rápido por nível", "Gathering", "Cutters pick up fallen leaves 5% faster per level"),
+            ("VCC", "Câmaras amplas", "Cada célula do formigueiro abriga 5% mais formigas por nível", "Roomy chambers", "Each anthill cell houses 5% more ants per level"),
+            ("VEF", "Formigas encolhidas", "Cada formiga ocupa 4% menos espaço no formigueiro por nível", "Tucked in", "Each ant takes up 4% less anthill space per level"),
         };
 
         static readonly string[] StageNumerals = { "I", "II", "III", "IV", "V" };

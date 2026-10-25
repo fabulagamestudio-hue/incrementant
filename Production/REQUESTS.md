@@ -1543,3 +1543,18 @@
   - 2026-10-25 — registrado e IMPLEMENTED (PRG-090). Suíte EditMode na Unity 491 passaram, 0 falhas (77 ignorados, já existentes); botão no HUD montado; Play Mode não conferido.
   - 2026-10-25 — acréscimo do desenvolvedor: "das gramas que crescem do lado de fora da superfície, de serem coletadas também, com crescimento na mesma velocidade das outras grandes folhas", pelo pincel de coleta, "filtradas para não incluir blocos de terra e pedra". Implementado (PRG-090): grama do chão colhida como folha, bloco vira terra e volta a ser grama depois de um passo de crescimento.
   - 2026-10-25 — relato do desenvolvedor: blocos pintados para coletar e formigas em idle no auto-save. Causa (KI-067): a coleta de folha passava pela seção Escavação (no limite 3 no save) e o mutirão contava como trabalho livre. Pedido: "quando a frente de escavação estiver lotada, as formigas ociosas devem ir para as tarefas que estiverem livres, não só a de coleta". Corrigido (PRG-090).
+
+### REQ-082 — Cortadeira recolhe o pedaço caído, habilidades de ovo e vagas, árvore só com o que dá para comprar
+
+- **Data de registro:** 2026-10-25
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** GAME_DESIGN, PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor: a cortadeira passa a recolher o pedaço de planta caído (opção 1 proposta pelo agente: o que cai perto, como trabalho do próprio papel). Também: "colocar upgrades de ovo, sendo alguns exemplos: Diminuir custo para botar ovo de cada classe, aumentar capacidade do formigueiro por célula e espaço ocupado por cada formiga, considerando o tamanho total". E: "só desenhe as linhas dos upgrades se for possível eu interagir com o determinado upgrade. Se ele estiver bloqueado por um upgrade anterior, não desenhe-o."
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-080
+- **Itens relacionados:** GD-019, PRG-091
+- **Referências:** [UpgradesGuide, "Ovos e vagas"](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md), [HudGuide, "Nós escondidos"](../Assets/Project/Scripts/Runtime/UI/HudGuide.md), [AntFarmGuide, "Corte e planta-alvo"](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md)
+- **Decisões pendentes:** valores e custos assumidos pelo agente (ovo −6% por nível em 5 níveis por classe; vagas +5% por célula e −4% de espaço por formiga, 5 etapas de 2 níveis cada); ovos só das 6 classes que abrem no nível 2 (soldado, cuspideira, lixeira e fazendeira ainda sem galeria); os buracos dos grupos continuam desenhados com os nós escondidos.
+- **Histórico:**
+  - 2026-10-25 — registrado e IMPLEMENTED (PRG-091). Suíte EditMode na Unity: 501 passaram, 0 falhas (77 ignorados, já existentes). Árvore conferida em Play Mode: jogo novo mostra só o BE no Berçário; com o BE comprado, os nós de ovo e de vagas aparecem com as linhas.

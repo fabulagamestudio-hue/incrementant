@@ -17,8 +17,8 @@ namespace Fabula.Incrementant.UI
     /// <summary>
     /// Tela Evolução (documento 46 do design): um formigueiro em corte arrastável (<see cref="TreeViewport"/>) que desce da
     /// Câmara real, com uma coluna por domínio, faixas por nível do formigueiro (as fechadas cobertas de terra) e câmaras e
-    /// galerias (documento 39), no desenho do <see cref="UpgradeTreeDrawing"/> (documento 48). As ligações aparecem sempre;
-    /// as que cruzam colunas ou saem da raiz ficam apagadas até o nó delas ser selecionado. A compra vai para <see cref="AntColony.TryBuy"/> (nós da rainha com sistema) ou
+    /// galerias (documento 39), no desenho do <see cref="UpgradeTreeDrawing"/> (documento 48). Nó com requisito faltando
+    /// fica escondido, com as ligações que chegam nele (<see cref="Shown"/>); as que cruzam colunas ou saem da raiz ficam apagadas até o nó delas ser selecionado. A compra vai para <see cref="AntColony.TryBuy"/> (nós da rainha com sistema) ou
     /// <see cref="AntColony.TryBuyUpgrade"/> (câmaras e galerias vivas); o resto mostra EM BREVE.
     /// Cobre a tela inteira; ESC ou VOLTAR a fecham. A hierarquia é montada pelo Editor
     /// (<c>Incrementant/Setup/Montar HUD da partida</c>), que liga as referências abaixo. Não pausa o jogo (regra em
@@ -276,6 +276,11 @@ namespace Fabula.Incrementant.UI
             {
                 UpgradeDef def = defs[i];
                 SkillNodeWidget widget = view.Nodes[i];
+                bool shown = Shown(def);
+                if (widget.gameObject.activeSelf != shown)
+                    widget.gameObject.SetActive(shown);
+                if (!shown)
+                    continue;
                 widget.Apply(StateOf(def), i == selected, _diamondAcquired, _diamondAvailable, _diamondLocked, _diamondRoot);
                 widget.SetBuried(!_board.TierOpen(def.Tier));
                 if (def.Kind == UpgradeKind.Gallery)
@@ -327,6 +332,12 @@ namespace Fabula.Incrementant.UI
                 if (link.Path == null)
                     continue;
                 UpgradeDef child = defs[link.Child];
+                // O nó escondido (requisito faltando) leva junto as ligações que chegam nele.
+                bool shown = Shown(child);
+                if (link.Path.enabled != shown)
+                    link.Path.enabled = shown;
+                if (!shown)
+                    continue;
                 bool parentOk = link.Parent < 0 || ParentMet(defs[link.Parent], child);
                 Color color;
                 bool highlight = true;
@@ -342,7 +353,6 @@ namespace Fabula.Incrementant.UI
                           : _linkLocked;
                 }
                 // Ligações entre colunas (e as da raiz) ficam apagadas sem o nó selecionado, para a árvore não virar um novelo.
-                link.Path.enabled = true;
                 color = highlight ? Pulse(color) : link.Cross ? color * _crossDim : color;
                 color.a = 1f;
                 link.Path.color = color;
@@ -371,6 +381,20 @@ namespace Fabula.Incrementant.UI
                 _legendLines[i].color = Pulse(colors[i]);
                 _legendLines[i].Core = _linkHighlightCore;
             }
+        }
+
+        /// <summary>
+        /// O nó aparece na árvore só quando o jogador pode mexer nele: já o tem ou todos os nós que ele pede já foram
+        /// comprados (pedido do desenvolvedor em 2026-10-25). Nível fechado, condição de ataque e saldo não escondem.
+        /// </summary>
+        bool Shown(UpgradeDef def)
+        {
+            if (_board.Owns(def))
+                return true;
+            foreach (UpgradeRequirement r in def.Requires)
+                if (!_board.Meets(r))
+                    return false;
+            return true;
         }
 
         bool ParentMet(UpgradeDef parent, UpgradeDef child)

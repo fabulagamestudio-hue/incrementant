@@ -238,8 +238,12 @@ namespace Fabula.Incrementant.Colony
         /// <summary>O ciclo de criação: ovos, larvas e pupas reservados e o relógio da postura.</summary>
         public BroodCycle Brood => _brood;
 
-        /// <summary>Vagas de adulta: área escavada e acessível do formigueiro dividida por <see cref="ColonySettings.CellsPerAdultSlot"/>, limitada por <see cref="ColonySettings.MaxAnts"/>.</summary>
-        public int AdultCapacity => Mathf.Min(_settings.MaxAnts, (int)(_usableCells / Mathf.Max(1f, _settings.CellsPerAdultSlot * Effects.AdultSlotCellsFactor)));
+        /// <summary>
+        /// Vagas de adulta: área escavada e acessível do formigueiro dividida por <see cref="ColonySettings.CellsPerAdultSlot"/>
+        /// (menos com VEF), vezes as vagas a mais por célula (VCC), limitada por <see cref="ColonySettings.MaxAnts"/>.
+        /// </summary>
+        public int AdultCapacity => Mathf.Min(_settings.MaxAnts,
+            (int)(_usableCells * Effects.AdultCapacityFactor / Mathf.Max(1f, _settings.CellsPerAdultSlot * Effects.AdultSlotCellsFactor)));
 
         /// <summary>Vagas de cria: células vazias e alcançáveis do berçário dividido por <see cref="ColonySettings.CellsPerNurserySlot"/>.</summary>
         public int NurserySlots =>
@@ -481,14 +485,15 @@ namespace Fabula.Incrementant.Colony
         /// <summary>
         /// Custo (nutrientes) de criar uma formiga do papel dado (REQ-077, documento 47): o ovo da comum custa
         /// <see cref="ColonySettings.EggBaseCost"/> e encarece <see cref="ColonySettings.EggCostGrowth"/> por adulta acima das
-        /// iniciais; as outras classes seguem a proporção do alimento por cria do design (÷ 18). Q+2 e N3 baixam o total.
+        /// iniciais; as outras classes seguem a proporção do alimento por cria do design (÷ 18). Q+2, N3 e o ovo mais barato
+        /// da classe (VO, VF...) baixam o total.
         /// </summary>
         public int CostOf(AntRole role)
         {
             int extra = Mathf.Max(0, _ants.Count - _settings.EggCostFreeAdults);
             float worker = _settings.EggBaseCost * Mathf.Pow(_settings.EggCostGrowth, extra);
             float ratio = AntRoles.FoodCost(role) / (float)AntRoles.FoodCost(AntRole.Worker);
-            return Mathf.Max(1, Mathf.RoundToInt(worker * ratio * Effects.BroodCostFactor));
+            return Mathf.Max(1, Mathf.RoundToInt(worker * ratio * Effects.BroodCostFactor * Effects.EggCostFactor(role)));
         }
 
         /// <summary>Quantas formigas vivas têm o papel dado.</summary>
@@ -1202,6 +1207,8 @@ namespace Fabula.Incrementant.Colony
         bool IsWorkTarget(int x, int y, int standX, int standY)
         {
             if (!_grid.IsMarked(x, y) || _claimed.Contains(_grid.ToIndex(x, y)) && !(_seekAssist && IsAssistableBlock(_grid.ToIndex(x, y))))
+                return false;
+            if (_leafOnly && !IsLeafPickAt(x, y))
                 return false;
             CellMaterial material = _grid.Get(x, y);
             // Grama do topo marcada com Coletar: colhida como folha, só com lugar para a folha (como o pedaço solto).
@@ -2892,10 +2899,12 @@ namespace Fabula.Incrementant.Colony
             if (role == AntRole.Carrier)
                 return TryStockWork(ant) || TryDeliverFromStock(ant);
 
-            // A cortadeira só corta: quem busca nutriente, recolhe pixel solto, cava e constrói são as outras.
+            // A cortadeira corta e recolhe o pedaço caído (pedido do desenvolvedor em 2026-10-25): o pedaço no chão vem antes
+            // de cortar outro, porque ele já conta como planta esperando (CutWanted). Buscar nutriente, cavar e construir são
+            // das outras.
             _stepMark = 12;
             if (AntRoles.CutsFirst(role))
-                return TryCutterWork(ant);
+                return TryGatherFallen(ant) || TryCutterWork(ant);
 
             // Construção primeiro (pedido do desenvolvedor em 2026-10-22): a obra marcada e o reboco das salas pintadas são
             // escolhas pontuais do jogador; cuidado, ovo, rega, comida da rainha e o abastecimento automático vêm depois.
@@ -3598,6 +3607,59 @@ namespace Fabula.Incrementant.Colony
         /// atendido, não tem trabalho do papel (faz o da comum ou vaga pelo formigueiro).
         /// </summary>
         bool TryCutterWork(Ant ant) => _gardenTarget >= 0 && !_harvestPaused && TryCutWork(ant);
+
+        /// <summary>Só a folha do chão (pedaço solto e grama marcada) vale como alvo da busca de escavação (<see cref="IsWorkTarget"/>).</summary>
+        bool _leafOnly;
+
+        /// <summary>Teto de células da busca da cortadeira pelo pedaço caído: o que caiu perto, não as folhas do mapa todo.</summary>
+        const int FallenLeafSearchLimit = 1500;
+
+        /// <summary>
+        /// A cortadeira recolhe a folha do chão perto dela (o pedaço que cai da planta que ela corta) como trabalho do papel,
+        /// antes das tarefas da comum. Antes ela só o pegava agindo como comum, depois de obra, ovo, cuidado, água e nutriente.
+        /// <c>false</c> = nenhum pedaço livre por perto, sem lugar para a folha ou Coleta desligada.
+        /// </summary>
+        bool TryGatherFallen(Ant ant)
+        {
+            if (ant.SeekTarget >= 0 && !ant.SeekRock && IsDebrisAt(ant.SeekTarget))
+            {
+                if (ContinueSeek(ant))
+                    return true;
+                ant.ClearSeek();
+            }
+            if (_grid.PlantDebrisCount == 0 && _grid.MarkedCount == 0 || !CanStoreDebris || !SectionAllows(WorkSection.Harvest, ant) ||
+                SimulationTime < ant.FreeWorkRetryAt)
+                return false;
+            _leafOnly = true;
+            try
+            {
+                if (TryStartDig(ant))
+                    return true;
+                ant.BeginSeekPath();
+                int spot = NearestSeekSpot(ant, ant.X, ant.Y, rock: false, FallenLeafSearchLimit);
+                if (spot < 0 || !AppendPathTo(ant, _grid.ToIndex(ant.X, ant.Y), spot, FallenLeafSearchLimit))
+                {
+                    ant.ClearSeek();
+                    ant.FreeWorkRetryAt = SimulationTime + 0.5f + 0.5f * (float)_rng.NextDouble();
+                    return false;
+                }
+                int count = CollectSeekCandidates(ant, spot % _grid.Width, spot / _grid.Width, false, ant.SeekPathLength);
+                if (count == 0)
+                {
+                    ant.ClearSeek();
+                    return false;
+                }
+                ReserveSeekCandidate(ant, spot % _grid.Width, spot / _grid.Width, count, rock: false);
+                if (ContinueSeek(ant))
+                    return true;
+                ant.ClearSeek();
+                return false;
+            }
+            finally
+            {
+                _leafOnly = false;
+            }
+        }
 
         /// <summary>
         /// Vai à linha de cima da planta-alvo pelo campo de corte e corta. Se todos os pixels da linha estão travados por

@@ -30,6 +30,7 @@ namespace Fabula.Incrementant.Tests
             "OQF", "OQC", "OQB", "OCF", "OCA", "OCT",
             "LCF", "LCA", "LCT",
             "FQF", "FQC",
+            "VO", "VF", "VL", "VE", "VJ", "VN", "VCC", "VEF",
             "F0", "J0", "L0", "E0", "N0", "W0", "S0", "K0", "Z0",
         };
 
@@ -396,7 +397,7 @@ namespace Fabula.Incrementant.Tests
         // ---------------------------------------------------------------- classes (REQ-080)
 
         /// <summary>Mundo do ciclo de criação (o de <see cref="BroodTests"/>): sala da rainha e berçário num corredor.</summary>
-        static PixelGrid BroodWorld()
+        static PixelGrid BroodWorld(int corridorHeight = 8)
         {
             var grid = new PixelGrid(60, 24);
             for (int x = 0; x < 60; x++)
@@ -407,7 +408,7 @@ namespace Fabula.Incrementant.Tests
                     grid.Set(x, y, CellMaterial.Dirt);
             }
             for (int x = 2; x < 58; x++)
-            for (int y = 1; y <= 8; y++)
+            for (int y = 1; y <= corridorHeight; y++)
                 grid.Set(x, y, CellMaterial.Empty);
             for (int x = 10; x < 31; x++)
             for (int y = 1; y <= 3; y++)
@@ -461,6 +462,113 @@ namespace Fabula.Incrementant.Tests
                 colony.Tick(0.1f);
             Assert.GreaterOrEqual(colony.Brood.Count, 1);
             Assert.AreNotEqual(AntRole.Carrier, colony.Brood.Brood[0].Role, "Sem L0, a rainha não põe carregadora.");
+        }
+
+        // ---------------------------------------------------------------- ovos e vagas (2026-10-25)
+
+        /// <summary>Nutrientes que saíram do saldo no passo em que a rainha pôs o primeiro ovo da classe.</summary>
+        static int FirstEggCost(QueenNode? node, AntRole role, params (string id, int level)[] skills)
+        {
+            var colony = new AntColony(BroodWorld(), BroodTests.CycleSettings(), new TerrainLayout(20, new Vector2Int(20, 2), 30, 35), seed: 1);
+            colony.RestoreNutrients(100000, 0, 0);
+            (string id, int level)[] all = Join(ClassPrerequisites, skills);
+            colony.RestoreGalleries(Ids(all), Levels(all));
+            if (node.HasValue)
+                Assert.AreEqual(BuyBlock.None, colony.TryBuy(node.Value), $"{node} comprável");
+            colony.SetQueenPolicy(QueenMode.Specific, role);
+            for (float t = 0f; t < 40f; t += 0.1f)
+            {
+                int before = colony.Nutrients;
+                colony.Tick(0.1f);
+                if (colony.Brood.Count > 0)
+                    return before - colony.Nutrients;
+            }
+            Assert.Fail($"A rainha não pôs ovo de {role}.");
+            return 0;
+        }
+
+        [TestCase("VO", null, AntRole.Worker)]
+        [TestCase("VF", QueenNode.F0, AntRole.Cutter)]
+        [TestCase("VL", QueenNode.L0, AntRole.Carrier)]
+        [TestCase("VE", QueenNode.E0, AntRole.Digger)]
+        [TestCase("VJ", QueenNode.J0, AntRole.Gardener)]
+        [TestCase("VN", QueenNode.N0, AntRole.Nurse)]
+        public void EggCost_TheQueenPaysLessForThatClassEgg(string skill, QueenNode? node, AntRole role)
+        {
+            int full = FirstEggCost(node, role), cheap = FirstEggCost(node, role, (skill, 5));
+            Assert.AreEqual(0.7f, cheap / (float)full, 0.03f, $"ovo de {role}: sem {full} N, com {skill} completo {cheap} N");
+            // Só a classe da galeria: o ovo da operária com a galeria da cortadeira custa o mesmo.
+            if (role != AntRole.Worker)
+                Assert.AreEqual(FirstEggCost(null, AntRole.Worker), FirstEggCost(null, AntRole.Worker, (skill, 5)), $"{skill} não mexe no ovo da operária");
+        }
+
+        /// <summary>Crias que a rainha pôs num corredor baixo (168 células, 7 vagas de 24) com 7 adultas, depois de 40 s.</summary>
+        static (int brood, AntColony colony) BroodWithFullColony(params (string id, int level)[] skills)
+        {
+            ColonySettings settings = BroodTests.CycleSettings();
+            typeof(ColonySettings).GetField("_initialAnts", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(settings, 7);
+            var colony = new AntColony(BroodWorld(corridorHeight: 3), settings, new TerrainLayout(20, new Vector2Int(20, 2), 30, 35), seed: 1);
+            colony.RestoreNutrients(100000, 0, 0);
+            (string id, int level)[] all = Join(new[] { ("BE", 1) }, skills);
+            colony.RestoreGalleries(Ids(all), Levels(all));
+            colony.SetQueenPolicy(QueenMode.Specific, AntRole.Worker);
+            for (float t = 0f; t < 40f; t += 0.1f)
+                colony.Tick(0.1f);
+            return (colony.Brood.Count, colony);
+        }
+
+        [Test]
+        public void RoomyChambersAndTuckedIn_TheQueenLaysInAFullColony()
+        {
+            (int none, AntColony before) = BroodWithFullColony();
+            Assert.AreEqual(7, before.AdultCapacity, "168 células / 24 por vaga");
+            Assert.AreEqual(0, none, "Sem vaga, a rainha não põe.");
+            foreach (string line in new[] { "VCC", "VEF" })
+            {
+                (int brood, AntColony after) = BroodWithFullColony(Stages(line));
+                Assert.AreEqual(10, after.AdultCapacity, 1, $"{line} completa: ~1,5× as vagas");
+                Assert.GreaterOrEqual(brood, 2, $"{line} completa: a rainha volta a pôr com a colônia cheia");
+                Assert.LessOrEqual(after.Ants.Count + brood, after.AdultCapacity, line);
+            }
+        }
+
+        // ---------------------------------------------------------------- cortadeira recolhe o pedaço caído (2026-10-25)
+
+        [Test]
+        public void TheCutter_PicksUpFallenLeavesAsItsOwnWork()
+        {
+            PixelGrid grid = MakeWorld(200);
+            for (int x = 24; x <= 47; x++)
+            for (int y = 1; y <= 3; y++)
+                grid.SetWasteRoom(x, y, true, (byte)WasteMode.LeavesToNutrient);
+            for (int x = 60; x < 70; x++)
+            {
+                grid.Set(x, 1, CellMaterial.FallenGrass);
+                grid.SetMarked(x, 1, true);
+            }
+            AntColony colony = Colony(grid, SceneSettings(ants: 2), AntRole.Cutter);
+            int ownPicks = 0, borrowedPicks = 0;
+            var digging = new HashSet<Ant>();
+            for (int i = 0; i < 60 * 600 && grid.PlantDebrisCount > 0; i++)
+            {
+                colony.Tick(Dt);
+                foreach (Ant ant in colony.Ants)
+                {
+                    bool now = ant.State == AntState.Digging && CellMaterials.IsPlantDebris(grid.Get(ant.DigX, ant.DigY));
+                    if (now && digging.Add(ant))
+                    {
+                        if (ant.ActingAsWorker)
+                            borrowedPicks++;
+                        else
+                            ownPicks++;
+                    }
+                    else if (!now)
+                        digging.Remove(ant);
+                }
+            }
+            Assert.AreEqual(0, grid.PlantDebrisCount, "As cortadeiras recolhem todos os pedaços.");
+            Assert.Greater(ownPicks, 0, "Recolher é trabalho da cortadeira.");
+            Assert.AreEqual(0, borrowedPicks, "Ela não precisa agir como operária para recolher.");
         }
 
         static string[] Ids((string id, int level)[] skills) => Array.ConvertAll(skills, s => s.id);

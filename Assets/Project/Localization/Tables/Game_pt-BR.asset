@@ -4530,6 +4530,134 @@ MonoBehaviour:
     m_Localized: COLETAR
     m_Metadata:
       m_Items: []
+  - m_Id: 2557132967915520
+    m_Localized: "Ovo de oper\xE1ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887040
+    m_Localized: "O ovo de oper\xE1ria custa 6% menos por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887041
+    m_Localized: Ovo de cortadeira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887042
+    m_Localized: "O ovo de cortadeira custa 6% menos por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887043
+    m_Localized: Ovo de carregadora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887044
+    m_Localized: "O ovo de carregadora custa 6% menos por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887045
+    m_Localized: Ovo de escavadora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887046
+    m_Localized: "O ovo de escavadora custa 6% menos por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887047
+    m_Localized: Ovo de jardineira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887048
+    m_Localized: "O ovo de jardineira custa 6% menos por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887049
+    m_Localized: Ovo de cuidadora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887050
+    m_Localized: "O ovo de cuidadora custa 6% menos por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081344
+    m_Localized: "C\xE2maras amplas I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081345
+    m_Localized: "Cada c\xE9lula do formigueiro abriga 5% mais formigas por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081346
+    m_Localized: "C\xE2maras amplas II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081347
+    m_Localized: "Cada c\xE9lula do formigueiro abriga 5% mais formigas por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081348
+    m_Localized: "C\xE2maras amplas III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081349
+    m_Localized: "Cada c\xE9lula do formigueiro abriga 5% mais formigas por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081350
+    m_Localized: "C\xE2maras amplas IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081351
+    m_Localized: "Cada c\xE9lula do formigueiro abriga 5% mais formigas por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081352
+    m_Localized: "C\xE2maras amplas V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081353
+    m_Localized: "Cada c\xE9lula do formigueiro abriga 5% mais formigas por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081354
+    m_Localized: Formigas encolhidas I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081355
+    m_Localized: "Cada formiga ocupa 4% menos espa\xE7o no formigueiro por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081356
+    m_Localized: Formigas encolhidas II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081357
+    m_Localized: "Cada formiga ocupa 4% menos espa\xE7o no formigueiro por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081358
+    m_Localized: Formigas encolhidas III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081359
+    m_Localized: "Cada formiga ocupa 4% menos espa\xE7o no formigueiro por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081360
+    m_Localized: Formigas encolhidas IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081361
+    m_Localized: "Cada formiga ocupa 4% menos espa\xE7o no formigueiro por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081362
+    m_Localized: Formigas encolhidas V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081363
+    m_Localized: "Cada formiga ocupa 4% menos espa\xE7o no formigueiro por n\xEDvel"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

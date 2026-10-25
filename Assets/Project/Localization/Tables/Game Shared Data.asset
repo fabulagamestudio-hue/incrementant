@@ -4215,6 +4215,134 @@ MonoBehaviour:
     m_Key: brush.collect.U
     m_Metadata:
       m_Items: []
+  - m_Id: 2557132967915520
+    m_Key: upgrade.VO.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887040
+    m_Key: upgrade.VO.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887041
+    m_Key: upgrade.VF.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887042
+    m_Key: upgrade.VF.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887043
+    m_Key: upgrade.VL.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887044
+    m_Key: upgrade.VL.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887045
+    m_Key: upgrade.VE.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887046
+    m_Key: upgrade.VE.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887047
+    m_Key: upgrade.VJ.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887048
+    m_Key: upgrade.VJ.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887049
+    m_Key: upgrade.VN.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132988887050
+    m_Key: upgrade.VN.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081344
+    m_Key: upgrade.VCC1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081345
+    m_Key: upgrade.VCC1.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081346
+    m_Key: upgrade.VCC2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081347
+    m_Key: upgrade.VCC2.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081348
+    m_Key: upgrade.VCC3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081349
+    m_Key: upgrade.VCC3.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081350
+    m_Key: upgrade.VCC4.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081351
+    m_Key: upgrade.VCC4.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081352
+    m_Key: upgrade.VCC5.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081353
+    m_Key: upgrade.VCC5.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081354
+    m_Key: upgrade.VEF1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081355
+    m_Key: upgrade.VEF1.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081356
+    m_Key: upgrade.VEF2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081357
+    m_Key: upgrade.VEF2.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081358
+    m_Key: upgrade.VEF3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081359
+    m_Key: upgrade.VEF3.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081360
+    m_Key: upgrade.VEF4.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081361
+    m_Key: upgrade.VEF4.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081362
+    m_Key: upgrade.VEF5.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557132993081363
+    m_Key: upgrade.VEF5.effect
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

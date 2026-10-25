@@ -130,6 +130,9 @@ namespace Fabula.Incrementant.Tests
             }
             foreach (UpgradeTreeDrawing.Tunnel t in drawing.Tunnels)
             {
+                // A ligação dentro do domínio vai direto mesmo com o pai tendo filhos fora (BE → VO, 2026-10-25).
+                if (UpgradeCatalog.Get(t.From).Domain == UpgradeCatalog.Get(t.To).Domain)
+                    continue;
                 if (outOf.TryGetValue(t.From, out int kids) && kids > 1)
                     CollectionAssert.Contains(t.Via, UpgradeTreeGenerator.ExitId(t.From), $"{t.From} → {t.To}");
                 if (into.TryGetValue(t.To, out int parents) && parents > 1)

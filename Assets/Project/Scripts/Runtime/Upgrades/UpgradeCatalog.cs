@@ -306,6 +306,19 @@ namespace Fabula.Incrementant.Upgrades
             SpeedLine(UpgradeDomain.Foraging, Cortadeira, "FQF", classTiers, classCosts, -0.05f, "F0");
             SpeedLine(UpgradeDomain.Foraging, Cortadeira, "FQC", classTiers, classCosts, -0.05f, "F0");
 
+            // Ovos (pedido do desenvolvedor em 2026-10-25): ovo mais barato de cada classe que a rainha já põe, −6% por nível
+            // em 5 níveis (0,7 do custo), cada um pelo nó que libera a classe. Custos assumidos (documento 47).
+            EggCost("VO", Comum, 1, 6, "BE");
+            EggCost("VF", Cortadeira, 2, 20, "F0");
+            EggCost("VL", Carregadora, 2, 20, "L0");
+            EggCost("VE", Escavadora, 2, 22, "E0");
+            EggCost("VJ", Jardineira, 2, 22, "J0");
+            EggCost("VN", Cuidadora, 2, 22, "N0");
+            // Vagas de adulta (área útil ÷ células por formiga): mais vagas por célula (+5% por nível) e menos espaço por
+            // formiga (−4% por nível), cada uma em 5 etapas de 2 níveis pelo berçário. Juntas, ~2,4× as vagas. Assumido.
+            SpeedLine(UpgradeDomain.Nursery, Bercario, "VCC", workerTiers, speedCosts, 0.05f, "BE");
+            SpeedLine(UpgradeDomain.Nursery, Bercario, "VEF", workerTiers, speedCosts, -0.04f, "BE");
+
             // ---------------- posição no formigueiro (domínio, nível); o nível é o anel da tabela acima.
             Place(UpgradeDomain.Root, 0, "P0");
             Place(UpgradeDomain.Queen, 1, "QR");
@@ -490,6 +503,14 @@ namespace Fabula.Incrementant.Upgrades
                 Place(domain, tiers[k - 1], id);
                 Live(id);
             }
+        }
+
+        /// <summary>Ovo mais barato de uma classe: galeria de 5 níveis, −6% no custo por nível, no berçário.</summary>
+        static void EggCost(string id, int branch, int tier, int cost, string requires)
+        {
+            Gallery(UpgradeTab.Queen, id, branch, tier, cost, requires, GalleryType.Physical, 5, 1f, -0.06f);
+            Place(UpgradeDomain.Nursery, tier, id);
+            Live(id);
         }
 
         /// <summary>
