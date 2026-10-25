@@ -118,7 +118,7 @@ namespace Fabula.Incrementant.Colony
         bool IsPlantCell(int x, int y)
         {
             CellMaterial material = _grid.Get(x, y);
-            return CellMaterials.IsPlant(material) || CellMaterials.IsPlantDebris(material);
+            return CellMaterials.IsPlant(material) || CellMaterials.IsPlantDebris(material) || _grid.IsTurfCollectMarked(x, y);
         }
 
         /// <summary>

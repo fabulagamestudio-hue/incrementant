@@ -14,76 +14,262 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fabula.Incrementant::Fabula.Incrementant.Upgrades.UpgradeTreeDrawing
   _nodes:
   - Id: QR
-    Position: {x: -210, y: -850}
+    Position: {x: -210, y: -990}
     Pinned: 0
   - Id: FN
-    Position: {x: 1025, y: -850}
+    Position: {x: 1368, y: -990}
     Pinned: 0
   - Id: NU
-    Position: {x: -1320, y: -850}
+    Position: {x: -1320, y: -990}
     Pinned: 0
   - Id: BE
-    Position: {x: -744, y: -850}
+    Position: {x: -721, y: -990}
     Pinned: 0
   - Id: DA
-    Position: {x: 480, y: -850}
+    Position: {x: 900, y: -990}
     Pinned: 0
   - Id: DC
-    Position: {x: 780, y: -850}
+    Position: {x: 1160, y: -990}
     Pinned: 0
   - Id: OR
-    Position: {x: -900, y: -850}
+    Position: {x: -900, y: -990}
     Pinned: 0
   - Id: DW
-    Position: {x: 480, y: -1370}
+    Position: {x: 900, y: -1560}
     Pinned: 0
   - Id: RF
-    Position: {x: 1016, y: -1280}
+    Position: {x: 1328, y: -1622}
     Pinned: 0
   - Id: FA
-    Position: {x: 1079, y: -1412}
+    Position: {x: 1370, y: -1766}
     Pinned: 0
   - Id: TA
-    Position: {x: 952, y: -1490}
+    Position: {x: 1341, y: -1913}
     Pinned: 0
   - Id: DS
-    Position: {x: 759, y: -1370}
+    Position: {x: 1164, y: -1576}
     Pinned: 0
   - Id: PU
-    Position: {x: -1740, y: -1370}
+    Position: {x: -2160, y: -1790}
     Pinned: 0
   - Id: DM
-    Position: {x: 480, y: -1800}
+    Position: {x: 900, y: -2360}
     Pinned: 0
   - Id: DL
-    Position: {x: 579, y: -1904}
+    Position: {x: 1044, y: -2360}
     Pinned: 0
   - Id: DN
-    Position: {x: 480, y: -2010}
+    Position: {x: 900, y: -2576}
     Pinned: 0
   - Id: MI
-    Position: {x: 1325, y: -2340}
+    Position: {x: 1740, y: -3180}
     Pinned: 0
   - Id: FU
-    Position: {x: 1475, y: -2340}
+    Position: {x: 1890, y: -3180}
     Pinned: 0
   - Id: FO
-    Position: {x: 1792, y: -2700}
+    Position: {x: 2222, y: -3680}
     Pinned: 0
   - Id: AF
-    Position: {x: 1887, y: -2811}
+    Position: {x: 2242, y: -3829}
     Pinned: 0
   - Id: AR
-    Position: {x: 1778, y: -2910}
+    Position: {x: 2243, y: -3979}
     Pinned: 0
   - Id: OP
-    Position: {x: 135, y: -780}
+    Position: {x: 119, y: -789}
     Pinned: 0
-  - Id: OM
-    Position: {x: 285, y: -780}
+  - Id: F0
+    Position: {x: 480, y: -1690}
     Pinned: 0
-  - Id: OC
-    Position: {x: 210, y: -920}
+  - Id: J0
+    Position: {x: 480, y: -1560}
+    Pinned: 0
+  - Id: L0
+    Position: {x: 768, y: -1832}
+    Pinned: 0
+  - Id: E0
+    Position: {x: 763, y: -1979}
+    Pinned: 0
+  - Id: N0
+    Position: {x: 480, y: -1947}
+    Pinned: 0
+  - Id: W0
+    Position: {x: 780, y: -2470}
+    Pinned: 0
+  - Id: S0
+    Position: {x: 630, y: -2446}
+    Pinned: 0
+  - Id: K0
+    Position: {x: 630, y: -2596}
+    Pinned: 0
+  - Id: Z0
+    Position: {x: 480, y: -2582}
+    Pinned: 0
+  - Id: OQF1
+    Position: {x: 266, y: -760}
+    Pinned: 0
+  - Id: OQF2
+    Position: {x: 251, y: -1560}
+    Pinned: 0
+  - Id: OQF3
+    Position: {x: 252, y: -2360}
+    Pinned: 0
+  - Id: OQF4
+    Position: {x: 270, y: -3076}
+    Pinned: 0
+  - Id: OQF5
+    Position: {x: 274, y: -3727}
+    Pinned: 0
+  - Id: OQC1
+    Position: {x: 172, y: -1044}
+    Pinned: 0
+  - Id: OQC2
+    Position: {x: 162, y: -1681}
+    Pinned: 0
+  - Id: OQC3
+    Position: {x: 138, y: -2453}
+    Pinned: 0
+  - Id: OQC4
+    Position: {x: 132, y: -3020}
+    Pinned: 0
+  - Id: OQC5
+    Position: {x: 132, y: -3680}
+    Pinned: 0
+  - Id: OQB1
+    Position: {x: 222, y: -903}
+    Pinned: 0
+  - Id: OQB2
+    Position: {x: 225, y: -1908}
+    Pinned: 0
+  - Id: OQB3
+    Position: {x: 231, y: -2569}
+    Pinned: 0
+  - Id: OQB4
+    Position: {x: 220, y: -3218}
+    Pinned: 0
+  - Id: OQB5
+    Position: {x: 217, y: -3866}
+    Pinned: 0
+  - Id: OCF1
+    Position: {x: 320, y: -1022}
+    Pinned: 0
+  - Id: OCF2
+    Position: {x: 360, y: -1834}
+    Pinned: 0
+  - Id: OCF3
+    Position: {x: 360, y: -2452}
+    Pinned: 0
+  - Id: OCF4
+    Position: {x: 360, y: -3190}
+    Pinned: 0
+  - Id: OCF5
+    Position: {x: 360, y: -3844}
+    Pinned: 0
+  - Id: OCA1
+    Position: {x: 301, y: -1170}
+    Pinned: 0
+  - Id: OCA2
+    Position: {x: 323, y: -2032}
+    Pinned: 0
+  - Id: OCA3
+    Position: {x: 360, y: -2710}
+    Pinned: 0
+  - Id: OCA4
+    Position: {x: 360, y: -3340}
+    Pinned: 0
+  - Id: OCA5
+    Position: {x: 360, y: -3994}
+    Pinned: 0
+  - Id: OCT1
+    Position: {x: 174, y: -1250}
+    Pinned: 0
+  - Id: OCT2
+    Position: {x: 174, y: -2050}
+    Pinned: 0
+  - Id: OCT3
+    Position: {x: 186, y: -2710}
+    Pinned: 0
+  - Id: OCT4
+    Position: {x: 195, y: -3366}
+    Pinned: 0
+  - Id: OCT5
+    Position: {x: 198, y: -4015}
+    Pinned: 0
+  - Id: LCF1
+    Position: {x: 900, y: -1767}
+    Pinned: 0
+  - Id: LCF2
+    Position: {x: 986, y: -1657}
+    Pinned: 0
+  - Id: LCF3
+    Position: {x: 972, y: -2468}
+    Pinned: 0
+  - Id: LCF4
+    Position: {x: 919, y: -3020}
+    Pinned: 0
+  - Id: LCF5
+    Position: {x: 950, y: -3680}
+    Pinned: 0
+  - Id: LCA1
+    Position: {x: 900, y: -2050}
+    Pinned: 0
+  - Id: LCA2
+    Position: {x: 900, y: -1909}
+    Pinned: 0
+  - Id: LCA3
+    Position: {x: 900, y: -2710}
+    Pinned: 0
+  - Id: LCA4
+    Position: {x: 954, y: -3166}
+    Pinned: 0
+  - Id: LCA5
+    Position: {x: 977, y: -3828}
+    Pinned: 0
+  - Id: LCT1
+    Position: {x: 1029, y: -2001}
+    Pinned: 0
+  - Id: LCT2
+    Position: {x: 1038, y: -1851}
+    Pinned: 0
+  - Id: LCT3
+    Position: {x: 1044, y: -2669}
+    Pinned: 0
+  - Id: LCT4
+    Position: {x: 1047, y: -3284}
+    Pinned: 0
+  - Id: LCT5
+    Position: {x: 1048, y: -3960}
+    Pinned: 0
+  - Id: FQF1
+    Position: {x: -1740, y: -1709}
+    Pinned: 0
+  - Id: FQF2
+    Position: {x: -1819, y: -1591}
+    Pinned: 0
+  - Id: FQF3
+    Position: {x: -1904, y: -2520}
+    Pinned: 0
+  - Id: FQF4
+    Position: {x: -1926, y: -3180}
+    Pinned: 0
+  - Id: FQF5
+    Position: {x: -1936, y: -3840}
+    Pinned: 0
+  - Id: FQC1
+    Position: {x: -1740, y: -1859}
+    Pinned: 0
+  - Id: FQC2
+    Position: {x: -1754, y: -2001}
+    Pinned: 0
+  - Id: FQC3
+    Position: {x: -1754, y: -2520}
+    Pinned: 0
+  - Id: FQC4
+    Position: {x: -1776, y: -3180}
+    Pinned: 0
+  - Id: FQC5
+    Position: {x: -1786, y: -3840}
     Pinned: 0
   _groups:
   - Id: Queen.1
@@ -115,6 +301,12 @@ MonoBehaviour:
     Members:
     - DW
     - DS
+    - LCF1
+    - LCF2
+    - LCA1
+    - LCA2
+    - LCT1
+    - LCT2
     Pinned: 0
   - Id: Waste.2
     Members:
@@ -131,6 +323,9 @@ MonoBehaviour:
     - DM
     - DL
     - DN
+    - LCF3
+    - LCA3
+    - LCT3
     Pinned: 0
   - Id: Ores.4
     Members:
@@ -146,10 +341,114 @@ MonoBehaviour:
   - Id: Common.1
     Members:
     - OP
-    - OM
-    - OC
+    - OQF1
+    - OQC1
+    - OQB1
+    - OCF1
+    - OCA1
+    - OCT1
     Pinned: 0
-  _junctions: []
+  - Id: Ants.2
+    Members:
+    - F0
+    - J0
+    - L0
+    - E0
+    - N0
+    Pinned: 0
+  - Id: Ants.3
+    Members:
+    - W0
+    - S0
+    - K0
+    - Z0
+    Pinned: 0
+  - Id: Common.2
+    Members:
+    - OQF2
+    - OQC2
+    - OQB2
+    - OCF2
+    - OCA2
+    - OCT2
+    Pinned: 0
+  - Id: Common.3
+    Members:
+    - OQF3
+    - OQC3
+    - OQB3
+    - OCF3
+    - OCA3
+    - OCT3
+    Pinned: 0
+  - Id: Common.4
+    Members:
+    - OQF4
+    - OQC4
+    - OQB4
+    - OCF4
+    - OCA4
+    - OCT4
+    Pinned: 0
+  - Id: Common.5
+    Members:
+    - OQF5
+    - OQC5
+    - OQB5
+    - OCF5
+    - OCA5
+    - OCT5
+    Pinned: 0
+  - Id: Storage.4
+    Members:
+    - LCF4
+    - LCA4
+    - LCT4
+    Pinned: 0
+  - Id: Storage.5
+    Members:
+    - LCF5
+    - LCA5
+    - LCT5
+    Pinned: 0
+  - Id: Foraging.2
+    Members:
+    - FQF1
+    - FQF2
+    - FQC1
+    - FQC2
+    Pinned: 0
+  - Id: Foraging.3
+    Members:
+    - FQF3
+    - FQC3
+    Pinned: 0
+  - Id: Foraging.4
+    Members:
+    - FQF4
+    - FQC4
+    Pinned: 0
+  - Id: Foraging.5
+    Members:
+    - FQF5
+    - FQC5
+    Pinned: 0
+  _junctions:
+  - Id: out:BE
+    Position: {x: -769, y: -1341}
+    Pinned: 0
+  - Id: out:DC
+    Position: {x: 1197, y: -1686}
+    Pinned: 0
+  - Id: out:F0
+    Position: {x: -408, y: -1728}
+    Pinned: 0
+  - Id: out:L0
+    Position: {x: 838, y: -2145}
+    Pinned: 0
+  - Id: out:NU
+    Position: {x: -544, y: -1159}
+    Pinned: 0
   _tunnels:
   - From: P0
     To: QR
@@ -169,7 +468,8 @@ MonoBehaviour:
     Pinned: 0
   - From: NU
     To: DA
-    Via: []
+    Via:
+    - out:NU
     Pinned: 0
   - From: P0
     To: DC
@@ -201,7 +501,8 @@ MonoBehaviour:
     Pinned: 0
   - From: BE
     To: PU
-    Via: []
+    Via:
+    - out:BE
     Pinned: 0
   - From: DA
     To: DM
@@ -217,7 +518,8 @@ MonoBehaviour:
     Pinned: 0
   - From: DC
     To: MI
-    Via: []
+    Via:
+    - out:DC
     Pinned: 0
   - From: MI
     To: FU
@@ -239,11 +541,296 @@ MonoBehaviour:
     To: OP
     Via: []
     Pinned: 0
-  - From: P0
-    To: OM
+  - From: NU
+    To: F0
+    Via:
+    - out:NU
+    Pinned: 0
+  - From: NU
+    To: J0
+    Via:
+    - out:NU
+    Pinned: 0
+  - From: DA
+    To: L0
+    Via: []
+    Pinned: 0
+  - From: DC
+    To: E0
+    Via:
+    - out:DC
+    Pinned: 0
+  - From: BE
+    To: N0
+    Via:
+    - out:BE
+    Pinned: 0
+  - From: RF
+    To: W0
     Via: []
     Pinned: 0
   - From: P0
-    To: OC
+    To: S0
+    Via: []
+    Pinned: 0
+  - From: S0
+    To: K0
+    Via: []
+    Pinned: 0
+  - From: PU
+    To: Z0
+    Via: []
+    Pinned: 0
+  - From: P0
+    To: OQF1
+    Via: []
+    Pinned: 0
+  - From: OQF1
+    To: OQF2
+    Via: []
+    Pinned: 0
+  - From: OQF2
+    To: OQF3
+    Via: []
+    Pinned: 0
+  - From: OQF3
+    To: OQF4
+    Via: []
+    Pinned: 0
+  - From: OQF4
+    To: OQF5
+    Via: []
+    Pinned: 0
+  - From: P0
+    To: OQC1
+    Via: []
+    Pinned: 0
+  - From: OQC1
+    To: OQC2
+    Via: []
+    Pinned: 0
+  - From: OQC2
+    To: OQC3
+    Via: []
+    Pinned: 0
+  - From: OQC3
+    To: OQC4
+    Via: []
+    Pinned: 0
+  - From: OQC4
+    To: OQC5
+    Via: []
+    Pinned: 0
+  - From: P0
+    To: OQB1
+    Via: []
+    Pinned: 0
+  - From: OQB1
+    To: OQB2
+    Via: []
+    Pinned: 0
+  - From: OQB2
+    To: OQB3
+    Via: []
+    Pinned: 0
+  - From: OQB3
+    To: OQB4
+    Via: []
+    Pinned: 0
+  - From: OQB4
+    To: OQB5
+    Via: []
+    Pinned: 0
+  - From: P0
+    To: OCF1
+    Via: []
+    Pinned: 0
+  - From: OCF1
+    To: OCF2
+    Via: []
+    Pinned: 0
+  - From: LCF1
+    To: OCF2
+    Via: []
+    Pinned: 0
+  - From: OCF2
+    To: OCF3
+    Via: []
+    Pinned: 0
+  - From: LCF2
+    To: OCF3
+    Via: []
+    Pinned: 0
+  - From: OCF3
+    To: OCF4
+    Via: []
+    Pinned: 0
+  - From: LCF3
+    To: OCF4
+    Via: []
+    Pinned: 0
+  - From: OCF4
+    To: OCF5
+    Via: []
+    Pinned: 0
+  - From: LCF4
+    To: OCF5
+    Via: []
+    Pinned: 0
+  - From: P0
+    To: OCA1
+    Via: []
+    Pinned: 0
+  - From: OCA1
+    To: OCA2
+    Via: []
+    Pinned: 0
+  - From: OCA2
+    To: OCA3
+    Via: []
+    Pinned: 0
+  - From: LCA1
+    To: OCA3
+    Via: []
+    Pinned: 0
+  - From: OCA3
+    To: OCA4
+    Via: []
+    Pinned: 0
+  - From: LCA2
+    To: OCA4
+    Via: []
+    Pinned: 0
+  - From: OCA4
+    To: OCA5
+    Via: []
+    Pinned: 0
+  - From: LCA3
+    To: OCA5
+    Via: []
+    Pinned: 0
+  - From: P0
+    To: OCT1
+    Via: []
+    Pinned: 0
+  - From: OCT1
+    To: OCT2
+    Via: []
+    Pinned: 0
+  - From: OCT2
+    To: OCT3
+    Via: []
+    Pinned: 0
+  - From: OCT3
+    To: OCT4
+    Via: []
+    Pinned: 0
+  - From: OCT4
+    To: OCT5
+    Via: []
+    Pinned: 0
+  - From: L0
+    To: LCF1
+    Via:
+    - out:L0
+    Pinned: 0
+  - From: LCF1
+    To: LCF2
+    Via: []
+    Pinned: 0
+  - From: LCF2
+    To: LCF3
+    Via: []
+    Pinned: 0
+  - From: LCF3
+    To: LCF4
+    Via: []
+    Pinned: 0
+  - From: LCF4
+    To: LCF5
+    Via: []
+    Pinned: 0
+  - From: L0
+    To: LCA1
+    Via:
+    - out:L0
+    Pinned: 0
+  - From: LCA1
+    To: LCA2
+    Via: []
+    Pinned: 0
+  - From: LCA2
+    To: LCA3
+    Via: []
+    Pinned: 0
+  - From: LCA3
+    To: LCA4
+    Via: []
+    Pinned: 0
+  - From: LCA4
+    To: LCA5
+    Via: []
+    Pinned: 0
+  - From: L0
+    To: LCT1
+    Via:
+    - out:L0
+    Pinned: 0
+  - From: LCT1
+    To: LCT2
+    Via: []
+    Pinned: 0
+  - From: LCT2
+    To: LCT3
+    Via: []
+    Pinned: 0
+  - From: LCT3
+    To: LCT4
+    Via: []
+    Pinned: 0
+  - From: LCT4
+    To: LCT5
+    Via: []
+    Pinned: 0
+  - From: F0
+    To: FQF1
+    Via:
+    - out:F0
+    Pinned: 0
+  - From: FQF1
+    To: FQF2
+    Via: []
+    Pinned: 0
+  - From: FQF2
+    To: FQF3
+    Via: []
+    Pinned: 0
+  - From: FQF3
+    To: FQF4
+    Via: []
+    Pinned: 0
+  - From: FQF4
+    To: FQF5
+    Via: []
+    Pinned: 0
+  - From: F0
+    To: FQC1
+    Via:
+    - out:F0
+    Pinned: 0
+  - From: FQC1
+    To: FQC2
+    Via: []
+    Pinned: 0
+  - From: FQC2
+    To: FQC3
+    Via: []
+    Pinned: 0
+  - From: FQC3
+    To: FQC4
+    Via: []
+    Pinned: 0
+  - From: FQC4
+    To: FQC5
     Via: []
     Pinned: 0

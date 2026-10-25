@@ -69,6 +69,8 @@ namespace Fabula.Incrementant.Tests
             }
             Assert.GreaterOrEqual(plantX, 0, "A seed deveria ter alguma planta longe da entrada.");
             PaintNutrientRoom(grid, 24, 47, 1, 3);
+            // Sem a marca da ferramenta Coletar as formigas não cortam planta da superfície (2026-10-25).
+            CollectToolTests.MarkPlantsToCollect(grid);
             return (grid, vegetation, plantX, shape);
         }
 
@@ -467,7 +469,7 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
-        public void Colony_HarvestsThePlantOnItsOwn_TopDown_AndTheQueenConsumesIt()
+        public void Colony_HarvestsTheMarkedPlant_TopDown_AndTheQueenConsumesIt()
         {
             var (grid, vegetation, plantX, shape) = MakeGarden();
             PrepareCultivation(grid);
@@ -475,7 +477,7 @@ namespace Fabula.Incrementant.Tests
             var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             int expected = HarvestableCells(shape);
-            Assert.AreEqual(0, grid.MarkedCount, "O jogador não marca nada: a planta nasce sem marca.");
+            Assert.AreEqual(expected, grid.MarkedCount, "O jogador marcou a planta inteira com Coletar (menos a raiz).");
 
             var granular = new GranularSimulation();
             int lastCells = PlantCells(grid, plantX, shape);
@@ -539,6 +541,76 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void UnmarkedPlant_IsNeverCut_EvenWithBedsWaiting_AndTheCollectMarkStartsTheCut()
+        {
+            var (grid, vegetation, plantX, shape) = MakeGarden();
+            for (int y = 0; y < grid.Height; y++)
+            for (int x = 0; x < grid.Width; x++)
+                grid.SetMarked(x, y, false);
+            PrepareCultivation(grid);
+            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            colony.AttachVegetation(vegetation);
+            int before = PlantCells(grid, plantX, shape);
+
+            for (int i = 0; i < 60 * 60; i++)
+                colony.Tick(Dt);
+            Assert.AreEqual(before, PlantCells(grid, plantX, shape), "Sem a marca de Coletar, a planta da superfície fica.");
+            Assert.AreEqual(0, colony.HarvestedPixels);
+
+            CollectToolTests.MarkPlantsToCollect(grid);
+            var granular = new GranularSimulation();
+            for (int i = 0; i < 60 * 300 && colony.HarvestedPixels == 0; i++)
+            {
+                colony.Tick(Dt);
+                granular.Step(grid);
+            }
+            Assert.Greater(colony.HarvestedPixels, 0, "Marcada, a planta é cortada e levada aos canteiros.");
+        }
+
+        [Test]
+        public void GroundGrass_MarkedWithCollect_IsHarvestedAsALeaf_AndGrowsBack()
+        {
+            PixelGrid grid = MakeWorld(400);
+            PaintNutrientRoom(grid, 24, 47, 1, 3);
+            PrepareCultivation(grid);
+            var vegetation = new VegetationSimulation(new VegetationSettings(), seed: 11, Layout, grid.Width);
+            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            colony.AttachVegetation(vegetation);
+            const int x0 = 60, x1 = 63;
+            for (int x = x0; x <= x1; x++)
+            {
+                Assert.IsTrue(grid.CanCollectMark(x, Surface), "A grama do topo aceita a marca de coleta.");
+                Assert.IsTrue(grid.SetCollectMarked(x, Surface, true));
+                Assert.IsTrue(grid.SetMarked(x, Surface, true));
+            }
+            Assert.IsFalse(grid.CanCollectMark(x0, Surface - 1), "Terra não: é do pincel Cavar.");
+
+            bool Collected()
+            {
+                for (int x = x0; x <= x1; x++)
+                    if (grid.Get(x, Surface) != CellMaterial.Dirt)
+                        return false;
+                return true;
+            }
+            for (int i = 0; i < 60 * 300 && !Collected(); i++)
+                colony.Tick(Dt);
+            Assert.IsTrue(Collected(), "A grama marcada é colhida e o bloco fica terra.");
+            Assert.AreEqual(0, colony.TotalDelivered, "Nada foi cavado como terra para o despejo.");
+            Assert.IsFalse(grid.IsMarked(x0, Surface), "A terra que ficou não é marcada para cavar.");
+            Assert.IsFalse(grid.IsCollectMarked(x0, Surface));
+            for (int i = 0; i < 60 * 60 && colony.HarvestedPixels < 4; i++)
+                colony.Tick(Dt);
+            Assert.AreEqual(4, colony.HarvestedPixels, "As 4 folhas de grama vão aos canteiros.");
+
+            // Um passo de crescimento das plantas depois de ver a terra exposta: volta a ser grama.
+            float period = new VegetationSettings().GrowSeconds;
+            for (float t = 0f; t < 2f * period + 1f; t += 0.25f)
+                vegetation.Step(grid, 0.25f);
+            for (int x = x0; x <= x1; x++)
+                Assert.AreEqual(CellMaterial.Grass, grid.Get(x, Surface), "A grama colhida cresce de novo.");
+        }
+
+        [Test]
         public void Gardeners_AndDiggers_NeverTouchPlants()
         {
             var (grid, vegetation, plantX, shape) = MakeGarden();
@@ -563,6 +635,7 @@ namespace Fabula.Incrementant.Tests
             PixelGrid grid = MakeWorld(400);
             var vegetation = new VegetationSimulation(new VegetationSettings(), seed: 11, Layout, grid.Width);
             vegetation.Populate(grid);
+            CollectToolTests.MarkPlantsToCollect(grid);
             PaintNutrientRoom(grid, 30, 35, 1, 3);
             AddBeds(grid, 31); // a planta-alvo precisa de um canteiro alcançável esperando planta
 
@@ -729,6 +802,7 @@ namespace Fabula.Incrementant.Tests
             PixelGrid grid = MakeWorld(400);
             var vegetation = new VegetationSimulation(new VegetationSettings(), seed: 11, Layout, grid.Width);
             vegetation.Populate(grid);
+            CollectToolTests.MarkPlantsToCollect(grid);
             PaintNutrientRoom(grid, 30, 35, 1, 3);
             AddBeds(grid, 31); // um canteiro e nenhuma água: plantado, ele fica esperando
             var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3);

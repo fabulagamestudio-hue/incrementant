@@ -11,6 +11,8 @@
 
 ## Resumo executivo
 
+Ferramenta Coletar implementada em 2026-10-25 (REQ-081; GD-018, PRG-090): as formigas não coletam mais folha nem água da superfície sozinhas, só o que o jogador marca (inclusive a grama do chão, que volta a crescer); depósitos e áreas de resíduos não puxam mais o corte. O bloco tirado vai primeiro ao canteiro, à folha da sala de orvalho ou à obra marcada que o pedem, depois ao depósito e ao despejo. Suíte EditMode verde na Unity; Play Mode não conferido.
+
 Papel da área externa decidido em 2026-10-23 (REQ-070; GD-012, ART-026): o interior produz volume, com teto, e cada bioma da superfície, em faixas para os lados do formigueiro, fornece um insumo que só existe nele; entradas secundárias (postos avançados) encurtam a viagem. Biomas, insumos e lista de arte são proposta do agente no [documento 44](../Docs/02_World_Art_UI/44_Biomas_da_superficie_e_postos_avancados.md), a aprovar; nada implementado. No mesmo dia foram implementados os dois primeiros biomas (PRG-074): a Serapilheira à direita (chão de serapilheira como insumo, folhas que voltam) e o Canteiro de flores à esquerda (terra adubada, flores que soltam gotas de néctar), cada um com depósito próprio, cenário só no bioma e gramado limpo; suíte EditMode 457/457, falta o playtest do desenvolvedor. O uso dos insumos foi adiado pelo desenvolvedor.
 
 Mundo pequeno no molde do Terraria e corte vertical implementados em 2026-10-23 (REQ-071; GD-013, PRG-075, ART-027): areal e fruteira nas pontas, veios de cobre, ferro e ouro (em bolsões, com mais ouro no fundo), fundição que queima serapilheira, forja, armazéns e equipamento das formigas por papel. Números e a transformação automática são suposições do agente; suíte EditMode verde, sem Play Mode nem avaliação do desenvolvedor.
@@ -128,7 +130,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 - **Árvore de evolução:** GD-014 em andamento (REQ-073): [documento 46](../Docs/01_Design/46_Arvore_de_evolucao_em_niveis_e_tuneis.md) aprovado em 2026-10-23 (formigueiro descendo da rainha, domínios em colunas, níveis por progresso, túneis por valor do upgrade); etapa 1 (dados) verificada em PRG-078; etapa 2 (tela em colunas e níveis) verificada em PRG-079; etapa 3 (compra unificada) verificada em PRG-080 (suíte 493/493); etapa 4 (nós de Minérios e Forja e galerias de nível 5) implementada em PRG-081, com custos e efeitos assumidos pelo agente.
 - **Ritmo das evoluções:** GD-015 e PRG-083 implementados (REQ-077, [documento 47](../Docs/01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md)): primeiras compras de 2 a 5 N, custos por nível do formigueiro na curva de ~500 compras em ~8 h, ovo que encarece com a colônia; Suíte EditMode 516/516 na Unity em 2026-10-24 (`TestResults.xml`); falta medir num save novo.
 - **Árvore desenhada:** GD-016 e PRG-084 implementados (REQ-078, [documento 48](../Docs/01_Design/48_Arvore_desenhada_tuneis_interligados.md)): desenho em asset gerado automaticamente (colunas reconhecíveis, túneis entre domínios que se encontram em salões) e janela de Editor para redesenhar à mão; suíte EditMode 522/522 em 2026-10-25; falta o desenvolvedor ver em jogo e redesenhar.
-- **Árvore experimental:** REQ-079 implementado na branch `experimento/arvore-habilidades` ([documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md)). Frente A (grupos de habilidades: um buraco por grupo) em PRG-085; frente B (catálogo só com as salas, começo com a sala da rainha e a de folhas em nutrientes) em PRG-086; frente C (galerias da operária com teto) em PRG-087. Testes do catálogo antigo ignorados nesta branch (KI-063). Falta o desenvolvedor jogar.
+- **Árvore experimental:** REQ-079 implementado na branch `experimento/arvore-habilidades` ([documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md)). Frente A (grupos de habilidades: um buraco por grupo) em PRG-085; frente B (catálogo só com as salas, começo com a sala da rainha e a de folhas em nutrientes) em PRG-086; frente C (galerias da operária com teto) em PRG-087. Classes liberadas e linhas de 5 etapas da operária, carregadora e cortadeira em PRG-089 (REQ-080); limite da água a 2 células (KI-065). Testes do catálogo antigo ignorados nesta branch (KI-063). Falta o desenvolvedor jogar.
 - **Exterior:** GD-012 em andamento (dois biomas implementados, PRG-074, com valores assumidos); (REQ-070): direção A decidida pelo desenvolvedor em 2026-10-23 (biomas laterais com insumos únicos e postos avançados) e regra do cenário (elementos grandes só no bioma deles, gramado central limpo, decoração não imita insumo); biomas, insumos, números e biomas da demo a aprovar.
 - **Entregas verificadas:** GD-006 Documento revisado convertido e conferido contra o DOCX (38 seções e 28 tabelas); [índice](../Docs/README.md)
 - **Pendências:** GD-001 Conceito (alinhamento do protótipo à referência revisada e validação do loop); GD-002 Regras da chuva (interpretações a confirmar); GD-003 Regras da água (valores de X/Y e interpretações a confirmar); GD-004 Regras da rainha (interpretações a confirmar); GD-005 Regras das plantas e nutrientes (interpretações a confirmar); GD-008 Melhorias incrementais (proposta sem balanceamento, construção não pedida)
@@ -191,6 +193,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | Experimento: terreno em tiles 16x16 e mapa dobrado (branch `experimento/pixel-16x16`) | IMPLEMENTED | PRG-032, ART-008 |
 | Fazenda de pulgões, fazendeira, depósitos de areia e de cogumelos e pulgão preto | IMPLEMENTED | PRG-066, PRG-067, PRG-068, PRG-069, PRG-070 |
 | Salas construídas com visual próprio (reboco em volta da sala e fundo da sala pronta) | IMPLEMENTED | PRG-071, ART-023 |
+| Ferramenta Coletar e entrega do bloco a quem precisa | IMPLEMENTED | PRG-090 |
 
 ## Problemas e riscos
 
@@ -274,6 +277,8 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | REQ-077 | Evoluções em passos pequenos: formigas e nutrientes no centro, ~20 N nos primeiros 3 minutos | IMPLEMENTED | UNDEFINED |
 | REQ-078 | Árvore de evolução desenhada: túneis interligados gerados e redesenhados à mão | IMPLEMENTED | UNDEFINED |
 | REQ-079 | Árvore experimental: grupos de habilidades, habilidades novas e velocidades da operária com teto | IMPLEMENTED | UNDEFINED |
+| REQ-080 | Árvore experimental: mais habilidades da operária e criação das outras classes | IMPLEMENTED | UNDEFINED |
+| REQ-081 | Ferramenta Coletar e entrega do bloco a quem precisa | IMPLEMENTED | UNDEFINED |
 
 Registro completo: [REQUESTS.md](REQUESTS.md)
 
@@ -307,6 +312,8 @@ Registro completo: [REQUESTS.md](REQUESTS.md)
 - Definir o que o protótipo precisa provar para ser considerado viável (critérios de REQ-001).
 
 ## Decisões necessárias
+
+- Coleta da superfície (REQ-081, GD-018): confirmar que a água de dentro do formigueiro segue automática e se a areia da fazenda e o reboco das salas devem receber o bloco direto da escavação.
 
 - Ritmo das evoluções (REQ-077, GD-015, PRG-083): calibrar curva, custos e ovo depois de medir um save novo; efeito dos marcos visíveis nos níveis 5, 10 e 25 ([documento 47](../Docs/01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md)).
 - Árvore experimental (REQ-079, GD-017), branch `experimento/arvore-habilidades`: jogar a partida nova e aprovar o catálogo de salas e os custos; conferir os tetos da operária propostos pelo agente, inclusive a carga abaixo das especialistas ([documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md)).

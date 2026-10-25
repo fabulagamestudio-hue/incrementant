@@ -186,10 +186,10 @@ namespace Fabula.Incrementant.Upgrades
 
         /// <summary>
         /// Profundidade que abre cada nível do formigueiro (documento 49): câmaras compradas (sem as iniciais), níveis das
-        /// galerias e +3 por galeria completa. O nível 1 dá até 26 (5 salas e as três galerias da operária completas), então
-        /// N2 abre com 5, N3 com 14, N4 com 24 e N5 com 30: os mais fundos pedem as salas dos níveis de cima. Suposição.
+        /// galerias e +3 por galeria completa. Com as linhas em 5 etapas (REQ-080) o nível 1 dá até ~40, o 2 mais ~80, o 3 ~55,
+        /// o 4 ~50: cada nível abre com cerca de dois terços do que os de cima permitem (25, 80, 130, 180). Suposição.
         /// </summary>
-        static readonly int[] TierDepth = { 0, 0, 5, 14, 24, 30 };
+        static readonly int[] TierDepth = { 0, 0, 25, 80, 130, 180 };
 
         public static int TierCount => TierDepth.Length;
         /// <summary>Nós por câmara lateral (domínio + nível) antes de ela precisar se dividir (documento 46, regra 6).</summary>
@@ -199,11 +199,13 @@ namespace Fabula.Incrementant.Upgrades
         public static readonly UpgradeDomainDef[] Domains =
         {
             new UpgradeDomainDef(UpgradeDomain.Farm, 2),
+            new UpgradeDomainDef(UpgradeDomain.Foraging, 2),
             new UpgradeDomainDef(UpgradeDomain.Cultivation, 1),
             new UpgradeDomainDef(UpgradeDomain.Dew, 1),
             new UpgradeDomainDef(UpgradeDomain.Nursery, 1),
             new UpgradeDomainDef(UpgradeDomain.Queen, 0),
             new UpgradeDomainDef(UpgradeDomain.Common, 0),
+            new UpgradeDomainDef(UpgradeDomain.Ants, 2),
             new UpgradeDomainDef(UpgradeDomain.Storage, 1),
             new UpgradeDomainDef(UpgradeDomain.Waste, 1),
             new UpgradeDomainDef(UpgradeDomain.Ores, 4),
@@ -267,15 +269,49 @@ namespace Fabula.Incrementant.Upgrades
             // verdade ficam em ColonySettings e limitam o efeito; aqui só o passo por nível e quantos níveis cabem).
             // Passo: velocidade +2,5% por nível (cena: 0,8 → 0,9 da velocidade base em 5 níveis). Base 24 = a do design.
             Gallery(UpgradeTab.Queen, "OP", Comum, 1, 2, "P0", GalleryType.Physical, 5, 24f, 0.025f);
-            // Mandíbula: tempo de quebrar bloco −7% por nível (cena: 1,67 → piso 1,1 do tempo do material em 5 níveis).
-            Gallery(UpgradeTab.Queen, "OM", Comum, 1, 3, "P0", GalleryType.Physical, 5, 1f, -0.07f);
-            // Carga: +1 por nível; terra 3 → 5, planta 2 → 3 (o teto da planta chega no primeiro nível).
-            Gallery(UpgradeTab.Queen, "OC", Comum, 1, 5, "P0", GalleryType.Physical, 2, 3f, 1f, additive: true);
+            Live("OP");
+
+            // REQ-080: classes, cada uma pela sala onde trabalha (a árvore da rainha guarda a compra; custo daqui).
+            Queen("F0", Cortadeira, 2, 12, "NU", Colony.QueenNode.F0);
+            Queen("J0", Jardineira, 2, 14, "NU", Colony.QueenNode.J0);
+            Queen("L0", Carregadora, 2, 12, "DA", Colony.QueenNode.L0);
+            Queen("E0", Escavadora, 2, 15, "DC", Colony.QueenNode.E0);
+            Queen("N0", Cuidadora, 2, 15, "BE", Colony.QueenNode.N0);
+            Queen("W0", Comum, 3, 40, "RF", Colony.QueenNode.W0, UpgradeCondition.FirstRaid);
+            Queen("S0", Soldado, 3, 45, "P0", Colony.QueenNode.S0, UpgradeCondition.FirstRaid);
+            Queen("K0", Soldado, 3, 50, "S0", Colony.QueenNode.K0, UpgradeCondition.FirstRaid);
+            Queen("Z0", Jardineira, 3, 45, "PU", Colony.QueenNode.Z0);
+
+            // REQ-080: linhas de 5 etapas, uma por nível do formigueiro (carregadora e cortadeira: as duas primeiras no nível 2,
+            // onde elas abrem). Etapa de velocidade = galeria de 2 níveis; de carga = 1 nível (+1). Cada etapa exige a anterior
+            // completa. Custos na faixa de cada nível (documento 47); assumidos.
+            int[] workerTiers = { 1, 2, 3, 4, 5 }, classTiers = { 2, 2, 3, 4, 5 };
+            int[] speedCosts = { 3, 10, 40, 150, 800 }, loadCosts = { 5, 15, 60, 250, 1000 }, classCosts = { 8, 20, 60, 250, 1000 };
+            // Operária: quebra de folha (cortar a planta em pé), de folha coletável (pegar o pedaço caído) e de bloco (terra),
+            // −4% no tempo por nível até o piso de ColonySettings.WorkerMinDigTimeFactor.
+            SpeedLine(UpgradeDomain.Common, Comum, "OQF", workerTiers, speedCosts, -0.04f, "P0");
+            SpeedLine(UpgradeDomain.Common, Comum, "OQC", workerTiers, speedCosts, -0.04f, "P0");
+            SpeedLine(UpgradeDomain.Common, Comum, "OQB", workerTiers, speedCosts, -0.04f, "P0");
+            // Carga da operária: +1 por etapa, até 1 abaixo da carregadora (folha, água) e da escavadora (terra). A etapa que só
+            // vale com a carregadora melhor exige a etapa dela: folha 2 + k precisa da carregadora com 4 + (k − 1).
+            LoadLine(UpgradeDomain.Common, Comum, "OCF", workerTiers, loadCosts, 2f, "P0", k => k >= 2 ? "LCF" + (k - 1) : null);
+            LoadLine(UpgradeDomain.Common, Comum, "OCA", workerTiers, loadCosts, 1f, "P0", k => k >= 3 ? "LCA" + (k - 2) : null);
+            // Terra: 3 → 5 nas duas primeiras; as etapas 3 a 5 esperam as melhorias da escavadora (sem sistema: EM BREVE).
+            LoadLine(UpgradeDomain.Common, Comum, "OCT", workerTiers, loadCosts, 3f, "P0", k => null, liveStages: 2);
+            // Carregadora: a especialista em carga dos três tipos (folha 4, água 4, terra 6), +1 por etapa.
+            LoadLine(UpgradeDomain.Storage, Carregadora, "LCF", classTiers, classCosts, 4f, "L0", k => null);
+            LoadLine(UpgradeDomain.Storage, Carregadora, "LCA", classTiers, classCosts, 4f, "L0", k => null);
+            LoadLine(UpgradeDomain.Storage, Carregadora, "LCT", classTiers, classCosts, 6f, "L0", k => null);
+            // Cortadeira: cortar folha e pegar folha coletável, −5% no tempo por nível (0,5 → ~0,3 do tempo da comum sem penalidade).
+            SpeedLine(UpgradeDomain.Foraging, Cortadeira, "FQF", classTiers, classCosts, -0.05f, "F0");
+            SpeedLine(UpgradeDomain.Foraging, Cortadeira, "FQC", classTiers, classCosts, -0.05f, "F0");
 
             // ---------------- posição no formigueiro (domínio, nível); o nível é o anel da tabela acima.
             Place(UpgradeDomain.Root, 0, "P0");
             Place(UpgradeDomain.Queen, 1, "QR");
-            Place(UpgradeDomain.Common, 1, "OP,OM,OC");
+            Place(UpgradeDomain.Common, 1, "OP");
+            Place(UpgradeDomain.Ants, 2, "F0,J0,L0,E0,N0");
+            Place(UpgradeDomain.Ants, 3, "W0,S0,K0,Z0");
             Place(UpgradeDomain.Cultivation, 1, "NU");
             Place(UpgradeDomain.Nursery, 1, "BE");
             Place(UpgradeDomain.Dew, 1, "OR");
@@ -308,6 +344,15 @@ namespace Fabula.Incrementant.Upgrades
 
         /// <summary>O nó do catálogo que corresponde a um nó da árvore da rainha, ou null (documento 49: nenhum está na tabela).</summary>
         public static UpgradeDef Of(QueenNode node) => Find(node.ToString());
+
+        /// <summary>Galerias que já têm sistema no jogo (as câmaras de sala sempre têm; ver <see cref="UpgradeBoard.HasSystem"/>).</summary>
+        static readonly HashSet<string> LiveIds = new HashSet<string>();
+
+        public static bool IsLive(string id) => LiveIds.Contains(id);
+
+        /// <summary>Linha de etapas do nó ("OQF" para "OQF3"), ou null se o nó não é etapa de uma linha (REQ-080).</summary>
+        public static string LineOf(string id) =>
+            id != null && id.Length == 4 && char.IsDigit(id[3]) && char.IsLetter(id[0]) && char.IsLetter(id[2]) ? id.Substring(0, 3) : null;
 
         /// <summary>A câmara que libera o pincel da sala, ou null se nenhuma libera (pincel livre).</summary>
         public static UpgradeDef UnlockerOf(PaintRoom room)
@@ -425,6 +470,48 @@ namespace Fabula.Incrementant.Upgrades
         static void Center(UpgradeTab tab, string id, int branch, QueenNode? queen = null) =>
             Add(new UpgradeDef(id, tab, branch, 0, UpgradeKind.Chamber, 0, Array.Empty<UpgradeRequirement>(), UpgradeCondition.None,
                                GalleryType.Physical, 0, 0, 0, false, queen, initial: true, isNew: false));
+
+        static void Live(string id) => LiveIds.Add(id);
+
+        /// <summary>Nó que libera uma classe (REQ-080): a compra é da árvore da rainha; o custo e o lugar são daqui.</summary>
+        static void Queen(string id, int branch, int ring, int cost, string requires, QueenNode node,
+                          UpgradeCondition condition = UpgradeCondition.None) =>
+            Add(new UpgradeDef(id, UpgradeTab.Queen, branch, ring, UpgradeKind.Chamber, cost, Parse(requires), condition,
+                               GalleryType.Physical, 0, 0, 0, false, node, QueenTree.Def(node).Initial, isNew: false));
+
+        /// <summary>Linha de velocidade em 5 etapas: galerias de 2 níveis com <paramref name="perLevel"/> no tempo, em sequência.</summary>
+        static void SpeedLine(UpgradeDomain domain, int branch, string line, int[] tiers, int[] costs, float perLevel, string first)
+        {
+            for (int k = 1; k <= tiers.Length; k++)
+            {
+                string id = line + k;
+                Gallery(UpgradeTab.Queen, id, branch, tiers[k - 1], costs[k - 1], k == 1 ? first : line + (k - 1) + ":2",
+                        GalleryType.Physical, 2, 1f, perLevel);
+                Place(domain, tiers[k - 1], id);
+                Live(id);
+            }
+        }
+
+        /// <summary>
+        /// Linha de carga em 5 etapas: galerias de 1 nível que somam +1 à carga de <paramref name="baseLoad"/>. <paramref name="extra"/>
+        /// dá o requisito a mais da etapa k (ou null); só as <paramref name="liveStages"/> primeiras têm sistema.
+        /// </summary>
+        static void LoadLine(UpgradeDomain domain, int branch, string line, int[] tiers, int[] costs, float baseLoad, string first,
+                             Func<int, string> extra, int liveStages = 5)
+        {
+            for (int k = 1; k <= tiers.Length; k++)
+            {
+                string id = line + k;
+                string requires = k == 1 ? first : line + (k - 1) + ":1";
+                if (extra(k) is string more)
+                    requires += "," + more + ":1";
+                Gallery(UpgradeTab.Queen, id, branch, tiers[k - 1], costs[k - 1], requires, GalleryType.Physical, 1,
+                        baseLoad + k - 1, 1f, additive: true);
+                Place(domain, tiers[k - 1], id);
+                if (k <= liveStages)
+                    Live(id);
+            }
+        }
 
         /// <summary>Câmara que libera o pincel de uma sala (documento 49).</summary>
         static void Room(string id, int branch, int ring, int cost, string requires, PaintRoom room, bool initial = false) =>

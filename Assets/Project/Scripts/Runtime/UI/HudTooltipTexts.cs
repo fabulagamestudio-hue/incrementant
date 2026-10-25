@@ -17,7 +17,7 @@ namespace Fabula.Incrementant.UI
         const int BrushDig = 0, BrushBuild = 1, BrushQueenRoom = 2, BrushNutrientRoom = 3, BrushNursery = 4, BrushWaste = 5,
             BrushFinger = 6, BrushDew = 7, BrushFoodStore = 8, BrushBlockStore = 9, BrushWaterStore = 10, BrushGlowMushroom = 11,
             BrushFarm = 12, BrushSandStore = 13, BrushMushroomStore = 14, BrushLitterStore = 15, BrushNectarStore = 16, BrushOreStore = 17, BrushSmelter = 18, BrushForge = 19, BrushArmory = 20, BrushWardrobe = 21,
-            BrushWasteLeaves = 22, BrushWasteDirt = 23, BrushWasteNutrient = 24;
+            BrushWasteLeaves = 22, BrushWasteDirt = 23, BrushWasteNutrient = 24, BrushCollect = 25;
 
         static string Join(string description, string status) =>
             string.IsNullOrEmpty(status) ? description : description + "\n\n" + status;
@@ -108,6 +108,7 @@ namespace Fabula.Incrementant.UI
             {
                 case BrushDig: return Loc.T("tip.brush.dig");
                 case BrushBuild: return Loc.T("tip.brush.build");
+                case BrushCollect: return Loc.T("tip.brush.collect");
                 case BrushFinger: return Loc.T("tip.brush.finger");
                 case BrushGlowMushroom: return Join(Loc.T("tip.brush.glowmushroom"), MushroomStatus(colony));
                 case BrushQueenRoom: return Join(Loc.T("tip.brush.queenroom") + " " + Loc.T("tip.room.paint"), QueenRoomStatus(colony, grid));

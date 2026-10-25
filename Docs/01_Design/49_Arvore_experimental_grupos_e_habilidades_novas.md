@@ -61,6 +61,31 @@ Valores de hoje: andar `ColonySettings.AntSpeed` 24 células/s (classes de 22, j
 2. **"As mais fracas do formigueiro":** a operária começa como hoje e as habilidades a melhoram até um **teto abaixo da classe mais fraca** em cada atributo.
 3. **Tetos:** o agente propõe os números iniciais em `ColonySettings`; o desenvolvedor ajusta jogando.
 
+## Frente D — Classes e linhas de 5 etapas (REQ-080, 2026-10-25)
+
+Pedido depois de jogar: em 15 minutos o desenvolvedor pegou todas as melhorias da operária. Decidido com ele: liberar as classes na árvore; melhorias só da carregadora e da cortadeira por enquanto; cada tipo de bloco com 5 etapas separadas de velocidade de quebra e de carga. Leituras aprovadas: "folha" = cortar a planta em pé, "folha coletável" = pegar o pedaço caído, "bloco" = terra; as cargas são folha, terra e água (a folha coletável vira a mesma folha na mão); cada etapa fica num nível do formigueiro.
+
+- **Classes** (coluna Formigas, salão no nível 2): cortadeira e jardineira (exigem a sala de nutrientes), carregadora (depósito de alimentos), escavadora (depósito de construção), cuidadora (berçário), no nível 2; lixeira (restos em folhas), soldado e cuspideira (depois do primeiro ataque) e fazendeira (fazenda de pulgões), no nível 3.
+- **Etapas:** cada linha tem 5 etapas, uma por nível (carregadora e cortadeira: as duas primeiras no nível 2, onde abrem). Cada etapa exige a anterior completa. Etapa de velocidade = galeria de 2 níveis; de carga = 1 nível (+1).
+
+| Linha | Quem | Efeito por etapa | Com as 5 etapas |
+|---|---|---|---|
+| Corte de folha (OQF) | operária | −8% no tempo (2 × −4%) | 0,66 do tempo, no piso 1,1× |
+| Coleta de folha (OQC) | operária | −8% | idem |
+| Quebra de bloco (OQB) | operária | −8% | idem |
+| Carga de folha (OCF) | operária | +1 | 7 (carregadora − 1) |
+| Carga de água (OCA) | operária | +1 | 6 |
+| Carga de terra (OCT) | operária | +1 | 5 (escavadora − 1); etapas 3 a 5 EM BREVE |
+| Cesto de folha (LCF) | carregadora | +1 | 4 → 9 |
+| Cântaro (LCA) | carregadora | +1 | 4 → 9 |
+| Caçamba (LCT) | carregadora | +1 | 6 → 11 |
+| Lâmina (FQF) | cortadeira | −10% no tempo (2 × −5%) | 0,59 do tempo de base dela |
+| Recolha (FQC) | cortadeira | −10% | idem |
+
+- **Teto amarrado:** a carga da operária nunca passa da carregadora − 1 (e da escavadora − 1 na terra). A etapa da operária que só vale com a carregadora melhor exige a etapa da carregadora (ex.: Carga de folha II exige Cesto de folha I).
+- **Diferenças da proposta:** a carregadora já levava 6 de terra (não 3), então a linha dela vai a 11; e 5 etapas de +1 levam a folha e a água da carregadora a 9 (a proposta dizia 8). Os grupos ficaram por domínio e nível (todas as etapas de um nível da operária num buraco): um grupo por linha e nível teria um nó só.
+- **Custos (assumidos):** velocidade 3, 10, 40, 150, 800 N; carga da operária 5, 15, 60, 250, 1000 N; carregadora e cortadeira 8, 20, 60, 250, 1000 N; classes 12 a 15 N (nível 2) e 40 a 50 N (nível 3). Os níveis abrem com 25, 80, 130 e 180 de profundidade. A duração da progressão não foi medida.
+
 ## Ordem
 
 A → B → C, todas implementadas em 2026-10-25 na branch `experimento/arvore-habilidades`.

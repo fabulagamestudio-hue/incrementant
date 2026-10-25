@@ -167,6 +167,9 @@ namespace Fabula.Incrementant.World
         // Bioma de cada coluna (documento 44): flores só no Canteiro, nada na Serapilheira. Sem ele, tudo é gramado.
         SurfaceBiomes _biomes;
         readonly Dictionary<int, PlantShape> _proceduralShapes = new Dictionary<int, PlantShape>();
+        // Grama do topo colhida (terra no lugar dela): coluna → tempo de crescimento em que ficou sem grama.
+        readonly Dictionary<int, float> _bareTurf = new Dictionary<int, float>();
+        readonly List<int> _bareTurfDone = new List<int>();
         RectInt _populatedArea;
         float _time;
         float _checkedTime;
@@ -220,18 +223,25 @@ namespace Fabula.Incrementant.World
             CellMaterials.IsPlant(grid.Get(x, y)) && y != grid.GetSurfaceY(x) + 1;
 
         /// <summary>
+        /// Pixel que as formigas cortam: cortável (<see cref="CanHarvest"/>) e marcado pela ferramenta Coletar. Sem a marca a
+        /// planta fica: as formigas não coletam da superfície sozinhas (pedido do desenvolvedor em 2026-10-25).
+        /// </summary>
+        public static bool CanCollect(PixelGrid grid, int x, int y) => CanHarvest(grid, x, y) && grid.IsMarked(x, y);
+
+        /// <summary>
         /// A planta com raiz em <paramref name="rootX"/> serve de alvo para as jardineiras: cresceu pelo menos
         /// <see cref="VegetationSettings.MinHarvestGrowth"/> da altura da forma e ainda tem o que cortar. Devolve em
         /// <paramref name="rows"/> a altura atual (linhas da forma para fora do chão), o tamanho que ordena os alvos.
         /// </summary>
-        public bool IsHarvestable(PixelGrid grid, int rootX, out int rows)
+        /// <param name="markedOnly">Só conta os pixels marcados para coletar (<see cref="CanCollect"/>).</param>
+        public bool IsHarvestable(PixelGrid grid, int rootX, out int rows, bool markedOnly = false)
         {
             rows = 0;
             if (!TryGetPlant(rootX, out _, out PlantShape shape, out _))
                 return false;
             rows = shape.Height - Mathf.Min(GetSunkRows(rootX), shape.Height);
             int needed = Mathf.Max(1, Mathf.CeilToInt(_settings.MinHarvestGrowth * shape.Height - 0.0001f));
-            return rows >= needed && TryGetHarvestRow(grid, rootX, out _, out _, out _);
+            return rows >= needed && TryGetHarvestRow(grid, rootX, out _, out _, out _, markedOnly);
         }
 
         /// <summary>
@@ -239,7 +249,8 @@ namespace Fabula.Incrementant.World
         /// (<see cref="CanHarvest"/>), com as colunas mínima e máxima desses pixels. As jardineiras cortam sempre por ela:
         /// de cima para baixo.
         /// </summary>
-        public bool TryGetHarvestRow(PixelGrid grid, int rootX, out int row, out int minX, out int maxX)
+        /// <param name="markedOnly">Só os pixels marcados para coletar (<see cref="CanCollect"/>): a linha é a mais alta da parte marcada.</param>
+        public bool TryGetHarvestRow(PixelGrid grid, int rootX, out int row, out int minX, out int maxX, bool markedOnly = false)
         {
             row = minX = maxX = 0;
             if (!TryGetPlant(rootX, out _, out PlantShape shape, out _))
@@ -250,7 +261,7 @@ namespace Fabula.Incrementant.World
                 bool found = false;
                 for (int x = rootX + shape.MinDx; x <= rootX + shape.MaxDx; x++)
                 {
-                    if (!grid.InBounds(x, y) || !CanHarvest(grid, x, y))
+                    if (!grid.InBounds(x, y) || !(markedOnly ? CanCollect(grid, x, y) : CanHarvest(grid, x, y)))
                         continue;
                     if (!found)
                         minX = x;
@@ -565,7 +576,45 @@ namespace Fabula.Incrementant.World
                 for (int i = 0; i < steps; i++)
                     GrownCells += Grow(grid, x, shape, MaterialOf(kind));
             }
+            RegrowTurf(grid, period);
             _checkedTime = _time;
+        }
+
+        /// <summary>
+        /// A grama do topo da superfície colhida pelas formigas (ferramenta Coletar) deixa a terra no lugar; depois de um passo
+        /// de crescimento das plantas (<see cref="VegetationSettings.GrowSeconds"/>, o mesmo das folhas grandes) a terra
+        /// volta a ser grama. Só na linha do solo original, com o céu (ou uma planta) em cima e onde o bioma é coberto de
+        /// grama. A espera não vai para o save: ao carregar, recomeça cheia.
+        /// </summary>
+        void RegrowTurf(PixelGrid grid, float period)
+        {
+            RectInt area = grid.Active;
+            for (int x = area.xMin; x < area.xMax; x++)
+            {
+                int y = grid.GetSurfaceY(x);
+                bool bare = grid.Get(x, y) == CellMaterial.Dirt && TerrainGenerator.GroundCover(grid.Biomes.At(x)) == CellMaterial.Grass &&
+                            (!grid.IsSolid(x, y + 1) || CellMaterials.IsPlant(grid.Get(x, y + 1)));
+                if (!bare)
+                {
+                    _bareTurf.Remove(x);
+                    continue;
+                }
+                if (!_bareTurf.TryGetValue(x, out float since))
+                {
+                    _bareTurf[x] = _time;
+                    continue;
+                }
+                if (_time - since >= period)
+                    _bareTurfDone.Add(x);
+            }
+            foreach (int x in _bareTurfDone)
+            {
+                int y = grid.GetSurfaceY(x);
+                grid.Set(x, y, CellMaterial.Grass, grid.GetShade(x, y));
+                _bareTurf.Remove(x);
+                GrownCells++;
+            }
+            _bareTurfDone.Clear();
         }
 
         /// <summary>

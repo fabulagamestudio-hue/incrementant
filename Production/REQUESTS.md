@@ -86,6 +86,8 @@
 | REQ-077 | 2026-10-24 | Evoluções em passos pequenos: compras baratas, ovos e nutrientes no centro, ~20 N nos primeiros 3 minutos | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-078 | 2026-10-24 | Árvore de evolução desenhada: túneis interligados gerados automaticamente e redesenhados à mão | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-079 | 2026-10-25 | Árvore experimental: grupos de habilidades no desenho, habilidades novas e velocidades da operária com teto | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-080 | 2026-10-25 | Árvore experimental: mais habilidades da operária e criação das outras classes de formiga | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-081 | 2026-10-25 | Ferramenta Coletar (folha e água da superfície só com marca) e entrega do bloco tirado a quem precisa | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 
 ## Registros
 
@@ -1507,3 +1509,37 @@
   - 2026-10-25 — frente B implementada (PRG-086): catálogo antigo apagado; 22 nós, uma câmara por sala; começo só com a sala da rainha e a de folhas em nutrientes; todo outro pincel de sala travado até a câmara; nós da rainha fora da tabela (só operárias comuns); custos na faixa do documento 47; testes do catálogo antigo marcados `[Ignore]` (KI-063) e `RoomTreeTests` novo. Suíte EditMode: 457 ok, 0 falhas, 77 ignorados. Pincéis e tela conferidos em Play Mode pelo agente. Falta a frente C e o desenvolvedor jogar.
   - 2026-10-25 — IMPLEMENTED: frente C (PRG-087), pedido "Pode seguir para a frente C ... com os tetos que você propuser". Galerias OP (andar +2,5%/nível até 0,9 da velocidade base), OM (quebrar bloco −7%/nível até 1,1× o tempo) e OC (carga +1 até planta 3 e terra 5), tetos em `ColonySettings` abaixo da classe mais fraca (carga: abaixo das especialistas, decisão do agente a confirmar). suíte EditMode 463 ok, 0 falhas e 77 ignorados (KI-063) na Unity em 2026-10-25. Falta o desenvolvedor jogar e ajustar tetos e custos.
   - 2026-10-25 — relato do desenvolvedor: com Costas fortes as formigas continuavam levando 1 folha; pediu testes exclusivos da árvore que provem o efeito na prática. Feito (PRG-088): `SkillEffectTests` mede cada habilidade na simulação com os valores da cena (salas, Passo, Mandíbula forte, Costas fortes) e exige teste para toda habilidade nova; o teste achou e a correção resolveu a colheita de 1 folha (KI-064). suíte EditMode 470 ok, 0 falhas, 77 ignorados (KI-063).
+
+### REQ-080 — Árvore experimental: mais habilidades da operária e criação das outras classes
+
+- **Data de registro:** 2026-10-25
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** GAME_DESIGN, PROGRAMMING
+- **Descrição:** Relato e pedido do desenvolvedor depois de jogar a branch `experimento/arvore-habilidades`: "em 15 minutos consegui pegar todos os upgrades que melhoram as formigas, e levou metade de uma escavação. Da para melhorar, colocando novos upgrades nas formigas operárias, e também adicionar a possibilidade de criação dos outros tipos de formigas."
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-079
+- **Itens relacionados:** GD-017, PRG-089
+- **Referências:** [Documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md), frente D
+- **Decisões pendentes:** duração da progressão (custos assumidos, não medidos); se a cortadeira deve cavar terra 2× mais rápido (KI-066); coleta de água em várias paradas (KI-065).
+- **Histórico:**
+  - 2026-10-25 — registrado; proposta apresentada ao desenvolvedor, nada implementado.
+  - 2026-10-25 — ajuste do desenvolvedor: nós que liberam as classes aprovados; melhorias de classe só da carregadora e da cortadeira por enquanto; cada tipo de bloco coletável com 5 etapas separadas de velocidade de quebra (folha, bloco, folha coletável) e de capacidade de carga. Pediu para ver a proposta antes de implementar.
+  - 2026-10-25 — IMPLEMENTED (PRG-089): pedido "Aprovo a proposta com as leituras indicadas: pode implementar". 9 classes na coluna Formigas; 11 linhas de 5 etapas (operária, carregadora, cortadeira) com tetos amarrados; teste de comportamento por linha e por classe. Os testes acharam e foram corrigidos dois casos em que a operária entregava a folha cedo; ficou registrado o limite da água a 2 células (KI-065). suíte EditMode 487 ok, 0 falhas, 77 ignorados (KI-063) na Unity em 2026-10-25. Árvore não vista em Play Mode.
+
+### REQ-081 — Ferramenta Coletar e entrega do bloco a quem precisa
+
+- **Data de registro:** 2026-10-25
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** GAME_DESIGN, PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor: "Quando um bloco for quebrado, vamos avaliar se algum outro local precisa daquele bloco, antes de levar para o depósito ou para o lado de fora do formigueiro." Nova ferramenta "coletar" para "marcar folhas e elementos de água, que não estejam em depósitos, para a formiga ir coletar"; "os ambientes que necessitam de recursos de depósito continuarão pegando-os automaticamente"; "depósitos e áreas de resíduo não mais farão as formigas irem automaticamente coletar as folhas da superfície"; resumo dele: "as formigas não mais coletam recursos da superfície de forma automática".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-079
+- **Itens relacionados:** GD-018, PRG-090
+- **Referências:** [AntFarmGuide, "Ferramenta Coletar e entrega para quem precisa"](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md)
+- **Decisões pendentes:** água de dentro do formigueiro (sala Gotas de Orvalho, poças dos túneis) continua automática (leitura do agente de "superfície"); o reboco automático das salas não recebe a terra direto da escavação (só obra marcada); areia para os cochos da fazenda ainda não entra na entrega direta.
+- **Histórico:**
+  - 2026-10-25 — registrado e IMPLEMENTED (PRG-090). Suíte EditMode na Unity 491 passaram, 0 falhas (77 ignorados, já existentes); botão no HUD montado; Play Mode não conferido.
+  - 2026-10-25 — acréscimo do desenvolvedor: "das gramas que crescem do lado de fora da superfície, de serem coletadas também, com crescimento na mesma velocidade das outras grandes folhas", pelo pincel de coleta, "filtradas para não incluir blocos de terra e pedra". Implementado (PRG-090): grama do chão colhida como folha, bloco vira terra e volta a ser grama depois de um passo de crescimento.
+  - 2026-10-25 — relato do desenvolvedor: blocos pintados para coletar e formigas em idle no auto-save. Causa (KI-067): a coleta de folha passava pela seção Escavação (no limite 3 no save) e o mutirão contava como trabalho livre. Pedido: "quando a frente de escavação estiver lotada, as formigas ociosas devem ir para as tarefas que estiverem livres, não só a de coleta". Corrigido (PRG-090).

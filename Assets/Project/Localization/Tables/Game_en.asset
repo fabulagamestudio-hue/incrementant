@@ -3996,6 +3996,481 @@ MonoBehaviour:
       piece (up to 3)
     m_Metadata:
       m_Items: []
+  - m_Id: 2416107602284544
+    m_Localized: Leaf cutting I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284545
+    m_Localized: Workers cut leaves 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284546
+    m_Localized: Leaf cutting II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284547
+    m_Localized: Workers cut leaves 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284548
+    m_Localized: Leaf cutting III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284549
+    m_Localized: Workers cut leaves 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284550
+    m_Localized: Leaf cutting IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284551
+    m_Localized: Workers cut leaves 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284552
+    m_Localized: Leaf cutting V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284553
+    m_Localized: Workers cut leaves 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284554
+    m_Localized: Leaf gathering I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284555
+    m_Localized: Workers pick up fallen leaves 4% faster per level, never as fast
+      as the other classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284556
+    m_Localized: Leaf gathering II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284557
+    m_Localized: Workers pick up fallen leaves 4% faster per level, never as fast
+      as the other classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284558
+    m_Localized: Leaf gathering III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284559
+    m_Localized: Workers pick up fallen leaves 4% faster per level, never as fast
+      as the other classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284560
+    m_Localized: Leaf gathering IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284561
+    m_Localized: Workers pick up fallen leaves 4% faster per level, never as fast
+      as the other classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284562
+    m_Localized: Leaf gathering V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284563
+    m_Localized: Workers pick up fallen leaves 4% faster per level, never as fast
+      as the other classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284564
+    m_Localized: Block breaking I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284565
+    m_Localized: Workers break blocks 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284566
+    m_Localized: Block breaking II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284567
+    m_Localized: Workers break blocks 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284568
+    m_Localized: Block breaking III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284569
+    m_Localized: Workers break blocks 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284570
+    m_Localized: Block breaking IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284571
+    m_Localized: Workers break blocks 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284572
+    m_Localized: Block breaking V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284573
+    m_Localized: Workers break blocks 4% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284574
+    m_Localized: Leaf load I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284575
+    m_Localized: Workers carry +1 leaf per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284576
+    m_Localized: Leaf load II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284577
+    m_Localized: Workers carry +1 leaf per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284578
+    m_Localized: Leaf load III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284579
+    m_Localized: Workers carry +1 leaf per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284580
+    m_Localized: Leaf load IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284581
+    m_Localized: Workers carry +1 leaf per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284582
+    m_Localized: Leaf load V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284583
+    m_Localized: Workers carry +1 leaf per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284584
+    m_Localized: Water load I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284585
+    m_Localized: Workers carry +1 water block per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284586
+    m_Localized: Water load II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284587
+    m_Localized: Workers carry +1 water block per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284588
+    m_Localized: Water load III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284589
+    m_Localized: Workers carry +1 water block per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284590
+    m_Localized: Water load IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284591
+    m_Localized: Workers carry +1 water block per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284592
+    m_Localized: Water load V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284593
+    m_Localized: Workers carry +1 water block per trip, always 1 less than the carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284594
+    m_Localized: Soil load I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284595
+    m_Localized: Workers carry +1 soil per trip, always 1 less than the carrier and
+      the digger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284596
+    m_Localized: Soil load II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284597
+    m_Localized: Workers carry +1 soil per trip, always 1 less than the carrier and
+      the digger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284598
+    m_Localized: Soil load III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284599
+    m_Localized: Workers carry +1 soil per trip, always 1 less than the carrier and
+      the digger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284600
+    m_Localized: Soil load IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284601
+    m_Localized: Workers carry +1 soil per trip, always 1 less than the carrier and
+      the digger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284602
+    m_Localized: Soil load V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284603
+    m_Localized: Workers carry +1 soil per trip, always 1 less than the carrier and
+      the digger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284604
+    m_Localized: Leaf basket I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284605
+    m_Localized: Carriers carry +1 leaf per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284606
+    m_Localized: Leaf basket II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284607
+    m_Localized: Carriers carry +1 leaf per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284608
+    m_Localized: Leaf basket III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284609
+    m_Localized: Carriers carry +1 leaf per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284610
+    m_Localized: Leaf basket IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284611
+    m_Localized: Carriers carry +1 leaf per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284612
+    m_Localized: Leaf basket V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284613
+    m_Localized: Carriers carry +1 leaf per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284614
+    m_Localized: Water jar I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284615
+    m_Localized: Carriers carry +1 water block per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284616
+    m_Localized: Water jar II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284617
+    m_Localized: Carriers carry +1 water block per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284618
+    m_Localized: Water jar III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284619
+    m_Localized: Carriers carry +1 water block per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284620
+    m_Localized: Water jar IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284621
+    m_Localized: Carriers carry +1 water block per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284622
+    m_Localized: Water jar V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284623
+    m_Localized: Carriers carry +1 water block per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284624
+    m_Localized: Soil bucket I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284625
+    m_Localized: Carriers carry +1 soil per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284626
+    m_Localized: Soil bucket II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284627
+    m_Localized: Carriers carry +1 soil per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284628
+    m_Localized: Soil bucket III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284629
+    m_Localized: Carriers carry +1 soil per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284630
+    m_Localized: Soil bucket IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284631
+    m_Localized: Carriers carry +1 soil per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284632
+    m_Localized: Soil bucket V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284633
+    m_Localized: Carriers carry +1 soil per trip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284634
+    m_Localized: Blade I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284635
+    m_Localized: Cutters cut leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284636
+    m_Localized: Blade II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284637
+    m_Localized: Cutters cut leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284638
+    m_Localized: Blade III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284639
+    m_Localized: Cutters cut leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284640
+    m_Localized: Blade IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284641
+    m_Localized: Cutters cut leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284642
+    m_Localized: Blade V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284643
+    m_Localized: Cutters cut leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284644
+    m_Localized: Gathering I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284645
+    m_Localized: Cutters pick up fallen leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284646
+    m_Localized: Gathering II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284647
+    m_Localized: Cutters pick up fallen leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284648
+    m_Localized: Gathering III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284649
+    m_Localized: Cutters pick up fallen leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284650
+    m_Localized: Gathering IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284651
+    m_Localized: Cutters pick up fallen leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284652
+    m_Localized: Gathering V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284653
+    m_Localized: Cutters pick up fallen leaves 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2432596736708608
+    m_Localized: Collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2432596745097216
+    m_Localized: 'Collect: mark leaves, the ground grass and water on the surface,
+      outside the storages, for the ants to fetch. Soil and stone are left to Dig.
+      Collected grass grows back. Without the mark, they collect nothing outside.
+      Right button unmarks.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2432639065624576
+    m_Localized: COLLECT
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

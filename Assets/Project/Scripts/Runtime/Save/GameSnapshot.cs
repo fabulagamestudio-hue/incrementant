@@ -69,8 +69,10 @@ namespace Fabula.Incrementant.Save
         /// 26: fome de cada pulgão (<see cref="AphidFed"/>), um bool por pulgão depois de <see cref="AphidBreedTimer"/>.
         /// 27: itens na pilha de cada célula (<see cref="StoredAmounts"/>, preenchimento vertical do REQ-072), depois de
         /// <see cref="AphidFed"/>. Antes dela, cada célula com item tem um.
+        /// 28: marca da ferramenta Coletar no bit 1 de <see cref="Water"/> (<see cref="CollectBit"/>): a da água
+        /// (<c>PixelGrid.IsCollectMarked</c>) e a da planta em pé. Antes dela a planta em pé não guardava marca.
         /// </summary>
-        public const int CurrentVersion = 27;
+        public const int CurrentVersion = 28;
         /// <summary>
         /// Versão mais antiga que ainda carrega (a 2 volta sem sala pintada e com a rainha no ninho; a 2 e a 3 voltam sem
         /// sala de nutrientes e com 0 nutrientes).
@@ -87,6 +89,8 @@ namespace Fabula.Incrementant.Save
         const int LiningMask = 15;
         /// <summary>Bit 7 de <see cref="Marked"/>: cogumelo luminoso de terra, que some sozinho (sem mudar a versão; volta com 1 minuto cheio).</summary>
         const int FleetingBit = 128;
+        /// <summary>Bit 0 de <see cref="Water"/> é a água; o bit 1 é a marca da ferramenta Coletar (versão 28; antes sempre 0).</summary>
+        const int CollectBit = 2;
 
         /// <summary>Origem do mapa (<c>MapSource</c> como int): um save não carrega em outro modo.</summary>
         public int MapSource;
@@ -268,7 +272,8 @@ namespace Fabula.Incrementant.Save
                 snapshot.Marked[i] = (byte)(mark | (grid.IsBuilt(x, y) ? BuiltBit : 0) | (grid.GetLining(x, y) & LiningMask) << LiningShift |
                                             (grid.IsFleetingGlow(x, y) ? FleetingBit : 0));
                 snapshot.Wetness[i] = grid.GetWetness(x, y);
-                snapshot.Water[i] = grid.HasWater(x, y) ? (byte)1 : (byte)0;
+                bool collect = grid.IsCollectMarked(x, y) || CellMaterials.IsPlant(grid.Get(x, y)) && grid.IsMarked(x, y);
+                snapshot.Water[i] = (byte)((grid.HasWater(x, y) ? 1 : 0) | (collect ? CollectBit : 0));
                 snapshot.QueenRoom[i] = grid.IsQueenRoom(x, y) ? (byte)1 : (byte)0;
                 // Bit 0 berçário, bit 1 área de resíduos (versão 13), bit 2 sala Gotas de Orvalho (saves antigos têm 0: sem sala),
                 // bits 3-4 modo da área de resíduos (versão 22).
@@ -336,9 +341,11 @@ namespace Fabula.Incrementant.Save
                 grid.Set(x, y, (CellMaterial)Cells[i], Shades[i]);
                 if (Behind.Length != 0 && Behind[i] != 0)
                     grid.SetBehind(x, y, (CellMaterial)Behind[i], BehindShades[i]);
-                // Planta em pé não tem mais marca (saves antigos a guardam): as jardineiras escolhem sozinhas o que cortar.
+                // Planta em pé só volta marcada com a marca da ferramenta Coletar (versão 28): a marca dela nos saves antigos é
+                // de quando as jardineiras escolhiam sozinhas o que cortar e não vale mais.
                 int mark = Marked[i] & MarkMask;
-                if (mark == 1 && !CellMaterials.IsPlant((CellMaterial)Cells[i]))
+                bool collectMark = (Water[i] & CollectBit) != 0;
+                if (mark == 1 && (!CellMaterials.IsPlant((CellMaterial)Cells[i]) || collectMark))
                     grid.SetMarked(x, y, true);
                 else if (mark == 2)
                     grid.SetBuildMarked(x, y, true);
@@ -354,7 +361,9 @@ namespace Fabula.Incrementant.Save
                 if (Wetness[i] != 0)
                     grid.SetWetness(x, y, Wetness[i]);
                 // Sobrescreve também a água que o gerador pôs (laguinhos) ou que Set empurrou para cima.
-                grid.SetWater(x, y, Water[i] != 0);
+                grid.SetWater(x, y, (Water[i] & 1) != 0);
+                if (collectMark && !CellMaterials.IsPlant((CellMaterial)Cells[i]))
+                    grid.SetCollectMarked(x, y, true, skipPlacementCheck: true);
                 if (QueenRoom.Length != 0)
                     grid.SetQueenRoom(x, y, QueenRoom[i] != 0);
                 if (NutrientRoom.Length != 0)

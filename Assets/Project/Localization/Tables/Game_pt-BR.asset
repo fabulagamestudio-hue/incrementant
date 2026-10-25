@@ -4045,6 +4045,491 @@ MonoBehaviour:
       5) e +1 peda\xE7o de planta (at\xE9 3)"
     m_Metadata:
       m_Items: []
+  - m_Id: 2416107602284544
+    m_Localized: Corte de folha I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284545
+    m_Localized: "Oper\xE1rias cortam folha 4% mais r\xE1pido por n\xEDvel, sem chegar
+      \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284546
+    m_Localized: Corte de folha II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284547
+    m_Localized: "Oper\xE1rias cortam folha 4% mais r\xE1pido por n\xEDvel, sem chegar
+      \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284548
+    m_Localized: Corte de folha III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284549
+    m_Localized: "Oper\xE1rias cortam folha 4% mais r\xE1pido por n\xEDvel, sem chegar
+      \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284550
+    m_Localized: Corte de folha IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284551
+    m_Localized: "Oper\xE1rias cortam folha 4% mais r\xE1pido por n\xEDvel, sem chegar
+      \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284552
+    m_Localized: Corte de folha V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284553
+    m_Localized: "Oper\xE1rias cortam folha 4% mais r\xE1pido por n\xEDvel, sem chegar
+      \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284554
+    m_Localized: Coleta de folha I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284555
+    m_Localized: "Oper\xE1rias pegam a folha ca\xEDda 4% mais r\xE1pido por n\xEDvel,
+      sem chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284556
+    m_Localized: Coleta de folha II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284557
+    m_Localized: "Oper\xE1rias pegam a folha ca\xEDda 4% mais r\xE1pido por n\xEDvel,
+      sem chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284558
+    m_Localized: Coleta de folha III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284559
+    m_Localized: "Oper\xE1rias pegam a folha ca\xEDda 4% mais r\xE1pido por n\xEDvel,
+      sem chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284560
+    m_Localized: Coleta de folha IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284561
+    m_Localized: "Oper\xE1rias pegam a folha ca\xEDda 4% mais r\xE1pido por n\xEDvel,
+      sem chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284562
+    m_Localized: Coleta de folha V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284563
+    m_Localized: "Oper\xE1rias pegam a folha ca\xEDda 4% mais r\xE1pido por n\xEDvel,
+      sem chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284564
+    m_Localized: Quebra de bloco I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284565
+    m_Localized: "Oper\xE1rias quebram blocos 4% mais r\xE1pido por n\xEDvel, sem
+      chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284566
+    m_Localized: Quebra de bloco II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284567
+    m_Localized: "Oper\xE1rias quebram blocos 4% mais r\xE1pido por n\xEDvel, sem
+      chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284568
+    m_Localized: Quebra de bloco III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284569
+    m_Localized: "Oper\xE1rias quebram blocos 4% mais r\xE1pido por n\xEDvel, sem
+      chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284570
+    m_Localized: Quebra de bloco IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284571
+    m_Localized: "Oper\xE1rias quebram blocos 4% mais r\xE1pido por n\xEDvel, sem
+      chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284572
+    m_Localized: Quebra de bloco V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284573
+    m_Localized: "Oper\xE1rias quebram blocos 4% mais r\xE1pido por n\xEDvel, sem
+      chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284574
+    m_Localized: Carga de folha I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284575
+    m_Localized: "Oper\xE1rias levam +1 folha por viagem, sempre 1 a menos que a
+      carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284576
+    m_Localized: Carga de folha II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284577
+    m_Localized: "Oper\xE1rias levam +1 folha por viagem, sempre 1 a menos que a
+      carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284578
+    m_Localized: Carga de folha III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284579
+    m_Localized: "Oper\xE1rias levam +1 folha por viagem, sempre 1 a menos que a
+      carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284580
+    m_Localized: Carga de folha IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284581
+    m_Localized: "Oper\xE1rias levam +1 folha por viagem, sempre 1 a menos que a
+      carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284582
+    m_Localized: Carga de folha V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284583
+    m_Localized: "Oper\xE1rias levam +1 folha por viagem, sempre 1 a menos que a
+      carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284584
+    m_Localized: "Carga de \xE1gua I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284585
+    m_Localized: "Oper\xE1rias levam +1 bloco de \xE1gua por viagem, sempre 1 a menos
+      que a carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284586
+    m_Localized: "Carga de \xE1gua II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284587
+    m_Localized: "Oper\xE1rias levam +1 bloco de \xE1gua por viagem, sempre 1 a menos
+      que a carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284588
+    m_Localized: "Carga de \xE1gua III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284589
+    m_Localized: "Oper\xE1rias levam +1 bloco de \xE1gua por viagem, sempre 1 a menos
+      que a carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284590
+    m_Localized: "Carga de \xE1gua IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284591
+    m_Localized: "Oper\xE1rias levam +1 bloco de \xE1gua por viagem, sempre 1 a menos
+      que a carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284592
+    m_Localized: "Carga de \xE1gua V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284593
+    m_Localized: "Oper\xE1rias levam +1 bloco de \xE1gua por viagem, sempre 1 a menos
+      que a carregadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284594
+    m_Localized: Carga de terra I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284595
+    m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
+      a carregadora e a escavadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284596
+    m_Localized: Carga de terra II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284597
+    m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
+      a carregadora e a escavadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284598
+    m_Localized: Carga de terra III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284599
+    m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
+      a carregadora e a escavadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284600
+    m_Localized: Carga de terra IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284601
+    m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
+      a carregadora e a escavadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284602
+    m_Localized: Carga de terra V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284603
+    m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
+      a carregadora e a escavadora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284604
+    m_Localized: Cesto de folha I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284605
+    m_Localized: Carregadoras levam +1 folha por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284606
+    m_Localized: Cesto de folha II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284607
+    m_Localized: Carregadoras levam +1 folha por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284608
+    m_Localized: Cesto de folha III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284609
+    m_Localized: Carregadoras levam +1 folha por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284610
+    m_Localized: Cesto de folha IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284611
+    m_Localized: Carregadoras levam +1 folha por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284612
+    m_Localized: Cesto de folha V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284613
+    m_Localized: Carregadoras levam +1 folha por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284614
+    m_Localized: "C\xE2ntaro I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284615
+    m_Localized: "Carregadoras levam +1 bloco de \xE1gua por viagem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284616
+    m_Localized: "C\xE2ntaro II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284617
+    m_Localized: "Carregadoras levam +1 bloco de \xE1gua por viagem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284618
+    m_Localized: "C\xE2ntaro III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284619
+    m_Localized: "Carregadoras levam +1 bloco de \xE1gua por viagem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284620
+    m_Localized: "C\xE2ntaro IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284621
+    m_Localized: "Carregadoras levam +1 bloco de \xE1gua por viagem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284622
+    m_Localized: "C\xE2ntaro V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284623
+    m_Localized: "Carregadoras levam +1 bloco de \xE1gua por viagem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284624
+    m_Localized: "Ca\xE7amba I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284625
+    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284626
+    m_Localized: "Ca\xE7amba II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284627
+    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284628
+    m_Localized: "Ca\xE7amba III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284629
+    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284630
+    m_Localized: "Ca\xE7amba IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284631
+    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284632
+    m_Localized: "Ca\xE7amba V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284633
+    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284634
+    m_Localized: "L\xE2mina I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284635
+    m_Localized: "Cortadeiras cortam folha 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284636
+    m_Localized: "L\xE2mina II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284637
+    m_Localized: "Cortadeiras cortam folha 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284638
+    m_Localized: "L\xE2mina III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284639
+    m_Localized: "Cortadeiras cortam folha 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284640
+    m_Localized: "L\xE2mina IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284641
+    m_Localized: "Cortadeiras cortam folha 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284642
+    m_Localized: "L\xE2mina V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284643
+    m_Localized: "Cortadeiras cortam folha 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284644
+    m_Localized: Recolha I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284645
+    m_Localized: "Cortadeiras pegam a folha ca\xEDda 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284646
+    m_Localized: Recolha II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284647
+    m_Localized: "Cortadeiras pegam a folha ca\xEDda 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284648
+    m_Localized: Recolha III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284649
+    m_Localized: "Cortadeiras pegam a folha ca\xEDda 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284650
+    m_Localized: Recolha IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284651
+    m_Localized: "Cortadeiras pegam a folha ca\xEDda 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284652
+    m_Localized: Recolha V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2416107602284653
+    m_Localized: "Cortadeiras pegam a folha ca\xEDda 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2432596736708608
+    m_Localized: Coletar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2432596745097216
+    m_Localized: "Coletar: marque folhas, a grama do ch\xE3o e \xE1gua da superf\xEDcie,
+      fora dos dep\xF3sitos, para as formigas buscarem. Terra e pedra ficam para
+      o Cavar. A grama colhida volta a crescer. Sem a marca, elas n\xE3o coletam
+      nada l\xE1 fora. Bot\xE3o direito desmarca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2432639065624576
+    m_Localized: COLETAR
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -96,6 +96,7 @@ namespace Fabula.Incrementant.Tests
             Vector2 pinned = node.Position;
             // Uma dobra feita à mão no túnel NU → DA (encontro e túnel fixados, como na janela).
             UpgradeTreeDrawing.Tunnel tunnel = drawing.FindTunnel("NU", "DA");
+            tunnel.Via.Clear(); // o túnel pode passar pelo salão de saída da NU; a dobra à mão substitui o caminho
             var bend = new UpgradeTreeDrawing.Junction { Id = drawing.NewJunctionId(), Position = new Vector2(-300f, -900f), Pinned = true };
             drawing.Junctions.Add(bend);
             tunnel.Via.Add(bend.Id);

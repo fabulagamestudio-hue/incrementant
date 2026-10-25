@@ -654,6 +654,8 @@ namespace Fabula.Incrementant.World
                 shade = _behindShades[i];
                 _behind[i] = CellMaterial.Empty;
             }
+            if (_cells[i] == CellMaterial.Grass && material != CellMaterial.Grass)
+                ClearTurfCollectAt(i);
             int debrisDelta = (CellMaterials.IsPlantDebris(material) ? 1 : 0) - (CellMaterials.IsPlantDebris(_cells[i]) ? 1 : 0);
             PlantDebrisCount += debrisDelta;
             _chunkDebris[ChunkOf(i)] += debrisDelta;

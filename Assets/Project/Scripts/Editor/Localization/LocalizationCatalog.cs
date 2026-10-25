@@ -81,6 +81,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "ui.alerts", "AVISOS", "ALERTS");
             Add(l, "brush.dig", "Cavar", "Dig");
             Add(l, "brush.build", "Construir", "Build");
+            Add(l, "brush.collect", "Coletar", "Collect");
             Add(l, "brush.queenroom", "Sala da rainha", "Queen room");
             Add(l, "brush.nutrientroom", "Sala de nutrientes", "Nutrient room");
             Add(l, "brush.nursery", "Berçário", "Nursery");
@@ -256,6 +257,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.colony.section.wasteroom", "Sala de resíduos: levar entulho, restos de cupim e terra para as áreas de resíduos. Parada, vão ao despejo.", "Waste room: carry rubble, termite remains and soil to the waste areas. Stopped, they go to the dump.");
             Add(l, "tip.pause", "Pausa ou retoma a simulação (tecla P).", "Pauses or resumes the simulation (P key).");
             Add(l, "tip.brush.dig", "Cavar: marque a terra que as escavadoras devem tirar. Botão esquerdo marca, direito desmarca.", "Dig: mark the soil the diggers must remove. Left button marks, right button unmarks.");
+            Add(l, "tip.brush.collect", "Coletar: marque folhas, a grama do chão e água da superfície, fora dos depósitos, para as formigas buscarem. Terra e pedra ficam para o Cavar. A grama colhida volta a crescer. Sem a marca, elas não coletam nada lá fora. Botão direito desmarca.", "Collect: mark leaves, the ground grass and water on the surface, outside the storages, for the ants to fetch. Soil and stone are left to Dig. Collected grass grows back. Without the mark, they collect nothing outside. Right button unmarks.");
             Add(l, "tip.brush.build", "Construir: marque células vazias para as formigas levantarem terra, até acima do solo. Botão direito desmarca.", "Build: mark empty cells for the ants to fill with soil, even above the ground. Right button unmarks.");
             Add(l, "tip.brush.glowmushroom", "Cogumelo luminoso: clique numa célula do túnel encostada na terra. Uma formiga leva até lá um cogumelo colhido dos pulgões e o planta; ele ilumina os túneis em volta. Botão direito desmarca; para tirar um cogumelo, cave-o.", "Glowing mushroom: click a tunnel cell next to the soil. An ant brings a mushroom harvested from the aphids and plants it; it lights the tunnels around it. Right button unmarks; to remove a mushroom, dig it.");
             Add(l, "tip.st.mushroom.stock", "Cogumelos guardados: {0}. Eles vêm da ordenha dos pulgões na fazenda e ficam no depósito de cogumelos.", "Mushrooms stored: {0}. They come from milking the aphids on the farm and are kept in mushroom storage.");
@@ -638,8 +640,6 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("FO", "Forja", "Libera o pincel da forja, que transforma barras em equipamento", "Forge", "Unlocks the forge brush, which turns bars into equipment"),
             ("AF", "Armazém de ferramentas e armas", "Libera o pincel do armazém de ferramentas e armas", "Tools and weapons storage", "Unlocks the tools and weapons storage brush"),
             ("OP", "Passo", "Operárias andam 2,5% mais rápido por nível, sem passar da formiga mais lenta das outras classes", "Stride", "Workers walk 2.5% faster per level, never faster than the slowest ant of the other classes"),
-            ("OM", "Mandíbula forte", "Operárias quebram blocos 7% mais rápido por nível, sem chegar à velocidade das outras classes", "Strong mandible", "Workers break blocks 7% faster per level, never as fast as the other classes"),
-            ("OC", "Costas fortes", "Operárias levam +1 de terra por viagem por nível (até 5) e +1 pedaço de planta (até 3)", "Strong back", "Workers carry +1 soil per trip per level (up to 5) and +1 plant piece (up to 3)"),
             ("AR", "Armazém de roupas e armaduras", "Libera o pincel do armazém de roupas e armaduras", "Clothing and armor storage", "Unlocks the clothing and armor storage brush"),
             ("T0", "Túnel comum", "Os túneis do formigueiro", "Common tunnel", "The anthill tunnels"),
             ("C5", "Jardim da rainha", "Nutrientes prontos perto da rainha entram direto no saldo, sem transporte", "Queen's garden", "Ready nutrients near the queen go straight to the balance, with no carrying"),
@@ -732,12 +732,39 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("S+4", "Fúria de batalha", "Soldados andam 5% mais rápido enquanto estão em batalha, por nível", "Battle fury", "Soldiers walk 5% faster while in battle, per level"),
         };
 
+        /// <summary>
+        /// Linhas de 5 etapas da árvore (REQ-080): o nome ganha I a V por etapa; o efeito é o mesmo em todas. Ids "OQF1" a
+        /// "OQF5" etc. (<see cref="Upgrades.UpgradeCatalog.LineOf"/>).
+        /// </summary>
+        static readonly (string Line, string NamePt, string EffectPt, string NameEn, string EffectEn)[] StageLines =
+        {
+            ("OQF", "Corte de folha", "Operárias cortam folha 4% mais rápido por nível, sem chegar à velocidade das outras classes", "Leaf cutting", "Workers cut leaves 4% faster per level, never as fast as the other classes"),
+            ("OQC", "Coleta de folha", "Operárias pegam a folha caída 4% mais rápido por nível, sem chegar à velocidade das outras classes", "Leaf gathering", "Workers pick up fallen leaves 4% faster per level, never as fast as the other classes"),
+            ("OQB", "Quebra de bloco", "Operárias quebram blocos 4% mais rápido por nível, sem chegar à velocidade das outras classes", "Block breaking", "Workers break blocks 4% faster per level, never as fast as the other classes"),
+            ("OCF", "Carga de folha", "Operárias levam +1 folha por viagem, sempre 1 a menos que a carregadora", "Leaf load", "Workers carry +1 leaf per trip, always 1 less than the carrier"),
+            ("OCA", "Carga de água", "Operárias levam +1 bloco de água por viagem, sempre 1 a menos que a carregadora", "Water load", "Workers carry +1 water block per trip, always 1 less than the carrier"),
+            ("OCT", "Carga de terra", "Operárias levam +1 de terra por viagem, sempre 1 a menos que a carregadora e a escavadora", "Soil load", "Workers carry +1 soil per trip, always 1 less than the carrier and the digger"),
+            ("LCF", "Cesto de folha", "Carregadoras levam +1 folha por viagem", "Leaf basket", "Carriers carry +1 leaf per trip"),
+            ("LCA", "Cântaro", "Carregadoras levam +1 bloco de água por viagem", "Water jar", "Carriers carry +1 water block per trip"),
+            ("LCT", "Caçamba", "Carregadoras levam +1 de terra por viagem", "Soil bucket", "Carriers carry +1 soil per trip"),
+            ("FQF", "Lâmina", "Cortadeiras cortam folha 5% mais rápido por nível", "Blade", "Cutters cut leaves 5% faster per level"),
+            ("FQC", "Recolha", "Cortadeiras pegam a folha caída 5% mais rápido por nível", "Gathering", "Cutters pick up fallen leaves 5% faster per level"),
+        };
+
+        static readonly string[] StageNumerals = { "I", "II", "III", "IV", "V" };
+
         static void AddUpgradeNodes(List<Entry> l)
         {
             foreach ((string id, string namePt, string effectPt, string nameEn, string effectEn) in UpgradeTexts)
             {
                 Add(l, "upgrade." + id + ".name", namePt, nameEn);
                 Add(l, "upgrade." + id + ".effect", effectPt, effectEn);
+            }
+            foreach ((string line, string namePt, string effectPt, string nameEn, string effectEn) in StageLines)
+            for (int k = 1; k <= StageNumerals.Length; k++)
+            {
+                Add(l, "upgrade." + line + k + ".name", namePt + " " + StageNumerals[k - 1], nameEn + " " + StageNumerals[k - 1]);
+                Add(l, "upgrade." + line + k + ".effect", effectPt, effectEn);
             }
         }
 

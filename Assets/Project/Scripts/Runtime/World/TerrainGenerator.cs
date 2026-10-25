@@ -441,7 +441,8 @@ namespace Fabula.Incrementant.World
             return pocket == PocketShell ? CellMaterial.Rock : material;
         }
 
-        static CellMaterial GroundCover(SurfaceBiome biome)
+        /// <summary>O que cobre o chão do bioma na linha da superfície (a grama do gramado volta a crescer, ver <see cref="VegetationSimulation"/>).</summary>
+        internal static CellMaterial GroundCover(SurfaceBiome biome)
         {
             switch (biome)
             {

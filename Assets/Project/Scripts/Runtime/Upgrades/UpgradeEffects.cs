@@ -23,9 +23,14 @@ namespace Fabula.Incrementant.Upgrades
         // ---- escavar, cortar e carregar
         public float WorkerCutTime, CutterCutTime, DiggerDigTime, AllDigTime, RockBreakTime;
         public int CarrierLoadBonus, DiggerSoilBonus;
-        /// <summary>OM: fator sobre o tempo de a operária quebrar bloco. OC: carga a mais da operária. Os tetos ficam em ColonySettings.</summary>
-        public float WorkerDigTime;
-        public int WorkerLoadBonus;
+        /// <summary>
+        /// Linhas de 5 etapas (REQ-080). Operária: fator sobre o tempo de cortar folha (OQF), pegar folha coletável (OQC) e
+        /// quebrar bloco (OQB), até o piso de ColonySettings; carga a mais de folha (OCF), água (OCA) e terra (OCT), até 1
+        /// abaixo da especialista. Cortadeira: pegar folha coletável (FQC; cortar é <see cref="CutterCutTime"/>, FQF).
+        /// Carregadora: carga a mais de água (LCA) e terra (LCT; folha é <see cref="CarrierLoadBonus"/>, LCF).
+        /// </summary>
+        public float WorkerPickTime, WorkerDigTime, CutterPickTime;
+        public int WorkerPlantBonus, WorkerWaterBonus, WorkerSoilBonus, CarrierWaterBonus, CarrierSoilBonus;
         /// <summary>E3: a escavadora tira duas células por carga.</summary>
         public bool WideFront;
 
@@ -120,6 +125,24 @@ namespace Fabula.Incrementant.Upgrades
         float Extra(string id) =>
             UpgradeCatalog.Find(id) is UpgradeDef def ? UpgradeCatalog.ValueAt(def, _levels.Level(id)) - def.Base : 0f;
 
+        /// <summary>Produto dos fatores das 5 etapas da linha (velocidade).</summary>
+        float Line(string line)
+        {
+            float factor = 1f;
+            for (int k = 1; k <= 5; k++)
+                factor *= M(line + k);
+            return factor;
+        }
+
+        /// <summary>Soma das 5 etapas da linha (carga).</summary>
+        int LineSum(string line)
+        {
+            float sum = 0f;
+            for (int k = 1; k <= 5; k++)
+                sum += Extra(line + k);
+            return (int)Math.Round(sum);
+        }
+
         readonly bool[] _roomUnlocked = new bool[PaintBudget.RoomCount];
 
         /// <summary>
@@ -145,14 +168,20 @@ namespace Fabula.Incrementant.Upgrades
             OutdoorSpeedRate = (x0 ? 1.1f : 1f) * M("X+2");
             TrailSpeedRate = t2 ? 1.1f : 1f;
 
-            WorkerCutTime = M("O+3");
-            CutterCutTime = M("F+1");
+            WorkerCutTime = Line("OQF"); // REQ-080 (antes O+3)
+            WorkerPickTime = Line("OQC");
+            CutterCutTime = Line("FQF"); // REQ-080 (antes F+1)
+            CutterPickTime = Line("FQC");
             DiggerDigTime = M("E+1");
-            WorkerDigTime = M("OM");
-            WorkerLoadBonus = (int)Math.Round(Extra("OC"));
+            WorkerDigTime = Line("OQB");
             AllDigTime = M("T+2");
             RockBreakTime = M("E+3");
-            CarrierLoadBonus = (int)Math.Round(Extra("L+1"));
+            CarrierLoadBonus = LineSum("LCF"); // REQ-080 (antes L+1)
+            CarrierWaterBonus = LineSum("LCA");
+            CarrierSoilBonus = LineSum("LCT");
+            WorkerPlantBonus = LineSum("OCF");
+            WorkerWaterBonus = LineSum("OCA");
+            WorkerSoilBonus = LineSum("OCT");
             DiggerSoilBonus = (int)Math.Round(Extra("E+2"));
             WideFront = Owns("E3");
 

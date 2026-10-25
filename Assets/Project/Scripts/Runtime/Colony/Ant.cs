@@ -404,6 +404,11 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Tempo de simulação antes do qual a busca de escavação não é refeita (a última chegou e não achou pixel livre). Não vai para o save.</summary>
         public float SeekRetryAt;
         /// <summary>
+        /// Tempo de simulação antes do qual a busca longa por trabalho livre (frente de escavação lotada, ver
+        /// <c>AntColony.TrySeekFreeWork</c>) não é refeita. Não vai para o save.
+        /// </summary>
+        public float FreeWorkRetryAt;
+        /// <summary>
         /// Colhendo com a mão ainda não cheia e nada para pegar ou cortar agora: espera na planta até este tempo de simulação
         /// antes de entregar (0 = não está esperando). Não vai para o save.
         /// </summary>

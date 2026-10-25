@@ -36,6 +36,7 @@ namespace Fabula.Incrementant.AntFarm
         WasteLeaves,
         WasteDirt,
         WasteNutrient,
+        Collect,
     }
 
     /// <summary>
@@ -56,6 +57,8 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField, Range(0f, 1f)] float _markStrength = 0.45f;
         [Tooltip("Cor das marcas de construção (células vazias que as formigas vão preencher) e do pincel no modo construir.")]
         [SerializeField] Color32 _buildMarkColor = new Color32(70, 190, 255, 255);
+        [Tooltip("Cor da marca de coleta da água (ferramenta Coletar) e do pincel Coletar. A planta marcada usa a marca comum.")]
+        [SerializeField] Color32 _collectMarkColor = new Color32(120, 230, 110, 255);
         [Tooltip("Cor da sala da rainha pintada e do pincel no modo sala da rainha.")]
         [SerializeField] Color32 _queenRoomColor = new Color32(214, 96, 230, 255);
         [Tooltip("Força da tinta na sala em que a rainha fica; salas menores (ignoradas) e células ainda maciças ficam com metade.")]
@@ -557,6 +560,7 @@ namespace Fabula.Incrementant.AntFarm
                 case BrushTint.Forge: return _forgeColor;
                 case BrushTint.Armory: return _armoryColor;
                 case BrushTint.Wardrobe: return _wardrobeColor;
+                case BrushTint.Collect: return _collectMarkColor;
                 default: return _brushColor;
             }
         }
@@ -873,7 +877,7 @@ namespace Fabula.Incrementant.AntFarm
                     // depósito), a luz sai daqui e a pintura vem depois dela, para ficar visível no breu.
                     int n = ((x * 73856093) ^ (y * 19349663)) & 15;
                     color = new Color32((byte)(_tunnelColor.r + n), (byte)(_tunnelColor.g + n / 2), (byte)(_tunnelColor.b + n / 3), 255);
-                    tunnelPaint = grid.IsBuildMarked(x, y) || (_drawnRooms && HasRoomPaint(grid, x, y));
+                    tunnelPaint = grid.IsBuildMarked(x, y) || grid.IsCollectMarked(x, y) || (_drawnRooms && HasRoomPaint(grid, x, y));
                     tunnelLight = _cellTiles == null || tunnelPaint ? LightFactor(light, true) : 1f;
                     color = Darken(color, tunnelLight);
                     if (grid.IsBuildMarked(x, y))
@@ -892,6 +896,9 @@ namespace Fabula.Incrementant.AntFarm
                     color = StoredAt(color, stored, grid.GetStoredShade(x, y), x, y, tunnelLight, grid.GetStoredFill(x, y));
                 if (grid.HasWater(x, y))
                     color = WaterOver(color, Darken(grid.HasWater(x, y + 1) ? _waterColor : _waterSurfaceColor, tunnelLight));
+                // A marca de coleta é do lugar (a água escorre): aparece também na célula que secou.
+                if (grid.IsCollectMarked(x, y))
+                    color = Color32.Lerp(color, _collectMarkColor, _markStrength);
             }
             else
             {
@@ -921,7 +928,7 @@ namespace Fabula.Incrementant.AntFarm
             if (overlay)
             {
                 if (grid.IsMarked(x, y))
-                    color = Color32.Lerp(color, _markColor, _markStrength);
+                    color = Color32.Lerp(color, grid.IsCollectMarked(x, y) ? _collectMarkColor : _markColor, _markStrength);
                 if (_drawnRooms)
                     color = PaintRooms(color, grid, x, y, faintRoom, _nutrientRoomStrength * 0.5f);
             }

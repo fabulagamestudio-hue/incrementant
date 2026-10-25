@@ -23,12 +23,6 @@ namespace Fabula.Incrementant.Upgrades
     /// </summary>
     public sealed class UpgradeBoard
     {
-        /// <summary>
-        /// Galerias e câmaras sem sala que já têm sistema no jogo (o nível é gravado e o efeito é aplicado); as demais aparecem
-        /// como EM BREVE. As câmaras que liberam uma sala (<see cref="UpgradeDef.Unlocks"/>, documento 49) sempre têm.
-        /// </summary>
-        static readonly HashSet<string> LiveNodes = new HashSet<string> { "OP", "OM", "OC" };
-
         QueenTree _tree;
         UpgradeLevels _store;
         readonly Dictionary<string, int> _levels = new Dictionary<string, int>();
@@ -85,9 +79,9 @@ namespace Fabula.Incrementant.Upgrades
             return def.Initial || _store != null && _store.Level(def.Id) > 0;
         }
 
-        /// <summary>O jogo já tem o sistema que o nó muda (nós implementados da árvore da rainha, salas e <see cref="LiveNodes"/>).</summary>
+        /// <summary>O jogo já tem o sistema que o nó muda (nós implementados da árvore da rainha, salas e galerias de <see cref="UpgradeCatalog.IsLive"/>).</summary>
         public static bool HasSystem(UpgradeDef def) =>
-            def.QueenNode.HasValue ? QueenTree.Def(def.QueenNode.Value).Implemented : def.Unlocks.HasValue || LiveNodes.Contains(def.Id);
+            def.QueenNode.HasValue ? QueenTree.Def(def.QueenNode.Value).Implemented : def.Unlocks.HasValue || UpgradeCatalog.IsLive(def.Id);
 
         /// <summary>Galeria com sistema e ainda abaixo do teto.</summary>
         public bool CanLevel(UpgradeDef def) =>

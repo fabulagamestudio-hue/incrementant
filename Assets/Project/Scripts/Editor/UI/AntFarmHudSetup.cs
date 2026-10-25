@@ -181,9 +181,9 @@ namespace Fabula.Incrementant.EditorTools.UI
                 "icons/shovel", "icons/crate", "icons/crown", "icons/mushroom", "icons/egg", "icons/leaf", "icons/hand_index_up", "icons/leaf",
                 "icons/leaf", "icons/crate", "icons/arrow_down", "icons/mushroom", "icons/ant", "icons/crate", "icons/mushroom",
                 "icons/leaf", "icons/crate", "icons/equip_ore", "icons/equip_smelter", "icons/equip_forge", "icons/equip_armory", "icons/equip_wardrobe",
-                "icons/arrow_down", "icons/shovel", "icons/leaf",
+                "icons/arrow_down", "icons/shovel", "icons/leaf", "icons/leaf",
             };
-            int[] paintBrushes = { 0, 1, 11, 6 };   // Cavar, Construir, Cogumelo luminoso, Dedo
+            int[] paintBrushes = { 0, 1, 25, 11, 6 };   // Cavar, Construir, Coletar, Cogumelo luminoso, Dedo
             // Sala da rainha, Sala de nutrientes, Berçário, Gotas de orvalho, Fazenda de pulgões, Fundição, Forja
             int[] environmentBrushes = { 2, 3, 4, 7, 12, 18, 19 };
             // Restos em folhas, folhas em água e terra em areia e água (submenu RESÍDUOS, cada um com a própria área)

@@ -22,8 +22,8 @@ namespace Fabula.Incrementant.Colony
     /// pintada pelo jogador (a maior, se houver várias); sem sala, vaga pelo formigueiro. As formigas ociosas vagam por
     /// toda a região do formigueiro ligada a ela.
     /// Nutrientes: quem corta (<see cref="AntRoles.Harvests"/>: cortadeira, e comum/carregadora sem outra tarefa; o campo e o
-    /// alvo "garden" têm esse nome por história, a jardineira não corta) escolhem sozinhas a planta-alvo (a maior que já
-    /// cresceu o mínimo e, no empate, a mais perto da entrada), cortam-na de cima para baixo e levam cada pixel para um slot livre
+    /// alvo "garden" têm esse nome por história, a jardineira não corta) escolhem a planta-alvo entre as marcadas pela
+    /// ferramenta Coletar (a mais perto da entrada que já cresceu o mínimo e, no empate, a maior), cortam a parte marcada de cima para baixo e levam cada pixel para um slot livre
     /// da sala de nutrientes (sem slot livre, ninguém colhe); de lá, qualquer formiga leva cada nutriente à rainha, que o
     /// consome e soma em <see cref="Nutrients"/>, a moeda das formigas novas.
     /// </summary>
@@ -820,7 +820,7 @@ namespace Fabula.Incrementant.Colony
             if (ant.State == AntState.Digging)
             {
                 ClaimTarget(ant);
-                if (CellMaterials.IsPlantDebris(_grid.Get(ant.DigX, ant.DigY)))
+                if (IsLeafPickAt(ant.DigX, ant.DigY))
                     _debrisClaims++;
             }
             // A reserva vale só para quem ainda está ociosa indo pegar o pixel; se mudou de estado, ela se desfaz.
@@ -1201,9 +1201,12 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         bool IsWorkTarget(int x, int y, int standX, int standY)
         {
-            if (!_grid.IsMarked(x, y) || _claimed.Contains(_grid.ToIndex(x, y)) && !IsAssistableBlock(_grid.ToIndex(x, y)))
+            if (!_grid.IsMarked(x, y) || _claimed.Contains(_grid.ToIndex(x, y)) && !(_seekAssist && IsAssistableBlock(_grid.ToIndex(x, y))))
                 return false;
             CellMaterial material = _grid.Get(x, y);
+            // Grama do topo marcada com Coletar: colhida como folha, só com lugar para a folha (como o pedaço solto).
+            if (_grid.IsTurfCollectMarked(x, y))
+                return CanStoreDebris && PlantDestinationReachable(standX, standY);
             if (CellMaterials.IsDiggable(material))
                 return true;
             return CellMaterials.IsPlantDebris(material) && CanStoreDebris &&
@@ -1244,8 +1247,17 @@ namespace Fabula.Incrementant.Colony
             }
         }
 
-        /// <summary>A célula de índice <paramref name="index"/> tem um pixel de planta solto (folha caída, grama cortada...).</summary>
-        bool IsDebrisAt(int index) => CellMaterials.IsPlantDebris(_grid.Get(index % _grid.Width, index / _grid.Width));
+        /// <summary>
+        /// A célula de índice <paramref name="index"/> tem folha para pegar do chão: pixel de planta solto (folha caída, grama
+        /// cortada...) ou a grama do topo marcada com Coletar. Os dois ocupam a vaga da planta ao serem reservados.
+        /// </summary>
+        bool IsDebrisAt(int index) => IsLeafPickAt(index % _grid.Width, index / _grid.Width);
+
+        bool IsLeafPickAt(int x, int y) => CellMaterials.IsPlantDebris(_grid.Get(x, y)) || _grid.IsTurfCollectMarked(x, y);
+
+        /// <summary>O material como o trabalho o vê: a grama do topo marcada com Coletar é cortada como folha de grama.</summary>
+        CellMaterial WorkMaterialAt(int x, int y) =>
+            _grid.IsTurfCollectMarked(x, y) ? CellMaterial.FallenGrass : _grid.Get(x, y);
 
         /// <summary>Rocha marcada que a escavadora pode quebrar, sem outra já quebrando a mesma.</summary>
         bool IsRockTarget(int x, int y) =>
@@ -1268,10 +1280,10 @@ namespace Fabula.Incrementant.Colony
                 _claimHash += index * 2654435761L;
         }
 
-        /// <summary>Pixel cortável da linha de cima da planta-alvo (corta-se sempre de cima para baixo).</summary>
+        /// <summary>Pixel marcado para coletar da linha de cima da planta-alvo (corta-se sempre de cima para baixo).</summary>
         bool IsPlantTarget(int x, int y) =>
             _gardenTarget >= 0 && y == _gardenRow && x >= _gardenMinX && x <= _gardenMaxX && CanHarvest && !_harvestPaused &&
-            VegetationSimulation.CanHarvest(_grid, x, y) && !_claimed.Contains(_grid.ToIndex(x, y));
+            VegetationSimulation.CanCollect(_grid, x, y) && !_claimed.Contains(_grid.ToIndex(x, y));
 
         /// <summary>
         /// A planta-alvo mudou de linha, acabou ou ainda não existe: o campo das jardineiras precisa ser refeito. Sem alvo,
@@ -1288,7 +1300,7 @@ namespace Fabula.Incrementant.Colony
             }
             if (_gardenTarget >= 0)
             {
-                if (_vegetation.TryGetHarvestRow(_grid, _gardenTarget, out int row, out int minX, out int maxX))
+                if (_vegetation.TryGetHarvestRow(_grid, _gardenTarget, out int row, out int minX, out int maxX, markedOnly: true))
                 {
                     if (row == _gardenRow && minX == _gardenMinX && maxX == _gardenMaxX)
                         return false;
@@ -1310,22 +1322,23 @@ namespace Fabula.Incrementant.Colony
         readonly List<Vector3Int> _gardenCandidates = new List<Vector3Int>();
 
         /// <summary>
-        /// Escolhe a planta-alvo: entre as que cresceram o mínimo (<see cref="VegetationSettings.MinHarvestGrowth"/>) e
-        /// têm caminho até a sala de nutrientes, a mais perto da entrada do formigueiro; no empate, a maior. Ela fica
-        /// como alvo até não restar o que cortar.
+        /// Escolhe a planta-alvo: entre as que cresceram o mínimo (<see cref="VegetationSettings.MinHarvestGrowth"/>), têm
+        /// pixel marcado pela ferramenta Coletar e caminho até a sala de nutrientes, a mais perto da entrada do formigueiro; no
+        /// empate, a maior. Ela fica como alvo até não restar o que cortar da parte marcada. Planta sem marca nunca é alvo:
+        /// as formigas não coletam da superfície sozinhas (pedido do desenvolvedor em 2026-10-25).
         /// </summary>
         void PickGardenTarget()
         {
             _gardenCandidates.Clear();
             foreach (int rootX in _vegetation.Plants)
             {
-                if (_vegetation.IsHarvestable(_grid, rootX, out int rows))
+                if (_vegetation.IsHarvestable(_grid, rootX, out int rows, markedOnly: true))
                     _gardenCandidates.Add(new Vector3Int(rootX, rows, Mathf.Abs(rootX - _layout.EntranceX)));
             }
             _gardenCandidates.Sort((a, b) => a.z != b.z ? a.z.CompareTo(b.z) : a.y != b.y ? b.y.CompareTo(a.y) : a.x.CompareTo(b.x));
             foreach (Vector3Int c in _gardenCandidates)
             {
-                if (!_vegetation.TryGetHarvestRow(_grid, c.x, out int row, out int minX, out int maxX) ||
+                if (!_vegetation.TryGetHarvestRow(_grid, c.x, out int row, out int minX, out int maxX, markedOnly: true) ||
                     !RowReachable(row, minX, maxX))
                     continue;
                 _gardenTarget = c.x;
@@ -1342,7 +1355,7 @@ namespace Fabula.Incrementant.Colony
             int w = _grid.Width;
             for (int x = minX; x <= maxX; x++)
             {
-                if (!VegetationSimulation.CanHarvest(_grid, x, row))
+                if (!VegetationSimulation.CanCollect(_grid, x, row))
                     continue;
                 for (int k = 0; k < 8; k++)
                 {
@@ -1357,21 +1370,21 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Quanto o papel encurta (ou não) o tempo de escavar, construir ou cortar a célula <paramref name="material"/>.
-        /// As galerias separam planta (corte: O+3, F+1) de terra (escavação: E+1).
+        /// Três tipos de bloco (REQ-080): folha em pé (cortar), folha coletável (o pedaço caído) e o resto (terra, bloco).
         /// </summary>
         float WorkTimeFactor(Ant ant, CellMaterial material)
         {
             float factor = AntRoles.DigTimeFactor(ant.Role) * Tree.DigTimeFactor(ant.Role) * AntRoles.CutTimeFactor(ant.Role) *
                            Tree.CutTimeFactor(ant.Role);
             bool plant = CellMaterials.IsPlant(material);
+            bool debris = CellMaterials.IsPlantDebris(material);
             if (!plant)
                 factor *= Effects.AllDigTime * ToolFactor(ant);
-            if (ant.Role == AntRole.Worker)
-                factor *= plant ? _settings.WorkerTaskTimeFactor : WorkerDigTimeFactor;
             switch (ant.Role)
             {
-                case AntRole.Worker: return plant ? factor * Effects.WorkerCutTime : factor;
-                case AntRole.Cutter: return plant ? factor * Effects.CutterCutTime : factor;
+                case AntRole.Worker:
+                    return factor * WorkerTimeFactor(plant ? Effects.WorkerCutTime : debris ? Effects.WorkerPickTime : Effects.WorkerDigTime);
+                case AntRole.Cutter: return plant ? factor * Effects.CutterCutTime : debris ? factor * Effects.CutterPickTime : factor;
                 case AntRole.Digger: return plant ? factor : factor * Effects.DiggerDigTime;
                 default: return factor;
             }
@@ -2950,14 +2963,22 @@ namespace Fabula.Incrementant.Colony
                 return true;
 
             _stepMark = 21;
-            if (_grid.MarkedCount > 0 && SectionAllows(WorkSection.Dig, ant))
+            // O campo de escavação leva a terra e também à folha solta e à grama marcadas; cada alvo pede a própria seção
+            // (TargetSectionAllows): a Escavação no limite não impede a coleta (relato de 2026-10-25).
+            if (_grid.MarkedCount > 0 && DigFieldSectionsAllow(ant))
             {
                 // Rocha marcada: só a escavadora com E2, e ela vai à pedra antes da terra da mesma trilha (a que já
                 // reservou terra termina de buscá-la antes).
                 bool seekingSoil = ant.SeekTarget >= 0 && !ant.SeekRock;
-                if (RockOpen && Tree.CanBreakRock(ant.Role) && !seekingSoil && SeekWork(ant, _rockField, rock: true, FlowField.Unreachable))
+                if (RockOpen && Tree.CanBreakRock(ant.Role) && !seekingSoil && SectionAllows(WorkSection.Dig, ant) &&
+                    SeekWork(ant, _rockField, rock: true, FlowField.Unreachable))
                     return true;
-                if (SeekWork(ant, _digField, rock: false, FlowField.Unreachable))
+                // Só bloco livre: o bloco que outra já solta (mutirão) fica para o fim da lista, depois das outras tarefas.
+                // Quem já saiu para ajudar num bloco segue até ele.
+                _seekAssist = ant.SeekTarget >= 0 && !ant.SeekRock && _claimed.Contains(ant.SeekTarget);
+                bool seeking = SeekWork(ant, _digField, rock: false, FlowField.Unreachable);
+                _seekAssist = true;
+                if (seeking)
                     return true;
             }
 
@@ -2983,8 +3004,30 @@ namespace Fabula.Incrementant.Colony
                 return true;
 
             _stepMark = 26;
-            return AntRoles.Harvests(role) && TryCutWork(ant);
+            if (AntRoles.Harvests(role) && TryCutWork(ant))
+                return true;
+
+            // Por último, com a frente de escavação mais perto lotada e nenhuma outra tarefa livre: o próximo alvo marcado
+            // livre, mais longe (outra frente, folha solta, grama do chão).
+            _stepMark = 27;
+            if (TrySeekFreeWork(ant))
+                return true;
+
+            // Nada livre em lugar nenhum: ajuda quem está soltando um bloco (mutirão).
+            _stepMark = 28;
+            return _grid.MarkedCount > 0 && DigFieldSectionsAllow(ant) &&
+                   SeekWork(ant, _digField, rock: false, FlowField.Unreachable);
         }
+
+        /// <summary>A formiga pode pegar algum alvo do campo de escavação: terra pela Escavação ou folha pela Coleta.</summary>
+        bool DigFieldSectionsAllow(Ant ant) => SectionAllows(WorkSection.Dig, ant) || SectionAllows(WorkSection.Harvest, ant);
+
+        /// <summary>
+        /// A seção do alvo do campo de escavação deixa a formiga pegá-lo: folha solta e grama do chão são da Coleta; terra,
+        /// areia e o resto que se cava, da Escavação.
+        /// </summary>
+        bool TargetSectionAllows(Ant ant, int x, int y) =>
+            SectionAllows(IsLeafPickAt(x, y) ? WorkSection.Harvest : WorkSection.Dig, ant);
 
         /// <summary>
         /// Uma formiga emprestada ao trabalho da comum (<see cref="Ant.ActingAsWorker"/>) presa num cuidado contínuo
@@ -3055,7 +3098,7 @@ namespace Fabula.Incrementant.Colony
             }
             // Na planta, sem pedaço livre agora (outra formiga reservou o único pixel da linha, ou o pedaço cortado ainda está
             // caindo): espera um pouco, no máximo o tempo de cortar dois pedaços, em vez de sair com a mão pela metade.
-            if (!IsNearPlant(ant))
+            if (!IsNearPlant(ant, LoadedPlantMargin))
                 return false;
             if (ant.LoadWaitUntil <= 0f)
                 ant.LoadWaitUntil = SimulationTime + 2f * PlantCutSeconds(ant);
@@ -3132,7 +3175,7 @@ namespace Fabula.Incrementant.Colony
                 // Na borda sem pixel livre ao lado, procura outro ponto perto (PlanSeek) em vez de largar o trabalho.
                 if (TryStartDig(ant, rock: rock))
                     return true;
-                if (!rock && TryAssistDig(ant))
+                if (!rock && _seekAssist && TryAssistDig(ant))
                     return true;
                 if (!nearby)
                     return false;
@@ -3209,10 +3252,14 @@ namespace Fabula.Incrementant.Colony
                 int spot = nearby ? NearestSeekSpot(ant, x, y, rock) : -1;
                 if (spot < 0 || !AppendPathTo(ant, _grid.ToIndex(x, y), spot, SeekSpotLimit))
                 {
+                    ant.ClearSeek();
+                    // Procurando só bloco livre (_seekAssist desligado), a falha não espera nem fecha o caminho: no fim da
+                    // lista a mesma formiga ainda tenta o mutirão por ele.
+                    if (!_seekAssist && !rock)
+                        return false;
                     // Sem pixel livre perto da chegada: as células do caminho levam todas a ela, e as reservas só crescem no passo.
                     foreach (int cell in _traceScratch)
                         dead[cell] = _seekTick;
-                    ant.ClearSeek();
                     ant.SeekRetryAt = SimulationTime + SeekRetryDelay + (float)_rng.NextDouble() * SeekRetryDelay;
                     return false;
                 }
@@ -3220,6 +3267,13 @@ namespace Fabula.Incrementant.Colony
                 y = spot / _grid.Width;
                 count = CollectSeekCandidates(ant, x, y, rock, ant.SeekPathLength);
             }
+            ReserveSeekCandidate(ant, x, y, count, rock);
+            return true;
+        }
+
+        /// <summary>Reserva um dos <paramref name="count"/> alvos candidatos em volta da chegada (<paramref name="x"/>, <paramref name="y"/>).</summary>
+        void ReserveSeekCandidate(Ant ant, int x, int y, int count, bool rock)
+        {
             int pick = _candidates[_rng.Next(count)];
             ant.SeekTarget = _grid.ToIndex(x + AntNavigation.Dx[pick], y + AntNavigation.Dy[pick]);
             ant.SeekRock = rock;
@@ -3230,7 +3284,53 @@ namespace Fabula.Incrementant.Colony
             // Já ocupa a vaga neste passo: as que decidem depois dela não saem atrás de um pedaço que não cabe.
             if (!rock && IsDebrisAt(ant.SeekTarget))
                 _debrisClaims++;
-            return true;
+        }
+
+        /// <summary>
+        /// A busca de escavação aceita o bloco que outra formiga já está soltando (mutirão). Desligada enquanto se procura
+        /// trabalho livre, para a frente com todos os blocos com dona contar como lotada: aí a formiga vai às outras tarefas
+        /// livres e só no fim da lista volta para ajudar (pedido do desenvolvedor em 2026-10-25).
+        /// </summary>
+        bool _seekAssist = true;
+
+        /// <summary>Teto de células da busca longa por trabalho livre (<see cref="TrySeekFreeWork"/>).</summary>
+        const int FreeWorkSearchLimit = 40000;
+
+        /// <summary>
+        /// A busca pelo campo de escavação leva sempre à frente mais perto; com ela lotada (todos os blocos com dona), a
+        /// formiga voltava para lá e esperava a vez no mutirão, mesmo com outra frente, folha solta ou grama marcada livre mais longe (relato do
+        /// desenvolvedor em 2026-10-25, auto-save com 1290 folhas no chão e 3 de 6 formigas paradas). Chamada só no fim da
+        /// lista de tarefas, quando nenhuma outra está livre: procura, a partir da formiga, a célula mais perto com alvo
+        /// marcado que ela pode reservar (até <see cref="FreeWorkSearchLimit"/> células) e vai até ele. Sem nada, espera de 1 a
+        /// 2 s para tentar de novo.
+        /// </summary>
+        bool TrySeekFreeWork(Ant ant)
+        {
+            if (_grid.MarkedCount == 0 || ant.SeekTarget >= 0 || SimulationTime < ant.FreeWorkRetryAt ||
+                !DigFieldSectionsAllow(ant) || _digField.Get(ant.X, ant.Y) == FlowField.Unreachable)
+                return false;
+            ant.BeginSeekPath();
+            _seekAssist = false;
+            int spot = NearestSeekSpot(ant, ant.X, ant.Y, rock: false, FreeWorkSearchLimit);
+            if (spot < 0 || !AppendPathTo(ant, _grid.ToIndex(ant.X, ant.Y), spot, FreeWorkSearchLimit))
+            {
+                _seekAssist = true;
+                ant.ClearSeek();
+                ant.FreeWorkRetryAt = SimulationTime + 1f + (float)_rng.NextDouble();
+                return false;
+            }
+            int count = CollectSeekCandidates(ant, spot % _grid.Width, spot / _grid.Width, false, ant.SeekPathLength);
+            _seekAssist = true;
+            if (count == 0)
+            {
+                ant.ClearSeek();
+                return false;
+            }
+            ReserveSeekCandidate(ant, spot % _grid.Width, spot / _grid.Width, count, rock: false);
+            if (ContinueSeek(ant))
+                return true;
+            ant.ClearSeek();
+            return false;
         }
 
         /// <summary>Guarda em <c>_candidates</c> as direções de (<paramref name="x"/>, <paramref name="y"/>) com pixel que a formiga pode reservar chegando em <paramref name="arrival"/> passos.</summary>
@@ -3240,7 +3340,8 @@ namespace Fabula.Incrementant.Colony
             for (int k = 0; k < 8; k++)
             {
                 int tx = x + AntNavigation.Dx[k], ty = y + AntNavigation.Dy[k];
-                if (rock ? IsRockTarget(tx, ty) : IsWorkTarget(tx, ty, x, y) && FitsLoad(ant, tx, ty) && FreeOrTakeable(ant, tx, ty, arrival))
+                if (rock ? IsRockTarget(tx, ty)
+                         : IsWorkTarget(tx, ty, x, y) && FitsLoad(ant, tx, ty) && FreeOrTakeable(ant, tx, ty, arrival) && TargetSectionAllows(ant, tx, ty))
                     _candidates[count++] = k;
             }
             return count;
@@ -3251,9 +3352,9 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Célula caminhável mais perto de (<paramref name="x"/>, <paramref name="y"/>), fora ela, com pixel que a formiga pode
-        /// reservar; -1 = nenhuma até <see cref="SeekSpotLimit"/> células.
+        /// reservar; -1 = nenhuma até <paramref name="limit"/> células (padrão <see cref="SeekSpotLimit"/>).
         /// </summary>
-        int NearestSeekSpot(Ant ant, int x, int y, bool rock)
+        int NearestSeekSpot(Ant ant, int x, int y, bool rock, int limit = SeekSpotLimit)
         {
             int w = _grid.Width;
             int start = y * w + x;
@@ -3279,7 +3380,7 @@ namespace Fabula.Incrementant.Colony
                     if (!_walkability.IsWalkable(nx, ny))
                         continue;
                     int n = ny * w + nx;
-                    if (_floodStamp[n] == stamp || tail >= SeekSpotLimit)
+                    if (_floodStamp[n] == stamp || tail >= limit)
                         continue;
                     _floodStamp[n] = stamp;
                     _floodQueue[tail++] = n;
@@ -3531,7 +3632,11 @@ namespace Fabula.Incrementant.Colony
         }
 
         /// <summary>A formiga está na faixa de colunas da planta-alvo (espera ali em vez de ir embora).</summary>
-        bool IsNearPlant(Ant ant) => ant.X >= _gardenMinX - 2 && ant.X <= _gardenMaxX + 2;
+        bool IsNearPlant(Ant ant, int margin = 2) => ant.X >= _gardenMinX - margin && ant.X <= _gardenMaxX + margin;
+
+        // Com folha na mão, quem está até a 4 colunas da planta ainda espera nela: o pedaço caído rola para o lado e o campo de
+        // corte some por um instante quando a linha muda (REQ-080).
+        const int LoadedPlantMargin = 4;
 
         /// <param name="cutting">Corta a planta em pé (alvo de colheita) em vez de pegar o que está marcado.</param>
         /// <param name="rock">Quebra uma rocha marcada (só escavadora com E2).</param>
@@ -3547,7 +3652,7 @@ namespace Fabula.Incrementant.Colony
                 int ny = ant.Y + AntNavigation.Dy[k];
                 bool target = cutting ? IsPlantTarget(nx, ny)
                     : rock ? IsRockTarget(nx, ny)
-                    : IsWorkTarget(nx, ny, ant.X, ant.Y) && FitsLoad(ant, nx, ny);
+                    : IsWorkTarget(nx, ny, ant.X, ant.Y) && FitsLoad(ant, nx, ny) && TargetSectionAllows(ant, nx, ny);
                 if (target)
                     _candidates[count++] = k;
             }
@@ -3566,7 +3671,7 @@ namespace Fabula.Incrementant.Colony
             if (!rock && JoinAssist(ant, _grid.ToIndex(x, y)))
                 return;
             // O pedaço solto pego sem reserva (já ao lado) ocupa a vaga agora; o reservado já foi contado em PlanSeek.
-            if (!rock && ant.SeekTarget != _grid.ToIndex(x, y) && CellMaterials.IsPlantDebris(_grid.Get(x, y)))
+            if (!rock && ant.SeekTarget != _grid.ToIndex(x, y) && IsLeafPickAt(x, y))
                 _debrisClaims++;
             // Quem estava indo buscar este pixel perde a reserva (a formiga ao lado o cava antes dele chegar).
             if (!rock && _seekOwner.Count > 0 && _seekOwner.TryGetValue(_grid.ToIndex(x, y), out Ant displaced))
@@ -3578,7 +3683,7 @@ namespace Fabula.Incrementant.Colony
                     if (displaced.State == AntState.Idle && displaced.SeekTarget == _grid.ToIndex(x, y))
                         displaced.ClearSeek();
                     displaced.SeekRetryAt = 0f;
-                    if (CellMaterials.IsPlantDebris(_grid.Get(x, y)))
+                    if (IsLeafPickAt(x, y))
                         _debrisClaims--;
                 }
             }
@@ -3590,15 +3695,17 @@ namespace Fabula.Incrementant.Colony
                 ant.FacingX = ant.DigX > ant.X ? 1 : -1;
             ant.State = AntState.Digging;
             ClaimTarget(ant);
+            // A grama do topo marcada com Coletar conta como folha: tempo, ferramenta e rachadura de folha, não de bloco.
+            CellMaterial work = WorkMaterialAt(ant.DigX, ant.DigY);
             // A taxa de quebra da rocha (4 células/s) não muda com a velocidade de escavar.
             ant.Cooldown = rock
                 ? _settings.RockBreakSeconds * Effects.RockBreakTime * _settings.DigTimeMultiplier
-                : CellMaterials.DigSeconds(_grid.Get(ant.DigX, ant.DigY)) * _settings.DigTimeMultiplier * WorkTimeFactor(ant, _grid.Get(ant.DigX, ant.DigY));
+                : CellMaterials.DigSeconds(work) * _settings.DigTimeMultiplier * WorkTimeFactor(ant, work);
             // Cada célula cavada gasta um uso da ferramenta (documento 45); planta e rocha não.
-            if (!rock && !CellMaterials.IsAnyPlant(_grid.Get(ant.DigX, ant.DigY)))
+            if (!rock && !CellMaterials.IsAnyPlant(work))
                 WearTool(ant);
             // Bloco inteiro racha com os golpes (REQ-072); planta em pé e pedaço de planta não.
-            if (!CellMaterials.IsAnyPlant(_grid.Get(ant.DigX, ant.DigY)))
+            if (!CellMaterials.IsAnyPlant(work))
             {
                 StartHits(ant);
                 if (!rock && ant.HitCell >= 0)
@@ -3613,7 +3720,7 @@ namespace Fabula.Incrementant.Colony
         {
             if (ant.CarriedCount == 0)
                 return true;
-            CellMaterial target = _grid.Get(x, y);
+            CellMaterial target = WorkMaterialAt(x, y);
             // Restos de cupim vão sozinhos; entulho só com entulho (os dois vão à área de resíduos, a terra não).
             if (ant.Carried == CellMaterial.TermiteRemains || ant.Carried == CellMaterial.Refuse || (ant.Carried == CellMaterial.Rubble) != (target == CellMaterial.Rubble))
                 return false;
@@ -3635,13 +3742,14 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Quantos pixels a formiga leva por viagem do que tem na mão (planta, terra ou rocha).</summary>
         int SoilCapacityOf(Ant ant) =>
             ant.Role == AntRole.Worker ? WorkerSoilLoad
+            : ant.Role == AntRole.Carrier ? CarrierSoilLoad
             : Tree.SoilCapacity(ant.Role) + (ant.Role == AntRole.Digger ? Effects.DiggerSoilBonus : 0);
 
         int LoadCapacity(Ant ant)
         {
             if (CellMaterials.IsPlant(ant.Carried))
                 return ant.Role == AntRole.Worker ? WorkerPlantLoad
-                    : Tree.MaterialCapacity(ant.Role) + (ant.Role == AntRole.Carrier ? Effects.CarrierLoadBonus : 0);
+                    : ant.Role == AntRole.Carrier ? CarrierPlantLoad : Tree.MaterialCapacity(ant.Role);
             return ant.Carried == CellMaterial.Rock ? 1 : SoilCapacityOf(ant);
         }
 
@@ -3651,12 +3759,14 @@ namespace Fabula.Incrementant.Colony
             ant.LoadWaitUntil = 0f;
             ant.State = AntState.Carrying;
             ant.StoreTarget = StorageKind.None;
-            // Planta vai ao depósito de alimentos ou, sem ele (ou cheio), aos canteiros (UpdateStoring). Entulho e restos de
-            // cupim vão à área de resíduos, se houver lugar. Terra vai ao depósito de construção; sem ele, a um canteiro novo
-            // (se houver ponto); senão ao despejo.
+            // O bloco tirado vai primeiro a quem precisa dele agora e só depois ao depósito ou ao despejo (pedido do
+            // desenvolvedor em 2026-10-25). Planta: canteiro esperando planta ou folha da sala Gotas de Orvalho, senão o
+            // depósito de alimentos (sem ele, UpdateStoring já a leva aos canteiros). Entulho e restos de cupim vão à área de
+            // resíduos, se houver lugar. Terra: obra marcada, canteiro novo ou teto da sala Gotas de Orvalho, depois o depósito
+            // de construção, depois o despejo.
             if (CellMaterials.IsPlant(ant.Carried))
             {
-                if (FoodDepot && !ant.FromStore)
+                if (FoodDepot && !ant.FromStore && !TrySendPlantToConsumer(ant))
                     TryStartStock(ant, StorageKind.Food);
                 return;
             }
@@ -3673,18 +3783,86 @@ namespace Fabula.Incrementant.Colony
             }
             if (TryStartWaste(ant))
                 return;
+            if (TryStartBedSoil(ant) || TryStartBuildDelivery(ant))
+                return;
             // Areia vai ao depósito de areia (a comida dos pulgões); sem ele, ao despejo como antes.
             if (IsSand(ant.Carried) && SandDepot && TryStartStock(ant, StorageKind.Sand))
                 return;
             // Serapilheira, o insumo do bioma Serapilheira, vai ao depósito dela; sem ele (ou cheio), segue como terra.
             if (ant.Carried == CellMaterial.Litter && LitterDepot && TryStartStock(ant, StorageKind.Litter))
                 return;
-            if (BlockDepot ? IsBlockItem(ant.Carried) && TryStartStock(ant, StorageKind.Blocks) : TryStartBedSoil(ant))
+            if (BlockDepot && IsBlockItem(ant.Carried) && TryStartStock(ant, StorageKind.Blocks))
                 return;
             // Modo terra → água da área de resíduos: a terra que iria ao despejo vai para lá (com vaga para a areia).
             if (TryStartWaste(ant, dirt: true))
                 return;
             AssignDumpSide(ant);
+        }
+
+        /// <summary>
+        /// Planta cortada, com depósito de alimentos: antes de guardá-la, vê se alguém a pede agora. Canteiro esperando
+        /// planta: vai a ele como quem busca no depósito (<see cref="Ant.GardenSupply"/>, contada em <c>_gardenPlants</c>,
+        /// para a sala de nutrientes não buscar a mesma no depósito). Folha da sala Gotas de Orvalho: o campo de entrega
+        /// (<c>_storeField</c>) já a prefere. <c>false</c> sem ninguém pedindo: vai ao depósito.
+        /// </summary>
+        bool TrySendPlantToConsumer(Ant ant)
+        {
+            int count = ant.CarriedCount;
+            bool toBed = _bedsAwaitingPlant - _gardenPlants > 0 && SectionAllows(WorkSection.Garden, ant) &&
+                         _bedPlantField.Get(ant.X, ant.Y) != FlowField.Unreachable;
+            bool toDew = !toBed && _dewLeafSpots - (_plantsToBeds - _gardenPlants) > 0 &&
+                         _storeField.Get(ant.X, ant.Y) != FlowField.Unreachable;
+            if (!toBed && !toDew)
+                return false;
+            // Mesma marca da planta que saiu do depósito: segue aos canteiros/folha, e as contas a tiram do que falta colher.
+            ant.FromStore = true;
+            ant.GardenSupply = toBed;
+            _plantsToBeds += count;
+            if (toBed)
+                _gardenPlants += count;
+            _plantsInFlight = Mathf.Max(0, _plantsInFlight - count);
+            return true;
+        }
+
+        /// <summary>
+        /// Terra (ou areia) cavada e obra marcada pelo jogador ainda sem quem a faça, alcançável: a formiga leva o bloco direto
+        /// para lá, em vez de guardá-lo no depósito de construção para outra buscar depois. Segue como construtora
+        /// (<see cref="UpdateHauling"/>), que devolve a sobra ao depósito ou ao despejo. Só o reboco das salas, sem marca, não
+        /// chama: ele é contínuo e levaria toda a terra cavada antes dos canteiros, depósitos e áreas de resíduos.
+        /// </summary>
+        bool TryStartBuildDelivery(Ant ant)
+        {
+            if (_grid.BuildMarkedCount == 0 || !_hasBuildWork || _activeBuilders >= BuildWorkCount || !SectionAllows(WorkSection.Build, ant) ||
+                !IsBuildMaterial(ant.Carried) || _buildField.Get(ant.X, ant.Y) == FlowField.Unreachable)
+                return false;
+            ReleaseDumpSide(ant);
+            ant.State = AntState.Hauling;
+            ant.ReturningSoil = false;
+            _activeBuilders++;
+            return true;
+        }
+
+        /// <summary>O que a obra encaixa como bloco: a terra e a areia da pilha de fora (<see cref="IsPileCell"/>) e o que vira terra fofa.</summary>
+        static bool IsBuildMaterial(CellMaterial material) => IsBlockItem(material) || IsSand(material);
+
+        /// <summary>
+        /// Colhe a grama do topo marcada com Coletar: a formiga leva uma folha de grama (como o pedaço solto colhido do chão)
+        /// e o bloco fica terra, que a vegetação volta a cobrir de grama depois de um passo de crescimento.
+        /// </summary>
+        void CollectTurf(Ant ant)
+        {
+            byte shade = _grid.GetShade(ant.DigX, ant.DigY);
+            ant.PickUp(CellMaterial.PlantGrass, shade, _grid.ToIndex(ant.DigX, ant.DigY));
+            _grid.SetMarked(ant.DigX, ant.DigY, false);
+            _grid.Set(ant.DigX, ant.DigY, CellMaterial.Dirt, shade);
+            Emit(SfxId.Dig, ant.DigX, ant.DigY);
+            EmitFx(FxId.Dig, ant.DigX, ant.DigY, CellMaterial.PlantGrass);
+            if (ant.CarriedCount >= LoadCapacity(ant))
+            {
+                StartDelivery(ant);
+                return;
+            }
+            TryStartDig(ant);
         }
 
         void FinishDig(Ant ant)
@@ -3699,17 +3877,24 @@ namespace Fabula.Incrementant.Colony
             if (ant.HitCell >= 0 && _digOwners.TryGetValue(ant.HitCell, out Ant owner) && ReferenceEquals(owner, ant))
                 _digOwners.Remove(ant.HitCell);
             bool adjacent = Mathf.Abs(ant.DigX - ant.X) <= 1 && Mathf.Abs(ant.DigY - ant.Y) <= 1;
+            if (adjacent && _grid.IsTurfCollectMarked(ant.DigX, ant.DigY))
+            {
+                CollectTurf(ant);
+                return;
+            }
             CellMaterial material = _grid.Get(ant.DigX, ant.DigY);
-            // Outra formiga pode ter levado o pixel, ou ele caiu/foi desmarcado durante a escavação. A planta em pé não
-            // tem marca (o alvo é escolhido pela colônia): basta ainda ser um pixel cortável.
+            // Outra formiga pode ter levado o pixel, ou ele caiu/foi desmarcado durante a escavação. A planta em pé precisa
+            // continuar marcada pela ferramenta Coletar (o jogador pode desmarcar no meio do corte).
             bool plant = CellMaterials.IsPlant(material);
             bool debris = CellMaterials.IsPlantDebris(material);
             bool rock = material == CellMaterial.Rock && Tree.CanBreakRock(ant.Role);
-            if (!adjacent || !(plant ? VegetationSimulation.CanHarvest(_grid, ant.DigX, ant.DigY)
+            if (!adjacent || !(plant ? VegetationSimulation.CanCollect(_grid, ant.DigX, ant.DigY)
                                      : _grid.IsMarked(ant.DigX, ant.DigY) && (debris || rock || CellMaterials.IsDiggable(material))))
             {
-                // O alvo sumiu no meio da escavação: o que já está na mão segue para a entrega.
-                if (ant.CarriedCount > 0)
+                // O alvo sumiu no meio da escavação: o que já está na mão segue para a entrega. Colhendo com a mão ainda não
+                // cheia, fica ociosa com a carga e UpdateLoadedIdle decide (outro pedaço, esperar na planta ou entregar):
+                // outra formiga levar o pixel da linha não encerra a viagem (REQ-080, teste da carga de folha).
+                if (ant.CarriedCount > 0 && !(CellMaterials.IsPlant(ant.Carried) && ant.CarriedCount < LoadCapacity(ant)))
                     StartDelivery(ant);
                 return;
             }
@@ -4138,17 +4323,46 @@ namespace Fabula.Incrementant.Colony
         public float WorkerSpeedFactor =>
             Mathf.Max(_settings.WorkerSpeedRate, Mathf.Min(_settings.WorkerSpeedRate * Effects.WorkerSpeedRate, _settings.WorkerMaxSpeedRate));
 
-        /// <summary>Fator sobre o tempo de a operária quebrar bloco: penalidade da cena × Mandíbula (OM), até o piso.</summary>
-        public float WorkerDigTimeFactor =>
-            Mathf.Min(_settings.WorkerTaskTimeFactor, Mathf.Max(_settings.WorkerTaskTimeFactor * Effects.WorkerDigTime, _settings.WorkerMinDigTimeFactor));
+        /// <summary>
+        /// Fator da operária sobre o tempo de um tipo de bloco: penalidade da cena × a linha de quebra dele (REQ-080), até o
+        /// piso de <see cref="ColonySettings.WorkerMinDigTimeFactor"/> (o mesmo para folha, folha coletável e bloco).
+        /// </summary>
+        float WorkerTimeFactor(float line) =>
+            Mathf.Min(_settings.WorkerTaskTimeFactor, Mathf.Max(_settings.WorkerTaskTimeFactor * line, _settings.WorkerMinDigTimeFactor));
 
-        /// <summary>Pedaços de planta por viagem da operária: o da árvore da rainha + Carga (OC), até o teto.</summary>
-        public int WorkerPlantLoad => WithLoadBonus(Tree.MaterialCapacity(AntRole.Worker), _settings.WorkerMaxPlantLoad);
+        /// <summary>Fator sobre o tempo de a operária cortar folha em pé (OQF).</summary>
+        public float WorkerCutTimeFactor => WorkerTimeFactor(Effects.WorkerCutTime);
 
-        /// <summary>Terra por viagem da operária: o da árvore da rainha + Carga (OC), até o teto.</summary>
-        public int WorkerSoilLoad => WithLoadBonus(Tree.SoilCapacity(AntRole.Worker), _settings.WorkerMaxSoilLoad);
+        /// <summary>Fator sobre o tempo de a operária pegar folha coletável (OQC).</summary>
+        public float WorkerPickTimeFactor => WorkerTimeFactor(Effects.WorkerPickTime);
 
-        int WithLoadBonus(int baseLoad, int ceiling) => Mathf.Max(baseLoad, Mathf.Min(baseLoad + Effects.WorkerLoadBonus, ceiling));
+        /// <summary>Fator sobre o tempo de a operária quebrar bloco (OQB).</summary>
+        public float WorkerDigTimeFactor => WorkerTimeFactor(Effects.WorkerDigTime);
+
+        // ---- carga (REQ-080): a carregadora é a especialista nos três tipos; a operária sobe até 1 abaixo dela (e da escavadora
+        // na terra) e nunca fica abaixo da carga de base.
+
+        /// <summary>Pedaços de planta por viagem da carregadora: base da árvore da rainha + LCF.</summary>
+        public int CarrierPlantLoad => Tree.MaterialCapacity(AntRole.Carrier) + Effects.CarrierLoadBonus;
+
+        /// <summary>Blocos de água por viagem da carregadora: o mesmo de base da planta + LCA.</summary>
+        public int CarrierWaterLoad => Tree.MaterialCapacity(AntRole.Carrier) + Effects.CarrierWaterBonus;
+
+        /// <summary>Terra por viagem da carregadora: base da árvore da rainha + LCT.</summary>
+        public int CarrierSoilLoad => Tree.SoilCapacity(AntRole.Carrier) + Effects.CarrierSoilBonus;
+
+        /// <summary>Pedaços de planta por viagem da operária: base + OCF, até a carregadora − 1.</summary>
+        public int WorkerPlantLoad => WorkerLoad(Tree.MaterialCapacity(AntRole.Worker), Effects.WorkerPlantBonus, CarrierPlantLoad - 1);
+
+        /// <summary>Blocos de água por viagem da operária: 1 + OCA, até a carregadora − 1.</summary>
+        public int WorkerWaterLoad => WorkerLoad(1, Effects.WorkerWaterBonus, CarrierWaterLoad - 1);
+
+        /// <summary>Terra por viagem da operária: base + OCT, até a carregadora − 1 e a escavadora − 1.</summary>
+        public int WorkerSoilLoad =>
+            WorkerLoad(Tree.SoilCapacity(AntRole.Worker), Effects.WorkerSoilBonus,
+                       Mathf.Min(CarrierSoilLoad, Tree.SoilCapacity(AntRole.Digger) + Effects.DiggerSoilBonus) - 1);
+
+        static int WorkerLoad(int baseLoad, int bonus, int ceiling) => Mathf.Max(baseLoad, Mathf.Min(baseLoad + bonus, ceiling));
 
         // A rainha anda como as formigas do papel dela (o da classe escolhida; no ninho, o da operária), desde 2026-10-21.
         float SpeedOf(Ant ant) =>

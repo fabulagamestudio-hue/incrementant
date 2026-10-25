@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.Upgrades;
 using Fabula.Incrementant.World;
@@ -7,8 +8,9 @@ using UnityEngine;
 namespace Fabula.Incrementant.Tests
 {
     /// <summary>
-    /// Galerias da operária com teto (documento 49, REQ-079, frente C): Passo (OP), Mandíbula forte (OM) e Costas fortes (OC)
-    /// melhoram a operária comum até os tetos de <see cref="ColonySettings"/>, que a deixam a mais fraca do formigueiro.
+    /// Números da operária com teto (documento 49 e REQ-080): Passo (OP), as linhas de quebra (OQF, OQC, OQB) até o piso de
+    /// <see cref="ColonySettings"/> e as linhas de carga (OCF, OCA, OCT) até 1 abaixo da especialista. O efeito na simulação
+    /// fica em <see cref="SkillEffectTests"/>; aqui, o que a colônia calcula a cada etapa.
     /// </summary>
     public sealed class WorkerCeilingTests
     {
@@ -20,23 +22,33 @@ namespace Fabula.Incrementant.Tests
             return settings;
         }
 
-        static AntColony MakeColony(ColonySettings settings)
+        static AntColony MakeColony(ColonySettings settings, params string[] lines)
         {
             var terrain = new TerrainSettings();
             var grid = new PixelGrid(terrain.Width, terrain.Height);
             TerrainLayout layout = TerrainGenerator.Generate(grid, terrain, 99);
-            return new AntColony(grid, settings, layout, 99);
-        }
-
-        static void BuyAll(AntColony colony)
-        {
-            colony.RestoreNutrients(100000, 100000, 0);
-            foreach (string id in new[] { "OP", "OM", "OC" })
+            var colony = new AntColony(grid, settings, layout, 99);
+            var ids = new List<string>();
+            var levels = new List<int>();
+            foreach (string line in lines)
             {
-                UpgradeDef def = UpgradeCatalog.Get(id);
-                Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(def, 0, out int bought), id);
-                Assert.AreEqual(def.Cap, bought, $"{id} até o teto da galeria");
+                if (UpgradeCatalog.Find(line) is UpgradeDef single)
+                {
+                    ids.Add(line);
+                    levels.Add(single.Cap);
+                    continue;
+                }
+                for (int k = 1; k <= 5; k++)
+                {
+                    UpgradeDef def = UpgradeCatalog.Get(line + k);
+                    if (!UpgradeBoard.HasSystem(def))
+                        continue;
+                    ids.Add(def.Id);
+                    levels.Add(def.Cap);
+                }
             }
+            colony.RestoreGalleries(ids.ToArray(), levels.ToArray());
+            return colony;
         }
 
         [Test]
@@ -44,42 +56,59 @@ namespace Fabula.Incrementant.Tests
         {
             AntColony colony = MakeColony(SceneSettings());
             Assert.AreEqual(0.8f, colony.WorkerSpeedFactor, 1e-4f);
+            Assert.AreEqual(1.6667f, colony.WorkerCutTimeFactor, 1e-4f);
+            Assert.AreEqual(1.6667f, colony.WorkerPickTimeFactor, 1e-4f);
             Assert.AreEqual(1.6667f, colony.WorkerDigTimeFactor, 1e-4f);
             Assert.AreEqual(2, colony.WorkerPlantLoad);
+            Assert.AreEqual(1, colony.WorkerWaterLoad);
             Assert.AreEqual(3, colony.WorkerSoilLoad);
         }
 
         [Test]
-        public void TheFullGalleries_StopAtTheCeilings()
+        public void EachStage_CountsInItsLine()
         {
-            AntColony colony = MakeColony(SceneSettings());
-            BuyAll(colony);
-            ColonySettings settings = SceneSettings();
-            Assert.AreEqual(settings.WorkerMaxSpeedRate, colony.WorkerSpeedFactor, 1e-4f, "0,8 × 1,125 = 0,9, o teto");
-            Assert.AreEqual(settings.WorkerMinDigTimeFactor, colony.WorkerDigTimeFactor, 1e-4f, "1,6667 × 0,65 passa do piso de 1,1");
-            Assert.AreEqual(settings.WorkerMaxPlantLoad, colony.WorkerPlantLoad);
-            Assert.AreEqual(settings.WorkerMaxSoilLoad, colony.WorkerSoilLoad);
+            for (int k = 1; k <= 5; k++)
+            {
+                var levels = new UpgradeLevels();
+                for (int s = 1; s <= k; s++)
+                    levels.Set("OQB" + s, 2);
+                var effects = new UpgradeEffects();
+                effects.Recompute(levels);
+                Assert.AreEqual(Mathf.Pow(0.92f, k), effects.WorkerDigTime, 1e-4f, $"{k} etapas de quebra de bloco");
+            }
         }
 
         [Test]
-        public void OneLevelEach_ImprovesTheWorkerBelowTheCeilings()
+        public void TheFullLines_StopAtTheCeilings()
         {
-            AntColony colony = MakeColony(SceneSettings());
-            colony.RestoreNutrients(1000, 1000, 0);
-            foreach (string id in new[] { "OP", "OM", "OC" })
-                Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get(id), 1, out _), id);
-            Assert.AreEqual(0.8f * 1.025f, colony.WorkerSpeedFactor, 1e-4f);
-            Assert.AreEqual(1.6667f * 0.93f, colony.WorkerDigTimeFactor, 1e-4f);
-            Assert.AreEqual(3, colony.WorkerPlantLoad);
-            Assert.AreEqual(4, colony.WorkerSoilLoad);
+            ColonySettings settings = SceneSettings();
+            AntColony colony = MakeColony(settings, "OP", "OQF", "OQC", "OQB", "OCF", "OCA", "OCT", "LCF", "LCA", "LCT");
+            Assert.AreEqual(settings.WorkerMaxSpeedRate, colony.WorkerSpeedFactor, 1e-4f, "0,8 × 1,125 = 0,9, o teto");
+            Assert.AreEqual(settings.WorkerMinDigTimeFactor, colony.WorkerCutTimeFactor, 1e-4f, "1,6667 × 0,66 passa do piso de 1,1");
+            Assert.AreEqual(settings.WorkerMinDigTimeFactor, colony.WorkerPickTimeFactor, 1e-4f);
+            Assert.AreEqual(settings.WorkerMinDigTimeFactor, colony.WorkerDigTimeFactor, 1e-4f);
+            Assert.AreEqual(9, colony.CarrierPlantLoad);
+            Assert.AreEqual(9, colony.CarrierWaterLoad);
+            Assert.AreEqual(11, colony.CarrierSoilLoad);
+            Assert.AreEqual(7, colony.WorkerPlantLoad, "2 + 5, abaixo da carregadora (9)");
+            Assert.AreEqual(6, colony.WorkerWaterLoad, "1 + 5, abaixo da carregadora (9)");
+            Assert.AreEqual(5, colony.WorkerSoilLoad, "3 + 2, a escavadora (6) − 1");
+        }
+
+        [Test]
+        public void WithoutTheCarrierLines_TheWorkerStopsOneBelowTheBaseCarrier()
+        {
+            AntColony colony = MakeColony(SceneSettings(), "OCF", "OCA", "OCT");
+            Assert.AreEqual(3, colony.WorkerPlantLoad, "carregadora 4 − 1");
+            Assert.AreEqual(3, colony.WorkerWaterLoad, "carregadora 4 − 1");
+            Assert.AreEqual(5, colony.WorkerSoilLoad, "escavadora 6 − 1");
         }
 
         [Test]
         public void TheCeilingsKeepTheWorkerTheWeakest()
         {
             var settings = new ColonySettings();
-            AntColony colony = MakeColony(settings);
-            QueenTree tree = colony.Tree;
+            AntColony colony = MakeColony(settings, "OCF", "OCA", "OCT", "LCF", "LCA", "LCT");
             foreach (AntRole role in AntRoles.All)
             {
                 if (role == AntRole.Worker)
@@ -88,29 +117,36 @@ namespace Fabula.Incrementant.Tests
                 Assert.Less(settings.WorkerMaxSpeedRate, AntRoles.SpeedFactor(role), $"velocidade abaixo de {role}");
                 Assert.Greater(settings.WorkerMinDigTimeFactor, AntRoles.DigTimeFactor(role), $"quebrar bloco mais lento que {role}");
             }
-            // Carga: as outras classes que não carregam como ofício levam o mesmo que a operária; o teto fica abaixo das
-            // especialistas (carregadora na planta, escavadora na terra).
-            Assert.Less(settings.WorkerMaxPlantLoad, tree.MaterialCapacity(AntRole.Carrier));
-            Assert.Less(settings.WorkerMaxSoilLoad, tree.SoilCapacity(AntRole.Digger));
+            Assert.Less(colony.WorkerPlantLoad, colony.CarrierPlantLoad);
+            Assert.Less(colony.WorkerWaterLoad, colony.CarrierWaterLoad);
+            Assert.Less(colony.WorkerSoilLoad, colony.Tree.SoilCapacity(AntRole.Digger));
         }
 
         [Test]
-        public void TheGalleriesReachTheCeilingsFromTheScenePenalties()
+        public void TheWorkerLoadStagesNeedTheCarrierStageThatMakesThemCount()
         {
-            ColonySettings settings = SceneSettings();
-            UpgradeDef walk = UpgradeCatalog.Get("OP"), dig = UpgradeCatalog.Get("OM"), load = UpgradeCatalog.Get("OC");
-            Assert.GreaterOrEqual(settings.WorkerSpeedRate * UpgradeCatalog.ValueAt(walk, walk.Cap) / walk.Base, settings.WorkerMaxSpeedRate - 1e-4f);
-            Assert.LessOrEqual(settings.WorkerTaskTimeFactor * UpgradeCatalog.ValueAt(dig, dig.Cap), settings.WorkerMinDigTimeFactor);
-            Assert.GreaterOrEqual(3 + (int)UpgradeCatalog.ValueAt(load, load.Cap) - (int)load.Base, settings.WorkerMaxSoilLoad);
+            CollectionAssert.Contains(Requirements("OCF2"), "LCF1", "folha 4 da operária pede a carregadora com 5");
+            CollectionAssert.Contains(Requirements("OCF5"), "LCF4");
+            CollectionAssert.DoesNotContain(Requirements("OCA2"), "LCA1", "água 3 cabe com a carregadora de base (4)");
+            CollectionAssert.Contains(Requirements("OCA3"), "LCA1");
+            Assert.IsFalse(UpgradeBoard.HasSystem(UpgradeCatalog.Get("OCT3")), "terra 6 só com as melhorias da escavadora");
+        }
+
+        static List<string> Requirements(string id)
+        {
+            var list = new List<string>();
+            foreach (UpgradeRequirement r in UpgradeCatalog.Get(id).Requires)
+                list.Add(r.Id);
+            return list;
         }
 
         [Test]
-        public void WithoutScenePenalties_TheGalleriesNeverMakeTheWorkerWorse()
+        public void WithoutScenePenalties_TheLinesNeverMakeTheWorkerWorse()
         {
-            AntColony colony = MakeColony(new ColonySettings());
-            BuyAll(colony);
+            AntColony colony = MakeColony(new ColonySettings(), "OP", "OQF", "OQC", "OQB");
             Assert.AreEqual(1f, colony.WorkerSpeedFactor, 1e-4f, "o teto 0,9 não freia quem já anda a 1");
             Assert.AreEqual(1f, colony.WorkerDigTimeFactor, 1e-4f, "o piso 1,1 não atrasa quem já leva 1");
+            Assert.AreEqual(1f, colony.WorkerCutTimeFactor, 1e-4f);
         }
     }
 }

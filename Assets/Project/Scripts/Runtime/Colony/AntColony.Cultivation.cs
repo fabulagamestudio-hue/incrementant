@@ -296,8 +296,10 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         void BuildWaterField(bool claimsChanged)
         {
+            // Marca de coleta posta ou tirada muda quais blocos valem: varre de novo na hora.
             bool waterMoved = _grid.WaterVersion != _builtWaterVersion &&
-                              _waterFieldAge >= _settings.WaterFieldRefreshSeconds;
+                              _waterFieldAge >= _settings.WaterFieldRefreshSeconds ||
+                              _grid.CollectMarkVersion != _builtCollectMarkVersion;
             if (!waterMoved && MapWaterWanted && _waterFieldSources.Count > 0)
             {
                 int kept = 0;
@@ -313,6 +315,7 @@ namespace Fabula.Incrementant.Colony
             }
             _waterFieldAge = 0f;
             _builtWaterVersion = _grid.WaterVersion;
+            _builtCollectMarkVersion = _grid.CollectMarkVersion;
             List<int> sources = _waterFieldSources;
             sources.Clear();
             _waterSeen.Clear();
@@ -338,7 +341,7 @@ namespace Fabula.Incrementant.Colony
                 for (int x = x0; x < x1; x++)
                 {
                     // Bloco reservado por outra formiga só chama mais alguém pelos vizinhos que ele libera (PlanWaterFetch).
-                    if (!_grid.HasWater(x, y) || _waterClaims.Contains(y * w + x) && !HasFreeWaterAround(y * w + x))
+                    if (!IsCollectableWater(x, y) || _waterClaims.Contains(y * w + x) && !HasFreeWaterAround(y * w + x))
                         continue;
                     for (int k = 0; k < 8; k++)
                     {
@@ -364,7 +367,7 @@ namespace Fabula.Incrementant.Colony
             for (int k = 0; k < 8; k++)
             {
                 int nx = x + AntNavigation.Dx[k], ny = y + AntNavigation.Dy[k];
-                if (!_grid.HasWater(nx, ny))
+                if (!IsCollectableWater(nx, ny))
                     continue;
                 int n = ny * w + nx;
                 if (!_waterClaims.Contains(n) || HasFreeWaterAround(n))
@@ -381,7 +384,7 @@ namespace Fabula.Incrementant.Colony
             for (int k = 0; k < 8; k++)
             {
                 int nx = x + AntNavigation.Dx[k], ny = y + AntNavigation.Dy[k];
-                if (_grid.HasWater(nx, ny) && !_waterClaims.Contains(ny * w + nx))
+                if (IsCollectableWater(nx, ny) && !_waterClaims.Contains(ny * w + nx))
                     return true;
             }
             return false;
@@ -437,6 +440,16 @@ namespace Fabula.Incrementant.Colony
             return material == CellMaterial.Spoil || material == CellMaterial.Mud;
         }
 
+        int _builtCollectMarkVersion = -1;
+
+        /// <summary>
+        /// Bloco de água que as formigas podem buscar: o de dentro do formigueiro (no solo original ou abaixo, como a sala
+        /// Gotas de Orvalho e as poças dos túneis) sempre; o da superfície (laguinhos, poças da chuva) só com a marca da
+        /// ferramenta Coletar. As formigas não coletam recursos da superfície sozinhas (pedido do desenvolvedor em 2026-10-25).
+        /// </summary>
+        bool IsCollectableWater(int x, int y) =>
+            _grid.HasWater(x, y) && (y <= _grid.GetSurfaceY(x) || _grid.IsCollectMarked(x, y));
+
         /// <summary>
         /// Alguém precisa da água do mapa: com depósito de água, ele tem vaga (os canteiros pegam de lá); sem ele, há
         /// canteiro esperando água.
@@ -448,7 +461,7 @@ namespace Fabula.Incrementant.Colony
         /// esperando água: os campos da água precisam de outra rodada.
         /// </summary>
         bool WaterFieldStale =>
-            MapWaterWanted && (_waterClaimHash != _builtWaterClaimHash ||
+            MapWaterWanted && (_waterClaimHash != _builtWaterClaimHash || _grid.CollectMarkVersion != _builtCollectMarkVersion ||
                                        _grid.WaterVersion != _builtWaterVersion && _waterFieldAge >= _settings.WaterFieldRefreshSeconds);
 
         /// <summary>
@@ -863,7 +876,7 @@ namespace Fabula.Incrementant.Colony
             for (int k = 0; k < 8; k++)
             {
                 int tx = x + AntNavigation.Dx[k], ty = y + AntNavigation.Dy[k];
-                if (_grid.HasWater(tx, ty) && !_waterClaims.Contains(_grid.ToIndex(tx, ty)))
+                if (IsCollectableWater(tx, ty) && !_waterClaims.Contains(_grid.ToIndex(tx, ty)))
                     _candidates[count++] = k;
             }
             if (count > 0)
@@ -882,12 +895,12 @@ namespace Fabula.Incrementant.Colony
             for (int k = 0; k < 8; k++)
             {
                 int ax = x + AntNavigation.Dx[k], ay = y + AntNavigation.Dy[k];
-                if (!_grid.HasWater(ax, ay) || !_waterClaims.Contains(ay * w + ax))
+                if (!IsCollectableWater(ax, ay) || !_waterClaims.Contains(ay * w + ax))
                     continue;
                 for (int j = 0; j < 8; j++)
                 {
                     int bx = ax + AntNavigation.Dx[j], by = ay + AntNavigation.Dy[j];
-                    if (!_grid.HasWater(bx, by) || _waterClaims.Contains(by * w + bx) || _rng.Next(++seen) != 0)
+                    if (!IsCollectableWater(bx, by) || _waterClaims.Contains(by * w + bx) || _rng.Next(++seen) != 0)
                         continue;
                     picked = by * w + bx;
                     via = ay * w + ax;
@@ -919,7 +932,7 @@ namespace Fabula.Incrementant.Colony
             if (via < 0)
                 return false;
             int vx = via % w, vy = via / w;
-            if (_grid.HasWater(vx, vy))
+            if (IsCollectableWater(vx, vy))
             {
                 Ant owner = WaterClaimant(ant, via);
                 if (!TakeWater(ant, vx, vy))
@@ -967,7 +980,7 @@ namespace Fabula.Incrementant.Colony
                 for (int j = 0; j < 8; j++)
                 {
                     int tx = sx + AntNavigation.Dx[j], ty = sy + AntNavigation.Dy[j];
-                    if (!_grid.HasWater(tx, ty) || _waterClaims.Contains(ty * w + tx))
+                    if (!IsCollectableWater(tx, ty) || _waterClaims.Contains(ty * w + tx))
                         continue;
                     ant.BeginSeekPath();
                     ant.AddSeekStep(sy * w + sx);
@@ -1161,7 +1174,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Tira o bloco de água vizinho em (<paramref name="x"/>, <paramref name="y"/>), se ainda houver água ali.</summary>
         bool TakeWater(Ant ant, int x, int y)
         {
-            if (Mathf.Abs(x - ant.X) > 1 || Mathf.Abs(y - ant.Y) > 1 || !_grid.HasWater(x, y))
+            if (Mathf.Abs(x - ant.X) > 1 || Mathf.Abs(y - ant.Y) > 1 || !IsCollectableWater(x, y))
                 return false;
             _grid.SetWater(x, y, false);
             WaterCollected++;
@@ -1171,7 +1184,7 @@ namespace Fabula.Incrementant.Colony
             ant.WaterLoad = 1;
             ant.Cooldown = _settings.DropSeconds;
             ant.ClearSeek();
-            if (ant.Role == AntRole.Carrier)
+            if (WaterCapacity(ant) > 1)
                 TakeMoreWater(ant);
             // Indo encher o depósito de água: UpdateStocking leva a água para lá; senão reserva o canteiro.
             if (ant.StoreTarget == StorageKind.None)
@@ -1179,12 +1192,12 @@ namespace Fabula.Incrementant.Colony
             return true;
         }
 
-        /// <summary>Blocos de água que a formiga leva por viagem: a carregadora, o mesmo que de planta; as demais, 1.</summary>
+        /// <summary>Blocos de água que a formiga leva por viagem: a carregadora e a operária pelas linhas de carga de água (REQ-080); as demais, 1.</summary>
         int WaterCapacity(Ant ant) =>
-            ant.Role == AntRole.Carrier ? Tree.MaterialCapacity(ant.Role) + Effects.CarrierLoadBonus : 1;
+            ant.Role == AntRole.Carrier ? CarrierWaterLoad : ant.Role == AntRole.Worker ? WorkerWaterLoad : 1;
 
         /// <summary>
-        /// A carregadora tira mais blocos de água do mapa encostados nela (a até 2 células, sem os reservados por outra), até a
+        /// Quem leva mais de 1 (carregadora; operária com a linha de água) tira mais blocos de água do mapa encostados nela (a até 2 células, sem os reservados por outra), até a
         /// carga do papel e só o que o destino ainda aceita: as vagas do depósito na ordem de depósito, os canteiros esperando
         /// água na rega direta.
         /// </summary>
@@ -1196,7 +1209,7 @@ namespace Fabula.Incrementant.Colony
             for (int i = 0; i < TakeMoreOffsets.Length && extra > 0; i++)
             {
                 int x = ant.X + TakeMoreOffsets[i].x, y = ant.Y + TakeMoreOffsets[i].y;
-                if (!_grid.InBounds(x, y) || !_grid.HasWater(x, y) || _waterClaims.Contains(_grid.ToIndex(x, y)))
+                if (!_grid.InBounds(x, y) || !IsCollectableWater(x, y) || _waterClaims.Contains(_grid.ToIndex(x, y)))
                     continue;
                 _grid.SetWater(x, y, false);
                 WaterCollected++;

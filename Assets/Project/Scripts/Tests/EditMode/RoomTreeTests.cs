@@ -66,24 +66,25 @@ namespace Fabula.Incrementant.Tests
             colony.RestoreNutrients(10000, 10000, 0);
             Assert.AreEqual(BuyBlock.MissingRequirement, colony.TryBuyUpgrade(UpgradeCatalog.Get("DA"), 1, out _), "DA exige NU");
             Assert.AreEqual(BuyBlock.NeedsDepth, colony.TryBuyUpgrade(UpgradeCatalog.Get("RF"), 1, out _), "nível 2 fechado");
-            foreach (string id in new[] { "NU", "BE", "DC", "DA" })
+            foreach (string id in new[] { "NU", "BE", "DC", "DA", "OR" })
                 Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get(id), 1, out _), id);
-            Assert.AreEqual(BuyBlock.NeedsDepth, colony.TryBuyUpgrade(UpgradeCatalog.Get("RF"), 1, out _), "quatro salas ainda não");
-            Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get("OR"), 1, out _));
-            Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get("RF"), 1, out _), "cinco salas abrem o nível 2");
+            Assert.AreEqual(BuyBlock.NeedsDepth, colony.TryBuyUpgrade(UpgradeCatalog.Get("RF"), 1, out _), "só as salas ainda não abrem o nível 2");
+            // Passo completo (5 níveis + 3) e as primeiras etapas de quebra completas (2 níveis + 3 cada): 5 + 8 + 15 = 28 ≥ 25.
+            foreach (string id in new[] { "OP", "OQF1", "OQC1", "OQB1" })
+                Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get(id), 0, out _), id);
+            Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get("RF"), 1, out _), "a profundidade 25 abre o nível 2");
             Assert.IsTrue(colony.WasteUnlocked);
         }
 
         [Test]
-        public void QueenNodesAreOutOfTheTable_SoTheClassesStayLocked()
+        public void OnlyTheClassNodesOfTheQueenTreeAreInTheTable()
         {
             AntColony colony = MakeColony();
             colony.RestoreNutrients(10000, 10000, 0);
-            foreach (QueenNode node in new[] { QueenNode.Q1, QueenNode.L0, QueenNode.E0 })
-            {
-                Assert.IsNull(UpgradeCatalog.Of(node), node.ToString());
-                Assert.AreEqual(BuyBlock.NotAvailableYet, colony.TryBuy(node), node.ToString());
-            }
+            Assert.IsNull(UpgradeCatalog.Of(QueenNode.Q1), "Q1 fora da tabela");
+            Assert.AreEqual(BuyBlock.NotAvailableYet, colony.TryBuy(QueenNode.Q1));
+            Assert.IsNotNull(UpgradeCatalog.Of(QueenNode.L0), "as classes voltaram (REQ-080)");
+            Assert.AreEqual(BuyBlock.NeedsDepth, colony.TryBuy(QueenNode.L0), "L0 fica no nível 2");
             Assert.AreEqual(10000, colony.Nutrients);
         }
 

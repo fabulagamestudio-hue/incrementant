@@ -111,14 +111,14 @@ namespace Fabula.Incrementant.AntFarm
         static readonly int[] SpeedSteps = { 1, 3, 8 };
         /// <summary>
         /// O que o pincel faz: marcar terra para as formigas cavarem, espaço vazio para elas preencherem, a sala onde
-        /// a rainha pode ficar ou a sala onde os nutrientes são guardados. Plantas não se marcam: as jardineiras escolhem
-        /// sozinhas o que colher. A ordem casa com <see cref="BrushTint"/>.
+        /// a rainha pode ficar ou a sala onde os nutrientes são guardados. Plantas e água da superfície só são coletadas com
+        /// a marca de Coletar. A ordem casa com <see cref="BrushTint"/>.
         /// </summary>
         enum BrushMode
         {
             Dig, Build, QueenRoom, NutrientRoom, NurseryRoom, WasteRoom, Finger, DewRoom, FoodStore, BlockStore, WaterStore, GlowMushroom,
             FarmRoom, SandStore, MushroomStore, LitterStore, NectarStore, OreStore, Smelter, Forge, Armory, Wardrobe,
-            WasteLeavesRoom, WasteDirtRoom, WasteNutrientRoom,
+            WasteLeavesRoom, WasteDirtRoom, WasteNutrientRoom, Collect,
         }
 
         static readonly string[] BrushLabels =
@@ -127,6 +127,7 @@ namespace Fabula.Incrementant.AntFarm
             "Depósito de alimentos", "Depósito de construção", "Depósito de água", "Cogumelo luminoso", "Fazenda de pulgões",
             "Depósito de areia", "Depósito de cogumelos", "Depósito de serapilheira", "Depósito de néctar", "Depósito de minério", "Fundição", "Forja",
             "Armazém de ferramentas e armas", "Armazém de roupas e armaduras", "Folhas em água", "Terra em areia e água", "Folhas em nutrientes",
+            "Coletar",
         };
         static readonly string[] WeatherLabels = { "Seco", "Chuva leve", "Chuva forte" };
 
@@ -1237,10 +1238,18 @@ namespace Fabula.Incrementant.AntFarm
                         // Só desmarca (marcar é na mira, acima); a obra comum fica.
                         _grid.SetGlowMushroomMarked(x, y, false);
                         break;
+                    case BrushMode.Collect:
+                        PaintCollect(x, y, marked);
+                        break;
                     default:
-                        // Cavar não marca plantas: quem as colhe é a jardineira, por conta própria.
+                        // Cavar não marca plantas: quem as marca para colher é a ferramenta Coletar. Na grama do topo, cavar
+                        // tira a marca de coleta: o bloco volta a ser cavado como terra.
                         if (!CellMaterials.IsAnyPlant(_grid.Get(x, y)))
+                        {
                             _grid.SetMarked(x, y, marked);
+                            if (_grid.Get(x, y) == CellMaterial.Grass)
+                                _grid.SetCollectMarked(x, y, false);
+                        }
                         break;
                 }
             }
@@ -1255,6 +1264,34 @@ namespace Fabula.Incrementant.AntFarm
                 _strokeDenied = true;
                 DenyAt(_brushCell);
             }
+        }
+
+        /// <summary>
+        /// Ferramenta Coletar: planta (em pé ou solta) ganha a marca comum, que as formigas leem como colheita; água ganha a
+        /// marca de coleta (<see cref="PixelGrid.SetCollectMarked"/>); a grama do topo da superfície ganha as duas (é colhida
+        /// como folha). O resto (terra, pedra, areia...) é do pincel Cavar e fica de fora. A célula vazia logo acima da grama
+        /// marca a grama de baixo, onde o desenho das folhas transborda. Nada é marcado dentro de um depósito; desmarcar é livre.
+        /// </summary>
+        void PaintCollect(int x, int y, bool marked)
+        {
+            CellMaterial material = _grid.Get(x, y);
+            if (CellMaterials.IsAnyPlant(material))
+            {
+                if (!marked || _grid.GetStorageRoom(x, y) == StorageKind.None)
+                    _grid.SetMarked(x, y, marked);
+                return;
+            }
+            if (material == CellMaterial.Empty && !_grid.HasWater(x, y) && _grid.Get(x, y - 1) == CellMaterial.Grass)
+                y--;
+            if (_grid.Get(x, y) == CellMaterial.Grass)
+            {
+                if (marked && !_grid.CanCollectMark(x, y))
+                    return;
+                _grid.SetCollectMarked(x, y, marked);
+                _grid.SetMarked(x, y, marked);
+                return;
+            }
+            _grid.SetCollectMarked(x, y, marked);
         }
 
         void OnGUI()
