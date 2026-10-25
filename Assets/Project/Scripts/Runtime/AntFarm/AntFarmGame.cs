@@ -399,8 +399,11 @@ namespace Fabula.Incrementant.AntFarm
         /// O pincel pode ser usado agora: o de sala só com a sala liberada na árvore (documento 49, <see cref="AntColony.RoomUnlocked"/>);
         /// cavar, construir, o dedo e o cogumelo luminoso sempre.
         /// </summary>
-        public bool IsBrushUnlocked(int index) =>
-            _colony == null || !TryGetPaintRoom(index, out PaintRoom room) || _colony.RoomUnlocked(room);
+        public bool IsBrushUnlocked(int index) => _colony == null || BrushUnlocked(_colony, index);
+
+        /// <summary>A regra de <see cref="IsBrushUnlocked"/> para uma colônia (os testes de habilidade usam esta).</summary>
+        public static bool BrushUnlocked(AntColony colony, int index) =>
+            !TryGetPaintRoom(index, out PaintRoom room) || colony.RoomUnlocked(room);
 
         public void SetBrush(int index)
         {

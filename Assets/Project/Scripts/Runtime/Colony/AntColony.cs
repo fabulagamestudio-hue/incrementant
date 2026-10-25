@@ -2771,6 +2771,8 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>Até onde (em passos do campo de escavação) uma formiga com a mão não cheia vai buscar mais um pixel antes de entregar.</summary>
         const int LoadedSeekRange = 4;
+        // Com planta na mão: o pedaço cortado cai do alto da planta (REQ-079, teste de Costas fortes).
+        const int LoadedPlantSeekRange = 12;
 
         /// <summary>
         /// Sino do HUD: "volte para o formigueiro". As formigas terminam o que têm nas mãos e depois só vagam pelo formigueiro,
@@ -3015,11 +3017,64 @@ namespace Fabula.Incrementant.Colony
 
         void UpdateLoadedIdle(Ant ant)
         {
+            // Com planta na mão o alcance é maior: o pedaço cortado cai do alto da planta, mais longe que as 4 células da terra.
+            int range = CellMaterials.IsPlant(ant.Carried) ? LoadedPlantSeekRange : LoadedSeekRange;
             if (ant.CarriedCount < LoadCapacity(ant) && ant.Carried != CellMaterial.Rock &&
-                SeekWork(ant, _digField, rock: false, LoadedSeekRange))
+                (SeekWork(ant, _digField, rock: false, range) && ResetLoadWait(ant) || TryCutMore(ant)))
                 return;
             StartDelivery(ant);
         }
+
+        /// <summary>
+        /// Colhendo com a mão ainda não cheia: corta mais um pedaço da planta-alvo em vez de entregar (o pedaço cai e a formiga
+        /// o pega no passo seguinte, pelo campo de escavação). Sem isto a viagem saía quase sempre com uma folha, porque cortar
+        /// só acontecia com a mão vazia e o pedaço cortado cai longe dos outros (achado pelo teste de comportamento de Costas
+        /// fortes, REQ-079). Só perto da planta e enquanto a colheita ainda pede planta; sem pedaço livre agora, espera um
+        /// pouco na planta (<see cref="Ant.LoadWaitUntil"/>).
+        /// </summary>
+        bool TryCutMore(Ant ant)
+        {
+            if (!CellMaterials.IsPlant(ant.Carried) || _gardenTarget < 0 || _harvestPaused || !SectionAllows(WorkSection.Harvest, ant))
+                return false;
+            if (ant.Errand != AntErrand.Cut && !CutWanted)
+                return false;
+            // Em cima da própria planta o campo de corte não alcança a formiga; o corte só precisa do pixel encostado nela.
+            if ((IsNearPlant(ant) || _gardenField.Get(ant.X, ant.Y) == 0) && TryStartDig(ant, cutting: true))
+            {
+                ant.LoadWaitUntil = 0f;
+                TakeErrand(ant, AntErrand.Cut);
+                return true;
+            }
+            int d = _gardenField.Get(ant.X, ant.Y);
+            bool acted = d != FlowField.Unreachable && d > 0 && d <= LoadedPlantSeekRange && StepDownhill(ant, _gardenField);
+            if (acted)
+            {
+                ant.LoadWaitUntil = 0f;
+                TakeErrand(ant, AntErrand.Cut);
+                return true;
+            }
+            // Na planta, sem pedaço livre agora (outra formiga reservou o único pixel da linha, ou o pedaço cortado ainda está
+            // caindo): espera um pouco, no máximo o tempo de cortar dois pedaços, em vez de sair com a mão pela metade.
+            if (!IsNearPlant(ant))
+                return false;
+            if (ant.LoadWaitUntil <= 0f)
+                ant.LoadWaitUntil = SimulationTime + 2f * PlantCutSeconds(ant);
+            if (SimulationTime >= ant.LoadWaitUntil)
+                return false;
+            Hold(ant);
+            TakeErrand(ant, AntErrand.Cut);
+            return true;
+        }
+
+        static bool ResetLoadWait(Ant ant)
+        {
+            ant.LoadWaitUntil = 0f;
+            return true;
+        }
+
+        /// <summary>Tempo que a formiga leva para cortar um pedaço da planta-alvo (o mesmo cálculo de <see cref="BeginDig"/>).</summary>
+        float PlantCutSeconds(Ant ant) =>
+            CellMaterials.DigSeconds(CellMaterial.PlantGrass) * _settings.DigTimeMultiplier * WorkTimeFactor(ant, CellMaterial.PlantGrass);
 
         // A formiga ociosa seguiu com o pedido aceito neste passo (UpdateAnt larga o de quem foi fazer outra coisa).
         bool _errandKept;
@@ -3593,6 +3648,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Segue com o que tem na mão: planta vai à sala de nutrientes (UpdateStoring); o resto, ao despejo.</summary>
         void StartDelivery(Ant ant)
         {
+            ant.LoadWaitUntil = 0f;
             ant.State = AntState.Carrying;
             ant.StoreTarget = StorageKind.None;
             // Planta vai ao depósito de alimentos ou, sem ele (ou cheio), aos canteiros (UpdateStoring). Entulho e restos de

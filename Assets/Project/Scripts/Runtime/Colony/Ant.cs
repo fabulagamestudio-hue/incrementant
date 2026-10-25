@@ -403,6 +403,11 @@ namespace Fabula.Incrementant.Colony
         public int SeekTarget = -1;
         /// <summary>Tempo de simulação antes do qual a busca de escavação não é refeita (a última chegou e não achou pixel livre). Não vai para o save.</summary>
         public float SeekRetryAt;
+        /// <summary>
+        /// Colhendo com a mão ainda não cheia e nada para pegar ou cortar agora: espera na planta até este tempo de simulação
+        /// antes de entregar (0 = não está esperando). Não vai para o save.
+        /// </summary>
+        public float LoadWaitUntil;
         /// <summary>Pedido aceito e ainda a caminho (corte, obra). Some quando ela muda de estado ou desiste; não vai para o save.</summary>
         public AntErrand Errand;
         /// <summary>A reserva em <see cref="SeekTarget"/> é de rocha (campo da escavadora), não de terra/planta solta.</summary>
