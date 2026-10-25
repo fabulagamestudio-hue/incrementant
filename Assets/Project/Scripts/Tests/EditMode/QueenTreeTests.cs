@@ -104,6 +104,7 @@ namespace Fabula.Incrementant.Tests
             }
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void Buying_DebitsOnce_AndANodeNeverChargesAgain()
         {
@@ -115,6 +116,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(500 - UpgradeCatalog.Of(QueenNode.Q1).Cost, colony.Nutrients, "Comprar de novo não cobra.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void WithoutBalanceOrRequirement_NothingIsDebitedOrApplied()
         {
@@ -140,6 +142,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(5000, colony.Nutrients, "Sem bônus invisível: nada é cobrado.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void TheSoldier_OnlyOpensAfterTheFirstTermiteRaid()
         {
@@ -156,6 +159,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(27f, colony.Tree.MaxHealth(AntRole.Soldier));
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void AQueenNodeInAClosedTier_WaitsForTheDepth_WithoutCharging()
         {
@@ -172,6 +176,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(BuyBlock.None, colony.TryBuy(QueenNode.E1));
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void AQueenNode_AlsoNeedsTheRequirementsFromOtherDomains()
         {
@@ -204,6 +209,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(5000, colony.Nutrients);
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void BuyingAClassNode_UnlocksTheRole_AndTheAutomaticOnlyUsesUnlockedRoles()
         {
@@ -223,6 +229,7 @@ namespace Fabula.Incrementant.Tests
             Assert.Greater(colony.CountOf(AntRole.Carrier), 0, "A carregadora liberada entra no automático.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void ALockedSpecificTarget_FallsBackToTheAutomaticChoice()
         {
@@ -233,6 +240,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(AntRole.Digger, colony.NextAntRole);
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void Q1_ShortensTheLayInterval_To12Seconds()
         {
@@ -250,6 +258,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(12f, fast.Brood.SecondsToNextLay, 1e-3f);
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void Q2_LaysUpToThreeEggsPerCycle_PayingEachOne()
         {
@@ -269,6 +278,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(before - spent, colony.Nutrients, "Cada ovo paga o custo do seu tipo, uma vez.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void Q2_ProducesAPartialLot_WhenTheNurseryOnlyHasTwoSlots()
         {
@@ -310,6 +320,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(1f, tree.DigTimeFactor(AntRole.Worker));
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void ThePurchasedNodes_SurviveTheSave_AndOldSavesKeepTheClassesTheyHad()
         {

@@ -77,6 +77,7 @@ Os textos preservam a distinção original entre regras definidas, propostas de 
 | 46 | [Árvore de evolução em níveis e túneis](01_Design/46_Arvore_de_evolucao_em_niveis_e_tuneis.md) | Documento do projeto de 2026-10-23 (REQ-073); direção aprovada pelo desenvolvedor, substitui as abas e o layout radial do 39; limites, colunas e nós novos marcados como suposição |
 | 47 | [Ritmo das evoluções: formigas e nutrientes](01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md) | Documento do projeto de 2026-10-24 (REQ-077); proposta, regras de começo decididas pelo desenvolvedor, números assumidos pelo agente |
 | 48 | [Árvore desenhada: túneis interligados](01_Design/48_Arvore_desenhada_tuneis_interligados.md) | Documento do projeto de 2026-10-24 (REQ-078); direção do desenvolvedor (gerar e redesenhar), estrutura técnica assumida pelo agente |
+| 49 | [Árvore experimental: grupos e habilidades novas](01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md) | Documento do projeto de 2026-10-25 (REQ-079), branch `experimento/arvore-habilidades`; direção do desenvolvedor, catálogo e números assumidos pelo agente |
 
 ### 02_World_Art_UI/ — Mundo, arte, interface e áudio
 

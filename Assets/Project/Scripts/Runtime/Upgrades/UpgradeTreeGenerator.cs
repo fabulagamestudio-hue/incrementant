@@ -9,7 +9,8 @@ namespace Fabula.Incrementant.Upgrades
     /// (<see cref="UpgradeLayout"/>) e se acomodam: atraídos em x pelos ligados (pouco pelos de outro domínio), puxados para o
     /// eixo da coluna e afastados uns dos outros, sem sair da caixa do domínio na faixa do nível (<see cref="Box"/>). Túneis
     /// entre domínios se encontram em salões: a saída de um requisito com vários filhos de fora (<c>out:Id</c>) e a entrada
-    /// de um nó com vários pais de fora (<c>in:Id</c>). Nós, encontros e túneis fixados ficam como estão. Determinístico.
+    /// de um nó com vários pais de fora (<c>in:Id</c>). Os grupos não fixados (documento 49) saem do domínio × nível
+    /// (<see cref="AutoGroupId"/>). Nós, encontros, túneis e grupos fixados ficam como estão. Determinístico.
     /// </summary>
     public static class UpgradeTreeGenerator
     {
@@ -35,6 +36,8 @@ namespace Fabula.Incrementant.Upgrades
 
         public static string ExitId(string parent) => "out:" + parent;
         public static string EntryId(string child) => "in:" + child;
+        /// <summary>Id do grupo automático: um por domínio em cada nível ("Cultivo.1").</summary>
+        public static string AutoGroupId(UpgradeDomain domain, int tier) => domain + "." + tier;
 
         /// <summary>
         /// Refaz o desenho a partir do catálogo. <paramref name="keepPinned"/> false desfixa tudo antes (recomeça do zero).
@@ -47,6 +50,7 @@ namespace Fabula.Incrementant.Upgrades
                 drawing.Nodes.ForEach(n => n.Pinned = false);
                 drawing.Junctions.ForEach(j => j.Pinned = false);
                 drawing.Tunnels.ForEach(t => t.Pinned = false);
+                drawing.Groups.ForEach(g => g.Pinned = false);
             }
             var layout = new UpgradeLayout();
             var defs = new List<UpgradeDef>();
@@ -54,7 +58,56 @@ namespace Fabula.Incrementant.Upgrades
                 if (def.Domain != UpgradeDomain.Root)
                     defs.Add(def);
             PlaceNodes(drawing, layout, defs);
+            AssignGroups(drawing, defs);
             RouteTunnels(drawing, defs);
+        }
+
+        // ---------------------------------------------------------------- grupos
+
+        /// <summary>Refaz só os grupos não fixados, sem mexer em nós, túneis nem encontros.</summary>
+        public static void AssignGroups(UpgradeTreeDrawing drawing)
+        {
+            var defs = new List<UpgradeDef>();
+            foreach (UpgradeDef def in UpgradeCatalog.All)
+                if (def.Domain != UpgradeDomain.Root)
+                    defs.Add(def);
+            AssignGroups(drawing, defs);
+        }
+
+        /// <summary>
+        /// Nó fora de um grupo fixado vai para o grupo automático do domínio no nível dele (o grupo é criado se faltar; se o
+        /// desenvolvedor fixou esse grupo, o nó novo entra nele assim mesmo, para não ficar sem buraco). Some do grupo o nó que
+        /// o catálogo não tem mais, e some o grupo vazio.
+        /// </summary>
+        static void AssignGroups(UpgradeTreeDrawing drawing, List<UpgradeDef> defs)
+        {
+            var index = new Dictionary<string, int>();
+            for (int i = 0; i < defs.Count; i++)
+                index[defs[i].Id] = i;
+            foreach (UpgradeTreeDrawing.Group g in drawing.Groups)
+            {
+                if (!g.Pinned)
+                    g.Members.Clear();
+                g.Members.RemoveAll(id => !index.ContainsKey(id ?? ""));
+            }
+            var placed = new HashSet<string>();
+            foreach (UpgradeTreeDrawing.Group g in drawing.Groups)
+                g.Members.RemoveAll(id => !placed.Add(id)); // um nó em dois grupos fixados fica no primeiro
+            foreach (UpgradeDef def in defs)
+            {
+                if (placed.Contains(def.Id))
+                    continue;
+                string id = AutoGroupId(def.Domain, def.Tier);
+                UpgradeTreeDrawing.Group group = drawing.FindGroup(id);
+                if (group == null)
+                    drawing.Groups.Add(group = new UpgradeTreeDrawing.Group { Id = id });
+                group.Members.Add(def.Id);
+            }
+            drawing.Groups.RemoveAll(g => g.Members.Count == 0);
+            foreach (UpgradeTreeDrawing.Group g in drawing.Groups)
+                g.Members.Sort((a, b) => index[a].CompareTo(index[b]));
+            // Na ordem do primeiro nó de cada grupo no catálogo.
+            drawing.Groups.Sort((a, b) => index[a.Members[0]].CompareTo(index[b.Members[0]]));
         }
 
         // ---------------------------------------------------------------- nós

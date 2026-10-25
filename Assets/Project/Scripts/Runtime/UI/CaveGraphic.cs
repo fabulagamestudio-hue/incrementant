@@ -6,6 +6,7 @@ namespace Fabula.Incrementant.UI
     /// <summary>
     /// Trecho escavado de um ramo da tela Evolução (KI-046): salões (câmaras de formigueiro, mais largas que altas e de piso
     /// plano) ligados por túneis finos e sinuosos, numa só malha de cor opaca, o que dá o corte de um formigueiro sem sprite.
+    /// Desde o documento 49, também buracos de grupo: um salão só em volta de vários nós (<see cref="GroupOutline"/>).
     /// O centro do RectTransform é a origem das coordenadas do conteúdo da árvore. <see cref="_grow"/> engorda tudo por igual:
     /// uma cópia maior e mais clara por baixo vira a parede.
     /// </summary>
@@ -14,6 +15,8 @@ namespace Fabula.Incrementant.UI
     {
         [SerializeField] Vector4[] _chambers = System.Array.Empty<Vector4>(); // x, y do centro; meia largura, meia altura
         [SerializeField] Vector4[] _tunnels = System.Array.Empty<Vector4>();  // x1, y1, x2, y2
+        [SerializeField] Vector3[] _groupNodes = System.Array.Empty<Vector3>(); // x, y do nó; índice do grupo (em sequência)
+        [SerializeField] Vector2 _groupPad = new Vector2(72f, 56f);           // folga do buraco em volta dos nós
         [SerializeField, Min(1f)] float _tunnelWidth = 34f;
         [SerializeField, Min(0f)] float _grow;
         [SerializeField, Range(16, 96)] int _segments = 64;
@@ -24,6 +27,14 @@ namespace Fabula.Incrementant.UI
             _tunnels = tunnels;
             _tunnelWidth = tunnelWidth;
             _grow = grow;
+            SetVerticesDirty();
+        }
+
+        /// <summary>Buracos de grupo: <paramref name="groupNodes"/> traz x, y de cada nó e o índice do grupo, nós do mesmo grupo seguidos.</summary>
+        public void SetGroups(Vector3[] groupNodes, Vector2 pad)
+        {
+            _groupNodes = groupNodes;
+            _groupPad = pad;
             SetVerticesDirty();
         }
 
@@ -44,6 +55,82 @@ namespace Fabula.Incrementant.UI
             Color32 c = color;
             AddTunnels(vh, origin, c);
             AddChambers(vh, origin, c);
+            AddGroups(vh, origin, c);
+        }
+
+        void AddGroups(VertexHelper vh, Vector2 origin, Color32 c)
+        {
+            var points = new System.Collections.Generic.List<Vector2>();
+            var outline = new System.Collections.Generic.List<Vector2>();
+            for (int i = 0; i < _groupNodes.Length; i++)
+            {
+                points.Add(_groupNodes[i]);
+                if (i + 1 < _groupNodes.Length && _groupNodes[i + 1].z == _groupNodes[i].z)
+                    continue;
+                GroupOutline(points, _groupPad, _grow, _segments, outline);
+                Vector2 center = Vector2.zero;
+                foreach (Vector2 p in points)
+                    center += p;
+                center /= points.Count;
+                int first = vh.currentVertCount;
+                vh.AddVert(origin + center, c, Vector4.zero);
+                foreach (Vector2 p in outline)
+                    vh.AddVert(origin + p, c, Vector4.zero);
+                for (int k = 0; k < outline.Count; k++)
+                    vh.AddTriangle(first, first + 1 + k, first + 1 + (k + 1) % outline.Count);
+                points.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Contorno do buraco de um grupo (documento 49): o fecho convexo dos nós engordado por uma superelipse de meia largura
+        /// e meia altura <paramref name="pad"/> (a mesma forma das câmaras, então um grupo de um nó é uma câmara), com a borda
+        /// ondulada de leve e o piso cortado reto. Convexo: um leque a partir do centro dos nós o preenche. Coordenadas do
+        /// conteúdo, <paramref name="segments"/> pontos no sentido anti-horário.
+        /// </summary>
+        public static void GroupOutline(System.Collections.Generic.IReadOnlyList<Vector2> nodes, Vector2 pad, float grow, int segments,
+                                        System.Collections.Generic.List<Vector2> result)
+        {
+            result.Clear();
+            if (nodes.Count == 0)
+                return;
+            float a = pad.x + grow, b = pad.y + grow;
+            float minY = float.MaxValue, sumX = 0f, sumY = 0f;
+            foreach (Vector2 n in nodes)
+            {
+                minY = Mathf.Min(minY, n.y);
+                sumX += n.x;
+                sumY += n.y;
+            }
+            float p1 = Hash(sumX, sumY) * 6.283f, p2 = Hash(sumY, sumX + 3f) * 6.283f;
+            float floor = minY - pad.y * FloorFraction - grow;
+            // Normal n da superelipse |x/a|^p + |y/b|^p = 1: o ponto com essa normal tem |x/a| ∝ (a|nx|)^(1/(p−1)).
+            float q = 1f / (ChamberPower - 1f);
+            for (int i = 0; i < segments; i++)
+            {
+                float angle = i * Mathf.PI * 2f / segments;
+                Vector2 n = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 support = nodes[0];
+                float best = Vector2.Dot(support, n);
+                for (int k = 1; k < nodes.Count; k++)
+                {
+                    float d = Vector2.Dot(nodes[k], n);
+                    if (d > best)
+                    {
+                        best = d;
+                        support = nodes[k];
+                    }
+                }
+                float u = Mathf.Pow(a * Mathf.Abs(n.x), q), w = Mathf.Pow(b * Mathf.Abs(n.y), q);
+                float k0 = Mathf.Pow(Mathf.Pow(u, ChamberPower) + Mathf.Pow(w, ChamberPower), -1f / ChamberPower);
+                Vector2 edge = new Vector2(Mathf.Sign(n.x) * a * u * k0, Mathf.Sign(n.y) * b * w * k0);
+                // A ondulação mexe só na folga, então não depende do tamanho do grupo.
+                edge *= 1f + 0.05f * Mathf.Sin(3f * angle + p1) + 0.03f * Mathf.Sin(7f * angle + p2);
+                Vector2 p = support + edge;
+                if (p.y < floor) // piso plano, com calombos de terra pequenos
+                    p.y = floor + 3f * Mathf.Sin(p.x * 0.09f + p1);
+                result.Add(p);
+            }
         }
 
         void AddChambers(VertexHelper vh, Vector2 origin, Color32 c)

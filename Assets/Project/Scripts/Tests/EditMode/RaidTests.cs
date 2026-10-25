@@ -405,7 +405,7 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(TickUntil(colony, () => colony.RaidState == RaidState.Calm, 600f), "No fim, vão embora.");
             Assert.AreEqual(0, colony.LiveTermites);
             Assert.AreEqual(1, colony.RaidsSurvived);
-            Assert.IsTrue(colony.WasteUnlocked, "O primeiro ataque libera a área de resíduos.");
+            Assert.IsFalse(colony.WasteUnlocked, "Documento 49: a área de resíduos vem da câmara RF da árvore, não do primeiro ataque.");
             Assert.IsTrue(colony.Tree.SoldiersAvailable, "E o soldado.");
             for (int x = 88; x <= 98; x++)
             for (int y = 4; y <= 5; y++)

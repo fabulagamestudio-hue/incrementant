@@ -188,8 +188,8 @@ namespace Fabula.Incrementant.EditorTools.UI
         // Meia largura e meia altura: Câmara real, salão do domínio, câmara de cada nó (câmara/galeria) e encontro de túneis.
         static readonly Vector2 CaveHallSize = new Vector2(150f, 112f);
         static readonly Vector2 CaveDomainHallSize = new Vector2(170f, 46f);
-        static readonly Vector2 CaveNodeSize = new Vector2(70f, 54f);
-        static readonly Vector2 CaveGallerySize = new Vector2(56f, 44f);
+        // Folga do buraco de grupo em volta dos nós (documento 49); um grupo de um nó fica do tamanho da antiga câmara do nó.
+        internal static readonly Vector2 CaveGroupPad = new Vector2(70f, 54f);
         static readonly Vector2 CaveJunctionSize = new Vector2(46f, 36f);
 
         /// <summary>Tom da coluna: matizes espalhados pela roda de cor, na ordem das colunas.</summary>
@@ -204,10 +204,11 @@ namespace Fabula.Incrementant.EditorTools.UI
         }
 
         /// <summary>
-        /// O formigueiro em corte (documento 48): a galeria horizontal (um túnel sinuoso entre os pontos de cada coluna e o da
-        /// Câmara real), a Câmara real ligada a ela e, em cada coluna, um túnel que desce da galeria ao salão do domínio, uma
-        /// câmara pequena em volta de cada nó e os túneis do desenho (<see cref="UpgradeLayout.TunnelPoints"/>) entre os nós do
-        /// domínio, no tom da coluna. O nó sem pai no domínio (nem ligado à raiz) ganha um túnel do salão. Os túneis entre
+        /// O formigueiro em corte (documentos 48 e 49): a galeria horizontal (um túnel sinuoso entre os pontos de cada coluna e o
+        /// da Câmara real), a Câmara real ligada a ela e, em cada coluna, um túnel que desce da galeria ao salão do domínio, um
+        /// buraco por grupo de nós (<see cref="UpgradeLayout.Groups"/>) e os túneis do desenho
+        /// (<see cref="UpgradeLayout.TunnelPoints"/>) entre grupos do domínio, no tom da coluna. O grupo que não desce de outro
+        /// do domínio (nem da raiz) ganha um túnel do salão. Os túneis entre
         /// domínios e os encontros ficam no escuro neutro, por cima das colunas: se cruzam e se encontram. Cada peça desenha a
         /// parede e depois o vão (<see cref="CaveGraphic"/>); a Câmara real fica por último.
         /// </summary>
@@ -226,24 +227,44 @@ namespace Fabula.Incrementant.EditorTools.UI
                 map.Trunk[c] = new Vector4(hall.x, UpgradeLayout.GalleryY, hall.x, hall.y);
                 tunnels[c] = new List<Vector4> { map.Trunk[c] };
             }
+            // Buracos de grupo (documento 49): os nós do grupo, seguidos, com o índice do grupo. Túnel entre dois nós do mesmo
+            // grupo não é desenhado: eles dividem o buraco.
+            var groupNodes = new List<Vector3>[columns];
+            for (int c = 0; c < columns; c++)
+                groupNodes[c] = new List<Vector3>();
+            for (int g = 0; g < layout.Groups.Count; g++)
+            {
+                UpgradeLayout.Group group = layout.Groups[g];
+                int c = layout.Column(group.Domain);
+                foreach (string id in group.Members)
+                {
+                    Vector2 p = layout.Positions[id];
+                    groupNodes[c].Add(new Vector3(p.x, p.y, g));
+                }
+                // O grupo que não desce de outro grupo do domínio (nem da raiz) sai do salão, pelo nó mais perto dele.
+                bool reached = false;
+                foreach (string id in group.Members)
+                    foreach (UpgradeRequirement r in UpgradeCatalog.Get(id).Requires)
+                    {
+                        UpgradeDomain from = UpgradeCatalog.Get(r.Id).Domain;
+                        reached |= from == UpgradeDomain.Root || from == group.Domain && !layout.SameGroup(r.Id, id);
+                    }
+                if (!reached)
+                {
+                    Vector2 hall = layout.Hall(group.Domain), nearest = layout.Positions[group.Members[0]];
+                    foreach (string id in group.Members)
+                        if ((layout.Positions[id] - hall).sqrMagnitude < (nearest - hall).sqrMagnitude)
+                            nearest = layout.Positions[id];
+                    AddSegment(tunnels[c], seen, hall, nearest);
+                }
+            }
             foreach (UpgradeDef def in defs)
             {
                 int c = layout.Column(def.Domain);
-                Vector2 p = layout.Positions[def.Id];
-                Vector2 size = def.Kind == UpgradeKind.Gallery ? CaveGallerySize : CaveNodeSize;
-                chambers[c].Add(new Vector4(p.x, p.y, size.x, size.y));
-                bool sameParent = false, rootParent = false;
                 foreach (UpgradeRequirement r in def.Requires)
                 {
-                    UpgradeDomain from = UpgradeCatalog.Get(r.Id).Domain;
-                    sameParent |= from == def.Domain;
-                    rootParent |= from == UpgradeDomain.Root;
-                }
-                // O nó que não desce de outro do domínio sai do salão (o ligado à raiz já chega por ele).
-                if (!sameParent && !rootParent)
-                    AddSegment(tunnels[c], seen, layout.Hall(def.Domain), p);
-                foreach (UpgradeRequirement r in def.Requires)
-                {
+                    if (layout.SameGroup(r.Id, def.Id))
+                        continue;
                     UpgradeDef target = UpgradeCatalog.Get(r.Id);
                     bool inColumn = target.Domain == def.Domain || target.Domain == UpgradeDomain.Root;
                     Vector2[] points = layout.TunnelPoints(target, def);
@@ -273,11 +294,11 @@ namespace Fabula.Incrementant.EditorTools.UI
             var hallChamber = new List<Vector4> { new Vector4(layout.Root.x, layout.Root.y, CaveHallSize.x, CaveHallSize.y) };
             BuildCave(layer, "ParedeGaleria", none, galleryAll, CaveWallColor, CaveWall);
             for (int c = 0; c < columns; c++)
-                BuildCave(layer, "Parede" + c, chambers[c], tunnels[c], CaveWallColor, CaveWall);
+                BuildCave(layer, "Parede" + c, chambers[c], tunnels[c], CaveWallColor, CaveWall, groupNodes[c]);
             BuildCave(layer, "ParedeEncontros", junctions, cross, CaveWallColor, CaveWall);
             BuildCave(layer, "ParedeCentro", hallChamber, none, CaveWallColor, CaveWall);
             for (int c = 0; c < columns; c++)
-                BuildCave(layer, "Coluna" + c, chambers[c], tunnels[c], CaveFill(c), 0f);
+                BuildCave(layer, "Coluna" + c, chambers[c], tunnels[c], CaveFill(c), 0f, groupNodes[c]);
             // Túneis entre domínios por cima das colunas; a galeria depois, para o trilho horizontal passar contínuo.
             BuildCave(layer, "Encontros", junctions, cross, CaveBaseColor, 0f);
             BuildCave(layer, "Galeria", none, galleryAll, CaveBaseColor, 0f);
@@ -392,7 +413,8 @@ namespace Fabula.Incrementant.EditorTools.UI
             return drawing;
         }
 
-        static void BuildCave(Transform parent, string name, List<Vector4> chambers, List<Vector4> tunnels, Color color, float grow)
+        static void BuildCave(Transform parent, string name, List<Vector4> chambers, List<Vector4> tunnels, Color color, float grow,
+                              List<Vector3> groupNodes = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(CaveGraphic));
             go.layer = LayerMask.NameToLayer("UI");
@@ -403,6 +425,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             graphic.color = color;
             graphic.raycastTarget = false;
             graphic.Set(chambers.ToArray(), tunnels.ToArray(), CaveTunnelWidth, grow);
+            graphic.SetGroups(groupNodes != null ? groupNodes.ToArray() : System.Array.Empty<Vector3>(), CaveGroupPad);
         }
 
         /// <summary>Ícone do nó: os do kit quando existem (C, B, D, R antigos); senão, o ícone geral do ramo de origem (documento 39).</summary>

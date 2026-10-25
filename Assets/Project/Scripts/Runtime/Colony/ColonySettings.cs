@@ -18,6 +18,14 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Range(0.1f, 1f)] float _workerSpeedRate = 1f;
         [Tooltip("Multiplica o tempo das tarefas da operária comum (cavar, construir, cortar, cuidar). 1 = sem penalidade; a cena usa mais de 1 para a comum ser a mais lenta.")]
         [SerializeField, Min(1f)] float _workerTaskTimeFactor = 1f;
+        [Tooltip("Teto da velocidade da operária com a galeria Passo (OP), como fração de AntSpeed: abaixo da classe mais lenta (jardineira, 22/24 ≈ 0,92), para a operária continuar a mais fraca (documento 49). Só limita o ganho: nunca deixa a operária mais lenta que WorkerSpeedRate.")]
+        [SerializeField, Range(0.1f, 1f)] float _workerMaxSpeedRate = 0.9f;
+        [Tooltip("Piso do tempo de quebrar bloco da operária com a galeria Mandíbula (OM), como fator sobre o tempo do material: acima das outras classes (1) e da escavadora (0,5), documento 49. Só limita o ganho: nunca deixa a operária mais lenta que WorkerTaskTimeFactor.")]
+        [SerializeField, Min(1f)] float _workerMinDigTimeFactor = 1.1f;
+        [Tooltip("Teto de pedaços de planta por viagem da operária com a galeria Carga (OC): abaixo da carregadora (4), documento 49.")]
+        [SerializeField, Min(1)] int _workerMaxPlantLoad = 3;
+        [Tooltip("Teto de terra por viagem da operária com a galeria Carga (OC): abaixo da escavadora (6), documento 49.")]
+        [SerializeField, Min(1)] int _workerMaxSoilLoad = 5;
         [Tooltip("Mutirão: formigas ociosas ao lado de um bloco que outra está soltando somam o trabalho delas a ele (acelera o bloco); só a primeira pega o pixel. Desligado, cada bloco é de uma formiga só.")]
         [SerializeField] bool _assistDig = false;
         [Tooltip("Segundos que uma folha leva para virar um nutriente na sala de folhas (cada folha tem o próprio tempo, em paralelo).")]
@@ -162,6 +170,10 @@ namespace Fabula.Incrementant.Colony
         public float LeafNutrientSeconds => _leafNutrientSeconds;
         public float WorkerSpeedRate => _workerSpeedRate;
         public float WorkerTaskTimeFactor => _workerTaskTimeFactor;
+        public float WorkerMaxSpeedRate => _workerMaxSpeedRate;
+        public float WorkerMinDigTimeFactor => _workerMinDigTimeFactor;
+        public int WorkerMaxPlantLoad => _workerMaxPlantLoad;
+        public int WorkerMaxSoilLoad => _workerMaxSoilLoad;
         public float DropSeconds => _dropSeconds;
         public float NutrientCureSeconds => _nutrientCureSeconds;
         public float FieldRebuildInterval => _fieldRebuildInterval;

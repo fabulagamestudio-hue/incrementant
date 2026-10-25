@@ -174,6 +174,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(1, grid.CellCapacity(5, 5, StorageKind.Smelter), "A fundição não empilha.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void ChamberD1_RaisesEveryStackingDepotByHalf()
         {

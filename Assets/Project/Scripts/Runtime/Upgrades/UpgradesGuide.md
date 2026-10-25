@@ -2,6 +2,21 @@
 
 Como o catálogo de melhorias funciona e como mexer nele. Onde estão os arquivos: [Runtime/README.md](../README.md). Fonte do design: [documento 39](../../../../../Docs/01_Design/39_Melhorias_incrementais_e_formigueiro_de_dependencias.md) e a [planilha de valores](../../../../../Docs/04_Data/39_Melhorias_incrementais_valores.xlsx) (níveis repetíveis e valores aprovados pelo desenvolvedor em 2026-10-19).
 
+## Catálogo experimental: só as salas (documento 49, REQ-079, frente B, 2026-10-25)
+
+Vale na branch `experimento/arvore-habilidades`. **O que o resto deste guia diz sobre os nós do documento 39 (C1, O+1, A0, V0, os nós da rainha…) descreve a `main`, não esta branch.**
+
+- **Tabela:** `UpgradeCatalog` tem 25 nós: a Câmara real (`P0`), as três galerias da operária (abaixo) e uma câmara por sala (`Room(id, ramo, nível, custo, requisitos, PaintRoom)`), cada uma liberando o pincel da sua sala (`UpgradeDef.Unlocks`; `UpgradeCatalog.UnlockerOf(room)`). Ids de duas letras sem dígito (NU, BE, DA…) para não colidir com os antigos num save.
+- **Começo:** só `QR` (sala da rainha) e `FN` (folhas em nutrientes, `PaintRoom.WasteNutrient`: 1 folha → 1 nutriente, a fonte do começo) vêm adquiridas. Cavar, construir, dedo e cogumelo luminoso continuam livres (não são salas).
+- **Pincel:** `AntFarmGame.IsBrushUnlocked` = a sala do pincel liberada (`AntColony.RoomUnlocked` → `UpgradeEffects.RoomUnlocked`, recalculado em `Recompute`). Sala sem câmara na tabela seria livre. A área de resíduos deixou de esperar o primeiro ataque (`AntColony.WasteUnlocked` = câmara RF); a fazenda, o minério e a forja vêm de PU, MI, FU, FO, AF e AR (`FarmUnlocked` e afins viraram atalhos de `RoomUnlocked`). Dica do pincel travado: `tip.brush.locked`, com o nome da câmara.
+- **Custos:** `UpgradeDef.Cost` é o da tabela, sem o fator do nível (os primeiros passos e `TierCostFactor` do REQ-077 saíram). Faixas do documento 47 por nível (teste `CostsStayInTheBandOfTheirTier`).
+- **Níveis:** `TierDepth` 0, 0, 5, 14, 24, 30 (câmaras compradas sem as iniciais, níveis das galerias e +3 por galeria completa). O nível 1 sozinho dá até 26. Assumido.
+- **Colunas:** Fazenda (salão no nível 2), Cultivo, Orvalho, Berçário, Rainha e Operária (nível 0, ligadas à raiz), Depósitos, Resíduos, Minérios (4) e Forja (5). Grupos e desenho: "Grupos de habilidades" abaixo; o asset do desenho foi regerado para os nós novos.
+- **Árvore da rainha:** `QueenTree` segue no código e no save, mas nenhum nó dela está na tabela: `UpgradeCatalog.Of(node)` devolve null e `AntColony.CheckBuy` recusa com `NotAvailableYet`. Sem L0, F0, E0… a rainha só cria operárias comuns.
+- **Efeitos antigos:** as linhas de `UpgradeEffects.Recompute` que leem ids antigos ficam no código e valem o neutro (`M` devolve 1 e `Extra` 0 para id fora da tabela). Save antigo descarta os ids que não existem mais (`UpgradeLevels.Restore`).
+- **Operária com teto (frente C):** galerias `OP` (Passo, +2,5%/nível, 5), `OM` (Mandíbula forte, −7% no tempo de quebrar bloco, 5) e `OC` (Costas fortes, +1 de carga, 2) na coluna Operária (`UpgradeDomain.Common`, salão no nível 0). `UpgradeEffects.WorkerSpeedRate`, `WorkerDigTime` e `WorkerLoadBonus`; a colônia aplica com os tetos de `ColonySettings` (`WorkerMaxSpeedRate` 0,9, `WorkerMinDigTimeFactor` 1,1, `WorkerMaxPlantLoad` 3, `WorkerMaxSoilLoad` 5) em `AntColony.WorkerSpeedFactor` (usado por `SpeedOf`), `WorkerDigTimeFactor` (`WorkTimeFactor`, só fora da planta), `WorkerPlantLoad` e `WorkerSoilLoad` (`LoadCapacity`, `SoilCapacityOf`). O teto só limita o ganho: nunca deixa a operária pior que a penalidade da cena (`WorkerSpeedRate` 0,8 e `WorkerTaskTimeFactor` 1,6667 na AntFarm). Por que cada teto: [documento 49](../../../../../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md), frente C. Testes: `WorkerCeilingTests`.
+- **Testes:** `RoomTreeTests` cobre o catálogo novo. Os que dependem de nós antigos estão marcados `[Ignore]` com o motivo REQ-079 (KI-063): `UpgradeCatalogTests`, `GalleryTests` e `WorkshopUpgradeTests` inteiros e testes avulsos de `QueenTreeTests`, `CombatSpreadTests`, `FarmTests`, `PaintBudgetTests`, `StorageStackTests` e `WasteModeTests`.
+
 ## Estado (2026-10-20)
 
 - **Dados e UI completos; sistema em 16 câmaras e 33 galerias.** A tela Evolução mostra os 104 nós (66 câmaras, 38 galerias: os 103 do documento 39 mais o **R2**, pedido do desenvolvedor em 2026-10-20 para o KI-045) no padrão formigueiro. Compra de verdade: nós da árvore da rainha com sistema ([QueenTreeGuide](../Colony/QueenTreeGuide.md)), as câmaras **C1, C3, B0, B1, B2, B3, R1, R2, G1, T1, T2, X0, M0, M2, N3, Q3** e as galerias **H+1, C+1, C+2, C+3, B+1, B+2, G+1, G+2, T+2, X+1, X+2, M+2, Q+1, Q+2, Q+3, O+1, O+2, O+3, L+1, L+2, L+3, F+1, E+1, E+2, E+3, J+1, J+2, N+1, N+2, S+1, S+2, S+3, S+4** (lista em `UpgradeBoard.LiveNodes`). Os demais aparecem como EM BREVE.
@@ -36,6 +51,19 @@ Desenho: [documento 48](../../../../../Docs/01_Design/48_Arvore_desenhada_tuneis
 - **Tela:** o setup lê o asset pelo `UpgradeLayout(drawing)`; nó sem posição fica na grade (`Missing`) e sai um aviso no console. Detalhes do desenho na tela: [HudGuide](../UI/HudGuide.md), "Tela Evolução".
 - **Nó novo:** rode o gerador (os fixados ficam) e depois **Montar HUD da partida**; o teste `ProjectDrawingPlacesEveryNodeInsideItsColumnAndTier` falha até isso.
 - **Testes (`UpgradeTreeDrawingTests`):** o asset do projeto e um desenho gerado do zero têm todo nó, na coluna e na faixa do nível (logo, nunca acima de um requisito), a ≥ 125 px; túneis só de requisitos reais e com encontros que existem; gerador determinístico; fixados sobrevivem a regerar; salões compartilhados de C0 e M1; nó faltando cai na grade.
+
+## Grupos de habilidades (documento 49, REQ-079, 2026-10-25)
+
+Desenho: [documento 49](../../../../../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md), frente A, na branch `experimento/arvore-habilidades`. O posicionamento do documento 48 continua; muda o buraco em volta dos nós.
+
+- **Grupo = um buraco** com vários nós dentro, no lugar da câmara de cada nó. Fica em `UpgradeTreeDrawing.Groups` (id, nós, `Pinned`). Todo nó em um grupo só, e o grupo é de um domínio só (a coluna continua reconhecível).
+- **Automáticos:** um grupo por domínio em cada nível, id `<Domínio>.<nível>` (`UpgradeTreeGenerator.AutoGroupId`, por exemplo `Cultivation.1`). O gerador refaz os não fixados; nó novo do catálogo fora de um grupo fixado entra no automático dele, mesmo que esse esteja fixado. **Incrementant/Árvore/Refazer só os grupos automáticos** (botão "Refazer grupos" na janela) refaz os grupos sem mover nós nem túneis. Foi assim que o asset ganhou os grupos em 2026-10-25: "Gerar automáticos" teria movido os nós não fixados, porque o desenho salvo não bate mais com o que o gerador produz hoje.
+- **Leitura:** `UpgradeLayout.Groups`, `GroupOf(id)` e `SameGroup(a, b)`. Nó sem grupo no desenho (ou sem desenho) cai no grupo automático; a raiz não tem grupo.
+- **Forma** (`CaveGraphic.GroupOutline`): o fecho convexo dos nós engordado pela superelipse das câmaras (folga `AntFarmHudSetup.CaveGroupPad`, 70 × 54), borda ondulada só na folga e piso reto abaixo do nó mais baixo. Grupo de um nó = a câmara de antes. Mover um nó molda o buraco.
+- **Túneis:** entre dois nós do mesmo grupo não se desenha túnel (a linha de dependência continua). O grupo que não desce de outro grupo do domínio nem da raiz ganha um túnel do salão até o nó mais perto dele.
+- **Janela:** contorno de cada grupo (mais grosso se fixado, amarelo se tem o nó selecionado); ligação dentro do grupo pontilhada; botão direito no nó → "Grupo (id)/Novo grupo só com X", "Juntar ao grupo …" (do mesmo domínio) e fixar/desfixar o grupo. Mudar de grupo fixa os dois grupos mexidos. Avisos: nó sem grupo, grupo com nós de outro domínio.
+- **Testes (`UpgradeTreeDrawingTests`):** todo nó num grupo só, do domínio do grupo (asset do projeto e gerado); automáticos por domínio × nível; grupo fixado sobrevive a regerar e some ao regerar tudo; `SameGroup`; o contorno contém os nós e um grupo de um nó é mais largo que alto.
+- **Limites conhecidos:** o buraco é convexo, então um grupo espalhado em L cobre o vão entre os nós; nada impede o buraco de um grupo encostar no de outro do mesmo domínio.
 
 ## Como funciona
 

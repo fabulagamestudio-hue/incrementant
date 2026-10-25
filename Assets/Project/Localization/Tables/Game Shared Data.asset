@@ -3567,6 +3567,202 @@ MonoBehaviour:
     m_Key: waste.mode.nutrient.U
     m_Metadata:
       m_Items: []
+  - m_Id: 2385260903895040
+    m_Key: tip.brush.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449472
+    m_Key: upgrade.QR.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449473
+    m_Key: upgrade.QR.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449474
+    m_Key: upgrade.FN.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449475
+    m_Key: upgrade.FN.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449476
+    m_Key: upgrade.NU.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449477
+    m_Key: upgrade.NU.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449478
+    m_Key: upgrade.BE.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449479
+    m_Key: upgrade.BE.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449480
+    m_Key: upgrade.DA.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449481
+    m_Key: upgrade.DA.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449482
+    m_Key: upgrade.DC.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449483
+    m_Key: upgrade.DC.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449484
+    m_Key: upgrade.OR.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449485
+    m_Key: upgrade.OR.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449486
+    m_Key: upgrade.DW.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449487
+    m_Key: upgrade.DW.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449488
+    m_Key: upgrade.RF.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449489
+    m_Key: upgrade.RF.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449490
+    m_Key: upgrade.FA.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449491
+    m_Key: upgrade.FA.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449492
+    m_Key: upgrade.TA.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449493
+    m_Key: upgrade.TA.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449494
+    m_Key: upgrade.DS.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449495
+    m_Key: upgrade.DS.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449496
+    m_Key: upgrade.PU.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449497
+    m_Key: upgrade.PU.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449498
+    m_Key: upgrade.DM.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449499
+    m_Key: upgrade.DM.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449500
+    m_Key: upgrade.DL.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449501
+    m_Key: upgrade.DL.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449502
+    m_Key: upgrade.DN.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449503
+    m_Key: upgrade.DN.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449504
+    m_Key: upgrade.MI.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449505
+    m_Key: upgrade.MI.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449506
+    m_Key: upgrade.FU.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449507
+    m_Key: upgrade.FU.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449508
+    m_Key: upgrade.FO.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449509
+    m_Key: upgrade.FO.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449510
+    m_Key: upgrade.AF.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449511
+    m_Key: upgrade.AF.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449512
+    m_Key: upgrade.AR.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449513
+    m_Key: upgrade.AR.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348288
+    m_Key: upgrade.OP.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348289
+    m_Key: upgrade.OP.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348290
+    m_Key: upgrade.OM.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348291
+    m_Key: upgrade.OM.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348292
+    m_Key: upgrade.OC.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348293
+    m_Key: upgrade.OC.effect
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

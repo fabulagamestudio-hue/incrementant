@@ -9,7 +9,8 @@ namespace Fabula.Incrementant.EditorTools.UI
     /// <summary>
     /// Redesenho à mão da tela Evolução (documento 48): mostra o formigueiro como no jogo (colunas, faixas dos níveis, galeria,
     /// salões, túneis pelos encontros) e deixa arrastar nós e encontros. Arrastar fixa o item (o gerador não mexe mais nele);
-    /// o botão direito fixa/desfixa, põe uma dobra num túnel ou remove um encontro. Salva no <see cref="UpgradeTreeDrawing"/>
+    /// o botão direito fixa/desfixa, põe uma dobra num túnel, remove um encontro ou muda o nó de grupo (documento 49: os
+    /// grupos aparecem com o contorno do buraco, o mesmo da tela). Salva no <see cref="UpgradeTreeDrawing"/>
     /// ao soltar; <b>Aplicar na cena</b> remonta o HUD (<c>Incrementant/Setup/Montar HUD da partida</c>) com o desenho.
     /// </summary>
     public sealed class UpgradeTreeDrawingWindow : EditorWindow
@@ -42,6 +43,18 @@ namespace Fabula.Incrementant.EditorTools.UI
 
         [MenuItem("Incrementant/Árvore/Gerar desenho (nós automáticos)")]
         public static void GenerateAutomatic() => Generate(true);
+
+        [MenuItem("Incrementant/Árvore/Refazer só os grupos automáticos")]
+        public static void RegroupAutomatic()
+        {
+            UpgradeTreeDrawing drawing = LoadOrCreate();
+            Undo.RecordObject(drawing, "Refazer grupos da árvore");
+            UpgradeTreeGenerator.AssignGroups(drawing);
+            Save(drawing);
+            Debug.Log($"[UpgradeTreeDrawing] Grupos refeitos (nós e túneis intactos): {drawing.Groups.Count} grupos.", drawing);
+            foreach (UpgradeTreeDrawingWindow window in Resources.FindObjectsOfTypeAll<UpgradeTreeDrawingWindow>())
+                window.Rebuild();
+        }
 
         public static UpgradeTreeDrawing LoadOrCreate()
         {
@@ -96,7 +109,10 @@ namespace Fabula.Incrementant.EditorTools.UI
             Repaint();
         }
 
-        /// <summary>Os mesmos limites dos testes: nó no desenho, dentro da caixa do domínio no nível e a 125 px dos outros.</summary>
+        /// <summary>
+        /// Os mesmos limites dos testes: nó no desenho, dentro da caixa do domínio no nível e a 125 px dos outros; nó num grupo
+        /// do desenho, com nós de um domínio só.
+        /// </summary>
         void CheckWarnings()
         {
             _warnings.Clear();
@@ -108,6 +124,14 @@ namespace Fabula.Incrementant.EditorTools.UI
                 _warnings.Add($"{id} sem posição no desenho (fica na grade).");
                 _flagged.Add(id);
             }
+            foreach (UpgradeDef def in _defs)
+                if (_drawing.GroupOf(def.Id) == null)
+                    Flag(def.Id, $"{def.Id} sem grupo no desenho (fica no grupo automático). Rode \"Gerar automáticos\".");
+            foreach (UpgradeTreeDrawing.Group g in _drawing.Groups)
+                foreach (string id in g.Members)
+                    if (UpgradeCatalog.Find(id) is UpgradeDef member && _layout.GroupOf(id) is UpgradeLayout.Group lg &&
+                        member.Domain != lg.Domain)
+                        Flag(id, $"{id} ({member.Domain}) no grupo {g.Id}, de {lg.Domain}: um grupo é de um domínio só.");
             for (int i = 0; i < _defs.Count; i++)
             {
                 UpgradeDef def = _defs[i];
@@ -169,6 +193,8 @@ namespace Fabula.Incrementant.EditorTools.UI
             GUILayout.BeginHorizontal(EditorStyles.toolbar);
             if (GUILayout.Button(new GUIContent("Gerar automáticos", "Refaz só nós, encontros e túneis não fixados."), EditorStyles.toolbarButton))
                 Generate(true);
+            if (GUILayout.Button(new GUIContent("Refazer grupos", "Refaz só os grupos não fixados (domínio × nível), sem mover nós."), EditorStyles.toolbarButton))
+                RegroupAutomatic();
             if (GUILayout.Button(new GUIContent("Gerar tudo", "Desfixa tudo e refaz o desenho do zero."), EditorStyles.toolbarButton) &&
                 EditorUtility.DisplayDialog("Gerar tudo", "Desfixar todos os nós, encontros e túneis e refazer o desenho?", "Refazer", "Cancelar"))
                 Generate(false);
@@ -349,6 +375,7 @@ namespace Fabula.Incrementant.EditorTools.UI
                         _drawing.Nodes.Add(n = new UpgradeTreeDrawing.Node { Id = id, Position = _layout.Positions[id] });
                     n.Pinned = !pinned;
                 }));
+                GroupMenu(menu, id);
             }
             else if (kind == Kind.Junction)
             {
@@ -386,6 +413,52 @@ namespace Fabula.Incrementant.EditorTools.UI
             else
                 menu.AddDisabledItem(new GUIContent("Nada aqui"));
             menu.ShowAsContext();
+        }
+
+        /// <summary>
+        /// "Grupo/…" do nó: criar um grupo só dele ou juntá-lo a outro grupo do mesmo domínio. Os dois grupos mexidos ficam
+        /// fixados, para o gerador não desfazer.
+        /// </summary>
+        void GroupMenu(GenericMenu menu, string id)
+        {
+            UpgradeDef def = UpgradeCatalog.Get(id);
+            UpgradeLayout.Group current = _layout.GroupOf(id);
+            menu.AddSeparator("");
+            if (current != null && current.Members.Count > 1)
+                menu.AddItem(new GUIContent($"Grupo ({current.Id})/Novo grupo só com {id}"), false,
+                             () => Edit("Novo grupo", () => MoveToGroup(id, null)));
+            foreach (UpgradeLayout.Group g in _layout.Groups)
+                if (g != current && g.Domain == def.Domain)
+                {
+                    string target = g.Id;
+                    menu.AddItem(new GUIContent($"Grupo ({current?.Id})/Juntar ao grupo {target} ({string.Join(", ", g.Members)})"), false,
+                                 () => Edit("Mudar de grupo", () => MoveToGroup(id, target)));
+                }
+            UpgradeTreeDrawing.Group saved = current != null ? _drawing.FindGroup(current.Id) : null;
+            if (saved != null)
+                menu.AddItem(new GUIContent($"Grupo ({current.Id})/{(saved.Pinned ? "Desfixar o grupo (o gerador refaz)" : "Fixar o grupo")}"), false,
+                             () => Edit("Fixar grupo", () => saved.Pinned = !saved.Pinned));
+        }
+
+        /// <summary>Tira o nó do grupo dele e o põe em <paramref name="target"/> (null = grupo novo); os grupos do layout que o
+        /// desenho ainda não tinha (automáticos) são gravados antes.</summary>
+        void MoveToGroup(string id, string target)
+        {
+            foreach (UpgradeLayout.Group g in _layout.Groups)
+                if (_drawing.FindGroup(g.Id) == null)
+                    _drawing.Groups.Add(new UpgradeTreeDrawing.Group { Id = g.Id, Members = new List<string>(g.Members) });
+            UpgradeTreeDrawing.Group from = _drawing.GroupOf(id);
+            if (from != null)
+            {
+                from.Members.Remove(id);
+                from.Pinned = true;
+            }
+            UpgradeTreeDrawing.Group to = target != null ? _drawing.FindGroup(target) : null;
+            if (to == null)
+                _drawing.Groups.Add(to = new UpgradeTreeDrawing.Group { Id = _drawing.NewGroupId() });
+            to.Members.Add(id);
+            to.Pinned = true;
+            _drawing.Groups.RemoveAll(g => g.Members.Count == 0);
         }
 
         void Edit(string undo, System.Action change)
@@ -434,7 +507,28 @@ namespace Fabula.Incrementant.EditorTools.UI
                 Label(offset, hall, domain.ToString(), AntFarmHudSetup.CaveTint(c), true);
             }
 
-            // Túneis: os do domínio no tom da coluna, os entre domínios claros; os do item selecionado em amarelo.
+            // Buracos dos grupos: o mesmo contorno da tela; fixado com borda mais grossa.
+            var groupPoints = new List<Vector2>();
+            var outline = new List<Vector2>();
+            foreach (UpgradeLayout.Group g in _layout.Groups)
+            {
+                groupPoints.Clear();
+                foreach (string id in g.Members)
+                    groupPoints.Add(_layout.Positions[id]);
+                CaveGraphic.GroupOutline(groupPoints, AntFarmHudSetup.CaveGroupPad, 0f, 48, outline);
+                var screen = new Vector3[outline.Count + 1];
+                for (int k = 0; k < outline.Count; k++)
+                    screen[k] = Local(offset, outline[k]);
+                screen[outline.Count] = screen[0];
+                UpgradeTreeDrawing.Group saved = _drawing.FindGroup(g.Id);
+                bool selected = _selKind == Kind.Node && g.Members.Contains(_selId);
+                Color tint = AntFarmHudSetup.CaveTint(_layout.Column(g.Domain));
+                Handles.color = selected ? SelectedColor : new Color(tint.r, tint.g, tint.b, 0.8f);
+                Handles.DrawAAPolyLine(saved != null && saved.Pinned ? 3f : 1.5f, screen);
+            }
+
+            // Túneis: os do domínio no tom da coluna, os entre domínios claros; os do item selecionado em amarelo. Dentro do
+            // mesmo grupo, pontilhado: no jogo não há túnel (os nós dividem o buraco), só a linha de dependência.
             foreach (UpgradeDef def in _defs)
                 foreach (UpgradeRequirement r in def.Requires)
                 {
@@ -446,6 +540,11 @@ namespace Fabula.Incrementant.EditorTools.UI
                     Handles.color = selected ? SelectedColor : cross ? CrossColor : AntFarmHudSetup.CaveTint(_layout.Column(def.Domain));
                     Vector2[] points = _layout.TunnelPoints(target, def);
                     float width = selected ? 4f : tunnel != null && tunnel.Pinned ? 3f : 2f;
+                    if (_layout.SameGroup(target.Id, def.Id))
+                    {
+                        Handles.DrawDottedLine(Local(offset, points[0]), Local(offset, points[points.Length - 1]), 3f);
+                        continue;
+                    }
                     for (int k = 0; k + 1 < points.Length; k++)
                         Curve(offset, points[k], points[k + 1], width);
                 }

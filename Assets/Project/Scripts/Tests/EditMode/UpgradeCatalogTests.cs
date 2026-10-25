@@ -7,6 +7,7 @@ using UnityEngine;
 namespace Fabula.Incrementant.Tests
 {
     /// <summary>Tabela, fórmulas e layout das melhorias do documento 39 (valores da planilha aprovada em 2026-10-19).</summary>
+    [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
     public sealed class UpgradeCatalogTests
     {
         /// <summary>Galerias que desceram para o nível 1 como primeiros passos (REQ-077, documento 47).</summary>

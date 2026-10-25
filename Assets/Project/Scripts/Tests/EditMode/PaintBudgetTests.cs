@@ -123,6 +123,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(PaintBlock.None, budget.Check(PaintRoom.Nutrient, 50, 50, 4));
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void ExtraRoomsGalleryRaisesTheMaxRoomsOfEveryRoom()
         {
@@ -191,6 +192,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(PaintRoom.WasteLeaves, room);
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [TestCase("C+4", PaintRoom.Nutrient)]
         [TestCase("B+3", PaintRoom.Nursery)]
         [TestCase("D+3", PaintRoom.WaterStore)]

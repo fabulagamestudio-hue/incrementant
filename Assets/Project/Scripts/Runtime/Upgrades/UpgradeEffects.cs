@@ -23,6 +23,9 @@ namespace Fabula.Incrementant.Upgrades
         // ---- escavar, cortar e carregar
         public float WorkerCutTime, CutterCutTime, DiggerDigTime, AllDigTime, RockBreakTime;
         public int CarrierLoadBonus, DiggerSoilBonus;
+        /// <summary>OM: fator sobre o tempo de a operária quebrar bloco. OC: carga a mais da operária. Os tetos ficam em ColonySettings.</summary>
+        public float WorkerDigTime;
+        public int WorkerLoadBonus;
         /// <summary>E3: a escavadora tira duas células por carga.</summary>
         public bool WideFront;
 
@@ -66,7 +69,7 @@ namespace Fabula.Incrementant.Upgrades
         public int PaintRoomsBonus;
 
         // ---- fazenda de pulgões
-        /// <summary>A0: a fazenda existe (pincel liberado e a fazendeira pode ser comprada).</summary>
+        /// <summary>A fazenda existe (pincel liberado e a fazendeira pode ser comprada); desde o documento 49, a câmara PU.</summary>
         public bool FarmUnlocked;
         /// <summary>A+1: pulgões a mais no limite da fazenda. A+3: células a mais da fazenda.</summary>
         public int AphidCapBonus, FarmRoomCellsBonus;
@@ -76,7 +79,7 @@ namespace Fabula.Incrementant.Upgrades
         public float FarmerSpeedRate;
 
         // ---- minérios, forja e equipamento (REQ-071)
-        /// <summary>V0, V1, Y0, Y1, Y2: libera o pincel do depósito de minério, da fundição, da forja e dos dois armazéns.</summary>
+        /// <summary>Pincel do depósito de minério, da fundição, da forja e dos dois armazéns liberado (documento 49: MI, FU, FO, AF, AR).</summary>
         public bool OreStoreUnlocked, SmelterUnlocked, ForgeUnlocked, ArmoryUnlocked, WardrobeUnlocked;
         /// <summary>V+1 e Y+1: fator sobre o tempo da barra e do equipamento. Y+2: fator sobre a durabilidade do equipamento novo.</summary>
         public float SmeltTime, ForgeTime, EquipDurability;
@@ -110,17 +113,32 @@ namespace Fabula.Incrementant.Upgrades
 
         public bool Owns(string id) => _levels.Level(id) > 0;
 
-        float M(string id) => _levels.Multiplier(id);
+        // Id fora da tabela (documento 49 apagou o catálogo antigo): o efeito fica neutro, 1 nos fatores e 0 nas somas.
+        float M(string id) => UpgradeCatalog.Find(id) != null ? _levels.Multiplier(id) : 1f;
 
         /// <summary>Soma que a galeria aditiva dá acima do valor base (L+1: +1 por nível).</summary>
-        float Extra(string id) => UpgradeCatalog.ValueAt(UpgradeCatalog.Get(id), _levels.Level(id)) - UpgradeCatalog.Get(id).Base;
+        float Extra(string id) =>
+            UpgradeCatalog.Find(id) is UpgradeDef def ? UpgradeCatalog.ValueAt(def, _levels.Level(id)) - def.Base : 0f;
+
+        readonly bool[] _roomUnlocked = new bool[PaintBudget.RoomCount];
+
+        /// <summary>
+        /// O pincel da sala está liberado (documento 49): a câmara que a libera é inicial ou foi comprada. Sala que nenhuma câmara
+        /// libera é livre.
+        /// </summary>
+        public bool RoomUnlocked(PaintRoom room) => _roomUnlocked[(int)room];
 
         public void Recompute(UpgradeLevels levels)
         {
             _levels = levels;
+            for (int i = 0; i < _roomUnlocked.Length; i++)
+            {
+                UpgradeDef unlocker = UpgradeCatalog.UnlockerOf((PaintRoom)i);
+                _roomUnlocked[i] = unlocker == null || unlocker.Initial || Owns(unlocker.Id);
+            }
             bool x0 = Owns("X0"), t2 = Owns("T2");
 
-            WorkerSpeedRate = M("O+1");
+            WorkerSpeedRate = M("OP"); // documento 49 (antes O+1); o teto é ColonySettings.WorkerMaxSpeedRate
             CarrierSpeedRate = M("L+2");
             CarrierLoadedSpeedRate = M("L+3");
             SoldierBattleSpeedRate = M("S+4");
@@ -130,6 +148,8 @@ namespace Fabula.Incrementant.Upgrades
             WorkerCutTime = M("O+3");
             CutterCutTime = M("F+1");
             DiggerDigTime = M("E+1");
+            WorkerDigTime = M("OM");
+            WorkerLoadBonus = (int)Math.Round(Extra("OC"));
             AllDigTime = M("T+2");
             RockBreakTime = M("E+3");
             CarrierLoadBonus = (int)Math.Round(Extra("L+1"));
@@ -180,18 +200,18 @@ namespace Fabula.Incrementant.Upgrades
             DepotCellsBonus = (int)Math.Round(Extra("D+3"));
             PaintRoomsBonus = (int)Math.Round(Extra("T+3"));
 
-            FarmUnlocked = Owns("A0");
+            FarmUnlocked = RoomUnlocked(PaintRoom.Farm);
             AphidCapBonus = (int)Math.Round(Extra("A+1"));
             FarmRoomCellsBonus = (int)Math.Round(Extra("A+3"));
             AphidBreedTime = Owns("A1") ? 0.5f : 1f;
             MilkTime = M("A+2");
             FarmerSpeedRate = M("Z+1");
 
-            OreStoreUnlocked = Owns("V0");
-            SmelterUnlocked = Owns("V1");
-            ForgeUnlocked = Owns("Y0");
-            ArmoryUnlocked = Owns("Y1");
-            WardrobeUnlocked = Owns("Y2");
+            OreStoreUnlocked = RoomUnlocked(PaintRoom.OreStore);
+            SmelterUnlocked = RoomUnlocked(PaintRoom.Smelter);
+            ForgeUnlocked = RoomUnlocked(PaintRoom.Forge);
+            ArmoryUnlocked = RoomUnlocked(PaintRoom.Armory);
+            WardrobeUnlocked = RoomUnlocked(PaintRoom.Wardrobe);
             SmeltTime = M("V+1");
             ForgeTime = M("Y+1");
             EquipDurability = M("Y+2");

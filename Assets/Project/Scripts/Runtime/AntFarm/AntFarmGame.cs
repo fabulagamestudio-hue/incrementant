@@ -396,25 +396,11 @@ namespace Fabula.Incrementant.AntFarm
         public Vector2Int PointerCell => _brushCell;
 
         /// <summary>
-        /// O pincel pode ser usado agora: a área de resíduos só depois do primeiro ataque de cupins; a fazenda de pulgões só com
-        /// a câmara A0 comprada.
+        /// O pincel pode ser usado agora: o de sala só com a sala liberada na árvore (documento 49, <see cref="AntColony.RoomUnlocked"/>);
+        /// cavar, construir, o dedo e o cogumelo luminoso sempre.
         /// </summary>
-        public bool IsBrushUnlocked(int index)
-        {
-            switch ((BrushMode)index)
-            {
-                case BrushMode.WasteRoom:
-                case BrushMode.WasteLeavesRoom:
-                case BrushMode.WasteDirtRoom: return _colony != null && _colony.WasteUnlocked;
-                case BrushMode.FarmRoom: return _colony != null && _colony.FarmUnlocked;
-                case BrushMode.OreStore: return _colony != null && _colony.OreStoreUnlocked;
-                case BrushMode.Smelter: return _colony != null && _colony.SmelterUnlocked;
-                case BrushMode.Forge: return _colony != null && _colony.ForgeUnlocked;
-                case BrushMode.Armory: return _colony != null && _colony.ArmoryUnlocked;
-                case BrushMode.Wardrobe: return _colony != null && _colony.WardrobeUnlocked;
-                default: return true;
-            }
-        }
+        public bool IsBrushUnlocked(int index) =>
+            _colony == null || !TryGetPaintRoom(index, out PaintRoom room) || _colony.RoomUnlocked(room);
 
         public void SetBrush(int index)
         {

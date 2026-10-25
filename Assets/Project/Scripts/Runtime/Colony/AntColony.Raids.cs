@@ -69,11 +69,11 @@ namespace Fabula.Incrementant.Colony
         /// <summary>A colônia já chegou ao mínimo de formigas: o relógio dos ataques corre (vai para o save).</summary>
         public bool RaidsUnlocked { get; private set; }
 
-        /// <summary>Ataques que terminaram (todos os cupins mortos ou idos). O primeiro libera o soldado e a área de resíduos.</summary>
+        /// <summary>Ataques que terminaram (todos os cupins mortos ou idos). O primeiro libera o soldado.</summary>
         public int RaidsSurvived { get; private set; }
 
-        /// <summary>O pincel da área de resíduos está liberado (depois do primeiro ataque).</summary>
-        public bool WasteUnlocked => RaidsSurvived > 0;
+        /// <summary>O pincel da área de resíduos (restos em folhas) está liberado: desde o documento 49, a câmara RF na árvore, não o primeiro ataque.</summary>
+        public bool WasteUnlocked => RoomUnlocked(PaintRoom.Waste);
 
         public RaidState RaidState { get; private set; }
 

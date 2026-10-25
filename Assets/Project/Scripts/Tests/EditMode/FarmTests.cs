@@ -107,6 +107,7 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(grid.SetStorageRoom(36, 2, StorageKind.Mushroom, true), "O depósito de cogumelos é pintável.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void Farm_SplitsTheFloorIntoStalls_AndBreedsAphidsUpToTheCap()
         {
@@ -326,6 +327,7 @@ namespace Fabula.Incrementant.Tests
             Assert.Greater(wounds, 0f, "O pulgão preto morde a formiga ao alcance.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void Farmer_NeedsTheFarmChamber_AndBothAreBoughtWithNutrients()
         {

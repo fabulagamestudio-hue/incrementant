@@ -390,7 +390,11 @@ namespace Fabula.Incrementant.Colony
         public BuyBlock CheckBuy(QueenNode node)
         {
             BuyBlock block = Tree.Check(node);
-            return block != BuyBlock.None ? block : GateBlock(UpgradeCatalog.Of(node));
+            if (block != BuyBlock.None)
+                return block;
+            // Documento 49: a tabela não tem os nós da rainha; fora dela, o nó não se compra.
+            UpgradeDef def = UpgradeCatalog.Of(node);
+            return def == null ? BuyBlock.NotAvailableYet : GateBlock(def);
         }
 
         /// <summary>Regra única do catálogo para qualquer nó: condição do mundo, nível do formigueiro aberto e requisitos.</summary>
@@ -413,7 +417,7 @@ namespace Fabula.Incrementant.Colony
             BuyBlock block = CheckBuy(node);
             if (block != BuyBlock.None)
                 return block;
-            int cost = UpgradeCatalog.Of(node).Cost; // com o fator do nível do formigueiro
+            int cost = UpgradeCatalog.Of(node).Cost; // CheckBuy já recusou o nó fora da tabela
             if (Nutrients < cost)
                 return BuyBlock.InsufficientNutrients;
             Tree.Grant(node);
@@ -1363,7 +1367,7 @@ namespace Fabula.Incrementant.Colony
             if (!plant)
                 factor *= Effects.AllDigTime * ToolFactor(ant);
             if (ant.Role == AntRole.Worker)
-                factor *= _settings.WorkerTaskTimeFactor;
+                factor *= plant ? _settings.WorkerTaskTimeFactor : WorkerDigTimeFactor;
             switch (ant.Role)
             {
                 case AntRole.Worker: return plant ? factor * Effects.WorkerCutTime : factor;
@@ -3574,12 +3578,15 @@ namespace Fabula.Incrementant.Colony
         static bool IsSand(CellMaterial material) => material == CellMaterial.Sand || material == CellMaterial.PackedSand;
 
         /// <summary>Quantos pixels a formiga leva por viagem do que tem na mão (planta, terra ou rocha).</summary>
-        int SoilCapacityOf(Ant ant) => Tree.SoilCapacity(ant.Role) + (ant.Role == AntRole.Digger ? Effects.DiggerSoilBonus : 0);
+        int SoilCapacityOf(Ant ant) =>
+            ant.Role == AntRole.Worker ? WorkerSoilLoad
+            : Tree.SoilCapacity(ant.Role) + (ant.Role == AntRole.Digger ? Effects.DiggerSoilBonus : 0);
 
         int LoadCapacity(Ant ant)
         {
             if (CellMaterials.IsPlant(ant.Carried))
-                return Tree.MaterialCapacity(ant.Role) + (ant.Role == AntRole.Carrier ? Effects.CarrierLoadBonus : 0);
+                return ant.Role == AntRole.Worker ? WorkerPlantLoad
+                    : Tree.MaterialCapacity(ant.Role) + (ant.Role == AntRole.Carrier ? Effects.CarrierLoadBonus : 0);
             return ant.Carried == CellMaterial.Rock ? 1 : SoilCapacityOf(ant);
         }
 
@@ -4068,13 +4075,31 @@ namespace Fabula.Incrementant.Colony
                 ant.Cooldown = 0f;
         }
 
+        // ---- operária com teto (documento 49, frente C): a galeria melhora até o teto de ColonySettings e nunca piora o que
+        // a cena já dá (com a cena sem penalidade, o teto abaixo de 1 não muda nada).
+
+        /// <summary>Fator de velocidade da operária sobre <see cref="ColonySettings.AntSpeed"/>: penalidade da cena × Passo (OP), até o teto.</summary>
+        public float WorkerSpeedFactor =>
+            Mathf.Max(_settings.WorkerSpeedRate, Mathf.Min(_settings.WorkerSpeedRate * Effects.WorkerSpeedRate, _settings.WorkerMaxSpeedRate));
+
+        /// <summary>Fator sobre o tempo de a operária quebrar bloco: penalidade da cena × Mandíbula (OM), até o piso.</summary>
+        public float WorkerDigTimeFactor =>
+            Mathf.Min(_settings.WorkerTaskTimeFactor, Mathf.Max(_settings.WorkerTaskTimeFactor * Effects.WorkerDigTime, _settings.WorkerMinDigTimeFactor));
+
+        /// <summary>Pedaços de planta por viagem da operária: o da árvore da rainha + Carga (OC), até o teto.</summary>
+        public int WorkerPlantLoad => WithLoadBonus(Tree.MaterialCapacity(AntRole.Worker), _settings.WorkerMaxPlantLoad);
+
+        /// <summary>Terra por viagem da operária: o da árvore da rainha + Carga (OC), até o teto.</summary>
+        public int WorkerSoilLoad => WithLoadBonus(Tree.SoilCapacity(AntRole.Worker), _settings.WorkerMaxSoilLoad);
+
+        int WithLoadBonus(int baseLoad, int ceiling) => Mathf.Max(baseLoad, Mathf.Min(baseLoad + Effects.WorkerLoadBonus, ceiling));
+
         // A rainha anda como as formigas do papel dela (o da classe escolhida; no ninho, o da operária), desde 2026-10-21.
         float SpeedOf(Ant ant) =>
             ant.SpeedOverride > 0f ? ant.SpeedOverride
             : _settings.AntSpeed * AntRoles.SpeedFactor(ant.Role) * Tree.SpeedFactor(ant.Role)
-              * (ant.Role == AntRole.Worker ? _settings.WorkerSpeedRate : 1f)
-              * (ant.Role == AntRole.Worker ? Effects.WorkerSpeedRate : ant.Role == AntRole.Carrier ? Effects.CarrierSpeedRate
-                 : ant.Role == AntRole.Farmer ? Effects.FarmerSpeedRate : 1f)
+              * (ant.Role == AntRole.Worker ? WorkerSpeedFactor
+                 : ant.Role == AntRole.Carrier ? Effects.CarrierSpeedRate : ant.Role == AntRole.Farmer ? Effects.FarmerSpeedRate : 1f)
               * SituationalSpeedRate(ant)
               * (_idleStroll ? _settings.IdleSpeedRate : 1f)
               * (ant.Y > _grid.GetSurfaceY(ant.X) ? Effects.OutdoorSpeedRate : Effects.TrailSpeedRate);

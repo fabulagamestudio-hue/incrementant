@@ -2662,11 +2662,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1310793933123584
-    m_Localized: Postura
+    m_Localized: "C\xE2mara real"
     m_Metadata:
       m_Items: []
   - m_Id: 1310793937317888
-    m_Localized: "A sala da rainha, onde ela p\xF5e os ovos"
+    m_Localized: 'O centro do formigueiro: daqui saem todas as salas'
     m_Metadata:
       m_Items: []
   - m_Id: 1310793937317889
@@ -3834,6 +3834,215 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2199188481896448
     m_Localized: FOLHAS EM NUTRIENTES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260903895040
+    m_Localized: "Bloqueado: compre a c\xE2mara {0} em Evolu\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449472
+    m_Localized: Sala da rainha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449473
+    m_Localized: "Pincel da sala da rainha, onde ela fica e p\xF5e os ovos. J\xE1
+      vem liberada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449474
+    m_Localized: Folhas em nutrientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449475
+    m_Localized: "Pincel da sala de res\xEDduo de folha: cada folha cortada vira
+      1 nutriente. J\xE1 vem liberada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449476
+    m_Localized: Sala de nutrientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449477
+    m_Localized: Libera o pincel da sala de nutrientes, onde os canteiros transformam
+      plantas em nutrientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449478
+    m_Localized: "Ber\xE7\xE1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449479
+    m_Localized: "Libera o pincel do ber\xE7\xE1rio: sem ele a rainha n\xE3o p\xF5e
+      ovos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449480
+    m_Localized: "Dep\xF3sito de alimentos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449481
+    m_Localized: "Libera o pincel do dep\xF3sito de alimentos, para guardar plantas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449482
+    m_Localized: "Dep\xF3sito de constru\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449483
+    m_Localized: "Libera o pincel do dep\xF3sito de constru\xE7\xE3o, para guardar
+      terra e blocos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449484
+    m_Localized: Gotas de orvalho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449485
+    m_Localized: "Libera o pincel da sala de gotas de orvalho, que junta \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449486
+    m_Localized: "Dep\xF3sito de \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449487
+    m_Localized: "Libera o pincel do dep\xF3sito de \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449488
+    m_Localized: Restos em folhas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449489
+    m_Localized: "Libera o pincel da \xE1rea de res\xEDduos que transforma entulho
+      e restos em folhas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449490
+    m_Localized: "Folhas em \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449491
+    m_Localized: "Libera o pincel da \xE1rea de res\xEDduos que transforma folhas
+      em \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449492
+    m_Localized: "Terra em areia e \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449493
+    m_Localized: "Libera o pincel da \xE1rea de res\xEDduos que transforma terra
+      em areia e \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449494
+    m_Localized: "Dep\xF3sito de areia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449495
+    m_Localized: "Libera o pincel do dep\xF3sito de areia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449496
+    m_Localized: "Fazenda de pulg\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449497
+    m_Localized: "Libera o pincel da fazenda: os pulg\xF5es nascem nas baias e, ordenhados,
+      d\xE3o areia, folhas, \xE1gua e cogumelos luminosos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449498
+    m_Localized: "Dep\xF3sito de cogumelos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449499
+    m_Localized: "Libera o pincel do dep\xF3sito de cogumelos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449500
+    m_Localized: "Dep\xF3sito de serapilheira"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449501
+    m_Localized: "Libera o pincel do dep\xF3sito de serapilheira"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449502
+    m_Localized: "Dep\xF3sito de n\xE9ctar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449503
+    m_Localized: "Libera o pincel do dep\xF3sito de n\xE9ctar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449504
+    m_Localized: "Dep\xF3sito de min\xE9rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449505
+    m_Localized: "Libera o pincel do dep\xF3sito de min\xE9rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449506
+    m_Localized: "Fundi\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449507
+    m_Localized: "Libera o pincel da fundi\xE7\xE3o, que transforma min\xE9rio e
+      serapilheira em barras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449508
+    m_Localized: Forja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449509
+    m_Localized: Libera o pincel da forja, que transforma barras em equipamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449510
+    m_Localized: "Armaz\xE9m de ferramentas e armas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449511
+    m_Localized: "Libera o pincel do armaz\xE9m de ferramentas e armas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449512
+    m_Localized: "Armaz\xE9m de roupas e armaduras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449513
+    m_Localized: "Libera o pincel do armaz\xE9m de roupas e armaduras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348288
+    m_Localized: Passo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348289
+    m_Localized: "Oper\xE1rias andam 2,5% mais r\xE1pido por n\xEDvel, sem passar
+      da formiga mais lenta das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348290
+    m_Localized: "Mand\xEDbula forte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348291
+    m_Localized: "Oper\xE1rias quebram blocos 7% mais r\xE1pido por n\xEDvel, sem
+      chegar \xE0 velocidade das outras classes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348292
+    m_Localized: Costas fortes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348293
+    m_Localized: "Oper\xE1rias levam +1 de terra por viagem por n\xEDvel (at\xE9
+      5) e +1 peda\xE7o de planta (at\xE9 3)"
     m_Metadata:
       m_Items: []
   references:

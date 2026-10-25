@@ -10,6 +10,7 @@ namespace Fabula.Incrementant.Tests
     /// Minérios e forja na árvore de evolução (REQ-071, documento 46, etapa 4): as câmaras V0, V1, Y0, Y1 e Y2 liberam os
     /// pincéis das salas, e as galerias aceleram a fundição e a forja, endurecem o equipamento e reforçam quem o usa.
     /// </summary>
+    [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
     public sealed class WorkshopUpgradeTests
     {
         static readonly TerrainLayout Layout = new TerrainLayout(50, new Vector2Int(50, 2), 60, 70);

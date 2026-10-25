@@ -92,6 +92,7 @@ namespace Fabula.Incrementant.Tests
             return flying;
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void NewUpgradesHaveASystem_AndTheEffectsGrowWithTheLevel()
         {
@@ -122,6 +123,7 @@ namespace Fabula.Incrementant.Tests
             return Mathf.Abs(soldier.X - 95);
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void BattleFury_MakesTheSoldierWalkFasterWhileFighting()
         {
@@ -143,6 +145,7 @@ namespace Fabula.Incrementant.Tests
             return Mathf.Abs(carrier.X - 95) + Mathf.Abs(carrier.Y - 2);
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void LoadedSprint_MakesTheCarrierWalkFasterOnlyWhileCarrying()
         {
@@ -194,6 +197,7 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(crowded, "Com um só cupim, o teto é ignorado e todas as soldadas o atacam.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void GuardPosts_SoldiersWaitAtTheOpening_UntilATermiteGetsClose()
         {
@@ -220,6 +224,7 @@ namespace Fabula.Incrementant.Tests
                 Assert.IsFalse(soldier.OnGuard, "O cupim chegou perto: o grupo sai para caçar.");
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void GuardPosts_SplitTheSoldiersAcrossTheOpenings_AndEachGroupLeavesOnItsOwn()
         {

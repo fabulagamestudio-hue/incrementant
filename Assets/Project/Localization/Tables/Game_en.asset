@@ -2640,11 +2640,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1310793933123584
-    m_Localized: Laying
+    m_Localized: Royal chamber
     m_Metadata:
       m_Items: []
   - m_Id: 1310793937317888
-    m_Localized: The queen room, where she lays her eggs
+    m_Localized: 'The heart of the anthill: every room branches from here'
     m_Metadata:
       m_Items: []
   - m_Id: 1310793937317889
@@ -3791,6 +3791,209 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2199188481896448
     m_Localized: LEAVES TO NUTRIENTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260903895040
+    m_Localized: 'Locked: buy the {0} chamber in Evolution.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449472
+    m_Localized: Queen room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449473
+    m_Localized: Queen room brush, where she stays and lays her eggs. Unlocked from
+      the start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449474
+    m_Localized: Leaves into nutrients
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449475
+    m_Localized: 'Leaf waste room brush: each cut leaf becomes 1 nutrient. Unlocked
+      from the start'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449476
+    m_Localized: Nutrient room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449477
+    m_Localized: Unlocks the nutrient room brush, where beds turn plants into nutrients
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449478
+    m_Localized: Nursery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449479
+    m_Localized: 'Unlocks the nursery brush: without it the queen lays no eggs'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449480
+    m_Localized: Food storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449481
+    m_Localized: Unlocks the food storage brush, to keep plants
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449482
+    m_Localized: Building storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449483
+    m_Localized: Unlocks the building storage brush, to keep soil and blocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449484
+    m_Localized: Dew drops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449485
+    m_Localized: Unlocks the dew drop room brush, which gathers water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449486
+    m_Localized: Water storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449487
+    m_Localized: Unlocks the water storage brush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449488
+    m_Localized: Remains into leaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449489
+    m_Localized: Unlocks the waste area brush that turns rubble and remains into
+      leaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449490
+    m_Localized: Leaves into water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449491
+    m_Localized: Unlocks the waste area brush that turns leaves into water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449492
+    m_Localized: Soil into sand and water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449493
+    m_Localized: Unlocks the waste area brush that turns soil into sand and water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449494
+    m_Localized: Sand storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449495
+    m_Localized: Unlocks the sand storage brush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449496
+    m_Localized: Aphid farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449497
+    m_Localized: 'Unlocks the farm brush: aphids are born in the stalls and, when
+      milked, give sand, leaves, water and glowing mushrooms'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449498
+    m_Localized: Mushroom storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449499
+    m_Localized: Unlocks the mushroom storage brush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449500
+    m_Localized: Litter storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449501
+    m_Localized: Unlocks the litter storage brush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449502
+    m_Localized: Nectar storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449503
+    m_Localized: Unlocks the nectar storage brush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449504
+    m_Localized: Ore storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449505
+    m_Localized: Unlocks the ore storage brush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449506
+    m_Localized: Smelter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449507
+    m_Localized: Unlocks the smelter brush, which turns ore and litter into bars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449508
+    m_Localized: Forge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449509
+    m_Localized: Unlocks the forge brush, which turns bars into equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449510
+    m_Localized: Tools and weapons storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449511
+    m_Localized: Unlocks the tools and weapons storage brush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449512
+    m_Localized: Clothing and armor storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2385260937449513
+    m_Localized: Unlocks the clothing and armor storage brush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348288
+    m_Localized: Stride
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348289
+    m_Localized: Workers walk 2.5% faster per level, never faster than the slowest
+      ant of the other classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348290
+    m_Localized: Strong mandible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348291
+    m_Localized: Workers break blocks 7% faster per level, never as fast as the other
+      classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348292
+    m_Localized: Strong back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2394398350348293
+    m_Localized: Workers carry +1 soil per trip per level (up to 5) and +1 plant
+      piece (up to 3)
     m_Metadata:
       m_Items: []
   references:

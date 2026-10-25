@@ -18,7 +18,10 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Segundos de jogo para forjar 2 barras do mesmo metal num equipamento (suposição do agente).</summary>
         public const float ForgeSeconds = 30f;
 
-        /// <summary>Pincéis do depósito de minério, da fundição, da forja e dos armazéns: só com a câmara comprada (V0, V1, Y0, Y1, Y2).</summary>
+        /// <summary>O pincel da sala está liberado na árvore (documento 49).</summary>
+        public bool RoomUnlocked(PaintRoom room) => Effects.RoomUnlocked(room);
+
+        /// <summary>Pincéis do depósito de minério, da fundição, da forja e dos armazéns: só com a câmara comprada (MI, FU, FO, AF, AR).</summary>
         public bool OreStoreUnlocked => Effects.OreStoreUnlocked;
         public bool SmelterUnlocked => Effects.SmelterUnlocked;
         public bool ForgeUnlocked => Effects.ForgeUnlocked;

@@ -1,6 +1,7 @@
 using Fabula.Incrementant.AntFarm;
 using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.Texts;
+using Fabula.Incrementant.Upgrades;
 using Fabula.Incrementant.World;
 using UnityEngine;
 
@@ -99,6 +100,10 @@ namespace Fabula.Incrementant.UI
         {
             AntColony colony = game.Colony;
             PixelGrid grid = game.Grid;
+            // Documento 49: pincel de sala travado diz qual câmara da árvore o libera.
+            if (colony != null && AntFarmGame.TryGetPaintRoom(index, out PaintRoom locked) && !colony.RoomUnlocked(locked) &&
+                UpgradeCatalog.UnlockerOf(locked) is UpgradeDef unlocker)
+                return Loc.T("tip.brush.locked", Loc.UpgradeName(unlocker.Id));
             switch (index)
             {
                 case BrushDig: return Loc.T("tip.brush.dig");

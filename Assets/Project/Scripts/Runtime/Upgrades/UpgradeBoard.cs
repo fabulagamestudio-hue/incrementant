@@ -23,22 +23,11 @@ namespace Fabula.Incrementant.Upgrades
     /// </summary>
     public sealed class UpgradeBoard
     {
-        /// <summary>Câmaras e galerias que já têm sistema no jogo (o nível é gravado e o efeito é aplicado); as demais aparecem como EM BREVE.</summary>
-        static readonly HashSet<string> LiveNodes = new HashSet<string> 
-        {
-            // Câmaras. B0 só destrava a fila (o berçário já é pintável desde o início, então não muda o jogo).
-            "C1", "C3", "B0", "D1", "B1", "B2", "B3", "R1", "R2", "G1", "T1", "T2", "X0", "M0", "M2", "N3", "Q3",
-            // Galerias. Fora: D+1, D+2 (depósito guarda 1 item por célula, sem estragar), T+1 (pintar não custa nada),
-            // X+3 (as formigas já acham qualquer planta alcançável) e M+1 (os cupins não quebram paredes).
-            "H+1", "C+1", "C+2", "C+3", "B+1", "B+2", "G+1", "G+2", "T+2", "X+1", "X+2", "M+2", "Q+1", "Q+2", "Q+3",
-            "O+1", "O+2", "O+3", "L+1", "L+2", "L+3", "F+1", "E+1", "E+2", "E+3", "J+1", "J+2", "N+1", "N+2", "S+1", "S+2", "S+3", "S+4",
-            // Área pintável dos ambientes (KI-043).
-            "Q+4", "C+4", "B+3", "D+3", "R+1", "G+3", "T+3",
-            // Fazenda de pulgões e fazendeira (2026-10-22).
-            "A0", "A1", "A+1", "A+2", "A+3", "Z+1",
-            // Minérios, forja e o equipamento forjado (REQ-071, documento 46, etapa 4).
-            "V0", "V1", "V+1", "Y0", "Y1", "Y2", "Y+1", "Y+2", "O+4", "E+4", "S+5",
-        };
+        /// <summary>
+        /// Galerias e câmaras sem sala que já têm sistema no jogo (o nível é gravado e o efeito é aplicado); as demais aparecem
+        /// como EM BREVE. As câmaras que liberam uma sala (<see cref="UpgradeDef.Unlocks"/>, documento 49) sempre têm.
+        /// </summary>
+        static readonly HashSet<string> LiveNodes = new HashSet<string> { "OP", "OM", "OC" };
 
         QueenTree _tree;
         UpgradeLevels _store;
@@ -96,9 +85,9 @@ namespace Fabula.Incrementant.Upgrades
             return def.Initial || _store != null && _store.Level(def.Id) > 0;
         }
 
-        /// <summary>O jogo já tem o sistema que o nó muda (nós implementados da árvore da rainha e galerias em <see cref="LiveNodes"/>).</summary>
+        /// <summary>O jogo já tem o sistema que o nó muda (nós implementados da árvore da rainha, salas e <see cref="LiveNodes"/>).</summary>
         public static bool HasSystem(UpgradeDef def) =>
-            def.QueenNode.HasValue ? QueenTree.Def(def.QueenNode.Value).Implemented : LiveNodes.Contains(def.Id);
+            def.QueenNode.HasValue ? QueenTree.Def(def.QueenNode.Value).Implemented : def.Unlocks.HasValue || LiveNodes.Contains(def.Id);
 
         /// <summary>Galeria com sistema e ainda abaixo do teto.</summary>
         public bool CanLevel(UpgradeDef def) =>

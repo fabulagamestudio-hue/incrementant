@@ -287,6 +287,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.brush.forge.locked", "Forja: bloqueada até você comprar a câmara Forja em Evolução.", "Forge: locked until you buy the Forge chamber in Evolution.");
             Add(l, "tip.brush.armory.locked", "Armazém de ferramentas e armas: bloqueado até você comprar a câmara correspondente em Evolução.", "Tools and weapons storage: locked until you buy its chamber in Evolution.");
             Add(l, "tip.brush.wardrobe.locked", "Armazém de roupas e armaduras: bloqueado até você comprar a câmara correspondente em Evolução.", "Clothing and armor storage: locked until you buy its chamber in Evolution.");
+            Add(l, "tip.brush.locked", "Bloqueado: compre a câmara {0} em Evolução.", "Locked: buy the {0} chamber in Evolution.");
             Add(l, "tip.brush.farm.locked", "Fazenda de pulgões: bloqueada até você comprar a câmara Fazenda de pulgões em Evolução.", "Aphid farm: locked until you buy the Aphid farm chamber in Evolution.");
             Add(l, "tip.st.farm.paint", "Falta: pintar a fazenda (Ambientes > Fazenda de pulgões).", "Missing: paint the farm (Environments > Aphid farm).");
             Add(l, "tip.st.farm.nospot", "Falta: espaço para baias. Cave a fazenda com chão reto de pelo menos {0} células.", "Missing: room for stalls. Dig the farm with a flat floor at least {0} cells wide.");
@@ -614,7 +615,32 @@ namespace Fabula.Incrementant.EditorTools.Localization
         static readonly (string Id, string NamePt, string EffectPt, string NameEn, string EffectEn)[] UpgradeTexts =
         {
             // Câmara central do formigueiro (documento 39): sem texto, os requisitos "P0"/"T0" apareciam como chave crua.
-            ("P0", "Postura", "A sala da rainha, onde ela põe os ovos", "Laying", "The queen room, where she lays her eggs"),
+            ("P0", "Câmara real", "O centro do formigueiro: daqui saem todas as salas", "Royal chamber", "The heart of the anthill: every room branches from here"),
+            // Árvore experimental (documento 49, REQ-079): cada câmara libera o pincel de uma sala.
+            ("QR", "Sala da rainha", "Pincel da sala da rainha, onde ela fica e põe os ovos. Já vem liberada", "Queen room", "Queen room brush, where she stays and lays her eggs. Unlocked from the start"),
+            ("FN", "Folhas em nutrientes", "Pincel da sala de resíduo de folha: cada folha cortada vira 1 nutriente. Já vem liberada", "Leaves into nutrients", "Leaf waste room brush: each cut leaf becomes 1 nutrient. Unlocked from the start"),
+            ("NU", "Sala de nutrientes", "Libera o pincel da sala de nutrientes, onde os canteiros transformam plantas em nutrientes", "Nutrient room", "Unlocks the nutrient room brush, where beds turn plants into nutrients"),
+            ("BE", "Berçário", "Libera o pincel do berçário: sem ele a rainha não põe ovos", "Nursery", "Unlocks the nursery brush: without it the queen lays no eggs"),
+            ("DA", "Depósito de alimentos", "Libera o pincel do depósito de alimentos, para guardar plantas", "Food storage", "Unlocks the food storage brush, to keep plants"),
+            ("DC", "Depósito de construção", "Libera o pincel do depósito de construção, para guardar terra e blocos", "Building storage", "Unlocks the building storage brush, to keep soil and blocks"),
+            ("OR", "Gotas de orvalho", "Libera o pincel da sala de gotas de orvalho, que junta água", "Dew drops", "Unlocks the dew drop room brush, which gathers water"),
+            ("DW", "Depósito de água", "Libera o pincel do depósito de água", "Water storage", "Unlocks the water storage brush"),
+            ("RF", "Restos em folhas", "Libera o pincel da área de resíduos que transforma entulho e restos em folhas", "Remains into leaves", "Unlocks the waste area brush that turns rubble and remains into leaves"),
+            ("FA", "Folhas em água", "Libera o pincel da área de resíduos que transforma folhas em água", "Leaves into water", "Unlocks the waste area brush that turns leaves into water"),
+            ("TA", "Terra em areia e água", "Libera o pincel da área de resíduos que transforma terra em areia e água", "Soil into sand and water", "Unlocks the waste area brush that turns soil into sand and water"),
+            ("DS", "Depósito de areia", "Libera o pincel do depósito de areia", "Sand storage", "Unlocks the sand storage brush"),
+            ("PU", "Fazenda de pulgões", "Libera o pincel da fazenda: os pulgões nascem nas baias e, ordenhados, dão areia, folhas, água e cogumelos luminosos", "Aphid farm", "Unlocks the farm brush: aphids are born in the stalls and, when milked, give sand, leaves, water and glowing mushrooms"),
+            ("DM", "Depósito de cogumelos", "Libera o pincel do depósito de cogumelos", "Mushroom storage", "Unlocks the mushroom storage brush"),
+            ("DL", "Depósito de serapilheira", "Libera o pincel do depósito de serapilheira", "Litter storage", "Unlocks the litter storage brush"),
+            ("DN", "Depósito de néctar", "Libera o pincel do depósito de néctar", "Nectar storage", "Unlocks the nectar storage brush"),
+            ("MI", "Depósito de minério", "Libera o pincel do depósito de minério", "Ore storage", "Unlocks the ore storage brush"),
+            ("FU", "Fundição", "Libera o pincel da fundição, que transforma minério e serapilheira em barras", "Smelter", "Unlocks the smelter brush, which turns ore and litter into bars"),
+            ("FO", "Forja", "Libera o pincel da forja, que transforma barras em equipamento", "Forge", "Unlocks the forge brush, which turns bars into equipment"),
+            ("AF", "Armazém de ferramentas e armas", "Libera o pincel do armazém de ferramentas e armas", "Tools and weapons storage", "Unlocks the tools and weapons storage brush"),
+            ("OP", "Passo", "Operárias andam 2,5% mais rápido por nível, sem passar da formiga mais lenta das outras classes", "Stride", "Workers walk 2.5% faster per level, never faster than the slowest ant of the other classes"),
+            ("OM", "Mandíbula forte", "Operárias quebram blocos 7% mais rápido por nível, sem chegar à velocidade das outras classes", "Strong mandible", "Workers break blocks 7% faster per level, never as fast as the other classes"),
+            ("OC", "Costas fortes", "Operárias levam +1 de terra por viagem por nível (até 5) e +1 pedaço de planta (até 3)", "Strong back", "Workers carry +1 soil per trip per level (up to 5) and +1 plant piece (up to 3)"),
+            ("AR", "Armazém de roupas e armaduras", "Libera o pincel do armazém de roupas e armaduras", "Clothing and armor storage", "Unlocks the clothing and armor storage brush"),
             ("T0", "Túnel comum", "Os túneis do formigueiro", "Common tunnel", "The anthill tunnels"),
             ("C5", "Jardim da rainha", "Nutrientes prontos perto da rainha entram direto no saldo, sem transporte", "Queen's garden", "Ready nutrients near the queen go straight to the balance, with no carrying"),
             ("B4", "Ninhada gêmea", "10% dos ovos viram duas larvas pelo preço de uma", "Twin brood", "10% of eggs become two larvae for the price of one"),

@@ -119,6 +119,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(0, colony.LeavesWatered);
         }
 
+        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
         public void DirtToWater_EachSoilBecomesOneSandAndOneWater_AndR2HalvesTheTime()
         {

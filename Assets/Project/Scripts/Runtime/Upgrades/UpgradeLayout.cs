@@ -12,10 +12,19 @@ namespace Fabula.Incrementant.Upgrades
     /// galerias; o nó cujos pais ficam mais para um lado vai para a coluna desse lado). Coordenadas em pixels de UI, y para
     /// cima, topo do conteúdo em y = 0 e a coluna do meio em x = 0.
     /// Com um <see cref="UpgradeTreeDrawing"/> (documento 48), as posições dos nós e os encontros dos túneis vêm dele; um nó
-    /// que o desenho não tem fica no lugar da grade e entra em <see cref="Missing"/>.
+    /// que o desenho não tem fica no lugar da grade e entra em <see cref="Missing"/>. Os grupos (documento 49) vêm do desenho;
+    /// o nó sem grupo (ou sem desenho) fica no grupo automático do domínio no nível dele.
     /// </summary>
     public sealed class UpgradeLayout
     {
+        /// <summary>Nós que dividem um buraco do formigueiro (documento 49), todos de <see cref="Domain"/>.</summary>
+        public sealed class Group
+        {
+            public string Id;
+            public UpgradeDomain Domain;
+            public readonly List<string> Members = new List<string>();
+        }
+
         public const float ColumnWidth = 420f;
         /// <summary>Distância entre linhas e entre as duas colunas de uma câmara lateral.</summary>
         public const float RowSpacing = 140f;
@@ -42,6 +51,8 @@ namespace Fabula.Incrementant.Upgrades
         readonly Dictionary<string, Vector2> _junctions = new Dictionary<string, Vector2>();
         readonly Dictionary<(string, string), List<string>> _via = new Dictionary<(string, string), List<string>>();
         readonly List<string> _missing = new List<string>();
+        readonly List<Group> _groups = new List<Group>();
+        readonly Dictionary<string, Group> _groupOf = new Dictionary<string, Group>();
 
         /// <summary>Posição de cada nó (os da raiz ficam todos na Câmara real).</summary>
         public IReadOnlyDictionary<string, Vector2> Positions => _positions;
@@ -52,6 +63,12 @@ namespace Fabula.Incrementant.Upgrades
         public IReadOnlyDictionary<string, Vector2> Junctions => _junctions;
         /// <summary>Nós que o desenho não posiciona (ficaram na grade).</summary>
         public IReadOnlyList<string> Missing => _missing;
+        /// <summary>Grupos de nós, na ordem do desenho e depois os automáticos que faltavam.</summary>
+        public IReadOnlyList<Group> Groups => _groups;
+        /// <summary>Grupo do nó; null nos nós da raiz.</summary>
+        public Group GroupOf(string id) => _groupOf.TryGetValue(id, out Group g) ? g : null;
+        /// <summary>Os dois nós dividem o mesmo buraco (o túnel entre eles não é desenhado).</summary>
+        public bool SameGroup(string a, string b) => GroupOf(a) is Group g && g == GroupOf(b);
 
         public float TierTop(int tier) => _tierTop[tier];
         public float TierBottom(int tier) => _tierBottom[tier];
@@ -127,6 +144,43 @@ namespace Fabula.Incrementant.Upgrades
             if (drawing != null)
                 ApplyDrawing(drawing, ref bounds);
             Bounds = bounds;
+            BuildGroups(drawing);
+        }
+
+        void BuildGroups(UpgradeTreeDrawing drawing)
+        {
+            if (drawing != null)
+                foreach (UpgradeTreeDrawing.Group g in drawing.Groups)
+                {
+                    Group group = null;
+                    foreach (string id in g.Members)
+                    {
+                        UpgradeDef def = UpgradeCatalog.Find(id);
+                        if (def == null || def.Domain == UpgradeDomain.Root || _groupOf.ContainsKey(id))
+                            continue;
+                        if (group == null)
+                            _groups.Add(group = new Group { Id = g.Id, Domain = def.Domain });
+                        group.Members.Add(id);
+                        _groupOf[id] = group;
+                    }
+                }
+            var auto = new Dictionary<string, Group>();
+            foreach (UpgradeDef def in UpgradeCatalog.All)
+            {
+                if (def.Domain == UpgradeDomain.Root || _groupOf.ContainsKey(def.Id))
+                    continue;
+                string id = UpgradeTreeGenerator.AutoGroupId(def.Domain, def.Tier);
+                if (!auto.TryGetValue(id, out Group group))
+                {
+                    // Um grupo do desenho com o mesmo id (o automático salvo) recebe o nó que faltava nele.
+                    group = _groups.Find(x => x.Id == id) ?? new Group { Id = id, Domain = def.Domain };
+                    if (!_groups.Contains(group))
+                        _groups.Add(group);
+                    auto[id] = group;
+                }
+                group.Members.Add(def.Id);
+                _groupOf[def.Id] = group;
+            }
         }
 
         void ApplyDrawing(UpgradeTreeDrawing drawing, ref Rect bounds)

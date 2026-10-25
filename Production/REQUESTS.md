@@ -85,6 +85,7 @@
 | REQ-076 | 2026-10-24 | Animação das formigas melhor sem aumentar a resolução: marcha em tripé, balanço e antenas nos dez papéis e na rainha | ART, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-077 | 2026-10-24 | Evoluções em passos pequenos: compras baratas, ovos e nutrientes no centro, ~20 N nos primeiros 3 minutos | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-078 | 2026-10-24 | Árvore de evolução desenhada: túneis interligados gerados automaticamente e redesenhados à mão | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-079 | 2026-10-25 | Árvore experimental: grupos de habilidades no desenho, habilidades novas e velocidades da operária com teto | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 
 ## Registros
 
@@ -1486,3 +1487,22 @@
 - **Histórico:**
   - 2026-10-24 — PLANNED: proposta escrita no documento 48; nada implementado.
   - 2026-10-25 — IMPLEMENTED: as 3 etapas do documento 48 (PRG-084). Asset `Data/UpgradeTreeDrawing.asset` com posição de cada nó e encontros dos túneis; gerador (nós acomodados dentro da coluna e da faixa do nível; salões de encontro `out:C0`, `out:B0`, `out:B3`, `out:Y1`, `in:M1`); janela de redesenho (arrastar e fixar, dobras, gerar, aplicar na cena); tela com câmara por nó, túneis do desenho e túneis entre domínios no escuro neutro, ligações entre domínios sempre à vista e apagadas. Suíte EditMode 522/522 na Unity; tela vista em Play Mode e arrasto/desfazer da janela exercitados pelo agente. Falta o desenvolvedor ver em jogo e redesenhar.
+
+### REQ-079 — Árvore experimental: grupos de habilidades, habilidades novas e velocidades da operária
+
+- **Data de registro:** 2026-10-25
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** GAME_DESIGN, PROGRAMMING
+- **Descrição:** Experimento na branch `experimento/arvore-habilidades`. Pedido do desenvolvedor: manter o posicionamento das habilidades e mudar "a forma que se desenham os buracos dos formigueiros", com "grupos de skills, além dos desenhos das trilhas"; "apagar todas as skills que existem e começar com novas", começando "só com a sala de resíduo de folha e a sala da rainha liberados", custos baixos como hoje; habilidades que mudam a velocidade de andar, de destruir blocos e a carga das formigas "até um valor pré-determinado para elas serem as mais fracas do formigueiro". Pediu para documentar tudo e começar pelos grupos (frente A).
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-078, REQ-077
+- **Itens relacionados:** GD-017, PRG-085, PRG-086, PRG-087
+- **Referências:** [Documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md)
+- **Decisões pendentes:** — (as três decididas em 2026-10-25, ver histórico).
+- **Histórico:**
+  - 2026-10-25 — registrado; proposta escrita no documento 49 (frentes A, B e C); frente A em andamento.
+  - 2026-10-25 — frente A implementada (PRG-085): grupos no asset do desenho, um buraco por grupo na tela, grupos automáticos por domínio × nível, edição de grupos na janela, comando que refaz só os grupos. Suíte EditMode 525/526 (a falha, no teste novo de grupo fixado, corrigida e confirmada com 43/43 nos testes do desenho e do catálogo); tela vista em Play Mode pelo agente. Falta o desenvolvedor ver em jogo; frentes B e C aguardam as decisões.
+  - 2026-10-25 — decisões do desenvolvedor: a sala de resíduo de folha converte 1 folha em 1 nutriente (fonte inicial de nutriente; é o pincel "Folhas em nutrientes", `PaintRoom.WasteNutrient`, que já existe); a operária melhora até um teto abaixo da classe mais fraca; o agente propõe os tetos. Frente B iniciada.
+  - 2026-10-25 — frente B implementada (PRG-086): catálogo antigo apagado; 22 nós, uma câmara por sala; começo só com a sala da rainha e a de folhas em nutrientes; todo outro pincel de sala travado até a câmara; nós da rainha fora da tabela (só operárias comuns); custos na faixa do documento 47; testes do catálogo antigo marcados `[Ignore]` (KI-063) e `RoomTreeTests` novo. Suíte EditMode: 457 ok, 0 falhas, 77 ignorados. Pincéis e tela conferidos em Play Mode pelo agente. Falta a frente C e o desenvolvedor jogar.
+  - 2026-10-25 — IMPLEMENTED: frente C (PRG-087), pedido "Pode seguir para a frente C ... com os tetos que você propuser". Galerias OP (andar +2,5%/nível até 0,9 da velocidade base), OM (quebrar bloco −7%/nível até 1,1× o tempo) e OC (carga +1 até planta 3 e terra 5), tetos em `ColonySettings` abaixo da classe mais fraca (carga: abaixo das especialistas, decisão do agente a confirmar). suíte EditMode 463 ok, 0 falhas e 77 ignorados (KI-063) na Unity em 2026-10-25. Falta o desenvolvedor jogar e ajustar tetos e custos.
