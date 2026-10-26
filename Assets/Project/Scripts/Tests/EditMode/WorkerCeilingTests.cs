@@ -82,17 +82,18 @@ namespace Fabula.Incrementant.Tests
         public void TheFullLines_StopAtTheCeilings()
         {
             ColonySettings settings = SceneSettings();
-            AntColony colony = MakeColony(settings, "OP", "OQF", "OQC", "OQB", "OCF", "OCA", "OCT", "LCF", "LCA", "LCT");
+            AntColony colony = MakeColony(settings, "OP", "OQF", "OQC", "OQB", "OCF", "OCA", "OCT", "LCF", "LCA", "LCT", "ECT");
             Assert.AreEqual(settings.WorkerMaxSpeedRate, colony.WorkerSpeedFactor, 1e-4f, "0,8 × 1,125 = 0,9, o teto");
             Assert.AreEqual(settings.WorkerMinDigTimeFactor, colony.WorkerCutTimeFactor, 1e-4f, "1,6667 × 0,66 passa do piso de 1,1");
             Assert.AreEqual(settings.WorkerMinDigTimeFactor, colony.WorkerPickTimeFactor, 1e-4f);
             Assert.AreEqual(settings.WorkerMinDigTimeFactor, colony.WorkerDigTimeFactor, 1e-4f);
             Assert.AreEqual(9, colony.CarrierPlantLoad);
             Assert.AreEqual(9, colony.CarrierWaterLoad);
-            Assert.AreEqual(11, colony.CarrierSoilLoad);
+            Assert.AreEqual(11, colony.DiggerSoilLoad, "6 + 5");
+            Assert.AreEqual(10, colony.CarrierSoilLoad, "5 + 5, a escavadora (11) − 1");
             Assert.AreEqual(7, colony.WorkerPlantLoad, "2 + 5, abaixo da carregadora (9)");
             Assert.AreEqual(6, colony.WorkerWaterLoad, "1 + 5, abaixo da carregadora (9)");
-            Assert.AreEqual(5, colony.WorkerSoilLoad, "3 + 2, a escavadora (6) − 1");
+            Assert.AreEqual(8, colony.WorkerSoilLoad, "3 + 5, abaixo da escavadora (11)");
         }
 
         [Test]
@@ -108,7 +109,7 @@ namespace Fabula.Incrementant.Tests
         public void TheCeilingsKeepTheWorkerTheWeakest()
         {
             var settings = new ColonySettings();
-            AntColony colony = MakeColony(settings, "OCF", "OCA", "OCT", "LCF", "LCA", "LCT");
+            AntColony colony = MakeColony(settings, "OCF", "OCA", "OCT", "LCF", "LCA", "LCT", "ECT");
             foreach (AntRole role in AntRoles.All)
             {
                 if (role == AntRole.Worker)
@@ -119,7 +120,16 @@ namespace Fabula.Incrementant.Tests
             }
             Assert.Less(colony.WorkerPlantLoad, colony.CarrierPlantLoad);
             Assert.Less(colony.WorkerWaterLoad, colony.CarrierWaterLoad);
-            Assert.Less(colony.WorkerSoilLoad, colony.Tree.SoilCapacity(AntRole.Digger));
+            Assert.Less(colony.WorkerSoilLoad, colony.DiggerSoilLoad);
+            Assert.Less(colony.CarrierSoilLoad, colony.DiggerSoilLoad, "a escavadora é a especialista em terra");
+        }
+
+        [Test]
+        public void WithoutTheDiggerLine_TheCarrierStopsOneBelowTheBaseDigger()
+        {
+            AntColony colony = MakeColony(SceneSettings(), "LCT");
+            Assert.AreEqual(6, colony.DiggerSoilLoad);
+            Assert.AreEqual(5, colony.CarrierSoilLoad, "escavadora 6 − 1, mesmo com a Caçamba comprada sem a Carga de terra dela");
         }
 
         [Test]
@@ -129,7 +139,12 @@ namespace Fabula.Incrementant.Tests
             CollectionAssert.Contains(Requirements("OCF5"), "LCF4");
             CollectionAssert.DoesNotContain(Requirements("OCA2"), "LCA1", "água 3 cabe com a carregadora de base (4)");
             CollectionAssert.Contains(Requirements("OCA3"), "LCA1");
-            Assert.IsFalse(UpgradeBoard.HasSystem(UpgradeCatalog.Get("OCT3")), "terra 6 só com as melhorias da escavadora");
+            CollectionAssert.DoesNotContain(Requirements("OCT2"), "ECT1", "terra 5 cabe com a escavadora de base (6)");
+            CollectionAssert.Contains(Requirements("OCT3"), "ECT1", "terra 6 da operária pede a escavadora com 7");
+            CollectionAssert.Contains(Requirements("OCT5"), "ECT3");
+            CollectionAssert.Contains(Requirements("LCT1"), "ECT1", "terra 6 da carregadora pede a escavadora com 7");
+            CollectionAssert.Contains(Requirements("LCT5"), "ECT5");
+            Assert.IsTrue(UpgradeBoard.HasSystem(UpgradeCatalog.Get("OCT5")));
         }
 
         static List<string> Requirements(string id)

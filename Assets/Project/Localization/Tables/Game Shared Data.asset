@@ -4343,6 +4343,134 @@ MonoBehaviour:
     m_Key: upgrade.VEF5.effect
     m_Metadata:
       m_Items: []
+  - m_Id: 2572527825203200
+    m_Key: upgrade.ER.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397504
+    m_Key: upgrade.ER.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397505
+    m_Key: upgrade.EQB1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397506
+    m_Key: upgrade.EQB1.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397507
+    m_Key: upgrade.EQB2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397508
+    m_Key: upgrade.EQB2.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397509
+    m_Key: upgrade.EQB3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397510
+    m_Key: upgrade.EQB3.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397511
+    m_Key: upgrade.EQB4.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397512
+    m_Key: upgrade.EQB4.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397513
+    m_Key: upgrade.EQB5.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397514
+    m_Key: upgrade.EQB5.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397515
+    m_Key: upgrade.ECT1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397516
+    m_Key: upgrade.ECT1.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397517
+    m_Key: upgrade.ECT2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397518
+    m_Key: upgrade.ECT2.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397519
+    m_Key: upgrade.ECT3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397520
+    m_Key: upgrade.ECT3.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397521
+    m_Key: upgrade.ECT4.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397522
+    m_Key: upgrade.ECT4.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397523
+    m_Key: upgrade.ECT5.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397524
+    m_Key: upgrade.ECT5.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397525
+    m_Key: upgrade.ERQ1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397526
+    m_Key: upgrade.ERQ1.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397527
+    m_Key: upgrade.ERQ2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397528
+    m_Key: upgrade.ERQ2.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397529
+    m_Key: upgrade.ERQ3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397530
+    m_Key: upgrade.ERQ3.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397531
+    m_Key: upgrade.ERQ4.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527833591808
+    m_Key: upgrade.ERQ4.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527833591809
+    m_Key: upgrade.ERQ5.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527833591810
+    m_Key: upgrade.ERQ5.effect
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

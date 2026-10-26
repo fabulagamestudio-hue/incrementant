@@ -33,6 +33,11 @@ namespace Fabula.Incrementant.Upgrades
         public int WorkerPlantBonus, WorkerWaterBonus, WorkerSoilBonus, CarrierWaterBonus, CarrierSoilBonus;
         /// <summary>E3: a escavadora tira duas células por carga.</summary>
         public bool WideFront;
+        /// <summary>
+        /// Escavadora (2026-10-25): quebrar bloco (EQB, em <see cref="DiggerDigTime"/>), carga de terra (ECT, em
+        /// <see cref="DiggerSoilBonus"/>), quebra de rocha (câmara ER) e o tempo de quebrar rocha (ERQ, em <see cref="RockBreakTime"/>).
+        /// </summary>
+        public bool RockBreaking;
 
         // ---- cultivo
         /// <summary>Tempo do canteiro (C1, C+1, C+3); <see cref="GardenerBedTime"/> vale a mais com jardineira cuidando (J+1).</summary>
@@ -178,17 +183,18 @@ namespace Fabula.Incrementant.Upgrades
             WorkerPickTime = Line("OQC");
             CutterCutTime = Line("FQF"); // REQ-080 (antes F+1)
             CutterPickTime = Line("FQC");
-            DiggerDigTime = M("E+1");
+            DiggerDigTime = Line("EQB"); // 2026-10-25 (antes E+1)
             WorkerDigTime = Line("OQB");
             AllDigTime = M("T+2");
-            RockBreakTime = M("E+3");
+            RockBreaking = Owns("ER");
+            RockBreakTime = Line("ERQ"); // antes E+3
             CarrierLoadBonus = LineSum("LCF"); // REQ-080 (antes L+1)
             CarrierWaterBonus = LineSum("LCA");
             CarrierSoilBonus = LineSum("LCT");
             WorkerPlantBonus = LineSum("OCF");
             WorkerWaterBonus = LineSum("OCA");
             WorkerSoilBonus = LineSum("OCT");
-            DiggerSoilBonus = (int)Math.Round(Extra("E+2"));
+            DiggerSoilBonus = LineSum("ECT"); // antes E+2
             WideFront = Owns("E3");
 
             BedTime = (Owns("C1") ? 1f / 1.3f : 1f) / M("C+1") * M("C+3");

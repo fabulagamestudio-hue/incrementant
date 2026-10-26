@@ -11,6 +11,10 @@
 
 ## Resumo executivo
 
+Tela Evolução menos poluída em 2026-10-25 (REQ-084; PRG-093): os túneis entre colunas passam por baixo das regiões coloridas, as ligações só aparecem com o nó selecionado, o nó completo fica dourado e a galeria se preenche de verde conforme os níveis. Conferido em Play Mode pelo agente; a cor dourada é escolha do agente, a aprovar.
+
+Melhorias da escavadora em 2026-10-25 (REQ-083; GD-020, PRG-092): coluna Escavação na árvore com a Pá (quebra de bloco), a Carga de terra (6 → 11), a câmara Quebra de rocha (a rocha volta a ser quebrável nesta branch) e o Britador. A escavadora passou a ser a especialista em terra: carregadora e operária ficam 1 abaixo dela, então a carregadora começa com 5 de terra em vez de 6. Suíte EditMode verde na Unity e coluna conferida em Play Mode pelo agente, com os túneis de terra encurtados no desenho; valores assumidos e sem playtest do desenvolvedor.
+
 Habilidades de ovo e vagas e árvore enxuta em 2026-10-25 (REQ-082; GD-019, PRG-091): a cortadeira recolhe o pedaço caído perto dela; o Berçário ganhou ovo mais barato por classe e duas linhas de vagas de adulta; a árvore só mostra o nó (e as linhas dele) quando os requisitos estão cumpridos. Valores assumidos, a aprovar.
 
 Ferramenta Coletar implementada em 2026-10-25 (REQ-081; GD-018, PRG-090): as formigas não coletam mais folha nem água da superfície sozinhas, só o que o jogador marca (inclusive a grama do chão, que volta a crescer); depósitos e áreas de resíduos não puxam mais o corte. O bloco tirado vai primeiro ao canteiro, à folha da sala de orvalho ou à obra marcada que o pedem, depois ao depósito e ao despejo. Suíte EditMode verde na Unity; Play Mode não conferido.
@@ -132,7 +136,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 - **Árvore de evolução:** GD-014 em andamento (REQ-073): [documento 46](../Docs/01_Design/46_Arvore_de_evolucao_em_niveis_e_tuneis.md) aprovado em 2026-10-23 (formigueiro descendo da rainha, domínios em colunas, níveis por progresso, túneis por valor do upgrade); etapa 1 (dados) verificada em PRG-078; etapa 2 (tela em colunas e níveis) verificada em PRG-079; etapa 3 (compra unificada) verificada em PRG-080 (suíte 493/493); etapa 4 (nós de Minérios e Forja e galerias de nível 5) implementada em PRG-081, com custos e efeitos assumidos pelo agente.
 - **Ritmo das evoluções:** GD-015 e PRG-083 implementados (REQ-077, [documento 47](../Docs/01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md)): primeiras compras de 2 a 5 N, custos por nível do formigueiro na curva de ~500 compras em ~8 h, ovo que encarece com a colônia; Suíte EditMode 516/516 na Unity em 2026-10-24 (`TestResults.xml`); falta medir num save novo.
 - **Árvore desenhada:** GD-016 e PRG-084 implementados (REQ-078, [documento 48](../Docs/01_Design/48_Arvore_desenhada_tuneis_interligados.md)): desenho em asset gerado automaticamente (colunas reconhecíveis, túneis entre domínios que se encontram em salões) e janela de Editor para redesenhar à mão; suíte EditMode 522/522 em 2026-10-25; falta o desenvolvedor ver em jogo e redesenhar.
-- **Árvore experimental:** REQ-079 implementado na branch `experimento/arvore-habilidades` ([documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md)). Frente A (grupos de habilidades: um buraco por grupo) em PRG-085; frente B (catálogo só com as salas, começo com a sala da rainha e a de folhas em nutrientes) em PRG-086; frente C (galerias da operária com teto) em PRG-087. Classes liberadas e linhas de 5 etapas da operária, carregadora e cortadeira em PRG-089 (REQ-080); limite da água a 2 células (KI-065). Testes do catálogo antigo ignorados nesta branch (KI-063). Falta o desenvolvedor jogar.
+- **Árvore experimental:** REQ-079 implementado na branch `experimento/arvore-habilidades` ([documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md)). Frente A (grupos de habilidades: um buraco por grupo) em PRG-085; frente B (catálogo só com as salas, começo com a sala da rainha e a de folhas em nutrientes) em PRG-086; frente C (galerias da operária com teto) em PRG-087. Classes liberadas e linhas de 5 etapas da operária, carregadora e cortadeira em PRG-089 (REQ-080); melhorias da escavadora e rocha em PRG-092 (REQ-083); limite da água a 2 células (KI-065). Testes do catálogo antigo ignorados nesta branch (KI-063). Falta o desenvolvedor jogar.
 - **Exterior:** GD-012 em andamento (dois biomas implementados, PRG-074, com valores assumidos); (REQ-070): direção A decidida pelo desenvolvedor em 2026-10-23 (biomas laterais com insumos únicos e postos avançados) e regra do cenário (elementos grandes só no bioma deles, gramado central limpo, decoração não imita insumo); biomas, insumos, números e biomas da demo a aprovar.
 - **Entregas verificadas:** GD-006 Documento revisado convertido e conferido contra o DOCX (38 seções e 28 tabelas); [índice](../Docs/README.md)
 - **Pendências:** GD-001 Conceito (alinhamento do protótipo à referência revisada e validação do loop); GD-002 Regras da chuva (interpretações a confirmar); GD-003 Regras da água (valores de X/Y e interpretações a confirmar); GD-004 Regras da rainha (interpretações a confirmar); GD-005 Regras das plantas e nutrientes (interpretações a confirmar); GD-008 Melhorias incrementais (proposta sem balanceamento, construção não pedida)
@@ -283,6 +287,8 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | REQ-080 | Árvore experimental: mais habilidades da operária e criação das outras classes | IMPLEMENTED | UNDEFINED |
 | REQ-081 | Ferramenta Coletar e entrega do bloco a quem precisa | IMPLEMENTED | UNDEFINED |
 | REQ-082 | Cortadeira recolhe o pedaço caído, habilidades de ovo e vagas, árvore só com o que dá para comprar | IMPLEMENTED | UNDEFINED |
+| REQ-083 | Melhorias da escavadora: quebra de bloco, carga de terra e quebra de rocha | IMPLEMENTED | UNDEFINED |
+| REQ-084 | Árvore menos poluída: túneis por baixo, linhas só do selecionado, nós preenchidos | IMPLEMENTED | UNDEFINED |
 
 Registro completo: [REQUESTS.md](REQUESTS.md)
 
@@ -318,6 +324,8 @@ Registro completo: [REQUESTS.md](REQUESTS.md)
 ## Decisões necessárias
 
 - Ovos e vagas (REQ-082, GD-019): aprovar os valores assumidos (ovo −6%/nível, vagas +5%/célula e −4% de espaço por nível) e decidir se soldado, cuspideira, lixeira e fazendeira ganham ovo mais barato; dizer se os buracos dos grupos também devem sumir com os nós escondidos.
+- Tela Evolução (REQ-084): aprovar o dourado do nó completo.
+- Escavadora (REQ-083, GD-020): aprovar os valores assumidos (Pá −5%/nível, Carga de terra 6 → 11, Quebra de rocha 60 N, Britador −8%/nível) e a carregadora começando com 5 de terra; dizer se a Escavação larga entra depois.
 - Coleta da superfície (REQ-081, GD-018): confirmar que a água de dentro do formigueiro segue automática e se a areia da fazenda e o reboco das salas devem receber o bloco direto da escavação.
 
 - Ritmo das evoluções (REQ-077, GD-015, PRG-083): calibrar curva, custos e ovo depois de medir um save novo; efeito dos marcos visíveis nos níveis 5, 10 e 25 ([documento 47](../Docs/01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md)).

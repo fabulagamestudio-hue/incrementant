@@ -13,7 +13,8 @@ namespace Fabula.Incrementant.UI
     }
 
     /// <summary>
-    /// Um nó da tela de evolução, em camadas independentes: losango (estado), ícone, anel de seleção, cadeado e rótulo.
+    /// Um nó da tela de evolução, em camadas independentes: losango (estado), preenchimento dos níveis, ícone, anel de
+    /// seleção, cadeado e rótulo.
     /// O botão fica num filho transparente menor que o sprite, para os nós vizinhos não se cobrirem no clique.
     /// Montado pelo Editor (<c>AntFarmHudSetup</c>) e comandado por <see cref="SkillTreeScreen"/>.
     /// </summary>
@@ -21,6 +22,8 @@ namespace Fabula.Incrementant.UI
     {
         [SerializeField] Button _button;
         [SerializeField] Image _diamond;
+        [Tooltip("Losango adquirido por cima do losango de base, preenchido de baixo para cima pela fração dos níveis comprados.")]
+        [SerializeField] Image _fill;
         [SerializeField] Image _icon;
         [SerializeField] Image _ring;
         [SerializeField] Image _lock;
@@ -60,7 +63,12 @@ namespace Fabula.Incrementant.UI
                 _group.alpha = buried ? BuriedAlpha : 1f;
         }
 
-        public void Apply(SkillNodeState state, bool selected, Sprite acquired, Sprite available, Sprite locked, Sprite root)
+        /// <summary>
+        /// <paramref name="progress"/>: fração dos níveis comprados (0 a 1; câmara comprada = 1). Completo leva o losango
+        /// <paramref name="complete"/>; com parte dos níveis, o losango disponível com o adquirido subindo por cima.
+        /// </summary>
+        public void Apply(SkillNodeState state, bool selected, float progress, Sprite complete, Sprite acquired, Sprite available,
+                          Sprite locked, Sprite root)
         {
             if (_root)
             {
@@ -69,9 +77,19 @@ namespace Fabula.Incrementant.UI
                 _icon.color = Color.white;
                 _lock.enabled = false;
                 _ring.enabled = selected;
+                if (_fill != null)
+                    _fill.enabled = false;
                 return;
             }
-            _diamond.sprite = state == SkillNodeState.Acquired ? acquired : state == SkillNodeState.Available ? available : locked;
+            bool full = progress >= 1f, partial = progress > 0f && !full;
+            _diamond.sprite = full ? complete : partial ? available
+                            : state == SkillNodeState.Acquired ? acquired : state == SkillNodeState.Available ? available : locked;
+            if (_fill != null)
+            {
+                _fill.enabled = partial;
+                _fill.sprite = acquired;
+                _fill.fillAmount = progress;
+            }
             bool dim = state == SkillNodeState.Locked;
             _icon.sprite = dim && _iconLocked != null ? _iconLocked : _iconNormal;
             _icon.color = dim && _iconLocked == null ? Dim : Color.white;

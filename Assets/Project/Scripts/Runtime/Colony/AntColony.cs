@@ -1117,8 +1117,11 @@ namespace Fabula.Incrementant.Colony
             UpdateField(_rockField, _sources);
         }
 
-        /// <summary>Há escavadora viva e E2 comprada: a rocha marcada entra no trabalho.</summary>
-        bool RockOpen => _diggers > 0 && Tree.Owns(QueenNode.E2);
+        /// <summary>Há escavadora viva que quebra rocha: a rocha marcada entra no trabalho.</summary>
+        bool RockOpen => _diggers > 0 && CanBreakRock(AntRole.Digger);
+
+        /// <summary>Só a escavadora quebra rocha, com a câmara ER (2026-10-25) ou o E2 da árvore da rainha (saves da main).</summary>
+        bool CanBreakRock(AntRole role) => Tree.CanBreakRock(role) || role == AntRole.Digger && Effects.RockBreaking;
 
         /// <summary>Campo das jardineiras: a linha de cima da planta-alvo, sem os pixels que outra formiga já travou.</summary>
         void BuildGardenField()
@@ -2979,7 +2982,7 @@ namespace Fabula.Incrementant.Colony
                 // Rocha marcada: só a escavadora com E2, e ela vai à pedra antes da terra da mesma trilha (a que já
                 // reservou terra termina de buscá-la antes).
                 bool seekingSoil = ant.SeekTarget >= 0 && !ant.SeekRock;
-                if (RockOpen && Tree.CanBreakRock(ant.Role) && !seekingSoil && SectionAllows(WorkSection.Dig, ant) &&
+                if (RockOpen && CanBreakRock(ant.Role) &&!seekingSoil && SectionAllows(WorkSection.Dig, ant) &&
                     SeekWork(ant, _rockField, rock: true, FlowField.Unreachable))
                     return true;
                 // Só bloco livre: o bloco que outra já solta (mutirão) fica para o fim da lista, depois das outras tarefas.
@@ -3805,7 +3808,8 @@ namespace Fabula.Incrementant.Colony
         int SoilCapacityOf(Ant ant) =>
             ant.Role == AntRole.Worker ? WorkerSoilLoad
             : ant.Role == AntRole.Carrier ? CarrierSoilLoad
-            : Tree.SoilCapacity(ant.Role) + (ant.Role == AntRole.Digger ? Effects.DiggerSoilBonus : 0);
+            : ant.Role == AntRole.Digger ? DiggerSoilLoad
+            : Tree.SoilCapacity(ant.Role);
 
         int LoadCapacity(Ant ant)
         {
@@ -3949,7 +3953,7 @@ namespace Fabula.Incrementant.Colony
             // continuar marcada pela ferramenta Coletar (o jogador pode desmarcar no meio do corte).
             bool plant = CellMaterials.IsPlant(material);
             bool debris = CellMaterials.IsPlantDebris(material);
-            bool rock = material == CellMaterial.Rock && Tree.CanBreakRock(ant.Role);
+            bool rock = material == CellMaterial.Rock && CanBreakRock(ant.Role);
             if (!adjacent || !(plant ? VegetationSimulation.CanCollect(_grid, ant.DigX, ant.DigY)
                                      : _grid.IsMarked(ant.DigX, ant.DigY) && (debris || rock || CellMaterials.IsDiggable(material))))
             {
@@ -4401,8 +4405,8 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Fator sobre o tempo de a operária quebrar bloco (OQB).</summary>
         public float WorkerDigTimeFactor => WorkerTimeFactor(Effects.WorkerDigTime);
 
-        // ---- carga (REQ-080): a carregadora é a especialista nos três tipos; a operária sobe até 1 abaixo dela (e da escavadora
-        // na terra) e nunca fica abaixo da carga de base.
+        // ---- carga (REQ-080): a carregadora é a especialista em folha e água, a escavadora em terra (2026-10-25); quem não é
+        // especialista sobe até 1 abaixo dela e a operária nunca fica abaixo da carga de base.
 
         /// <summary>Pedaços de planta por viagem da carregadora: base da árvore da rainha + LCF.</summary>
         public int CarrierPlantLoad => Tree.MaterialCapacity(AntRole.Carrier) + Effects.CarrierLoadBonus;
@@ -4410,8 +4414,14 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Blocos de água por viagem da carregadora: o mesmo de base da planta + LCA.</summary>
         public int CarrierWaterLoad => Tree.MaterialCapacity(AntRole.Carrier) + Effects.CarrierWaterBonus;
 
-        /// <summary>Terra por viagem da carregadora: base da árvore da rainha + LCT.</summary>
-        public int CarrierSoilLoad => Tree.SoilCapacity(AntRole.Carrier) + Effects.CarrierSoilBonus;
+        /// <summary>Terra por viagem da escavadora: base da árvore da rainha + ECT.</summary>
+        public int DiggerSoilLoad => Tree.SoilCapacity(AntRole.Digger) + Effects.DiggerSoilBonus;
+
+        /// <summary>
+        /// Terra por viagem da carregadora: base da árvore da rainha + LCT, até a escavadora − 1 (os 6 da árvore viram 5; cada
+        /// etapa da LCT exige a mesma etapa da ECT, então o teto só segura a base).
+        /// </summary>
+        public int CarrierSoilLoad => Mathf.Min(Tree.SoilCapacity(AntRole.Carrier) + Effects.CarrierSoilBonus, DiggerSoilLoad - 1);
 
         /// <summary>Pedaços de planta por viagem da operária: base + OCF, até a carregadora − 1.</summary>
         public int WorkerPlantLoad => WorkerLoad(Tree.MaterialCapacity(AntRole.Worker), Effects.WorkerPlantBonus, CarrierPlantLoad - 1);
@@ -4419,10 +4429,8 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Blocos de água por viagem da operária: 1 + OCA, até a carregadora − 1.</summary>
         public int WorkerWaterLoad => WorkerLoad(1, Effects.WorkerWaterBonus, CarrierWaterLoad - 1);
 
-        /// <summary>Terra por viagem da operária: base + OCT, até a carregadora − 1 e a escavadora − 1.</summary>
-        public int WorkerSoilLoad =>
-            WorkerLoad(Tree.SoilCapacity(AntRole.Worker), Effects.WorkerSoilBonus,
-                       Mathf.Min(CarrierSoilLoad, Tree.SoilCapacity(AntRole.Digger) + Effects.DiggerSoilBonus) - 1);
+        /// <summary>Terra por viagem da operária: base + OCT, até a escavadora − 1.</summary>
+        public int WorkerSoilLoad => WorkerLoad(Tree.SoilCapacity(AntRole.Worker), Effects.WorkerSoilBonus, DiggerSoilLoad - 1);
 
         static int WorkerLoad(int baseLoad, int bonus, int ceiling) => Mathf.Max(baseLoad, Mathf.Min(baseLoad + bonus, ceiling));
 

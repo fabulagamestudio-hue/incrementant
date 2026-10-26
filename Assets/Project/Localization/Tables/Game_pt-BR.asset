@@ -4276,7 +4276,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2416107602284595
     m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
-      a carregadora e a escavadora"
+      a escavadora"
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284596
@@ -4285,7 +4285,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2416107602284597
     m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
-      a carregadora e a escavadora"
+      a escavadora"
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284598
@@ -4294,7 +4294,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2416107602284599
     m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
-      a carregadora e a escavadora"
+      a escavadora"
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284600
@@ -4303,7 +4303,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2416107602284601
     m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
-      a carregadora e a escavadora"
+      a escavadora"
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284602
@@ -4312,7 +4312,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2416107602284603
     m_Localized: "Oper\xE1rias levam +1 de terra por viagem, sempre 1 a menos que
-      a carregadora e a escavadora"
+      a escavadora"
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284604
@@ -4400,7 +4400,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284625
-    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Localized: Carregadoras levam +1 de terra por viagem, sempre 1 a menos que
+      a escavadora
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284626
@@ -4408,7 +4409,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284627
-    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Localized: Carregadoras levam +1 de terra por viagem, sempre 1 a menos que
+      a escavadora
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284628
@@ -4416,7 +4418,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284629
-    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Localized: Carregadoras levam +1 de terra por viagem, sempre 1 a menos que
+      a escavadora
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284630
@@ -4424,7 +4427,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284631
-    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Localized: Carregadoras levam +1 de terra por viagem, sempre 1 a menos que
+      a escavadora
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284632
@@ -4432,7 +4436,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284633
-    m_Localized: Carregadoras levam +1 de terra por viagem
+    m_Localized: Carregadoras levam +1 de terra por viagem, sempre 1 a menos que
+      a escavadora
     m_Metadata:
       m_Items: []
   - m_Id: 2416107602284634
@@ -4656,6 +4661,134 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2557132993081363
     m_Localized: "Cada formiga ocupa 4% menos espa\xE7o no formigueiro por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527825203200
+    m_Localized: Quebra de rocha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397504
+    m_Localized: Escavadoras conseguem quebrar a rocha marcada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397505
+    m_Localized: "P\xE1 I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397506
+    m_Localized: "Escavadoras quebram blocos 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397507
+    m_Localized: "P\xE1 II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397508
+    m_Localized: "Escavadoras quebram blocos 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397509
+    m_Localized: "P\xE1 III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397510
+    m_Localized: "Escavadoras quebram blocos 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397511
+    m_Localized: "P\xE1 IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397512
+    m_Localized: "Escavadoras quebram blocos 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397513
+    m_Localized: "P\xE1 V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397514
+    m_Localized: "Escavadoras quebram blocos 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397515
+    m_Localized: Carga de terra I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397516
+    m_Localized: Escavadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397517
+    m_Localized: Carga de terra II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397518
+    m_Localized: Escavadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397519
+    m_Localized: Carga de terra III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397520
+    m_Localized: Escavadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397521
+    m_Localized: Carga de terra IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397522
+    m_Localized: Escavadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397523
+    m_Localized: Carga de terra V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397524
+    m_Localized: Escavadoras levam +1 de terra por viagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397525
+    m_Localized: Britador I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397526
+    m_Localized: "Escavadoras quebram rocha 8% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397527
+    m_Localized: Britador II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397528
+    m_Localized: "Escavadoras quebram rocha 8% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397529
+    m_Localized: Britador III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397530
+    m_Localized: "Escavadoras quebram rocha 8% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527829397531
+    m_Localized: Britador IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527833591808
+    m_Localized: "Escavadoras quebram rocha 8% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527833591809
+    m_Localized: Britador V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2572527833591810
+    m_Localized: "Escavadoras quebram rocha 8% mais r\xE1pido por n\xEDvel"
     m_Metadata:
       m_Items: []
   references:

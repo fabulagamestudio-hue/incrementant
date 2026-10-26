@@ -88,6 +88,9 @@
 | REQ-079 | 2026-10-25 | Árvore experimental: grupos de habilidades no desenho, habilidades novas e velocidades da operária com teto | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-080 | 2026-10-25 | Árvore experimental: mais habilidades da operária e criação das outras classes de formiga | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-081 | 2026-10-25 | Ferramenta Coletar (folha e água da superfície só com marca) e entrega do bloco tirado a quem precisa | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-082 | 2026-10-25 | Cortadeira recolhe o pedaço caído, habilidades de ovo e vagas, árvore só com o que dá para comprar | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-083 | 2026-10-25 | Melhorias da escavadora (especialista em terra): quebra de bloco, carga de terra e quebra de rocha | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-084 | 2026-10-25 | Árvore menos poluída: túneis por baixo das regiões, linhas só do nó selecionado, nó completo dourado e galeria preenchida pelos níveis | PROGRAMMING | UNDEFINED | IMPLEMENTED |
 
 ## Registros
 
@@ -1558,3 +1561,35 @@
 - **Decisões pendentes:** valores e custos assumidos pelo agente (ovo −6% por nível em 5 níveis por classe; vagas +5% por célula e −4% de espaço por formiga, 5 etapas de 2 níveis cada); ovos só das 6 classes que abrem no nível 2 (soldado, cuspideira, lixeira e fazendeira ainda sem galeria); os buracos dos grupos continuam desenhados com os nós escondidos.
 - **Histórico:**
   - 2026-10-25 — registrado e IMPLEMENTED (PRG-091). Suíte EditMode na Unity: 501 passaram, 0 falhas (77 ignorados, já existentes). Árvore conferida em Play Mode: jogo novo mostra só o BE no Berçário; com o BE comprado, os nós de ovo e de vagas aparecem com as linhas.
+
+### REQ-083 — Melhorias da escavadora: quebra de bloco, carga de terra e quebra de rocha
+
+- **Data de registro:** 2026-10-25
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** GAME_DESIGN, PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor: "Vamos trabalhar nos upgrades das formigas escavadeiras." Da proposta do agente, ele escolheu o pacote base: "Implementa o pacote base (EQB, ECT e Quebra de rocha) na coluna Escavação, com a escavadora como especialista em terra." A Escavação larga (mecânica nova) ficou de fora.
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-080
+- **Itens relacionados:** GD-020, PRG-092
+- **Referências:** [UpgradesGuide, "Escavadora, a especialista em terra"](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md)
+- **Decisões pendentes:** valores e custos assumidos pelo agente (Pá −5% por nível em 5 etapas de 2 níveis; Carga de terra 6 → 11; câmara de rocha 60 N no nível 3; Britador −8% por nível em 3 etapas de 2 níveis); a carregadora caiu de 6 para 5 de terra no começo, efeito de ser 1 abaixo da escavadora; se a Escavação larga entra depois.
+- **Histórico:**
+  - 2026-10-25 — registrado e IMPLEMENTED (PRG-092). Suíte EditMode na Unity: 505 passaram, 0 falhas (77 ignorados, já existentes), com testes de comportamento novos da Pá, da carga de terra e da rocha. Desenho da árvore com a coluna Escavação e HUD remontados pelo setup; Play Mode não conferido.
+  - 2026-10-25 — coluna conferida em Play Mode pelo agente (capturas). Pedido do desenvolvedor: "Reduz os túneis que cruzam a coluna Escavação (das linhas de terra da operária e da carregadora)". Feito no desenho, sem mudar requisitos: Carga de terra à direita, colada nos Depósitos, e túneis diretos; os 5 túneis da Caçamba caíram de ~600–730 px para ~30 px dentro da coluna. Os 3 da operária ainda atravessam a coluna, e os túneis de folha e água entre Depósitos e Operária (LCF/LCA → OCF/OCA) e os do L0 também a cruzam (não pedidos).
+  - 2026-10-25 — pedido do desenvolvedor: "Reduz também os túneis de folha e água (LCF/LCA → OCF/OCA) e os do L0 que cruzam a coluna Escavação". Feito no desenho: os 10 túneis passam por dois troncos fixados, com um encontro em cada borda da coluna, nos vãos entre os nós. Medido na captura (mesmo enquadramento): túnel cobria 38% da coluna e passou a 22% (metade de cima: 51% → 27%). A primeira mudança, só nos de terra, não tinha reduzido a cobertura (36,5% → 38,3%). Testes do desenho 10/10; conferido em Play Mode pelo agente. Os túneis chegando aos encontros do tronco de cima formam um nó escuro na borda da coluna.
+
+### REQ-084 — Árvore menos poluída: túneis por baixo, linhas só do selecionado e nós preenchidos
+
+- **Data de registro:** 2026-10-25
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor: "da para fazer os tuneis terem uma arte que passa por baixo dos mapas coloridos de região, ai não ficaria tão poluído. As linhas entre as skills ficariam apenas ao selecionar a habilidade. Junto com isso, poderia-se colocar as skills já compradas 100% de outra cor, e as que são de etapas sendo preenchidas conforme os níveis são comprados."
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-078, REQ-083
+- **Itens relacionados:** PRG-093
+- **Referências:** [HudGuide, "Tela Evolução"](../Assets/Project/Scripts/Runtime/UI/HudGuide.md)
+- **Decisões pendentes:** cor do nó completo (dourado, escolha do agente; sprite `diamond_complete` recolorido do adquirido, arte provisória); galeria sem teto com nível fica verde cheia, nunca dourada (não há nenhuma no catálogo desta branch); a decisão anterior de manter as ligações sempre à vista (REQ-078) foi substituída por este pedido.
+- **Histórico:**
+  - 2026-10-25 — registrado e IMPLEMENTED (PRG-093). Conferido em Play Mode pelo agente (capturas): túneis entre colunas cobertos pelas regiões, só a ligação do nó selecionado com o "Nv N", nós completos dourados e a Pá II com metade verde (1 de 2 níveis). Na coluna Escavação, no mesmo enquadramento, o túnel cobria 22% depois dos troncos e passou a 10%. Sem teste automatizado da tela.

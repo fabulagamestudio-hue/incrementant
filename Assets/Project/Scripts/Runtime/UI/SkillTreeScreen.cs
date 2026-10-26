@@ -18,7 +18,7 @@ namespace Fabula.Incrementant.UI
     /// Tela Evolução (documento 46 do design): um formigueiro em corte arrastável (<see cref="TreeViewport"/>) que desce da
     /// Câmara real, com uma coluna por domínio, faixas por nível do formigueiro (as fechadas cobertas de terra) e câmaras e
     /// galerias (documento 39), no desenho do <see cref="UpgradeTreeDrawing"/> (documento 48). Nó com requisito faltando
-    /// fica escondido, com as ligações que chegam nele (<see cref="Shown"/>); as que cruzam colunas ou saem da raiz ficam apagadas até o nó delas ser selecionado. A compra vai para <see cref="AntColony.TryBuy"/> (nós da rainha com sistema) ou
+    /// fica escondido, com as ligações que chegam nele (<see cref="Shown"/>); as ligações só aparecem com o nó delas selecionado. A compra vai para <see cref="AntColony.TryBuy"/> (nós da rainha com sistema) ou
     /// <see cref="AntColony.TryBuyUpgrade"/> (câmaras e galerias vivas); o resto mostra EM BREVE.
     /// Cobre a tela inteira; ESC ou VOLTAR a fecham. A hierarquia é montada pelo Editor
     /// (<c>Incrementant/Setup/Montar HUD da partida</c>), que liga as referências abaixo. Não pausa o jogo (regra em
@@ -28,7 +28,8 @@ namespace Fabula.Incrementant.UI
     {
         /// <summary>
         /// Ligação de dependência desenhada pelos túneis do formigueiro: índices em <see cref="NodesOf"/>; <see cref="Parent"/>
-        /// -1 = a Câmara real. <see cref="Cross"/>: liga colunas diferentes (ou a raiz) e fica apagada sem o nó selecionado.
+        /// -1 = a Câmara real. <see cref="Cross"/>: liga colunas diferentes (ou a raiz). Só aparece com o nó selecionado, junto
+        /// do "Nv N" (<see cref="Label"/>) quando o requisito pede um nível.
         /// </summary>
         [Serializable]
         public struct Link
@@ -37,6 +38,7 @@ namespace Fabula.Incrementant.UI
             public int Parent;
             public int Child;
             public bool Cross;
+            public Text Label;
         }
 
         /// <summary>Peças do formigueiro (montadas pelo setup na ordem de <see cref="NodesOf"/> e de <see cref="UpgradeCatalog.Domains"/>).</summary>
@@ -68,23 +70,20 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Button _backButton;
 
         [Header("Sprites de estado")]
+        [Tooltip("Nó completo: câmara comprada ou galeria no teto.")]
+        [SerializeField] Sprite _diamondComplete;
+        [Tooltip("Galeria com parte dos níveis: este losango sobe por cima do disponível, na fração comprada.")]
         [SerializeField] Sprite _diamondAcquired;
         [SerializeField] Sprite _diamondAvailable;
         [SerializeField] Sprite _diamondLocked;
         [SerializeField] Sprite _diamondRoot;
-        [Header("Ligações (cores do miolo do traço)")]
-        [SerializeField] Color _linkAcquired = new Color32(0x8a, 0xab, 0x56, 0xff);
-        [SerializeField] Color _linkAvailable = new Color32(0xc1, 0xa1, 0x60, 0xff);
-        [SerializeField] Color _linkLocked = new Color32(0x65, 0x51, 0x3f, 0xff);
+        [Header("Ligações (cores do miolo do traço; só as do nó selecionado aparecem)")]
         [Tooltip("Nó selecionado: requisito que o jogador já tem, que ainda falta e o que o nó libera. Pulsam.")]
         [SerializeField] Color _linkMet = new Color32(0x6c, 0xe0, 0x5a, 0xff);
         [SerializeField] Color _linkMissing = new Color32(0xf0, 0x4e, 0x3e, 0xff);
         [SerializeField] Color _linkUnlocks = new Color32(0x5a, 0xb4, 0xff, 0xff);
         [SerializeField, Min(0f)] float _linkPulseSpeed = 6f;
-        [SerializeField, Min(0f)] float _linkCore = 2f;
         [SerializeField, Min(0f)] float _linkHighlightCore = 4f;
-        [Tooltip("Brilho das ligações entre colunas (e da raiz) sem o nó selecionado: ficam à vista, mas apagadas.")]
-        [SerializeField, Range(0f, 1f)] float _crossDim = 0.5f;
         [Tooltip("Amostras da legenda do rodapé, na ordem: tem o requisito, falta o requisito, o que libera.")]
         [SerializeField] TunnelPathGraphic[] _legendLines = Array.Empty<TunnelPathGraphic>();
         [SerializeField] Color _closedTier = new Color(0.08f, 0.05f, 0.03f, 0.78f);
@@ -271,7 +270,8 @@ namespace Fabula.Incrementant.UI
 
         void RefreshTree(TreeView view, List<UpgradeDef> defs, int selected)
         {
-            view.Root?.Apply(SkillNodeState.Acquired, false, _diamondAcquired, _diamondAvailable, _diamondLocked, _diamondRoot);
+            view.Root?.Apply(SkillNodeState.Acquired, false, 0f, _diamondComplete, _diamondAcquired, _diamondAvailable, _diamondLocked,
+                             _diamondRoot);
             for (int i = 0; i < defs.Count; i++)
             {
                 UpgradeDef def = defs[i];
@@ -281,7 +281,8 @@ namespace Fabula.Incrementant.UI
                     widget.gameObject.SetActive(shown);
                 if (!shown)
                     continue;
-                widget.Apply(StateOf(def), i == selected, _diamondAcquired, _diamondAvailable, _diamondLocked, _diamondRoot);
+                widget.Apply(StateOf(def), i == selected, Progress(def), _diamondComplete, _diamondAcquired, _diamondAvailable,
+                             _diamondLocked, _diamondRoot);
                 widget.SetBuried(!_board.TierOpen(def.Tier));
                 if (def.Kind == UpgradeKind.Gallery)
                     widget.SetLevel(LevelText(def));
@@ -320,8 +321,8 @@ namespace Fabula.Incrementant.UI
         }
 
         /// <summary>
-        /// Cor de cada ligação pelo estado; as do nó selecionado pulsam: verde no requisito que o jogador já tem, vermelho no
-        /// que falta e azul no que o nó libera. As destacadas vão para a frente das outras (o mesmo túnel leva várias linhas).
+        /// Só as ligações do nó selecionado, pulsando: verde no requisito que o jogador já tem, vermelho no que falta e azul no
+        /// que o nó libera. Vão para a frente das outras (o mesmo túnel leva várias linhas).
         /// </summary>
         void RefreshLinks(TreeView view, List<UpgradeDef> defs, int selected)
         {
@@ -332,32 +333,20 @@ namespace Fabula.Incrementant.UI
                 if (link.Path == null)
                     continue;
                 UpgradeDef child = defs[link.Child];
-                // O nó escondido (requisito faltando) leva junto as ligações que chegam nele.
-                bool shown = Shown(child);
+                // Só as ligações do nó selecionado aparecem (pedido do desenvolvedor em 2026-10-25: o resto poluía a árvore);
+                // o nó escondido (requisito faltando) leva junto as ligações que chegam nele.
+                bool mine = link.Child == selected || link.Parent == selected && selected >= 0;
+                bool shown = mine && Shown(child);
                 if (link.Path.enabled != shown)
                     link.Path.enabled = shown;
+                if (link.Label != null && link.Label.enabled != shown)
+                    link.Label.enabled = shown;
                 if (!shown)
                     continue;
                 bool parentOk = link.Parent < 0 || ParentMet(defs[link.Parent], child);
-                Color color;
-                bool highlight = true;
-                if (link.Child == selected)
-                    color = parentOk ? _linkMet : _linkMissing;
-                else if (link.Parent == selected && selected >= 0)
-                    color = _linkUnlocks;
-                else
-                {
-                    highlight = false;
-                    color = parentOk && _board.Owns(child) ? _linkAcquired
-                          : parentOk && UpgradeBoard.HasSystem(child) ? _linkAvailable
-                          : _linkLocked;
-                }
-                // Ligações entre colunas (e as da raiz) ficam apagadas sem o nó selecionado, para a árvore não virar um novelo.
-                color = highlight ? Pulse(color) : link.Cross ? color * _crossDim : color;
-                color.a = 1f;
-                link.Path.color = color;
-                link.Path.Core = highlight ? _linkHighlightCore : _linkCore;
-                if (reorder && highlight)
+                link.Path.color = Pulse(link.Child == selected ? parentOk ? _linkMet : _linkMissing : _linkUnlocks);
+                link.Path.Core = _linkHighlightCore;
+                if (reorder)
                     link.Path.transform.SetAsLastSibling();
             }
         }
@@ -403,6 +392,20 @@ namespace Fabula.Incrementant.UI
                 if (r.Id == parent.Id)
                     return _board.Meets(r);
             return _board.Owns(parent);
+        }
+
+        /// <summary>
+        /// Quanto do nó o jogador já tem (pedido do desenvolvedor em 2026-10-25): câmara comprada 1; galeria com teto, os
+        /// níveis sobre o teto; galeria sem teto com nível conta como parcial cheia (nunca fica completa).
+        /// </summary>
+        float Progress(UpgradeDef def)
+        {
+            if (def.Kind == UpgradeKind.Chamber)
+                return _board.Owns(def) ? 1f : 0f;
+            int level = _board.Level(def);
+            if (!def.Capped)
+                return level > 0 ? 0.999f : 0f;
+            return Mathf.Clamp01(level / (float)def.Cap);
         }
 
         SkillNodeState StateOf(UpgradeDef def)

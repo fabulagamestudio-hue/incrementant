@@ -202,6 +202,10 @@ namespace Fabula.Incrementant.Upgrades
                 any = true;
                 // Nós no mesmo ponto: separa na horizontal, pelo índice (determinístico).
                 Vector2 dir = dist > 0.01f ? d / dist : Vector2.right;
+                // Nós na mesma vertical (empilhados na parede da caixa): o afastamento só vertical não cabe na faixa, então
+                // o de baixo na tabela também anda para a direita.
+                if (dist > 0.01f && Mathf.Abs(d.x) < 1f)
+                    dir = new Vector2(0.5f, Mathf.Sign(d.y)).normalized;
                 Move(pos, fixedNode, i, j, -dir * ((spacing - dist) * 0.5f));
             }
             return any;

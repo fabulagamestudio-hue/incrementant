@@ -737,6 +737,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("S+2", "Carapaça grossa", "Soldados têm 8% mais vida por nível", "Thick carapace", "Soldiers have 8% more health per level"),
             ("S+3", "Recuperação", "Soldados feridos começam a se curar 5% mais cedo por nível", "Recovery", "Wounded soldiers start healing 5% sooner per level"),
             ("S+4", "Fúria de batalha", "Soldados andam 5% mais rápido enquanto estão em batalha, por nível", "Battle fury", "Soldiers walk 5% faster while in battle, per level"),
+            ("ER", "Quebra de rocha", "Escavadoras conseguem quebrar a rocha marcada", "Rock breaking", "Diggers can break marked rock"),
         };
 
         /// <summary>
@@ -750,12 +751,15 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("OQB", "Quebra de bloco", "Operárias quebram blocos 4% mais rápido por nível, sem chegar à velocidade das outras classes", "Block breaking", "Workers break blocks 4% faster per level, never as fast as the other classes"),
             ("OCF", "Carga de folha", "Operárias levam +1 folha por viagem, sempre 1 a menos que a carregadora", "Leaf load", "Workers carry +1 leaf per trip, always 1 less than the carrier"),
             ("OCA", "Carga de água", "Operárias levam +1 bloco de água por viagem, sempre 1 a menos que a carregadora", "Water load", "Workers carry +1 water block per trip, always 1 less than the carrier"),
-            ("OCT", "Carga de terra", "Operárias levam +1 de terra por viagem, sempre 1 a menos que a carregadora e a escavadora", "Soil load", "Workers carry +1 soil per trip, always 1 less than the carrier and the digger"),
+            ("OCT", "Carga de terra", "Operárias levam +1 de terra por viagem, sempre 1 a menos que a escavadora", "Soil load", "Workers carry +1 soil per trip, always 1 less than the digger"),
             ("LCF", "Cesto de folha", "Carregadoras levam +1 folha por viagem", "Leaf basket", "Carriers carry +1 leaf per trip"),
             ("LCA", "Cântaro", "Carregadoras levam +1 bloco de água por viagem", "Water jar", "Carriers carry +1 water block per trip"),
-            ("LCT", "Caçamba", "Carregadoras levam +1 de terra por viagem", "Soil bucket", "Carriers carry +1 soil per trip"),
+            ("LCT", "Caçamba", "Carregadoras levam +1 de terra por viagem, sempre 1 a menos que a escavadora", "Soil bucket", "Carriers carry +1 soil per trip, always 1 less than the digger"),
             ("FQF", "Lâmina", "Cortadeiras cortam folha 5% mais rápido por nível", "Blade", "Cutters cut leaves 5% faster per level"),
             ("FQC", "Recolha", "Cortadeiras pegam a folha caída 5% mais rápido por nível", "Gathering", "Cutters pick up fallen leaves 5% faster per level"),
+            ("EQB", "Pá", "Escavadoras quebram blocos 5% mais rápido por nível", "Shovel", "Diggers break blocks 5% faster per level"),
+            ("ECT", "Carga de terra", "Escavadoras levam +1 de terra por viagem", "Soil load", "Diggers carry +1 soil per trip"),
+            ("ERQ", "Britador", "Escavadoras quebram rocha 8% mais rápido por nível", "Crusher", "Diggers break rock 8% faster per level"),
             ("VCC", "Câmaras amplas", "Cada célula do formigueiro abriga 5% mais formigas por nível", "Roomy chambers", "Each anthill cell houses 5% more ants per level"),
             ("VEF", "Formigas encolhidas", "Cada formiga ocupa 4% menos espaço no formigueiro por nível", "Tucked in", "Each ant takes up 4% less anthill space per level"),
         };

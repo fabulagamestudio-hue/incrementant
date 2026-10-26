@@ -30,6 +30,7 @@ namespace Fabula.Incrementant.Tests
             "OQF", "OQC", "OQB", "OCF", "OCA", "OCT",
             "LCF", "LCA", "LCT",
             "FQF", "FQC",
+            "EQB", "ECT", "ER", "ERQ",
             "VO", "VF", "VL", "VE", "VJ", "VN", "VCC", "VEF",
             "F0", "J0", "L0", "E0", "N0", "W0", "S0", "K0", "Z0",
         };
@@ -271,6 +272,34 @@ namespace Fabula.Incrementant.Tests
 
         static LoadProbe Dig(params (string id, int level)[] skills) => Dig(AntRole.Worker, skills).probe;
 
+        const int RockCells = 12;
+
+        /// <summary>
+        /// Rocha marcada encostada no corredor (12 células) e duas escavadoras: a duração de cada golpe em rocha e quantas
+        /// marcas sobraram depois de <paramref name="seconds"/> s de jogo (ou quando a rocha acabou).
+        /// </summary>
+        static (DigProbe digs, int left) BreakRock(float seconds, params (string id, int level)[] skills)
+        {
+            PixelGrid grid = MakeWorld(200);
+            for (int x = 60; x < 60 + RockCells / 2; x++)
+            for (int y = 4; y <= 5; y++)
+            {
+                grid.Set(x, y, CellMaterial.Rock);
+                grid.SetMarked(x, y, true);
+            }
+            Assert.AreEqual(RockCells, grid.MarkedCount);
+            AntColony colony = Colony(grid, SceneSettings(ants: 2), AntRole.Digger, skills);
+            var granular = new GranularSimulation();
+            var digs = new DigProbe(grid);
+            for (int i = 0; i < 60 * seconds && grid.MarkedCount > 0; i++)
+            {
+                colony.Tick(Dt);
+                granular.Step(grid);
+                digs.Sample(colony, i * Dt);
+            }
+            return (digs, grid.MarkedCount);
+        }
+
         /// <summary>
         /// Água de uma poça grande levada ao depósito de água por duas formigas do papel dado: a carga de cada viagem de água.
         /// </summary>
@@ -301,7 +330,7 @@ namespace Fabula.Incrementant.Tests
         {
             readonly PixelGrid _grid;
             readonly Dictionary<Ant, (float start, CellMaterial material)> _open = new Dictionary<Ant, (float, CellMaterial)>();
-            public readonly List<float> Plant = new List<float>(), Debris = new List<float>(), Soil = new List<float>();
+            public readonly List<float> Plant = new List<float>(), Debris = new List<float>(), Soil = new List<float>(), Rock = new List<float>();
 
             public DigProbe(PixelGrid grid) => _grid = grid;
 
@@ -321,6 +350,8 @@ namespace Fabula.Incrementant.Tests
                             Plant.Add(seconds);
                         else if (CellMaterials.IsPlantDebris(dig.material))
                             Debris.Add(seconds);
+                        else if (dig.material == CellMaterial.Rock)
+                            Rock.Add(seconds);
                         else if (CellMaterials.IsDiggable(dig.material))
                             Soil.Add(seconds);
                     }
@@ -659,11 +690,50 @@ namespace Fabula.Incrementant.Tests
         [Test]
         public void SoilLoad_TheWorkerCarriesMoreSoil_OneBelowTheDigger()
         {
-            LoadProbe without = Dig(), with = Dig(Stages("OCT", 2));
-            string trips = $"terra por viagem: sem {LoadProbe.Histogram(without.SoilTrips)} | com OCT 2 {LoadProbe.Histogram(with.SoilTrips)}";
+            LoadProbe without = Dig(), alone = Dig(Stages("OCT")), full = Dig(Join(Stages("OCT"), Stages("ECT")));
+            string trips = $"terra por viagem: sem {LoadProbe.Histogram(without.SoilTrips)} | só OCT {LoadProbe.Histogram(alone.SoilTrips)} | OCT e ECT {LoadProbe.Histogram(full.SoilTrips)}";
             Assert.GreaterOrEqual(LoadProbe.Share(without.SoilTrips, 3), 0.5f, "Sem a linha, a maioria leva 3. " + trips);
-            Assert.GreaterOrEqual(LoadProbe.Share(with.SoilTrips, 5), 0.5f, "Com duas etapas, a maioria leva 5 (escavadora 6 − 1). " + trips);
-            Assert.LessOrEqual(LoadProbe.Max(with.SoilTrips), 5, trips);
+            Assert.GreaterOrEqual(LoadProbe.Share(alone.SoilTrips, 5), 0.5f, "Só com a linha, a maioria leva 5 (escavadora 6 − 1). " + trips);
+            Assert.LessOrEqual(LoadProbe.Max(alone.SoilTrips), 5, "Sem a escavadora melhor, nunca passa de 5. " + trips);
+            Assert.GreaterOrEqual(LoadProbe.Share(full.SoilTrips, 8), 0.5f, "Com a escavadora melhor, a maioria leva 8 (3 + 5). " + trips);
+            Assert.LessOrEqual(LoadProbe.Max(full.SoilTrips), 8, trips);
+        }
+
+        // ---------------------------------------------------------------- escavadora (EQB, ECT, ER, ERQ; 2026-10-25)
+
+        [Test]
+        public void Shovel_TheDiggerBreaksBlocksFaster()
+        {
+            float slow = DigProbe.Median(Dig(AntRole.Digger).digs.Soil, "bloco");
+            float fast = DigProbe.Median(Dig(AntRole.Digger, Stages("EQB")).digs.Soil, "bloco");
+            float expected = Mathf.Pow(0.9f, 5f); // −10% por etapa (2 níveis de −5%, somados) em 5 etapas, sem piso
+            Assert.AreEqual(expected, fast / slow, 0.05f, $"golpe da escavadora em bloco: sem {slow:0.00} s, com a Pá {fast:0.00} s");
+        }
+
+        [Test]
+        public void DiggerSoilLoad_TheDiggerCarriesMoreSoil()
+        {
+            LoadProbe before = Dig(AntRole.Digger).probe, after = Dig(AntRole.Digger, Stages("ECT")).probe;
+            string trips = $"terra da escavadora: sem {LoadProbe.Histogram(before.SoilTrips)} | com ECT {LoadProbe.Histogram(after.SoilTrips)}";
+            Assert.GreaterOrEqual(LoadProbe.Share(before.SoilTrips, 6), 0.5f, "Sem a linha, a maioria leva 6. " + trips);
+            Assert.LessOrEqual(LoadProbe.Max(before.SoilTrips), 6, trips);
+            Assert.GreaterOrEqual(LoadProbe.Share(after.SoilTrips, 11), 0.5f, "Com a linha, a maioria leva 11. " + trips);
+            Assert.LessOrEqual(LoadProbe.Max(after.SoilTrips), 11, trips);
+        }
+
+        [Test]
+        public void RockBreaking_OnlyWithTheChamber_AndTheCrusherBreaksFaster()
+        {
+            (DigProbe locked, int untouched) = BreakRock(120f);
+            Assert.AreEqual(RockCells, untouched, "Sem a Quebra de rocha, a escavadora não quebra rocha.");
+            Assert.AreEqual(0, locked.Rock.Count);
+
+            (DigProbe open, int left) = BreakRock(1500f, ("ER", 1));
+            Assert.AreEqual(0, left, "Com a Quebra de rocha, as escavadoras quebram toda a rocha marcada.");
+            (DigProbe crusher, int _) = BreakRock(1500f, Join(new[] { ("ER", 1) }, Stages("ERQ", 3)));
+            float slow = DigProbe.Median(open.Rock, "rocha"), fast = DigProbe.Median(crusher.Rock, "rocha com Britador");
+            float expected = Mathf.Pow(0.84f, 3f); // −16% por etapa (2 níveis de −8%, somados) em 3 etapas
+            Assert.AreEqual(expected, fast / slow, 0.05f, $"golpe em rocha: sem {slow:0.00} s, com o Britador {fast:0.00} s");
         }
 
         [Test]
@@ -674,10 +744,13 @@ namespace Fabula.Incrementant.Tests
             Assert.LessOrEqual(LoadProbe.Max(plantAfter.PlantTrips), 9, leaves);
             Assert.Greater(LoadProbe.Mean(plantAfter.PlantTrips), LoadProbe.Mean(plantBefore.PlantTrips) + 1f, leaves);
 
-            LoadProbe soilBefore = Dig(AntRole.Carrier).probe, soilAfter = Dig(AntRole.Carrier, Stages("LCT")).probe;
-            string soil = $"terra da carregadora: sem {LoadProbe.Histogram(soilBefore.SoilTrips)} | com LCT {LoadProbe.Histogram(soilAfter.SoilTrips)}";
-            Assert.GreaterOrEqual(LoadProbe.Share(soilBefore.SoilTrips, 6), 0.5f, soil);
-            Assert.GreaterOrEqual(LoadProbe.Share(soilAfter.SoilTrips, 11), 0.5f, soil);
+            // Terra: a escavadora é a especialista (2026-10-25); a carregadora fica 1 abaixo dela (5 → 10 com as duas linhas).
+            LoadProbe soilBefore = Dig(AntRole.Carrier).probe, soilAfter = Dig(AntRole.Carrier, Join(Stages("LCT"), Stages("ECT"))).probe;
+            string soil = $"terra da carregadora: sem {LoadProbe.Histogram(soilBefore.SoilTrips)} | com LCT e ECT {LoadProbe.Histogram(soilAfter.SoilTrips)}";
+            Assert.GreaterOrEqual(LoadProbe.Share(soilBefore.SoilTrips, 5), 0.5f, soil);
+            Assert.LessOrEqual(LoadProbe.Max(soilBefore.SoilTrips), 5, "escavadora 6 − 1. " + soil);
+            Assert.GreaterOrEqual(LoadProbe.Share(soilAfter.SoilTrips, 10), 0.5f, soil);
+            Assert.LessOrEqual(LoadProbe.Max(soilAfter.SoilTrips), 10, soil);
         }
 
         [Test]

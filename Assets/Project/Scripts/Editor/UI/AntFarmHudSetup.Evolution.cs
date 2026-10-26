@@ -95,7 +95,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             CaveMap caves = BuildCaves(content, defs, layout);
 
             // --- ligações de dependência, pelos túneis do desenho (sobre a caverna)
-            var links = new List<(TunnelPathGraphic path, int parent, int child, bool cross)>();
+            var links = new List<(TunnelPathGraphic path, int parent, int child, bool cross, Text label)>();
             Transform linkLayer = Layer(content, "Tuneis");
             Transform labelLayer = null;
             for (int i = 0; i < defs.Count; i++)
@@ -107,16 +107,18 @@ namespace Fabula.Incrementant.EditorTools.UI
                     bool fromRoot = target.Domain == UpgradeDomain.Root;
                     bool cross = fromRoot || target.Domain != def.Domain;
                     Vector2[] route = caves.Route(target, positions[target.Id], def, positions[def.Id]);
-                    links.Add((BuildPathLink(linkLayer, route), fromRoot ? -1 : index[target.Id], i, cross));
-                    // O "Nv N" só nas ligações que ficam sempre à vista (as da mesma coluna).
-                    if (r.Level > 0 && !cross)
+                    // O "Nv N" do requisito de nível aparece e some com a ligação (só com o nó selecionado).
+                    Text level = null;
+                    if (r.Level > 0)
                     {
                         labelLayer ??= Layer(content, "NiveisDosTuneis");
-                        Text level = BuildText(labelLayer, "Nv" + r, "", TextSmall, Cream, TextAnchor.MiddleCenter);
+                        level = BuildText(labelLayer, "Nv" + r, "", TextSmall, Cream, TextAnchor.MiddleCenter);
                         level.text = "Nv " + r.Level;
                         level.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
                         PlaceInContent(level.rectTransform, Halfway(route), new Vector2(80, 26));
+                        level.enabled = false;
                     }
+                    links.Add((BuildPathLink(linkLayer, route), fromRoot ? -1 : index[target.Id], i, cross, level));
                 }
             }
             if (labelLayer != null)
@@ -292,15 +294,17 @@ namespace Fabula.Incrementant.EditorTools.UI
             var none = new List<Vector4>();
             var galleryAll = new List<Vector4>(gallery) { rootTunnel };
             var hallChamber = new List<Vector4> { new Vector4(layout.Root.x, layout.Root.y, CaveHallSize.x, CaveHallSize.y) };
+            // Túneis entre domínios e encontros por baixo de tudo (pedido do desenvolvedor em 2026-10-25): passam por baixo
+            // das regiões coloridas das colunas e só aparecem na terra entre elas; antes cruzavam as colunas por cima.
+            BuildCave(layer, "ParedeEncontros", junctions, cross, CaveWallColor, CaveWall);
+            BuildCave(layer, "Encontros", junctions, cross, CaveBaseColor, 0f);
             BuildCave(layer, "ParedeGaleria", none, galleryAll, CaveWallColor, CaveWall);
             for (int c = 0; c < columns; c++)
                 BuildCave(layer, "Parede" + c, chambers[c], tunnels[c], CaveWallColor, CaveWall, groupNodes[c]);
-            BuildCave(layer, "ParedeEncontros", junctions, cross, CaveWallColor, CaveWall);
             BuildCave(layer, "ParedeCentro", hallChamber, none, CaveWallColor, CaveWall);
             for (int c = 0; c < columns; c++)
                 BuildCave(layer, "Coluna" + c, chambers[c], tunnels[c], CaveFill(c), 0f, groupNodes[c]);
-            // Túneis entre domínios por cima das colunas; a galeria depois, para o trilho horizontal passar contínuo.
-            BuildCave(layer, "Encontros", junctions, cross, CaveBaseColor, 0f);
+            // A galeria por último, para o trilho horizontal passar contínuo.
             BuildCave(layer, "Galeria", none, galleryAll, CaveBaseColor, 0f);
             BuildCave(layer, "Centro", hallChamber, none, CaveBaseColor, 0f);
             map.Gallery = gallery;

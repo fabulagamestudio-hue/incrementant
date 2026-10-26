@@ -206,6 +206,7 @@ namespace Fabula.Incrementant.Upgrades
             new UpgradeDomainDef(UpgradeDomain.Queen, 0),
             new UpgradeDomainDef(UpgradeDomain.Common, 0),
             new UpgradeDomainDef(UpgradeDomain.Ants, 2),
+            new UpgradeDomainDef(UpgradeDomain.Digging, 2),
             new UpgradeDomainDef(UpgradeDomain.Storage, 1),
             new UpgradeDomainDef(UpgradeDomain.Waste, 1),
             new UpgradeDomainDef(UpgradeDomain.Ores, 4),
@@ -296,15 +297,24 @@ namespace Fabula.Incrementant.Upgrades
             // vale com a carregadora melhor exige a etapa dela: folha 2 + k precisa da carregadora com 4 + (k − 1).
             LoadLine(UpgradeDomain.Common, Comum, "OCF", workerTiers, loadCosts, 2f, "P0", k => k >= 2 ? "LCF" + (k - 1) : null);
             LoadLine(UpgradeDomain.Common, Comum, "OCA", workerTiers, loadCosts, 1f, "P0", k => k >= 3 ? "LCA" + (k - 2) : null);
-            // Terra: 3 → 5 nas duas primeiras; as etapas 3 a 5 esperam as melhorias da escavadora (sem sistema: EM BREVE).
-            LoadLine(UpgradeDomain.Common, Comum, "OCT", workerTiers, loadCosts, 3f, "P0", k => null, liveStages: 2);
-            // Carregadora: a especialista em carga dos três tipos (folha 4, água 4, terra 6), +1 por etapa.
+            // Terra: até a escavadora − 1, então da etapa 3 em diante (3 + k > 5) exige a carga da escavadora k − 2.
+            LoadLine(UpgradeDomain.Common, Comum, "OCT", workerTiers, loadCosts, 3f, "P0", k => k >= 3 ? "ECT" + (k - 2) : null);
+            // Carregadora: a especialista em folha e água (4), +1 por etapa. Na terra fica um abaixo da escavadora (5 contra
+            // 6), e cada etapa exige a mesma etapa da escavadora (pedido do desenvolvedor em 2026-10-25).
             LoadLine(UpgradeDomain.Storage, Carregadora, "LCF", classTiers, classCosts, 4f, "L0", k => null);
             LoadLine(UpgradeDomain.Storage, Carregadora, "LCA", classTiers, classCosts, 4f, "L0", k => null);
-            LoadLine(UpgradeDomain.Storage, Carregadora, "LCT", classTiers, classCosts, 6f, "L0", k => null);
+            LoadLine(UpgradeDomain.Storage, Carregadora, "LCT", classTiers, classCosts, 5f, "L0", k => "ECT" + k);
             // Cortadeira: cortar folha e pegar folha coletável, −5% no tempo por nível (0,5 → ~0,3 do tempo da comum sem penalidade).
             SpeedLine(UpgradeDomain.Foraging, Cortadeira, "FQF", classTiers, classCosts, -0.05f, "F0");
             SpeedLine(UpgradeDomain.Foraging, Cortadeira, "FQC", classTiers, classCosts, -0.05f, "F0");
+            // Escavadora, a especialista em terra (pedido do desenvolvedor em 2026-10-25), na coluna Escavação: quebrar bloco
+            // −5% no tempo por nível (0,5 → ~0,3 do tempo da comum sem penalidade), carga de terra 6 → 11 e a quebra de rocha
+            // (câmara no nível 3, depois a linha curta do tempo de quebrar rocha, −8% por nível). Valores e custos assumidos.
+            SpeedLine(UpgradeDomain.Digging, Escavadora, "EQB", classTiers, classCosts, -0.05f, "E0");
+            LoadLine(UpgradeDomain.Digging, Escavadora, "ECT", classTiers, classCosts, 6f, "E0", k => null);
+            Chamber("ER", Escavadora, 3, 60, "E0");
+            Place(UpgradeDomain.Digging, 3, "ER");
+            SpeedLine(UpgradeDomain.Digging, Escavadora, "ERQ", new[] { 3, 4, 5 }, new[] { 80, 300, 1000 }, -0.08f, "ER");
 
             // Ovos (pedido do desenvolvedor em 2026-10-25): ovo mais barato de cada classe que a rainha já põe, −6% por nível
             // em 5 níveis (0,7 do custo), cada um pelo nó que libera a classe. Custos assumidos (documento 47).
@@ -491,6 +501,14 @@ namespace Fabula.Incrementant.Upgrades
                           UpgradeCondition condition = UpgradeCondition.None) =>
             Add(new UpgradeDef(id, UpgradeTab.Queen, branch, ring, UpgradeKind.Chamber, cost, Parse(requires), condition,
                                GalleryType.Physical, 0, 0, 0, false, node, QueenTree.Def(node).Initial, isNew: false));
+
+        /// <summary>Câmara de compra única com sistema na aba da rainha (habilidade de classe, não sala nem nó da QueenTree).</summary>
+        static void Chamber(string id, int branch, int ring, int cost, string requires)
+        {
+            Add(new UpgradeDef(id, UpgradeTab.Queen, branch, ring, UpgradeKind.Chamber, cost, Parse(requires), UpgradeCondition.None,
+                               GalleryType.Physical, 0, 0, 0, false, null, initial: false, isNew: true));
+            Live(id);
+        }
 
         /// <summary>Linha de velocidade em 5 etapas: galerias de 2 níveis com <paramref name="perLevel"/> no tempo, em sequência.</summary>
         static void SpeedLine(UpgradeDomain domain, int branch, string line, int[] tiers, int[] costs, float perLevel, string first)

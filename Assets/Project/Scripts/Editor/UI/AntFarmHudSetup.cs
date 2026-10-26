@@ -957,6 +957,7 @@ namespace Fabula.Incrementant.EditorTools.UI
 
             BuildLegend(screen, so);
 
+            SetObject(so, "_diamondComplete", LoadKit("Nodes/diamond_complete"));
             SetObject(so, "_diamondAcquired", LoadKit("Nodes/diamond_acquired"));
             SetObject(so, "_diamondAvailable", LoadKit("Nodes/diamond_available"));
             SetObject(so, "_diamondLocked", LoadKit("Nodes/diamond_locked"));
@@ -1001,6 +1002,16 @@ namespace Fabula.Incrementant.EditorTools.UI
             Image diamond = BuildKitImage(go.transform, "Losango", "Nodes/diamond_locked", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                                           Vector2.zero, PixelScale);
             diamond.rectTransform.sizeDelta = rect.sizeDelta;
+            // Níveis comprados de uma galeria: o losango adquirido sobe de baixo para cima por cima do de base.
+            Image fill = BuildKitImage(go.transform, "Preenchimento", "Nodes/diamond_acquired", new Vector2(0.5f, 0.5f),
+                                       new Vector2(0.5f, 0.5f), Vector2.zero, PixelScale);
+            fill.rectTransform.sizeDelta = rect.sizeDelta;
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Vertical;
+            fill.fillOrigin = (int)Image.OriginVertical.Bottom;
+            fill.fillAmount = 0f;
+            fill.raycastTarget = false;
+            fill.enabled = false;
             Image iconImage = kitIcon
                 ? BuildKitImage(go.transform, "Icone", icon, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 1f)
                 : BuildSprite(go.transform, "Icone", icon, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one);
@@ -1043,6 +1054,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             var so = new SerializedObject(widget);
             SetObject(so, "_button", button);
             SetObject(so, "_diamond", diamond);
+            SetObject(so, "_fill", fill);
             SetObject(so, "_icon", iconImage);
             SetObject(so, "_ring", ring);
             SetObject(so, "_lock", padlock);
@@ -1054,7 +1066,8 @@ namespace Fabula.Incrementant.EditorTools.UI
             return widget;
         }
 
-        static void WriteLinks(SerializedObject so, string field, System.Collections.Generic.List<(TunnelPathGraphic path, int parent, int child, bool cross)> links)
+        static void WriteLinks(SerializedObject so, string field,
+                               System.Collections.Generic.List<(TunnelPathGraphic path, int parent, int child, bool cross, Text label)> links)
         {
             SerializedProperty list = so.FindProperty(field);
             list.arraySize = links.Count;
@@ -1065,6 +1078,7 @@ namespace Fabula.Incrementant.EditorTools.UI
                 element.FindPropertyRelative("Parent").intValue = links[i].parent;
                 element.FindPropertyRelative("Child").intValue = links[i].child;
                 element.FindPropertyRelative("Cross").boolValue = links[i].cross;
+                element.FindPropertyRelative("Label").objectReferenceValue = links[i].label;
             }
         }
 
