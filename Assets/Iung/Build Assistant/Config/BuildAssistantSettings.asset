@@ -169,13 +169,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: "Blocks being dug show a crack that grows with each bite of the ant\nNursery upgrades: cheaper eggs for each ant class, more ants per anthill cell and less space per ant\nDigger upgrades: faster block breaking, bigger soil loads, rock breaking and a crusher that breaks rock faster"
     Removed: 
-    Modified: "Cutter ants now also pick up the leaf pieces that fall near them\nThe evolution tree only shows upgrades whose requirements are already met\nDiggers are now the soil specialists: carriers and workers always carry one less soil than them\nCleaner evolution tree: tunnels pass under the colored regions, links only show for the selected upgrade, completed upgrades turn gold and multi-level upgrades fill up as levels are bought"
+    Modified: "Cutter ants now also pick up the leaf pieces that fall near them\nThe evolution tree only shows upgrades whose requirements are already met\nDiggers are now the soil specialists: carriers and workers always carry one less soil than them\nThe evolution tree is now radial: the royal chamber sits in the center, each anthill level is a ring and each branch a slice, chambers and classes show their names, the screen opens framing the levels already open, links only show for the selected upgrade, completed upgrades turn gold and multi-level upgrades fill up as levels are bought"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Blocos sendo cavados mostram uma rachadura que cresce a cada mordida da formiga\nMelhorias do berçário: ovo mais barato de cada classe, mais formigas por célula do formigueiro e menos espaço por formiga\nMelhorias da escavadora: quebra de bloco mais rápida, mais terra por viagem, quebra de rocha e um britador que quebra rocha mais rápido"
       Removed: 
-      Modified: "As cortadeiras agora também recolhem os pedaços de folha que caem perto delas\nA árvore de evolução só mostra as melhorias cujos requisitos já foram cumpridos\nA escavadora agora é a especialista em terra: carregadoras e operárias levam sempre 1 de terra a menos que ela\nÁrvore de evolução mais limpa: os túneis passam por baixo das regiões coloridas, as linhas só aparecem na melhoria selecionada, as melhorias completas ficam douradas e as de vários níveis se preenchem conforme os níveis são comprados"
+      Modified: "As cortadeiras agora também recolhem os pedaços de folha que caem perto delas\nA árvore de evolução só mostra as melhorias cujos requisitos já foram cumpridos\nA escavadora agora é a especialista em terra: carregadoras e operárias levam sempre 1 de terra a menos que ela\nA árvore de evolução agora é radial: a câmara real fica no centro, cada nível do formigueiro é um anel e cada ramo uma fatia, câmaras e classes mostram o nome, a tela abre enquadrando os níveis já abertos, as linhas só aparecem na melhoria selecionada, as melhorias completas ficam douradas e as de vários níveis se preenchem conforme os níveis são comprados"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
