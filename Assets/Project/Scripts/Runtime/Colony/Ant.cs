@@ -65,6 +65,27 @@ namespace Fabula.Incrementant.Colony
         /// renumerar; não vai para o save (volta ociosa).
         /// </summary>
         TendingAphid,
+        /// <summary>
+        /// Levando o corpo inteiro de um cupim (<see cref="Ant.CarriedCorpse"/>) a uma área de resíduos (pedido do
+        /// desenvolvedor em 2026-10-26). Valor novo: não renumerar; não vai para o save (volta ociosa, o corpo no chão).
+        /// </summary>
+        CarryingCorpse,
+        /// <summary>
+        /// Alimentando uma larva com fome (<see cref="Ant.EggId"/> = a larva): vai até a rainha, pega 1 nutriente
+        /// (<see cref="Ant.HoldsFood"/>) e o leva até a larva (pedido do desenvolvedor em 2026-10-26). Valor novo: não
+        /// renumerar; não vai para o save (volta ociosa e o nutriente volta à rainha).
+        /// </summary>
+        FeedingBrood,
+        /// <summary>
+        /// Cuidando da sala de folhas em nutrientes (<see cref="Ant.EggId"/> = célula + 1 da folha, em <see cref="Ant.TargetX"/>,
+        /// <see cref="Ant.TargetY"/>; pedido do desenvolvedor em 2026-10-26). Valor novo: não renumerar; não vai para o save.
+        /// </summary>
+        TendingLeaves,
+        /// <summary>
+        /// Levando um grão de areia a um bloco com dano dentro da marca do pincel Reparar (pedido do desenvolvedor em
+        /// 2026-10-26). Valor novo: não renumerar; não vai para o save (volta carregando a areia, rumo ao depósito ou ao despejo).
+        /// </summary>
+        Repairing,
     }
 
     /// <summary>
@@ -146,6 +167,9 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>Cuida da sala de nutrientes (design 14/26): a comum quando falta cuidado e a jardineira, que o faz antes de tudo.</summary>
         public static bool Gardens(AntRole role) => role == AntRole.Worker || role == AntRole.Gardener;
+
+        /// <summary>Papéis que cuidam da sala de folhas em nutrientes: a lixeira (especialista) e a comum (2026-10-26).</summary>
+        public static bool TendsLeaves(AntRole role) => role == AntRole.Worker || role == AntRole.Midden;
 
         /// <summary>Trabalha na sala Gotas de Orvalho (terra fofa, folha): a comum e a jardineira.</summary>
         public static bool WorksDew(AntRole role) => role == AntRole.Worker || role == AntRole.Gardener;
@@ -309,6 +333,13 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         public int HitCell = -1;
         public float HitTotal;
+        /// <summary>Golpes já dados no bloco atual (cada golpe novo toca <see cref="Audio.SfxId.BlockHit"/>). Não vai para o save.</summary>
+        public int HitsDone;
+        /// <summary>
+        /// Corte de planta (pincel Coletar e cortadeiras): tempo total do corte em andamento, só para a barra de HP; 0 = não está
+        /// cortando. A planta não racha nem guarda dano na célula. Não vai para o save.
+        /// </summary>
+        public float CutTotal;
         /// <summary>
         /// Mutirão de escavação: a formiga que está ajudando a soltar o bloco de outra (ver AntColony.Assist.cs). Só a
         /// dona do bloco pega o pixel; quem ajuda soma tempo de trabalho e volta a procurar o que fazer. Não vai para o save.
@@ -327,6 +358,16 @@ namespace Fabula.Incrementant.Colony
         /// terreno; -1 = sem origem conhecida. Só visual: não muda a simulação nem vai para o save.
         /// </summary>
         public int CarriedFrom = -1;
+        /// <summary>
+        /// Pedaço de corpo de cupim na boca (pedido do desenvolvedor em 2026-10-26): a fatia do sprite do corpo (índice entre
+        /// <see cref="CorpsePieces"/>), de pulgão preto com <see cref="CorpsePieceAphid"/>; -1 = nenhum. Só visual, como
+        /// <see cref="CarriedFrom"/>.
+        /// </summary>
+        public int CorpsePiece = -1;
+        public int CorpsePieces;
+        public bool CorpsePieceAphid;
+        /// <summary>Corpo inteiro na boca, em <see cref="AntState.CarryingCorpse"/>; null = nenhum. Não vai para o save.</summary>
+        public Termite CarriedCorpse;
 
         // Pixels de baixo da pilha quando a formiga leva mais de um (o do topo está em Carried). O save guarda só o do topo.
         CellMaterial[] _below;
@@ -376,6 +417,7 @@ namespace Fabula.Incrementant.Colony
             Carried = CellMaterial.Empty;
             CarriedShade = 0;
             CarriedFrom = -1;
+            CorpsePiece = -1;
         }
 
         /// <summary>Esvazia a mão (a carga se perde).</summary>
@@ -385,11 +427,14 @@ namespace Fabula.Incrementant.Colony
             Carried = CellMaterial.Empty;
             CarriedShade = 0;
             CarriedFrom = -1;
+            CorpsePiece = -1;
         }
         /// <summary>Terra pegada para construir que está voltando ao despejo: não conta como entrega nova.</summary>
         public bool ReturningSoil;
         /// <summary>Ovo (<see cref="BroodRecord.Id"/>) que a formiga busca ou leva em <see cref="AntState.FetchingEgg"/>/<see cref="AntState.CarryingEgg"/>.</summary>
         public int EggId;
+        /// <summary>Leva na boca o nutriente que pegou da rainha para a larva (<see cref="AntState.FeedingBrood"/>). Não vai para o save.</summary>
+        public bool HoldsFood;
         /// <summary>Está tocando ou carregando o bloco que cuida (cria, canteiro que brota): só ele recebe o ritmo da especialista.</summary>
         public bool Interacting;
         /// <summary>Último bloco que mexeu (id da cria, ou célula+1 do canteiro), para o cuidado variar de bloco.</summary>
@@ -422,6 +467,11 @@ namespace Fabula.Incrementant.Colony
         /// obstruído): ela vai até ele e, quando ele sai, entra no lugar e pega o seu. -1 = alvo direto. Não vai para o save.
         /// </summary>
         public int WaterVia = -1;
+        /// <summary>
+        /// Célula+1 do alvo que a formiga já procura em linha reta em <c>AntColony.WalkToCell</c> (0 = segue o campo da sala).
+        /// Não vai para o save.
+        /// </summary>
+        public int DirectTo;
 
         // Caminho até a célula de onde se pega o pixel reservado (índices de célula, sem a posição de partida).
         int[] _seekPath;
@@ -475,11 +525,11 @@ namespace Fabula.Incrementant.Colony
         public bool Biting;
         /// <summary>Cupim que este soldado/formiga está mordendo (conta em <see cref="Termite.Attackers"/> enquanto <see cref="Biting"/>). Não vai para o save.</summary>
         public Termite CombatTarget;
-        /// <summary>Grupo de guarda (abertura do formigueiro, índice de <c>DumpSide.Group</c>) do soldado no aviso de ataque; -1 = nenhum. Não vai para o save.</summary>
+        /// <summary>Lugar do posto de vigia (índice na lista de células do posto da classe) onde a guerreira espera; -1 = nenhum. Não vai para o save.</summary>
         public int GuardGroup = -1;
-        /// <summary>Soldado indo ao posto de guarda ou parado nele (não está em batalha). Não vai para o save.</summary>
+        /// <summary>Guerreira de prontidão indo ao posto de vigia ou parada nele (não está em batalha). Não vai para o save.</summary>
         public bool OnGuard;
-        /// <summary>O grupo do soldado foi liberado (cupim chegou perto): ele caça até não haver cupim no chão. Não vai para o save.</summary>
+        /// <summary>O posto foi liberado (cupim chegou perto): ela caça até não haver cupim no chão. Não vai para o save.</summary>
         public bool GuardReleased;
         /// <summary>Velocidade fixa em células/s que substitui a do papel (corpo dos cupins); 0 = a do papel.</summary>
         public float SpeedOverride;

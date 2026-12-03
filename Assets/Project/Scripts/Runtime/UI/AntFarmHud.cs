@@ -277,15 +277,21 @@ namespace Fabula.Incrementant.UI
 
         FloatingText _floatingText;
 
-        /// <summary>Fatos visuais da colônia que viram número flutuante: nutriente consumido pela rainha e formiga ferida.</summary>
+        /// <summary>Fatos visuais da colônia que viram número flutuante: nutriente consumido pela rainha.</summary>
         void OnColonyFx(FxId id, Vector2Int cell, CellMaterial material)
         {
-            if (_floatingText == null)
-                return;
-            if (id == FxId.NutrientGain)
+            if (_floatingText != null && id == FxId.NutrientGain)
                 _floatingText.Gain(1, _game.CellToWorld(cell));
-            else if (id == FxId.AntHurt)
-                _floatingText.Hurt(1, _game.CellToWorld(cell));
+        }
+
+        /// <summary>
+        /// Golpe de combate (2026-10-26): o dano real sai como número na célula, claro no cupim, vermelho-terra na formiga e
+        /// dourado no golpe que mata. Antes a formiga ferida mostrava "-1" por mordida, qualquer que fosse o dano.
+        /// </summary>
+        void OnColonyDamaged(DamageHit hit)
+        {
+            if (_floatingText != null)
+                _floatingText.Damage(_game.CellToWorld(hit.Cell), hit.Cell, hit.Amount, hit.ToAnt, hit.Killed);
         }
 
         /// <summary>Gasto real (compra, ovo) vira "-N" logo abaixo do cartão de Nutrientes, somado numa janela.</summary>
@@ -357,7 +363,7 @@ namespace Fabula.Incrementant.UI
             if (!GameSettings.Current.ShowRooms || !_game.PointerOverWorld || _game.Grid == null)
                 return false;
             Vector2Int cell = _game.PointerCell;
-            return PaintBudget.TryGetRoomAt(_game.Grid, cell.x, cell.y, out room);
+            return PaintBudget.TryGetPaintedAt(_game.Grid, cell.x, cell.y, out room);
         }
 
         /// <summary>Chave da dica do mapa: o ambiente + 1, 0 = nenhum; trocar de ambiente recomeça a espera.</summary>
@@ -377,6 +383,7 @@ namespace Fabula.Incrementant.UI
         {
             _game.ColonyFx += OnColonyFx;
             _game.ColonyNutrientsSpent += OnNutrientsSpent;
+            _game.ColonyDamaged += OnColonyDamaged;
             _game.WorldDenied += OnWorldDenied;
             _paintButton.onClick.AddListener(TogglePaint);
             _pauseButton.onClick.AddListener(TogglePause);
@@ -407,6 +414,7 @@ namespace Fabula.Incrementant.UI
         {
             _game.ColonyFx -= OnColonyFx;
             _game.ColonyNutrientsSpent -= OnNutrientsSpent;
+            _game.ColonyDamaged -= OnColonyDamaged;
             _game.WorldDenied -= OnWorldDenied;
             SetFingerCursor(false);
             _paintButton.onClick.RemoveListener(TogglePaint);

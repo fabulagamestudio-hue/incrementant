@@ -74,9 +74,13 @@ Canvas Overlay próprio (ordem −1, abaixo do HUD), criado por `AntFarmHud.Awak
 | Texto | Cor | Quando | Origem |
 |---|---|---|---|
 | `+N` | dourado | a rainha consome nutrientes; soma numa janela de 0,5 s | `FxId.NutrientGain` em `AntColony.cs` (2 pontos), junto da rainha (`Gain`) |
-| `-N` | vermelho-terra | formigas feridas por cupim; soma numa janela de 0,3 s, onde caiu o primeiro golpe | `FxId.AntHurt` em `AntColony.Raids.cs` (`Hurt`) |
+| `-N` (dano) | claro (dano no cupim), vermelho-terra (dano na formiga ou na rainha), dourado e 1,3× maior (golpe que mata o cupim) | cada golpe de combate, com o dano real (1 casa decimal, vírgula em português); sai na hora e soma o próximo golpe no mesmo alvo nos primeiros 0,14 s | fato `AntColony.Damaged` (`DamageHit`) de `HitTermite` e `WoundAnt`, repassado por `AntFarmGame.ColonyDamaged` (`FloatingText.Damage`) |
 | `-N` | vermelho-terra | nutrientes gastos (compra na árvore, ovo posto ou forçado); soma numa janela de 0,5 s | `AntColony.NutrientsSpent(quantia)` em `TryBuy`, `ForceLay` e `TickBrood`; sai abaixo do cartão (`Spent`) |
 | `!` | vermelho-terra | clique recusado no mundo | `AntFarmGame.WorldDenied`, na célula |
+
+**Números de dano (pedido do desenvolvedor em 2026-10-26; antes a formiga ferida mostrava "-1" por mordida pelo canal `Hurt`, que ficou sem uso).** Golpe: nasce a 0,5 do tamanho, estoura a 1,35 e assenta em 1 em 0,16 s, endireitando de uma inclinação sorteada de até 12°; depois sobe 36 unidades em arco para um lado sorteado (14) e some no fim (0,8 s; o que mata, 1,05 s). Tamanho pela magnitude (`DamageSize`: 0,85 + 0,25 × ln(1 + dano), de 0,9× a 1,7×). Fora da tela não sai. Dividem o pool com os demais (agora 24 textos; ao estourar, recicla o mais antigo). Reduzido: parado, sem golpe; Desligado: nada (a barra de vida continua). Valores provisórios.
+
+**Barra de vida (2026-10-26).** Desenhada pelo `AntSwarmView` (não é efeito: aparece com os efeitos desligados): fundo escuro, preenchimento verde acima de metade, amarelo até um quarto e vermelho abaixo; no golpe o preenchimento pisca branco 0,08 s (só Completo) e o pedaço perdido fica creme por 0,25 s antes de esvaziar a 1,2 barra/s (Reduzido e Desligado: esvazia na hora). Só com a vida abaixo da cheia; cupim voando ou morto não tem. Tamanhos e cores no Inspector do `AntSwarmView` (Barra de vida).
 
 Cada número tem um canal com o próprio `FxAggregator` em `FloatingText`; a âncora é a do primeiro evento da janela (`FxAggregator.Open`). O gasto é um fato com quantia, não a diferença do contador: a diferença misturava ganho e gasto do mesmo intervalo. Os fatos chegam ao HUD por `AntFarmGame.ColonyFx` (repasse de `AntColony.Fx`), `AntFarmGame.ColonyNutrientsSpent` e `AntFarmGame.WorldDenied`; `AntFarmHud` se inscreve em `OnEnable`/`OnDisable`. Com os efeitos desligados não há número: os contadores do HUD continuam com a informação. `WorldFx` ignora os `FxId` sem receita de partícula (`NutrientGain`, `AntHurt`).
 
@@ -85,5 +89,5 @@ Cada número tem um canal com o próprio `FxAggregator` em `FloatingText`; a ân
 - Play Mode dos números flutuantes (fase 4) e das mudanças de 2026-10-19: idle mais rápido (1,2 a 2,0 s), cor de erro do negado, `!` de recusa no mundo, `-N` de gasto por fato, escala dos números fora de 1920x1080.
 - Medir a 8x, no painel F11, quantas partículas ficam vivas (`Dig` é o evento mais frequente; tamanho ampliado a pedido do desenvolvedor).
 - Saída animada dos painéis; Configurações e Game over sem `PanelAnimator`.
-- Dano a cupim (`-N`) e ganhos de colheita/produção por sala.
+- Ganhos de colheita/produção por sala. Ver em Play Mode, numa luta grande a 8x, se 24 textos bastam para os números de dano.
 - Demais fases (5 a 7). Todos os valores são provisórios até o playtest.

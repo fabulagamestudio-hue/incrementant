@@ -36,6 +36,10 @@ namespace Fabula.Incrementant.Colony
         EquipWeapon,
         /// <summary>Armadura do armazém de roupas e armaduras para vestir.</summary>
         EquipArmor,
+        /// <summary>Pedaço de planta do depósito de alimentos para a sala de folhas em nutrientes (2026-10-26).</summary>
+        LeafRoomPlant,
+        /// <summary>Areia (do depósito de areia ou solta) para um bloco com dano na marca do pincel Reparar (2026-10-26).</summary>
+        RepairSand,
     }
 
     /// <summary>
@@ -139,8 +143,8 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         int PlantsWaiting => _reachableDebris + _loosePlants;
 
-        /// <summary>Capacidade de referência da histerese da colheita: o depósito de alimentos inteiro, ou os canteiros.</summary>
-        int HarvestCapacity => StockOpen(StorageKind.Food) ? _storeFree[(int)StorageKind.Food] + _storeStock[(int)StorageKind.Food] : _activeBeds;
+        /// <summary>Capacidade de referência da histerese da colheita sem depósito de alimentos: os canteiros.</summary>
+        int HarvestCapacity => _activeBeds;
 
         /// <summary>Bloco que o depósito de construção aceita: terra que vira terra fofa (não areia, rocha, planta nem resíduo).</summary>
         static bool IsBlockItem(CellMaterial material) =>
@@ -157,6 +161,7 @@ namespace Fabula.Incrementant.Colony
             _looseTakers = 0;
             _plantsToBeds = 0;
             _gardenPlants = 0;
+            _leafRoomTakers = 0;
         }
 
         /// <summary>Conta quem leva ou busca itens dos depósitos (no começo do Tick, junto das outras contagens).</summary>
@@ -178,8 +183,13 @@ namespace Fabula.Incrementant.Colony
                     case StoreUse.Loose: _looseTakers++; break;
                     case StoreUse.Plant: _storeOutgoing[(int)StorageKind.Food]++; _plantsToBeds++; break;
                     case StoreUse.BedPlant: _storeOutgoing[(int)StorageKind.Food]++; _plantsToBeds++; _gardenPlants++; break;
+                    case StoreUse.LeafRoomPlant: _storeOutgoing[(int)StorageKind.Food]++; _leafRoomTakers++; break;
                     case StoreUse.Water: _storeOutgoing[(int)StorageKind.Water]++; _waterCarriers++; break;
-                    case StoreUse.Build: _storeOutgoing[(int)StorageKind.Blocks]++; _activeBuilders++; break;
+                    case StoreUse.Build:
+                        _storeOutgoing[(int)StorageKind.Blocks]++;
+                        _activeBuilders++;
+                        _buildExtraLoad += ant.CarriedCount; // completando a carga: os da mão mais o que vai pegar
+                        break;
                     case StoreUse.FarmSand:
                     case StoreUse.FarmWater:
                     case StoreUse.Mushroom: break; // a fazenda conta os seus (CountFarm)
@@ -734,6 +744,7 @@ namespace Fabula.Incrementant.Colony
                 case StoreUse.Loose: _looseTakers++; break;
                 case StoreUse.Plant: _storeOutgoing[(int)StorageKind.Food]++; _plantsToBeds++; break;
                 case StoreUse.BedPlant: _storeOutgoing[(int)StorageKind.Food]++; _plantsToBeds++; _gardenPlants++; break;
+                case StoreUse.LeafRoomPlant: _storeOutgoing[(int)StorageKind.Food]++; _leafRoomTakers++; break;
                 case StoreUse.Water: _storeOutgoing[(int)StorageKind.Water]++; _waterCarriers++; break;
                 case StoreUse.Build: _storeOutgoing[(int)StorageKind.Blocks]++; _activeBuilders++; break;
                 case StoreUse.SmelterOre: _storeOutgoing[(int)StorageKind.Ore]++; break;
@@ -756,6 +767,7 @@ namespace Fabula.Incrementant.Colony
             {
                 case StoreUse.Plant:
                 case StoreUse.BedPlant:
+                case StoreUse.LeafRoomPlant:
                     return StorageKind.Food;
                 case StoreUse.Water: return StorageKind.Water;
                 case StoreUse.SmelterOre: return StorageKind.Ore;
@@ -766,7 +778,8 @@ namespace Fabula.Incrementant.Colony
 
         void UpdateTaking(Ant ant)
         {
-            FlowField field = IsFarmUse(ant.StoreUse) ? FarmTakeField(ant.StoreUse)
+            FlowField field = ant.StoreUse == StoreUse.RepairSand ? (_repairSandIdle ? null : _repairSandField)
+                : IsFarmUse(ant.StoreUse) ? FarmTakeField(ant.StoreUse)
                 : EquipKindOf(ant.StoreUse) != EquipKind.None ? EquipField(ant.StoreUse)
                 : ant.StoreUse == StoreUse.Loose ? (_looseFieldIdle ? null : _looseField)
                 : _storeFieldIdle[(int)KindOf(ant.StoreUse)] ? null : _takeFields[(int)KindOf(ant.StoreUse)];
@@ -775,10 +788,30 @@ namespace Fabula.Incrementant.Colony
                 return;
             if (d != FlowField.Unreachable && d > 0 && StepDownhill(ant, field))
                 return;
+            bool refilling = ant.StoreUse == StoreUse.Build && ant.CarriedCount > 0;
+            ant.StoreUse = StoreUse.None;
+            // Completando a carga da obra e o bloco seguinte sumiu: segue para a obra com o que já tem.
+            if (refilling)
+            {
+                ant.ReturningSoil = false;
+                ant.State = AntState.Hauling;
+                return;
+            }
             // Sem caminho, ou o item foi levado por outra: espera o campo ser refeito.
             ant.State = AntState.Idle;
-            ant.StoreUse = StoreUse.None;
             Hold(ant);
+        }
+
+        /// <summary>Distância máxima (pelo campo de pegar) que a construtora anda no depósito para completar a carga.</summary>
+        const int RefillReach = 4;
+
+        /// <summary>Há item guardado do tipo a até <see cref="RefillReach"/> passos da formiga.</summary>
+        bool StoredNear(Ant ant, StorageKind kind)
+        {
+            if (_storeFieldIdle[(int)kind])
+                return false;
+            int d = _takeFields[(int)kind].Get(ant.X, ant.Y);
+            return d != FlowField.Unreachable && d <= RefillReach;
         }
 
         bool TryPickStored(Ant ant)
@@ -790,10 +823,12 @@ namespace Fabula.Incrementant.Colony
                 byte item = _grid.GetStored(x, y);
                 if (item == StoredItems.None)
                     continue;
-                if (IsFarmUse(ant.StoreUse))
+                bool repair = ant.StoreUse == StoreUse.RepairSand;
+                if (repair || IsFarmUse(ant.StoreUse))
                 {
-                    // Areia e água para o cocho, cogumelo para a marca: de qualquer lugar (depósito ou solto), fora dos cochos.
-                    if (item != ItemOf(ant.StoreUse) || !TakesFarmItem(item, x, y))
+                    // Areia e água para o cocho, cogumelo para a marca, areia para o reparo: de qualquer lugar (depósito ou
+                    // solto), fora dos cochos.
+                    if (item != (repair ? StoredItems.Sand : ItemOf(ant.StoreUse)) || !TakesFarmItem(item, x, y))
                         continue;
                     byte farmShade = _grid.GetStoredShade(x, y);
                     _grid.SetStored(x, y, StoredItems.None);
@@ -802,7 +837,10 @@ namespace Fabula.Incrementant.Colony
                         ant.FacingX = x > ant.X ? 1 : -1;
                     ant.Cooldown = _settings.DropSeconds;
                     ant.StoreUse = StoreUse.None;
-                    PickFarmItem(ant, item, farmShade, _grid.ToIndex(x, y));
+                    if (repair)
+                        PickRepairSand(ant, farmShade, _grid.ToIndex(x, y));
+                    else
+                        PickFarmItem(ant, item, farmShade, _grid.ToIndex(x, y));
                     return true;
                 }
                 if (EquipKindOf(ant.StoreUse) != EquipKind.None)
@@ -837,7 +875,7 @@ namespace Fabula.Incrementant.Colony
                     return true;
                 }
                 ant.PickUp(StoredItems.MaterialOf(item), shade, _grid.ToIndex(x, y));
-                if (ant.Role == AntRole.Carrier)
+                if (ant.Role == AntRole.Carrier || TakesFullLoad(use, kind))
                     TakeMoreStored(ant, use, kind, item, x, y);
                 switch (use)
                 {
@@ -847,11 +885,25 @@ namespace Fabula.Incrementant.Colony
                         ant.GardenSupply = use == StoreUse.BedPlant;
                         ant.State = AntState.Carrying;
                         break;
+                    case StoreUse.LeafRoomPlant:
+                        // A sala pode ter enchido no caminho: sem vaga, a planta segue o caminho de sempre (UpdateStoring).
+                        ant.FromStore = true;
+                        ant.GardenSupply = false;
+                        if (!TryStartLeafRoom(ant))
+                            ant.State = AntState.Carrying;
+                        break;
                     case StoreUse.Soil:
                         ant.State = AntState.BringingSoil;
                         break;
                     case StoreUse.Build:
                         ant.ReturningSoil = false;
+                        // Mão não cheia, a obra ainda pede e há bloco guardado perto: pega mais antes de ir, como ao escavar.
+                        if (ant.CarriedCount < LoadCapacity(ant) && ExtraWanted(use, kind) > 0 && StoredNear(ant, kind))
+                        {
+                            ant.State = AntState.TakingStored;
+                            ant.StoreUse = use;
+                            break;
+                        }
                         ant.State = AntState.Hauling;
                         break;
                     default:
@@ -875,6 +927,7 @@ namespace Fabula.Incrementant.Colony
             bool water = kind == StorageKind.Water;
             int extra = water ? Mathf.Min(WaterCapacity(ant) - 1, ExtraWanted(use, kind))
                               : Mathf.Min(LoadCapacity(ant) - ant.CarriedCount, ExtraWanted(use, kind));
+            int taken = 0;
             for (int i = -1; i < TakeMoreOffsets.Length && extra > 0; i++)
             {
                 int x = i < 0 ? firstX : ant.X + TakeMoreOffsets[i].x, y = i < 0 ? firstY : ant.Y + TakeMoreOffsets[i].y;
@@ -886,6 +939,7 @@ namespace Fabula.Incrementant.Colony
                 while (extra > 0 && _grid.GetStored(x, y) == item)
                 {
                     _grid.SetStored(x, y, StoredItems.None);
+                    taken++;
                     if (water)
                         ant.WaterLoad++;
                     else
@@ -897,7 +951,19 @@ namespace Fabula.Incrementant.Colony
             // Água para os canteiros: as a mais já contam como levadas, para as outras não buscarem a mesma rega.
             if (water && use == StoreUse.Water)
                 _waterCarriers += ant.WaterLoad - 1;
+            // Blocos para a obra: os a mais já cobrem pontos dela, para as outras construtoras não trazerem os mesmos.
+            if (use == StoreUse.Build)
+                _buildExtraLoad += taken;
         }
+
+        /// <summary>
+        /// Transporte de bloco em que toda formiga enche a mão até a carga de terra do papel (<see cref="LoadCapacity"/>, com as
+        /// melhorias e a escavadora 1 acima de carregadora e operária), como ao escavar (pedido do desenvolvedor em
+        /// 2026-10-26): a obra e o bloco solto levado ao depósito de construção. Planta e água seguem um item por viagem fora
+        /// da carregadora.
+        /// </summary>
+        static bool TakesFullLoad(StoreUse use, StorageKind kind) =>
+            use == StoreUse.Build || use == StoreUse.Loose && kind == StorageKind.Blocks;
 
         const int TakeMoreReach = 2;
 
@@ -925,9 +991,10 @@ namespace Fabula.Incrementant.Colony
             switch (use)
             {
                 case StoreUse.BedPlant: return _bedsAwaitingPlant - _gardenPlants;
+                case StoreUse.LeafRoomPlant: return LeafRoomWanted;
                 case StoreUse.Water: return _bedsAwaitingWater - _waterCarriers;
                 case StoreUse.Plant: return _dewLeafSpots - (_plantsToBeds - _gardenPlants);
-                case StoreUse.Build: return BuildWorkCount - _activeBuilders;
+                case StoreUse.Build: return BuildWorkCount - _activeBuilders - _buildExtraLoad;
                 case StoreUse.Loose: return kind == StorageKind.Food || kind == StorageKind.Water ? LooseRoom(kind) : int.MaxValue;
                 default: return 0; // terra para canteiro e teto da sala de orvalho: um bloco por pedido
             }
@@ -958,8 +1025,10 @@ namespace Fabula.Incrementant.Colony
             if (WaterDepot && _bedsAwaitingWater - _waterCarriers > 0 && _waterBedField.Get(ant.X, ant.Y) != FlowField.Unreachable &&
                 TryStartTake(ant, StoreUse.Water))
                 return true;
-            return FoodDepot && _bedsAwaitingPlant - _gardenPlants > 0 && _bedPlantField.Get(ant.X, ant.Y) != FlowField.Unreachable &&
-                   TryStartTake(ant, StoreUse.BedPlant);
+            // A planta vai ao ambiente menos cheio (pedido do desenvolvedor em 2026-10-26): com a sala de folhas mais vazia,
+            // ela fica para quem abastece a sala (TryStartLeafRoomSupply).
+            return FoodDepot && _bedsAwaitingPlant - _gardenPlants > 0 && !PlantGoesToLeafRoom &&
+                   _bedPlantField.Get(ant.X, ant.Y) != FlowField.Unreachable && TryStartTake(ant, StoreUse.BedPlant);
         }
 
         /// <summary>Há canteiro esperando planta ou água que um depósito pode abastecer e que ninguém foi buscar.</summary>
@@ -1057,7 +1126,7 @@ namespace Fabula.Incrementant.Colony
         /// de Orvalho e, com depósito de construção, terra para canteiro novo, teto da sala de orvalho e obra.
         /// </summary>
         bool TryDeliverFromStock(Ant ant) =>
-            TryStartGardenSupply(ant) || TryStartPlantFromDepot(ant) ||
+            TryStartGardenSupply(ant) || TryStartLeafRoomSupply(ant) || TryStartPlantFromDepot(ant) ||
             BlockDepot && (TryStartSoilFetch(ant) || _hasSite && TryBuildWork(ant));
 
         /// <summary>Formiga de transporte ociosa (comum, carregadora, lixeira) leva um item solto ao destino dele (depósito do tipo ou o de sempre).</summary>

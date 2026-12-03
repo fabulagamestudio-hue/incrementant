@@ -34,6 +34,8 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(0.1f)] float _flightSeconds = 3f;
         [Tooltip("Segundos da animação de pouso (as asas caem) antes de andar.")]
         [SerializeField, Min(0f)] float _landingSeconds = 1.2f;
+        [Tooltip("Distância (células, no eixo X) das entradas do formigueiro em que os cupins pousam: sorteada até este tanto de cada lado de uma abertura, sempre na superfície (nunca dentro do formigueiro).")]
+        [SerializeField, Min(2)] int _landingSpread = 24;
 
         [Header("Cupim")]
         [SerializeField, Min(1f)] float _termiteHealth = 10f;
@@ -99,6 +101,10 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(1f)] float _leafWaterSeconds = 60f;
         [Tooltip("Modo terra → água da área de resíduos: segundos para cada terra guardada na área virar um bloco de areia e um de água (o R2 corta pela metade).")]
         [SerializeField, Min(1f)] float _dirtWaterSeconds = 60f;
+        [Tooltip("Corpo inteiro levado a uma área de resíduos de restos (em folhas ou em água) rende este múltiplo do que renderia desmembrado (folhas + restos × folhas por resto). 0 = as formigas sempre desmembram.")]
+        [SerializeField, Min(0)] int _wholeCorpseYield = 4;
+        [Tooltip("Células que o corpo inteiro ocupa na área de resíduos (largura × altura, o tamanho do desenho do cupim).")]
+        [SerializeField] Vector2Int _wholeCorpseSize = new Vector2Int(3, 2);
 
         public int MinAnts => _minAnts;
         public float MinIntervalMinutes => _minIntervalMinutes;
@@ -145,5 +151,11 @@ namespace Fabula.Incrementant.Colony
         public int RemainsLeaves => _remainsLeaves;
         public float LeafWaterSeconds => _leafWaterSeconds;
         public float DirtWaterSeconds => _dirtWaterSeconds;
+        public int LandingSpread => _landingSpread;
+        public int WholeCorpseYield { get => _wholeCorpseYield; set => _wholeCorpseYield = Mathf.Max(0, value); }
+        public Vector2Int WholeCorpseSize => new Vector2Int(Mathf.Max(1, _wholeCorpseSize.x), Mathf.Max(1, _wholeCorpseSize.y));
+
+        /// <summary>Folhas que o corpo inteiro de um cupim rende ao se decompor na área de resíduos.</summary>
+        public int WholeCorpseLeaves => _wholeCorpseYield * (_corpseLeaves + _corpseRemains * _remainsLeaves);
     }
 }

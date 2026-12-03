@@ -77,6 +77,10 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField, Range(0.2f, 1.5f)] float _carriedSize = 1f;
         [Tooltip("Desenha a terra/planta carregada como o bloco 16x16 da célula de onde saiu (textura do material, CellTileArt). Desligado: um quadrado da cor do pixel.")]
         [SerializeField] bool _carriedAsBlock = true;
+        [Tooltip("Posição do corpo inteiro de cupim na boca (o sprite do corpo, de barriga para cima), formiga de lado virada para a direita.")]
+        [SerializeField] Vector2 _carriedCorpseOffset = new Vector2(0.9f, 1.3f);
+        [Tooltip("Posição do corpo inteiro de cupim na boca, vista de cima. O corpo tem 3 células: mais perto que isso ele cobre a cabeça da formiga.")]
+        [SerializeField] Vector2 _carriedCorpseOffsetTop = new Vector2(2.7f, 0f);
         [Tooltip("Posição da cria carregada (arte do BroodView, 3x2 células) em relação ao pivô, formiga virada para a direita.")]
         [SerializeField] Vector2 _carriedBroodOffset = new Vector2(2.4f, 0.5f);
         [Tooltip("Cor do nutriente que a formiga leva à rainha (a mesma do nutriente guardado no AntFarmView).")]
@@ -111,6 +115,26 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color _layBarFillColor = new Color(0.94f, 0.87f, 0.75f, 1f);
         [Tooltip("Cor do preenchimento quando a rainha não pode pôr (sem recursos, vaga ou pausada).")]
         [SerializeField] Color _layBarBlockedColor = new Color(0.55f, 0.52f, 0.5f, 1f);
+
+        [Header("Barra de vida (formigas, rainha e cupins feridos)")]
+        [Tooltip("Altura da barra sobre o centro do corpo, em células (na rainha, acima da barra do próximo ovo).")]
+        [SerializeField, Min(0f)] float _healthBarHeight = 1.6f;
+        [SerializeField, Min(0.5f)] float _healthBarWidth = 3f;
+        [SerializeField, Min(0.1f)] float _healthBarThickness = 0.5f;
+        [SerializeField, Min(0f)] float _healthBarBorder = 0.15f;
+        [SerializeField] Color _healthBackColor = new Color(0.1f, 0.07f, 0.05f, 0.85f);
+        [Tooltip("Vida acima da metade.")]
+        [SerializeField] Color _healthHighColor = new Color32(155, 214, 107, 255);
+        [Tooltip("Vida entre um quarto e a metade.")]
+        [SerializeField] Color _healthMidColor = new Color32(232, 214, 92, 255);
+        [Tooltip("Vida abaixo de um quarto.")]
+        [SerializeField] Color _healthLowColor = new Color32(200, 72, 60, 255);
+        [Tooltip("Pedaço que acabou de ser perdido: fica claro por um instante e esvazia até a vida atual.")]
+        [SerializeField] Color _healthLagColor = new Color32(255, 243, 214, 255);
+        [Tooltip("Segundos (reais) que o pedaço perdido espera antes de esvaziar.")]
+        [SerializeField, Min(0f)] float _healthLagDelay = 0.25f;
+        [Tooltip("Quanto do pedaço perdido esvazia por segundo (fração da barra).")]
+        [SerializeField, Min(0.1f)] float _healthLagSpeed = 1.2f;
 
         /// <summary>Quadros de um papel: caminhada de lado e vista de cima, virados para a direita.</summary>
         [System.Serializable]
@@ -157,6 +181,22 @@ namespace Fabula.Incrementant.AntFarm
             public float PickTime = float.NegativeInfinity;
             public Vector2 PickFrom;
             public float ReleaseTime = float.NegativeInfinity;
+            /// <summary>Barra de vida, criada na primeira vez que o dono aparece ferido.</summary>
+            public HealthBar Health;
+        }
+
+        /// <summary>
+        /// Barra de vida sobre a cabeça (pedido do desenvolvedor em 2026-10-26): só com a vida abaixo da cheia. Nivelada (não gira
+        /// com o corpo). O golpe pisca o preenchimento e deixa o pedaço perdido claro, esvaziando logo depois.
+        /// </summary>
+        sealed class HealthBar
+        {
+            public GameObject Root;
+            public SpriteRenderer Back, Lag, Fill;
+            public float Fraction = 1f;
+            public float Shown = 1f;
+            public float LagHoldUntil;
+            public float FlashUntil;
         }
 
         readonly List<AntVisual> _visuals = new List<AntVisual>();
@@ -164,6 +204,8 @@ namespace Fabula.Incrementant.AntFarm
         readonly List<AntVisual> _aphidVisuals = new List<AntVisual>();
         readonly List<SpriteRenderer> _spitRenderers = new List<SpriteRenderer>();
         const float HitFlashSeconds = 0.15f;
+        // Pisca branco do preenchimento ao levar o golpe (segundos reais).
+        const float HealthFlashSeconds = 0.08f;
         AntVisual _queenVisual;
         SpriteRenderer _layBarBack;
         SpriteRenderer _layBarFill;
@@ -171,6 +213,8 @@ namespace Fabula.Incrementant.AntFarm
         Sprite _pixelSprite;
         // Blocos carregados já montados: material, tom (16 faixas) e posição da célula no ciclo de 8x8 do atlas.
         readonly Dictionary<int, Sprite> _blockSprites = new Dictionary<int, Sprite>();
+        // Fatias do sprite do corpo de cupim (pedaço na boca e o corpo que sobra): sprite, primeira fatia, quantas, total, centrada.
+        readonly Dictionary<(int, int, int, int, bool), Sprite> _corpseSlices = new Dictionary<(int, int, int, int, bool), Sprite>();
         TerrainTileAtlas _tileAtlas;
         float _tileToneStrength = 1f;
 
@@ -212,12 +256,19 @@ namespace Fabula.Incrementant.AntFarm
             while (_termiteVisuals.Count < count)
                 _termiteVisuals.Add(CreateVisual($"Termite_{_termiteVisuals.Count:000}", 1f, _sortingOrder + 2));
             for (int i = 0; i < count; i++)
-                UpdateTermiteVisual(_termiteVisuals[i], termites[i], grid, origin, simulationTime, deltaTime);
+            {
+                Termite termite = termites[i];
+                UpdateTermiteVisual(_termiteVisuals[i], termite, grid, origin, simulationTime, deltaTime);
+                // Vivo no chão (pousando, atacando ou indo embora); no voo e morto, sem barra.
+                bool shown = termite.Alive && termite.Phase != TermitePhase.Flying && termite.MaxHealth > 0f;
+                UpdateHealthBar(_termiteVisuals[i], shown ? termite.Health / termite.MaxHealth : 1f, _healthBarHeight);
+            }
             for (int i = count; i < _termiteVisuals.Count; i++)
             {
                 if (_termiteVisuals[i].GameObject.activeSelf)
                     _termiteVisuals[i].GameObject.SetActive(false);
                 _termiteVisuals[i].Initialized = false;
+                HideHealthBar(_termiteVisuals[i]);
             }
         }
 
@@ -292,9 +343,35 @@ namespace Fabula.Incrementant.AntFarm
                     UpdateVisual(visual, body, grid, origin, time, deltaTime, walk, top);
                     break;
                 case TermitePhase.Dead:
-                    UpdateVisual(visual, body, grid, origin, time, 0f, top, top);
-                    visual.Body.sprite = top[0];
-                    visual.Transform.rotation = Quaternion.Euler(0f, 0f, visual.Angle + 180f);
+                    // Na boca de uma formiga (ela o desenha) ou já decomposto na área de resíduos: não aparece aqui.
+                    if (termite.Carrier != null || termite.Placed && termite.Site.width == 0)
+                    {
+                        if (visual.GameObject.activeSelf)
+                            visual.GameObject.SetActive(false);
+                        visual.Initialized = false;
+                        return;
+                    }
+                    if (termite.Placed)
+                    {
+                        // Deitado inteiro na área de resíduos, de barriga para cima, sobre as células que ocupa.
+                        if (!visual.GameObject.activeSelf)
+                            visual.GameObject.SetActive(true);
+                        visual.Carried.gameObject.SetActive(false);
+                        visual.Initialized = false;
+                        visual.Angle = 0f;
+                        visual.FlipX = body.FacingX < 0;
+                        visual.Body.flipX = visual.FlipX;
+                        visual.Transform.rotation = Quaternion.Euler(0f, 0f, 180f);
+                        Vector2 center = termite.Site.center;
+                        visual.Transform.position = origin + new Vector3(center.x, center.y, 0f);
+                    }
+                    else
+                    {
+                        UpdateVisual(visual, body, grid, origin, time, 0f, top, top);
+                        visual.Transform.rotation = Quaternion.Euler(0f, 0f, visual.Angle + 180f);
+                    }
+                    // As partes já tiradas somem do desenho: fica a fatia do sprite que sobrou.
+                    visual.Body.sprite = CorpseSprite(top[0], termite);
                     break;
                 default:
                 {
@@ -337,8 +414,9 @@ namespace Fabula.Incrementant.AntFarm
 
         /// <param name="simulationTime">Tempo simulado atual, incluindo a fração ainda não processada do passo.</param>
         /// <param name="queen">Rainha, desenhada maior (<c>_queenScale</c>) e atrás das operárias. Null = sem rainha.</param>
+        /// <param name="health">Vida de cada formiga (e da rainha) de 0 a 1, para a barra sobre a cabeça. Null = sem barras.</param>
         public void Render(PixelGrid grid, IReadOnlyList<Ant> ants, Vector3 origin, float simulationTime, float deltaTime,
-                           Ant queen = null, float layProgress = -1f, bool laying = true)
+                           Ant queen = null, float layProgress = -1f, bool laying = true, System.Func<Ant, float> health = null)
         {
             EnsurePixelSprite();
             if (queen != null)
@@ -351,24 +429,107 @@ namespace Fabula.Incrementant.AntFarm
                 UpdateVisual(_queenVisual, queen, grid, origin, simulationTime, deltaTime,
                              HasAll(_queenWalkFrames) ? _queenWalkFrames : null, HasAll(_queenTopFrames) ? _queenTopFrames : null);
                 UpdateLayBar(layProgress, laying);
+                // Acima da barra do próximo ovo.
+                UpdateHealthBar(_queenVisual, health != null ? health(queen) : 1f, _layBarHeight + 1.2f, _queenScale);
             }
             else if (_queenVisual != null && _queenVisual.GameObject.activeSelf)
             {
                 _queenVisual.GameObject.SetActive(false);
                 _queenVisual.Initialized = false;
                 UpdateLayBar(-1f, false);
+                HideHealthBar(_queenVisual);
             }
             while (_visuals.Count < ants.Count)
                 _visuals.Add(CreateVisual($"Ant_{_visuals.Count:000}", 1f, _sortingOrder));
 
             for (int i = 0; i < ants.Count; i++)
+            {
                 UpdateVisual(_visuals[i], ants[i], grid, origin, simulationTime, deltaTime);
+                UpdateHealthBar(_visuals[i], health != null ? health(ants[i]) : 1f, _healthBarHeight);
+            }
             for (int i = ants.Count; i < _visuals.Count; i++)
             {
                 if (_visuals[i].GameObject.activeSelf)
                     _visuals[i].GameObject.SetActive(false);
                 _visuals[i].Initialized = false;
+                HideHealthBar(_visuals[i]);
             }
+        }
+
+        /// <summary>
+        /// Barra de vida do dono do visual, <paramref name="height"/> células acima do centro do corpo. Cheia, some. Quem perdeu
+        /// vida desde o quadro anterior pisca e deixa o pedaço perdido claro, que esvazia depois de <c>_healthLagDelay</c>
+        /// (com os efeitos desligados ou reduzidos, esvazia na hora e não pisca). Tempo real: a barra lê bem mesmo a 8x.
+        /// </summary>
+        void UpdateHealthBar(AntVisual visual, float fraction, float height, float widthScale = 1f)
+        {
+            fraction = Mathf.Clamp01(fraction);
+            HealthBar bar = visual.Health;
+            if (fraction >= 0.999f)
+            {
+                HideHealthBar(visual);
+                return;
+            }
+            if (bar == null)
+            {
+                EnsurePixelSprite();
+                bar = visual.Health = new HealthBar();
+                bar.Root = new GameObject("HealthBar");
+                bar.Root.transform.SetParent(transform, false);
+                // Acima das formigas, dos cupins, do cuspe e das partículas do mundo (ordem 12).
+                bar.Back = CreateBarPart("Back", _sortingOrder + 5, _healthBackColor);
+                bar.Lag = CreateBarPart("Lag", _sortingOrder + 6, _healthLagColor);
+                bar.Fill = CreateBarPart("Fill", _sortingOrder + 7, _healthHighColor);
+                bar.Back.transform.SetParent(bar.Root.transform, false);
+                bar.Lag.transform.SetParent(bar.Root.transform, false);
+                bar.Fill.transform.SetParent(bar.Root.transform, false);
+            }
+            float now = Time.unscaledTime;
+            if (!bar.Root.activeSelf)
+            {
+                bar.Root.SetActive(true);
+                bar.Shown = bar.Fraction; // reaparece a partir da última vida vista (a de antes do golpe, se era cheia)
+            }
+            if (fraction < bar.Fraction - 1e-4f)
+            {
+                // Golpe: o pedaço perdido fica claro e espera; o preenchimento pisca.
+                bar.Shown = Mathf.Max(bar.Shown, bar.Fraction);
+                bar.LagHoldUntil = now + _healthLagDelay;
+                bar.FlashUntil = now + HealthFlashSeconds;
+            }
+            bar.Fraction = fraction;
+            if (!Juice.Vfx.Motion || bar.Shown < fraction)
+                bar.Shown = fraction;
+            else if (now >= bar.LagHoldUntil)
+                bar.Shown = Mathf.MoveTowards(bar.Shown, fraction, _healthLagSpeed * Time.unscaledDeltaTime);
+
+            float width = _healthBarWidth * widthScale;
+            Vector3 center = visual.Transform.position + new Vector3(0f, height, 0f);
+            float left = center.x - width * 0.5f;
+            bar.Back.transform.position = center;
+            bar.Back.transform.localScale = new Vector3(width + 2f * _healthBarBorder, _healthBarThickness + 2f * _healthBarBorder, 1f);
+            PlaceSegment(bar.Lag, left, center.y, width * bar.Shown);
+            PlaceSegment(bar.Fill, left, center.y, width * fraction);
+            bool flash = Juice.Vfx.Strong && now < bar.FlashUntil;
+            bar.Fill.color = flash ? Color.white : fraction > 0.5f ? _healthHighColor : fraction > 0.25f ? _healthMidColor : _healthLowColor;
+        }
+
+        void PlaceSegment(SpriteRenderer segment, float left, float y, float width)
+        {
+            width = Mathf.Max(0.001f, width);
+            segment.transform.position = new Vector3(left + width * 0.5f, y, 0f);
+            segment.transform.localScale = new Vector3(width, _healthBarThickness, 1f);
+        }
+
+        static void HideHealthBar(AntVisual visual)
+        {
+            HealthBar bar = visual.Health;
+            if (bar == null)
+                return;
+            bar.Fraction = 1f;
+            bar.Shown = 1f;
+            if (bar.Root.activeSelf)
+                bar.Root.SetActive(false);
         }
 
         /// <summary>
@@ -505,15 +666,50 @@ namespace Fabula.Incrementant.AntFarm
                 UpdateEquipLayer(visual, 2, ant.Armor, topView, ant.Role, lift);
             }
 
-            bool delivering = ant.State == AntState.Delivering;
+            // O nutriente que vai para a rainha, ou o que sai dela para a larva com fome.
+            bool delivering = ant.State == AntState.Delivering || ant.State == AntState.FeedingBrood && ant.HoldsFood;
             bool carryingEgg = ant.State == AntState.CarryingEgg || ant.State == AntState.MovingBrood;
             bool carryingWater = ant.State == AntState.CarryingWater ||
                                  ant.State == AntState.FeedingAphid && ant.FarmItem == StoredItems.Water;
-            bool carrying = ant.CarriedCount > 0 || delivering || carryingEgg || carryingWater;
+            // Corpo de cupim (pedido do desenvolvedor em 2026-10-26): o corpo inteiro ou a fatia do sprite que ela tirou dele.
+            Sprite corpseArt = null;
+            bool wholeCorpse = ant.CarriedCorpse != null;
+            bool corpseAphid = wholeCorpse ? ant.CarriedCorpse.Aphid : ant.CorpsePieceAphid;
+            if (wholeCorpse)
+            {
+                Sprite source = CorpseArt(corpseAphid);
+                corpseArt = source != null ? CorpseSprite(source, ant.CarriedCorpse) : null;
+            }
+            else if (ant.CorpsePiece >= 0 && ant.CarriedCount == 1)
+            {
+                corpseArt = CorpseSlice(CorpseArt(corpseAphid), ant.CorpsePiece, 1, ant.CorpsePieces, true);
+            }
+            bool carrying = ant.CarriedCount > 0 || delivering || carryingEgg || carryingWater || wholeCorpse && corpseArt != null;
             if (visual.Carried.gameObject.activeSelf != carrying)
                 visual.Carried.gameObject.SetActive(carrying);
-            if (carrying)
+            if (carrying && corpseArt != null)
             {
+                visual.Carried.sprite = corpseArt;
+                visual.Carried.flipX = visual.FlipX;
+                visual.Carried.flipY = true; // de barriga para cima, como o corpo no chão
+                visual.Carried.transform.localScale = Vector3.one;
+                visual.Carried.color = CorpseColor(corpseAphid);
+                Vector2 offset = wholeCorpse ? (topView ? _carriedCorpseOffsetTop : _carriedCorpseOffset)
+                    : topView ? _carriedOffsetTop : _carriedOffset;
+                visual.Carried.transform.localPosition = new Vector3(visual.FlipX ? -offset.x : offset.x, offset.y + lift, 0f);
+                // O pedaço recém-tirado sai do corpo e sobe em arco até a boca, como o bloco.
+                float pu = (time - visual.PickTime) / _pickSeconds;
+                if (!wholeCorpse && pu >= 0f && pu < 1f)
+                {
+                    Vector3 mouth = visual.Carried.transform.position;
+                    Vector3 from = origin + new Vector3(visual.PickFrom.x + 0.5f, visual.PickFrom.y + 0.5f, 0f);
+                    float eased = pu * pu * (3f - 2f * pu);
+                    visual.Carried.transform.position = Vector3.Lerp(from, mouth, eased) + new Vector3(0f, _pickArc * 4f * pu * (1f - pu), 0f);
+                }
+            }
+            else if (carrying)
+            {
+                visual.Carried.flipY = false;
                 // A cria vai na boca com a própria arte (ovo, larva ou pupa); sem arte, cai no pixel colorido.
                 Sprite broodArt = null;
                 if (carryingEgg && _broodView != null && _broodView.HasFrames && _brood != null
@@ -585,7 +781,8 @@ namespace Fabula.Incrementant.AntFarm
         }
 
         static bool IsCareState(AntState state) =>
-            state == AntState.Tending || state == AntState.Gardening || state == AntState.TendingDew || state == AntState.TendingAphid;
+            state == AntState.Tending || state == AntState.Gardening || state == AntState.TendingDew || state == AntState.TendingAphid ||
+            state == AntState.TendingLeaves;
 
         /// <summary>Curva do golpe de 0 a 1: recua um pouco (negativo), bate (1) e volta a 0.</summary>
         static float Strike(float p)
@@ -803,6 +1000,112 @@ namespace Fabula.Incrementant.AntFarm
             return new AntVisual { GameObject = root, Transform = root.transform, Body = body, Carried = carried, Scale = scale, Phase = Random.value };
         }
 
+        /// <summary>Quadro do corpo morto (o primeiro da vista de cima, como no chão); null sem a arte na cena.</summary>
+        Sprite CorpseArt(bool aphid)
+        {
+            if (aphid && HasAll(_aphidWalk))
+                return HasAll(_aphidTop) ? _aphidTop[0] : _aphidWalk[0];
+            return HasAll(_termiteTop) ? _termiteTop[0] : HasAll(_termiteWalk) ? _termiteWalk[0] : null;
+        }
+
+        Color CorpseColor(bool aphid) => aphid ? _termiteCorpseColor * _blackAphidColor : _termiteCorpseColor;
+
+        /// <summary>O corpo sem as partes já tiradas: as fatias do sprite que sobraram, no mesmo lugar do corpo inteiro.</summary>
+        Sprite CorpseSprite(Sprite source, Termite corpse)
+        {
+            int taken = corpse.PiecesTaken;
+            return taken <= 0 || corpse.Pieces <= 0 ? source : CorpseSlice(source, taken, corpse.Pieces - taken, corpse.Pieces, false);
+        }
+
+        /// <summary>
+        /// Fatias verticais do sprite do corpo: a parte desenhada (limites do sprite) cortada em <paramref name="total"/> faixas
+        /// iguais, uma por parte do corpo; devolve as faixas de <paramref name="first"/> a <paramref name="first"/> +
+        /// <paramref name="count"/> - 1. <paramref name="centered"/> = pivô no meio (o pedaço na boca); senão o pivô do sprite
+        /// inteiro, para o que sobrou do corpo não sair do lugar. Montadas sob demanda e guardadas.
+        /// </summary>
+        Sprite CorpseSlice(Sprite source, int first, int count, int total, bool centered)
+        {
+            if (source == null || total <= 0 || source.packed)
+                return source;
+            first = Mathf.Clamp(first, 0, total - 1);
+            count = Mathf.Clamp(count, 1, total - first);
+            if (first == 0 && count == total && !centered)
+                return source;
+            var key = (source.GetInstanceID(), first, count, total, centered);
+            if (_corpseSlices.TryGetValue(key, out Sprite slice))
+                return slice;
+
+            Rect rect = source.rect;
+            float ppu = source.pixelsPerUnit;
+            Vector2 pivot = source.pivot;
+            RectInt drawn = OpaqueBounds(source);
+            int x0 = drawn.xMin, x1 = drawn.xMax, y0 = drawn.yMin, y1 = drawn.yMax;
+            float strip = (x1 - x0) / (float)total;
+            int sx0 = x0 + Mathf.RoundToInt(strip * first);
+            int sx1 = Mathf.Clamp(x0 + Mathf.RoundToInt(strip * (first + count)), sx0 + 1, x1);
+            var area = new Rect(rect.x + sx0, rect.y + y0, sx1 - sx0, y1 - y0);
+            Vector2 slicePivot = centered
+                ? new Vector2(0.5f, 0.5f)
+                : new Vector2((pivot.x - sx0) / area.width, (pivot.y - y0) / area.height);
+            slice = Sprite.Create(source.texture, area, slicePivot, ppu, 0, SpriteMeshType.FullRect);
+            slice.name = source.name + "_Slice";
+            slice.hideFlags = HideFlags.DontSave;
+            _corpseSlices[key] = slice;
+            return slice;
+        }
+
+        readonly Dictionary<int, RectInt> _opaqueBounds = new Dictionary<int, RectInt>();
+
+        /// <summary>
+        /// Limites da parte desenhada do sprite (alfa &gt; 0), em pixels do retângulo dele. A textura importada não é legível
+        /// e <c>Sprite.bounds</c> devolve o quadro inteiro (32 × 32 com o corpo em ~23 × 15): a leitura vem da GPU, uma vez por
+        /// sprite. Sem conseguir ler, o quadro inteiro.
+        /// </summary>
+        RectInt OpaqueBounds(Sprite sprite)
+        {
+            if (_opaqueBounds.TryGetValue(sprite.GetInstanceID(), out RectInt bounds))
+                return bounds;
+            Rect rect = sprite.rect;
+            int width = Mathf.RoundToInt(rect.width), height = Mathf.RoundToInt(rect.height);
+            bounds = new RectInt(0, 0, width, height);
+            Texture2D texture = sprite.texture;
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture target = RenderTexture.GetTemporary(texture.width, texture.height, 0, RenderTextureFormat.ARGB32,
+                                                              RenderTextureReadWrite.Linear);
+            var copy = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            try
+            {
+                Graphics.Blit(texture, target);
+                RenderTexture.active = target;
+                copy.ReadPixels(new Rect(rect.x, rect.y, width, height), 0, 0, false);
+                Color32[] pixels = copy.GetPixels32();
+                int xMin = width, xMax = -1, yMin = height, yMax = -1;
+                for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    if (pixels[y * width + x].a == 0)
+                        continue;
+                    xMin = Mathf.Min(xMin, x);
+                    xMax = Mathf.Max(xMax, x);
+                    yMin = Mathf.Min(yMin, y);
+                    yMax = Mathf.Max(yMax, y);
+                }
+                if (xMax >= xMin)
+                    bounds = new RectInt(xMin, yMin, xMax - xMin + 1, yMax - yMin + 1);
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+                if (Application.isPlaying)
+                    Destroy(copy);
+                else
+                    DestroyImmediate(copy);
+            }
+            _opaqueBounds[sprite.GetInstanceID()] = bounds;
+            return bounds;
+        }
+
         void EnsurePixelSprite()
         {
             if (_pixelSprite != null)
@@ -874,6 +1177,10 @@ namespace Fabula.Incrementant.AntFarm
             if (_pixelTexture != null)
                 Destroy(_pixelTexture);
             ClearBlockSprites();
+            // A textura das fatias é a do sprite importado: só o sprite é destruído.
+            foreach (Sprite slice in _corpseSlices.Values)
+                Destroy(slice);
+            _corpseSlices.Clear();
         }
 
         void ClearBlockSprites()

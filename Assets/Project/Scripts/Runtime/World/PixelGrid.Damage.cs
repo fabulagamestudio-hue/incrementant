@@ -5,9 +5,11 @@ namespace Fabula.Incrementant.World
 {
     /// <summary>
     /// Dano dos blocos (REQ-072, pedido do desenvolvedor em 2026-10-23): quanto de uma célula sólida as formigas já golpearam
-    /// para soltá-la, de 0 a 1. O render desenha uma rachadura que cresce com ele (<see cref="GetCrackStage"/>). Fica na
-    /// célula, não na formiga: quem larga o bloco no meio deixa a rachadura, e a próxima continua dali. Some quando o material
-    /// da célula muda ou o grão se move. Só as poucas células sendo golpeadas têm dano, então é um dicionário. Não vai para o save.
+    /// para soltá-la, de 0 a 1. O render desenha uma rachadura que cresce com ele (<see cref="GetCrackStage"/>) e o jogo, uma
+    /// barra de HP em cima do bloco. Fica na célula, não na formiga: quem larga o bloco no meio deixa a rachadura, e a próxima
+    /// continua dali. A água parada encostada numa obra da superfície também a danifica (<see cref="WaterSimulation"/>,
+    /// 2026-10-26), e a areia do pincel Reparar o zera (<see cref="ClearDamage"/>). Some quando o material da célula muda ou o
+    /// grão se move. Só as poucas células golpeadas têm dano, então é um dicionário. Não vai para o save.
     /// </summary>
     public sealed partial class PixelGrid
     {
@@ -18,6 +20,9 @@ namespace Fabula.Incrementant.World
 
         /// <summary>Células com dano agora.</summary>
         public int DamagedCount => _damage.Count;
+
+        /// <summary>Índices (y * largura + x) das células com dano agora, para a barra de HP e o reparo. Não altere a grade enquanto percorre.</summary>
+        public Dictionary<int, byte>.KeyCollection DamagedCells => _damage.Keys;
 
         /// <summary>Quanto da célula já foi golpeado, de 0 a 1.</summary>
         public float GetDamage(int x, int y) =>
@@ -49,16 +54,33 @@ namespace Fabula.Incrementant.World
                 return false;
             int stage = CrackStageAt(i);
             _damage[i] = value;
+            if (old == 0)
+                NoteRepairTarget(i);
             // A rachadura só se desenha por estágio: o render só refaz a célula quando ele muda.
             if (CrackStageAt(i) != stage)
                 NoteRender(i);
             return true;
         }
 
+        /// <summary>Zera o dano da célula (o reparo com areia). Devolve false se ela não tinha dano.</summary>
+        public bool ClearDamage(int x, int y)
+        {
+            if (!InBounds(x, y))
+                return false;
+            int i = y * Width + x;
+            if (!_damage.ContainsKey(i))
+                return false;
+            ClearDamageAt(i);
+            return true;
+        }
+
         void ClearDamageAt(int index)
         {
             if (_damage.Count > 0 && _damage.Remove(index))
+            {
                 NoteRender(index);
+                NoteRepairTarget(index);
+            }
         }
     }
 }

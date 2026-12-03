@@ -37,6 +37,9 @@ namespace Fabula.Incrementant.AntFarm
         WasteDirt,
         WasteNutrient,
         Collect,
+        SoldierPost,
+        SpitterPost,
+        Repair,
     }
 
     /// <summary>
@@ -59,6 +62,8 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color32 _buildMarkColor = new Color32(70, 190, 255, 255);
         [Tooltip("Cor da marca de coleta da água (ferramenta Coletar) e do pincel Coletar. A planta marcada usa a marca comum.")]
         [SerializeField] Color32 _collectMarkColor = new Color32(120, 230, 110, 255);
+        [Tooltip("Cor da marca do pincel Reparar (área onde as formigas levam areia aos blocos com dano) e do pincel.")]
+        [SerializeField] Color32 _repairMarkColor = new Color32(240, 120, 70, 255);
         [Tooltip("Cor da sala da rainha pintada e do pincel no modo sala da rainha.")]
         [SerializeField] Color32 _queenRoomColor = new Color32(214, 96, 230, 255);
         [Tooltip("Força da tinta na sala em que a rainha fica; salas menores (ignoradas) e células ainda maciças ficam com metade.")]
@@ -94,6 +99,10 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color32 _wardrobeColor = new Color32(120, 150, 200, 255);
         [Tooltip("Cor da fazenda de pulgões pintada e do pincel no modo fazenda.")]
         [SerializeField] Color32 _farmRoomColor = new Color32(140, 200, 120, 255);
+        [Tooltip("Cor do posto de vigia do soldado pintado na superfície e do pincel dele.")]
+        [SerializeField] Color32 _soldierPostColor = new Color32(206, 92, 70, 255);
+        [Tooltip("Cor do posto de vigia da cuspideira pintado na superfície e do pincel dele.")]
+        [SerializeField] Color32 _spitterPostColor = new Color32(184, 220, 64, 255);
         [Tooltip("Quanto o item guardado (depósitos e resíduos) mistura a cor dele com o fundo do túnel: 1 = a cor do material.")]
         [SerializeField, Range(0f, 1f)] float _storedStrength = 0.8f;
         [Tooltip("Força da tinta da sala de nutrientes; células ainda maciças ficam com metade.")]
@@ -560,7 +569,10 @@ namespace Fabula.Incrementant.AntFarm
                 case BrushTint.Forge: return _forgeColor;
                 case BrushTint.Armory: return _armoryColor;
                 case BrushTint.Wardrobe: return _wardrobeColor;
+                case BrushTint.SoldierPost: return _soldierPostColor;
+                case BrushTint.SpitterPost: return _spitterPostColor;
                 case BrushTint.Collect: return _collectMarkColor;
+                case BrushTint.Repair: return _repairMarkColor;
                 default: return _brushColor;
             }
         }
@@ -864,12 +876,19 @@ namespace Fabula.Incrementant.AntFarm
             }
             else if (material == CellMaterial.Empty)
             {
+                // A marca de coleta é do lugar (a água escorre e a chuva enche de novo), mas só se pinta onde há água agora:
+                // na célula que secou ou cuja água as formigas levaram, a tinta ficava como resto (relato de 2026-10-28).
+                bool collectPaint = grid.IsCollectMarked(x, y) && grid.HasWater(x, y);
                 if (y > grid.GetSurfaceY(x))
                 {
                     color = _skyRows[y];
                     tileId = CellTileArt.SkyId;
                     if (grid.IsBuildMarked(x, y))
                         color = Color32.Lerp(color, _buildMarkColor, _markStrength);
+                    // Posto de vigia (2026-10-26): pintado no céu, acima do solo original. Com o céu transparente (paralaxe atrás),
+                    // misturar com ele daria cinza: a pintura usa a própria cor com a opacidade da força das salas.
+                    if (_drawnRooms && grid.GetGuardPost(x, y) != 0)
+                        color = OverSky(color, PostColor(grid.GetGuardPost(x, y)), _nutrientRoomStrength);
                 }
                 else
                 {
@@ -877,7 +896,8 @@ namespace Fabula.Incrementant.AntFarm
                     // depósito), a luz sai daqui e a pintura vem depois dela, para ficar visível no breu.
                     int n = ((x * 73856093) ^ (y * 19349663)) & 15;
                     color = new Color32((byte)(_tunnelColor.r + n), (byte)(_tunnelColor.g + n / 2), (byte)(_tunnelColor.b + n / 3), 255);
-                    tunnelPaint = grid.IsBuildMarked(x, y) || grid.IsCollectMarked(x, y) || (_drawnRooms && HasRoomPaint(grid, x, y));
+                    tunnelPaint = grid.IsBuildMarked(x, y) || collectPaint || grid.IsRepairMarked(x, y) ||
+                                  (_drawnRooms && HasRoomPaint(grid, x, y));
                     tunnelLight = _cellTiles == null || tunnelPaint ? LightFactor(light, true) : 1f;
                     color = Darken(color, tunnelLight);
                     if (grid.IsBuildMarked(x, y))
@@ -896,9 +916,10 @@ namespace Fabula.Incrementant.AntFarm
                     color = StoredAt(color, stored, grid.GetStoredShade(x, y), x, y, tunnelLight, grid.GetStoredFill(x, y));
                 if (grid.HasWater(x, y))
                     color = WaterOver(color, Darken(grid.HasWater(x, y + 1) ? _waterColor : _waterSurfaceColor, tunnelLight));
-                // A marca de coleta é do lugar (a água escorre): aparece também na célula que secou.
-                if (grid.IsCollectMarked(x, y))
+                if (collectPaint)
                     color = Color32.Lerp(color, _collectMarkColor, _markStrength);
+                if (grid.IsRepairMarked(x, y))
+                    color = Color32.Lerp(color, _repairMarkColor, _markStrength);
             }
             else
             {
@@ -920,7 +941,7 @@ namespace Fabula.Incrementant.AntFarm
             // O de terra (passageiro) usa a própria linha do atlas.
             if (glow && _cellTiles != null && grid.IsFleetingGlow(x, y))
                 tileId = (byte)CellTileArt.SoilGlowRow;
-            bool overlay = solid && (grid.IsMarked(x, y) || (_drawnRooms && HasRoomPaint(grid, x, y)));
+            bool overlay = solid && (grid.IsMarked(x, y) || grid.IsRepairMarked(x, y) || (_drawnRooms && HasRoomPaint(grid, x, y)));
             lit = _cellTiles != null && (overlay || tunnelPaint || glow);
             if (solid && !glow && (_cellTiles == null || overlay))
                 color = Darken(color, LightFactor(light, false));
@@ -929,6 +950,8 @@ namespace Fabula.Incrementant.AntFarm
             {
                 if (grid.IsMarked(x, y))
                     color = Color32.Lerp(color, grid.IsCollectMarked(x, y) ? _collectMarkColor : _markColor, _markStrength);
+                else if (grid.IsRepairMarked(x, y))
+                    color = Color32.Lerp(color, _repairMarkColor, _markStrength);
                 if (_drawnRooms)
                     color = PaintRooms(color, grid, x, y, faintRoom, _nutrientRoomStrength * 0.5f);
             }
@@ -950,6 +973,8 @@ namespace Fabula.Incrementant.AntFarm
                 color = Color32.Lerp(color, _dewRoomColor, other);
             if (grid.IsFarmRoom(x, y))
                 color = Color32.Lerp(color, _farmRoomColor, other);
+            if (grid.GetGuardPost(x, y) != 0)
+                color = Color32.Lerp(color, PostColor(grid.GetGuardPost(x, y)), other);
             StorageKind store = grid.GetStorageRoom(x, y);
             if (store != StorageKind.None)
                 color = Color32.Lerp(color, StoreColor(store), other);
@@ -959,7 +984,18 @@ namespace Fabula.Incrementant.AntFarm
         /// <summary>Célula pintada como sala ou depósito (qualquer ambiente).</summary>
         static bool HasRoomPaint(PixelGrid grid, int x, int y) =>
             grid.IsQueenRoom(x, y) || grid.IsNutrientRoom(x, y) || grid.IsNurseryRoom(x, y) ||
-            grid.IsWasteRoom(x, y) || grid.IsDewRoom(x, y) || grid.IsFarmRoom(x, y) || grid.GetStorageRoom(x, y) != StorageKind.None;
+            grid.IsWasteRoom(x, y) || grid.IsDewRoom(x, y) || grid.IsFarmRoom(x, y) || grid.GetStorageRoom(x, y) != StorageKind.None ||
+            grid.GetGuardPost(x, y) != 0;
+
+        static Color32 OverSky(Color32 sky, Color32 paint, float strength)
+        {
+            if (sky.a != 0)
+                return Color32.Lerp(sky, paint, strength);
+            paint.a = (byte)Mathf.RoundToInt(255f * strength);
+            return paint;
+        }
+
+        Color32 PostColor(byte post) => post == GuardPosts.Spitter ? _spitterPostColor : _soldierPostColor;
 
         Color32 StoreColor(StorageKind kind)
         {

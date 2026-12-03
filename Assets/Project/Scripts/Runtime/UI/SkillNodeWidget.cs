@@ -40,14 +40,21 @@ namespace Fabula.Incrementant.UI
 
         static readonly Color Dim = new Color(0.55f, 0.55f, 0.55f, 0.85f);
         const float BuriedAlpha = 0.45f;
-        // Nó selecionado pulsa de tamanho entre estes fatores da escala montada, para se destacar dos vizinhos.
-        const float SelectedScaleMin = 1.15f, SelectedScaleMax = 1.4f, SelectedPulseSpeed = 5f;
+        // Nó selecionado pulsa de leve entre estes fatores da escala montada, para se destacar dos vizinhos.
+        const float SelectedScaleMin = 1.2f, SelectedScaleMax = 1.28f, SelectedPulseSpeed = 2.5f;
+        // Idle do nó disponível para compra (pedido do desenvolvedor em 2026-10-26): flutua e gira de leve, cada nó com fase
+        // e período próprios (como o idle dos botões, todos dessincronizados).
+        const float FloatPixels = 4f, FloatDegrees = 4f, FloatPeriodMin = 1.6f, FloatPeriodMax = 2.6f, FloatFade = 0.3f;
 
         Vector3 _baseScale;
-        bool _hasBaseScale;
+        Vector2 _basePosition;
+        bool _hasBase;
         bool _wasSelected;
+        float _floatWeight, _floatPhase, _floatPeriod = 2f;
 
         public Button Button => _button;
+        /// <summary>Fator do pulso da seleção sobre a escala montada (1 sem seleção); o clique o desconta (<see cref="DiamondHitArea"/>).</summary>
+        public float SelectionScale { get; private set; } = 1f;
 
         /// <summary>Texto do selo de nível (só galerias).</summary>
         public void SetLevel(string text)
@@ -95,16 +102,45 @@ namespace Fabula.Incrementant.UI
             _icon.color = dim && _iconLocked == null ? Dim : Color.white;
             _lock.enabled = dim;
             _ring.enabled = selected;
+            CaptureBase();
             PulseSelection(selected);
+            Float(state == SkillNodeState.Available && progress < 1f);
+        }
+
+        void CaptureBase()
+        {
+            if (_hasBase)
+                return;
+            _baseScale = transform.localScale;
+            _basePosition = ((RectTransform)transform).anchoredPosition;
+            // Os ids de instância são quase sequenciais: embaralha com a razão áurea, como o ButtonJuice.
+            int id = Mathf.Abs(GetInstanceID());
+            _floatPhase = Fraction(id * 0.6180339887f);
+            _floatPeriod = Mathf.Lerp(FloatPeriodMin, FloatPeriodMax, Fraction(id * 0.7548776662f + 0.3f));
+            _hasBase = true;
+        }
+
+        static float Fraction(float v) => v - Mathf.Floor(v);
+
+        /// <summary>Flutua e balança o nó que dá para comprar; entra e sai do idle aos poucos. Parado com efeitos desligados.</summary>
+        void Float(bool floating)
+        {
+            _floatWeight = Mathf.MoveTowards(_floatWeight, floating && Vfx.Motion ? 1f : 0f, Time.unscaledDeltaTime / FloatFade);
+            var rect = (RectTransform)transform;
+            if (_floatWeight <= 0f)
+            {
+                rect.anchoredPosition = _basePosition;
+                rect.localRotation = Quaternion.identity;
+                return;
+            }
+            float t = (Time.unscaledTime / _floatPeriod + _floatPhase) * 2f * Mathf.PI;
+            rect.anchoredPosition = _basePosition + new Vector2(0f, Mathf.Sin(t) * FloatPixels * _floatWeight);
+            // O balanço vai a meio passo do sobe e desce, para o nó não só subir e descer.
+            rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 0.5f + 1.3f) * FloatDegrees * _floatWeight);
         }
 
         void PulseSelection(bool selected)
         {
-            if (!_hasBaseScale)
-            {
-                _baseScale = transform.localScale;
-                _hasBaseScale = true;
-            }
             if (selected && !_wasSelected)
                 transform.SetAsLastSibling(); // aumentado, fica por cima dos vizinhos
             _wasSelected = selected;
@@ -115,6 +151,7 @@ namespace Fabula.Incrementant.UI
                 float pulse = Vfx.Motion ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * SelectedPulseSpeed) : 0.5f;
                 factor = Mathf.Lerp(SelectedScaleMin, SelectedScaleMax, pulse);
             }
+            SelectionScale = factor;
             transform.localScale = _baseScale * factor;
         }
     }

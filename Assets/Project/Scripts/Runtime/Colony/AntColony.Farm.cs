@@ -1172,6 +1172,7 @@ namespace Fabula.Incrementant.Colony
             Termite t = NewTermite(aphid.X, aphid.Y);
             t.Aphid = true;
             t.Health = _settings.BlackAphidHealth;
+            t.MaxHealth = _settings.BlackAphidHealth;
             t.Phase = TermitePhase.Raiding;
             t.Body.SpeedOverride = _settings.BlackAphidSpeed;
             t.Body.FacingX = aphid.Body.FacingX;
@@ -1211,10 +1212,7 @@ namespace Fabula.Incrementant.Colony
                 if (t.AttackTimer <= 0f)
                 {
                     t.AttackTimer = RaidSettings.AttackSeconds;
-                    victim.Wounds += _settings.BlackAphidDamage * ArmorFactor(victim);
-                    victim.LastHitTime = SimulationTime;
-                    Emit(SfxId.AntHurt, victim.X, victim.Y);
-                    EmitFx(FxId.AntHurt, victim.X, victim.Y);
+                    WoundAnt(victim, _settings.BlackAphidDamage);
                 }
                 return;
             }

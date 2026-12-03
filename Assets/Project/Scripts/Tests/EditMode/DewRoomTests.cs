@@ -349,14 +349,18 @@ namespace Fabula.Incrementant.Tests
             }
             Assert.IsTrue(colony.DewActive, "Sala com as duas etapas feitas fica pronta.");
             int start = elapsed;
-            // Intervalo padrão de 24 s: cada um dos 8 pontos de queda (uma por coluna) solta a sua gota a cada intervalo.
+            // Intervalo padrão de 24 s: só as colunas com folha posta (as 4 pares) são ponto de queda (pedido do desenvolvedor em
+            // 2026-10-26: antes as 8 colunas do teto pingavam), e cada uma solta a sua gota a cada intervalo.
+            Assert.AreEqual(4, colony.DewDropCellCount, "Um ponto de queda por folha.");
+            for (int k = 0; k < colony.DewDropCellCount; k++)
+                Assert.AreEqual(0, colony.DewDropCell(k).x & 1, "A gota cai embaixo da folha, numa coluna par.");
             for (int i = 0; i < 60 * 25.5f; i++)
             {
                 colony.Tick(Dt);
                 granular.Step(grid);
                 water.Step(grid, Dt);
             }
-            int slots = RoomX1 - RoomX0 + 1;
+            int slots = (RoomX1 - RoomX0 + 1) / 2;
             Assert.AreEqual(slots, colony.DewDrops, $"Uma gota por ponto de queda no primeiro intervalo (começou no passo {start}).");
             for (int i = 0; i < 60 * 24; i++)
             {
@@ -364,7 +368,6 @@ namespace Fabula.Incrementant.Tests
                 granular.Step(grid);
                 water.Step(grid, Dt);
             }
-            // Coluna de 7 células: o teto é 40% (2 células), então 8 colunas guardam 16 = 2 gotas por ponto.
             Assert.AreEqual(slots * 2, colony.DewDrops, "Dois intervalos em 49,5 s, uma gota por ponto de queda em cada.");
             // O corredor atravessa o pé da sala deste cenário (a água escorre para os lados), então o que vale é o teto dentro dela.
             int inRoomMax = 0;
@@ -379,7 +382,8 @@ namespace Fabula.Incrementant.Tests
                     inRoom += grid.HasWater(x, y) ? 1 : 0;
                 inRoomMax = Mathf.Max(inRoomMax, inRoom);
             }
-            Assert.LessOrEqual(inRoomMax, slots * 2, "A água dentro da sala nunca passa de 40% da altura.");
+            // Coluna de 7 células: o teto é 40% (2 células) de cada uma das 8 colunas, 16 células.
+            Assert.LessOrEqual(inRoomMax, (RoomX1 - RoomX0 + 1) * 2, "A água dentro da sala nunca passa de 40% da altura.");
             for (int x = RoomX0; x <= RoomX1; x++)
             for (int y = 1; y <= RoomY1; y++)
             {
@@ -418,7 +422,7 @@ namespace Fabula.Incrementant.Tests
             Assert.Greater(colony.DewDrops, 0, "Religada, volta a pingar.");
         }
 
-        static PixelGrid MakeReadyWorld()
+        internal static PixelGrid MakeReadyWorld()
         {
             PixelGrid grid = MakeWorld(withPile: false);
             for (int x = RoomX0; x <= RoomX1; x++)
@@ -432,12 +436,16 @@ namespace Fabula.Incrementant.Tests
         }
 
         /// <summary>Gotas em 20 s numa sala pronta; sem água acumulando de mais (a sala não enche). Devolve também se alguma jardineira ficou cuidando.</summary>
-        static int DropsIn20Seconds(AntRole role, out bool tended)
+        static int DropsIn20Seconds(AntRole role, out bool tended) => DropsIn(20f, role, null, out tended);
+
+        /// <summary>Gotas em <paramref name="seconds"/> s numa sala pronta, com <paramref name="setup"/> aplicado à colônia (habilidades).</summary>
+        internal static int DropsIn(float seconds, AntRole role, System.Action<AntColony> setup, out bool tended)
         {
             PixelGrid grid = MakeReadyWorld();
             var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
             foreach (Ant ant in colony.Ants)
                 ant.Role = role;
+            setup?.Invoke(colony);
             var granular = new GranularSimulation();
             var water = new WaterSimulation(new WaterSettings(), grid, 4);
             for (int i = 0; i < 60 * 5 && !colony.DewActive; i++)
@@ -445,7 +453,7 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(colony.DewActive);
             int before = colony.DewDrops;
             tended = false;
-            for (int i = 0; i < 60 * 20; i++)
+            for (int i = 0; i < 60 * seconds; i++)
             {
                 colony.Tick(Dt);
                 granular.Step(grid);
@@ -481,8 +489,10 @@ namespace Fabula.Incrementant.Tests
                 ant.Role = AntRole.Gardener;
             for (int i = 0; i < 60 * 30; i++)
                 colony.Tick(Dt);
-            // Sala de 8 colunas, 4 pontos por bloco: 2 blocos, uma jardineira em cada.
-            int blocks = (RoomX1 - RoomX0 + 1 + settings.DewPointsPerTender - 1) / settings.DewPointsPerTender;
+            // Sala de 8 colunas com 4 folhas (pontos de queda só embaixo da folha, 2026-10-26), 4 pontos por bloco: 1 bloco, uma
+            // jardineira só, mesmo com todas as formigas jardineiras.
+            Assert.AreEqual(4, colony.DewDropCellCount);
+            int blocks = (colony.DewDropCellCount + settings.DewPointsPerTender - 1) / settings.DewPointsPerTender;
             var targets = new System.Collections.Generic.HashSet<int>();
             int tenders = 0;
             foreach (Ant ant in colony.Ants)

@@ -136,6 +136,34 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void EachHit_PlaysTheBlockHitSound_AtTheBlock()
+        {
+            var (grid, layout) = MakeWorld(CellMaterial.IronOre);
+            var colony = new AntColony(grid, new ColonySettings(), layout, seed: 3);
+            var sim = new GranularSimulation();
+            int hits = 0, digs = 0;
+            bool hitOutsideTheVein = false;
+            colony.Sfx += (id, cell) =>
+            {
+                if (id == Audio.SfxId.Dig)
+                    digs++;
+                if (id != Audio.SfxId.BlockHit)
+                    return;
+                hits++;
+                hitOutsideTheVein |= !cell.HasValue || cell.Value.x < 4 || cell.Value.x > 9 || cell.Value.y < 1 || cell.Value.y > 2;
+            };
+            for (int i = 0; i < 60 * 120 && CellsLeft(grid, CellMaterial.IronOre) > 0; i++)
+            {
+                sim.Step(grid);
+                colony.Tick(Dt);
+            }
+            Assert.Greater(digs, 0);
+            // O minério leva 0,8 s por bloco: vários golpes de 0,1 s antes de cada bloco sair.
+            Assert.Greater(hits, digs * 2, "Cada golpe no bloco toca o som do golpe, não só a saída do bloco.");
+            Assert.IsFalse(hitOutsideTheVein, "O som do golpe sai da célula golpeada.");
+        }
+
+        [Test]
         public void ADamagedBlock_ComesOutSooner_ThanAnIntactOne()
         {
             float intact = FirstBlockOut(0f);

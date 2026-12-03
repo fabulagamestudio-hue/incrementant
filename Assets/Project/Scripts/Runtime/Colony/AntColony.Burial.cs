@@ -44,6 +44,7 @@ namespace Fabula.Incrementant.Colony
             ReleaseDumpSide(ant);
             if (ant.State == AntState.FetchingEgg || ant.State == AntState.CarryingEgg || ant.State == AntState.MovingBrood)
                 _brood.ReleaseEgg(ant.EggId, ant.X, ant.Y);
+            ReturnFood(ant);
             ReleaseRescue(ant);
             ant.ClearLoad();
             ant.ClearSeek();

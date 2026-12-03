@@ -17,7 +17,8 @@ namespace Fabula.Incrementant.UI
         const int BrushDig = 0, BrushBuild = 1, BrushQueenRoom = 2, BrushNutrientRoom = 3, BrushNursery = 4, BrushWaste = 5,
             BrushFinger = 6, BrushDew = 7, BrushFoodStore = 8, BrushBlockStore = 9, BrushWaterStore = 10, BrushGlowMushroom = 11,
             BrushFarm = 12, BrushSandStore = 13, BrushMushroomStore = 14, BrushLitterStore = 15, BrushNectarStore = 16, BrushOreStore = 17, BrushSmelter = 18, BrushForge = 19, BrushArmory = 20, BrushWardrobe = 21,
-            BrushWasteLeaves = 22, BrushWasteDirt = 23, BrushWasteNutrient = 24, BrushCollect = 25;
+            BrushWasteLeaves = 22, BrushWasteDirt = 23, BrushWasteNutrient = 24, BrushCollect = 25, BrushSoldierPost = 26,
+            BrushSpitterPost = 27, BrushRepair = 28;
 
         static string Join(string description, string status) =>
             string.IsNullOrEmpty(status) ? description : description + "\n\n" + status;
@@ -75,6 +76,8 @@ namespace Fabula.Incrementant.UI
                 case PaintRoom.Smelter: return "brush.smelter";
                 case PaintRoom.Forge: return "brush.forge";
                 case PaintRoom.Armory: return "brush.armory";
+                case PaintRoom.SoldierPost: return "brush.soldierpost";
+                case PaintRoom.SpitterPost: return "brush.spitterpost";
                 default: return "brush.wardrobe";
             }
         }
@@ -92,8 +95,27 @@ namespace Fabula.Incrementant.UI
                 case PaintRoom.WasteNutrient: return LeafRoomStatus(colony, grid);
                 case PaintRoom.Dew: return DewStatus(colony, grid);
                 case PaintRoom.Farm: return FarmStatus(colony, grid);
+                case PaintRoom.SoldierPost: return PostStatus(colony, AntRole.Soldier);
+                case PaintRoom.SpitterPost: return PostStatus(colony, AntRole.Spitter);
                 default: return DepotStatus(colony, PaintBudget.StorageOf(room));
             }
+        }
+
+        /// <summary>
+        /// Posto de vigia: sem a câmara de prontidão da classe (SPT, KPT), diz que a área ainda não é usada; com ela, quantas da
+        /// classe estão no posto agora (só no aviso e no ataque).
+        /// </summary>
+        static string PostStatus(AntColony colony, AntRole role)
+        {
+            if (colony == null)
+                return null;
+            bool ready = role == AntRole.Soldier ? colony.Effects.SoldierReadiness : colony.Effects.SpitterReadiness;
+            if (!ready)
+                return Loc.T("tip.post.noreadiness", Loc.UpgradeName(role == AntRole.Soldier ? "SPT" : "KPT"));
+            int onPost = 0;
+            foreach (Ant ant in colony.Ants)
+                onPost += ant.Role == role && ant.OnGuard ? 1 : 0;
+            return Loc.T("tip.post.ready", onPost);
         }
 
         static string BrushDescription(AntFarmGame game, int index)
@@ -107,8 +129,11 @@ namespace Fabula.Incrementant.UI
             switch (index)
             {
                 case BrushDig: return Loc.T("tip.brush.dig");
+                case BrushSoldierPost: return Join(Loc.T("tip.brush.soldierpost"), PostStatus(colony, AntRole.Soldier));
+                case BrushSpitterPost: return Join(Loc.T("tip.brush.spitterpost"), PostStatus(colony, AntRole.Spitter));
                 case BrushBuild: return Loc.T("tip.brush.build");
                 case BrushCollect: return Loc.T("tip.brush.collect");
+                case BrushRepair: return Join(Loc.T("tip.brush.repair"), RepairStatus(colony));
                 case BrushFinger: return Loc.T("tip.brush.finger");
                 case BrushGlowMushroom: return Join(Loc.T("tip.brush.glowmushroom"), MushroomStatus(colony));
                 case BrushQueenRoom: return Join(Loc.T("tip.brush.queenroom") + " " + Loc.T("tip.room.paint"), QueenRoomStatus(colony, grid));
@@ -285,6 +310,9 @@ namespace Fabula.Incrementant.UI
                 status += " " + Loc.T("tip.st.farm.nofarmer");
             return status;
         }
+
+        static string RepairStatus(AntColony colony) =>
+            colony == null ? null : Loc.T("tip.st.repair", colony.RepairSites, colony.RepairedBlocks);
 
         static string MushroomStatus(AntColony colony) =>
             colony == null ? null : Loc.T("tip.st.mushroom.stock", colony.MushroomItems);

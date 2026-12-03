@@ -43,13 +43,16 @@ namespace Fabula.Incrementant.Audio
             r[(int)SfxId.UiConfirm] = new Rule(0.55f, 0.1f);
             r[(int)SfxId.UiDeny] = new Rule(0.5f, 0.15f);
             r[(int)SfxId.UiTick] = new Rule(0.35f, 0.08f, 0.05f);
-            r[(int)SfxId.Mark] = new Rule(0.35f, 0.05f, 0.04f);
-            r[(int)SfxId.Unmark] = new Rule(0.35f, 0.05f, 0.04f);
+            // O pincel toca a cada célula nova do arrasto: intervalo e variação de tom maiores para não metralhar.
+            r[(int)SfxId.Mark] = new Rule(0.3f, 0.09f, 0.08f);
+            r[(int)SfxId.Unmark] = new Rule(0.3f, 0.09f, 0.08f);
             r[(int)SfxId.Buy] = new Rule(0.6f, 0.2f);
             // Sons que a colônia dispara muitas vezes por segundo: volume baixo, intervalo mínimo e variação de tom.
             r[(int)SfxId.Dig] = new Rule(0.22f, 0.07f, 0.15f);
             r[(int)SfxId.Drop] = new Rule(0.25f, 0.08f, 0.12f);
             r[(int)SfxId.Build] = new Rule(0.35f, 0.08f, 0.1f);
+            // Golpe no bloco: até dez por segundo por formiga, então é o mais baixo e espaçado dos sons da colônia.
+            r[(int)SfxId.BlockHit] = new Rule(0.16f, 0.07f, 0.08f);
             r[(int)SfxId.Plant] = new Rule(0.3f, 0.08f, 0.1f);
             r[(int)SfxId.EggLaid] = new Rule(0.5f, 0.1f, 0.04f);
             r[(int)SfxId.AntBorn] = new Rule(0.5f, 0.1f, 0.04f);

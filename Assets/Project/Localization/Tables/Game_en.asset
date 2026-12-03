@@ -4722,6 +4722,1293 @@ MonoBehaviour:
     m_Localized: Diggers break rock 8% faster per level
     m_Metadata:
       m_Items: []
+  - m_Id: 2790949171376128
+    m_Localized: Full arms I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541952
+    m_Localized: Each nurse tends +1 more brood at a time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541953
+    m_Localized: Full arms II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541954
+    m_Localized: Each nurse tends +1 more brood at a time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541955
+    m_Localized: Full arms III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541956
+    m_Localized: Each nurse tends +1 more brood at a time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541957
+    m_Localized: Full arms IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541958
+    m_Localized: Each nurse tends +1 more brood at a time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541959
+    m_Localized: Full arms V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541960
+    m_Localized: Each nurse tends +1 more brood at a time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541961
+    m_Localized: Nimble hands I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541962
+    m_Localized: Nurses tend each brood 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541963
+    m_Localized: Nimble hands II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541964
+    m_Localized: Nurses tend each brood 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541965
+    m_Localized: Nimble hands III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541966
+    m_Localized: Nurses tend each brood 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541967
+    m_Localized: Nimble hands IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541968
+    m_Localized: Nurses tend each brood 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541969
+    m_Localized: Nimble hands V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541970
+    m_Localized: Nurses tend each brood 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541971
+    m_Localized: Bountiful clutch I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541972
+    m_Localized: +5% chance for the queen to lay one extra egg each time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541973
+    m_Localized: Bountiful clutch II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541974
+    m_Localized: +5% chance for the queen to lay one extra egg each time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541975
+    m_Localized: Bountiful clutch III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541976
+    m_Localized: +5% chance for the queen to lay one extra egg each time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541977
+    m_Localized: Bountiful clutch IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541978
+    m_Localized: +5% chance for the queen to lay one extra egg each time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541979
+    m_Localized: Bountiful clutch V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541980
+    m_Localized: +5% chance for the queen to lay one extra egg each time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541981
+    m_Localized: Thrifty larva I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541982
+    m_Localized: Larvae need one feeding less (1 nutrient). The last one, before
+      pupating, always stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541983
+    m_Localized: Thrifty larva II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541984
+    m_Localized: Larvae need one feeding less (1 nutrient). The last one, before
+      pupating, always stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541985
+    m_Localized: Thrifty larva III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541986
+    m_Localized: Larvae need one feeding less (1 nutrient). The last one, before
+      pupating, always stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541987
+    m_Localized: Thrifty larva IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541988
+    m_Localized: Larvae need one feeding less (1 nutrient). The last one, before
+      pupating, always stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541989
+    m_Localized: Thrifty larva V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541990
+    m_Localized: Larvae need one feeding less (1 nutrient). The last one, before
+      pupating, always stays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791560675328
+    m_Localized: Bountiful harvest I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869632
+    m_Localized: Each bed yields +1 nutrient when it sprouts (up to 4, one per free
+      side)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869633
+    m_Localized: Bountiful harvest II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869634
+    m_Localized: Each bed yields +1 nutrient when it sprouts (up to 4, one per free
+      side)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869635
+    m_Localized: Bountiful harvest III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869636
+    m_Localized: Each bed yields +1 nutrient when it sprouts (up to 4, one per free
+      side)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869637
+    m_Localized: Bountiful harvest IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869638
+    m_Localized: Each bed yields +1 nutrient when it sprouts (up to 4, one per free
+      side)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869639
+    m_Localized: Bountiful harvest V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869640
+    m_Localized: Each bed yields +1 nutrient when it sprouts (up to 4, one per free
+      side)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869641
+    m_Localized: Firm roots I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869642
+    m_Localized: '+10% chance the plant stays in the bed after sprouting: it only
+      needs water again'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869643
+    m_Localized: Firm roots II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869644
+    m_Localized: '+10% chance the plant stays in the bed after sprouting: it only
+      needs water again'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869645
+    m_Localized: Firm roots III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869646
+    m_Localized: '+10% chance the plant stays in the bed after sprouting: it only
+      needs water again'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869647
+    m_Localized: Firm roots IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869648
+    m_Localized: '+10% chance the plant stays in the bed after sprouting: it only
+      needs water again'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869649
+    m_Localized: Firm roots V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869650
+    m_Localized: '+10% chance the plant stays in the bed after sprouting: it only
+      needs water again'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869651
+    m_Localized: Green thumb I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869652
+    m_Localized: The bed a gardener tends sprouts 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869653
+    m_Localized: Green thumb II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869654
+    m_Localized: The bed a gardener tends sprouts 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869655
+    m_Localized: Green thumb III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869656
+    m_Localized: The bed a gardener tends sprouts 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869657
+    m_Localized: Green thumb IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869658
+    m_Localized: The bed a gardener tends sprouts 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869659
+    m_Localized: Green thumb V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869660
+    m_Localized: The bed a gardener tends sprouts 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869661
+    m_Localized: Double drop I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869662
+    m_Localized: +10% chance that each dew room leaf yields twice the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869663
+    m_Localized: Double drop II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869664
+    m_Localized: +10% chance that each dew room leaf yields twice the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869665
+    m_Localized: Double drop III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869666
+    m_Localized: +10% chance that each dew room leaf yields twice the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869667
+    m_Localized: Double drop IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869668
+    m_Localized: +10% chance that each dew room leaf yields twice the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869669
+    m_Localized: Double drop V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869670
+    m_Localized: +10% chance that each dew room leaf yields twice the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869671
+    m_Localized: Dew rhythm I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869672
+    m_Localized: Gardeners speed up the dew room drops 10% more per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869673
+    m_Localized: Dew rhythm II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869674
+    m_Localized: Gardeners speed up the dew room drops 10% more per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869675
+    m_Localized: Dew rhythm III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869676
+    m_Localized: Gardeners speed up the dew room drops 10% more per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869677
+    m_Localized: Dew rhythm IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869678
+    m_Localized: Gardeners speed up the dew room drops 10% more per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869679
+    m_Localized: Dew rhythm V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869680
+    m_Localized: Gardeners speed up the dew room drops 10% more per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569901400064
+    m_Localized: Soldier lookout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569905594368
+    m_Localized: Spitter lookout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788672
+    m_Localized: 'Soldier lookout: paint it on the surface, outside the anthill.
+      With Soldier readiness, on the attack warning soldiers come and wait here,
+      leaving only when a termite gets close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788673
+    m_Localized: 'Spitter lookout: paint it on the surface, outside the anthill.
+      With Spitter readiness, on the attack warning spitters wait here and spit at
+      the termites that come into range.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788674
+    m_Localized: 'Not used yet: buy {0} in Evolution.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788675
+    m_Localized: 'On the warning and during the attack, they wait here. On the post
+      now: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788676
+    m_Localized: SPITTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982976
+    m_Localized: Soldier egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982977
+    m_Localized: Soldier eggs cost 6% less per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982978
+    m_Localized: Spitter egg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982979
+    m_Localized: Spitter eggs cost 6% less per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982980
+    m_Localized: Soldier lookout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982981
+    m_Localized: Unlocks the soldier lookout brush, painted on the surface, where
+      soldiers wait for the attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982982
+    m_Localized: Spitter lookout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982983
+    m_Localized: Unlocks the spitter lookout brush, painted on the surface, where
+      spitters wait for the attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982984
+    m_Localized: Soldier readiness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982985
+    m_Localized: On the attack warning, soldiers go to the soldier lookout and wait
+      there until a termite gets close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982986
+    m_Localized: Spitter readiness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982987
+    m_Localized: On the attack warning, spitters go to the spitter lookout and spit
+      from there at the termites that come into range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371584
+    m_Localized: Strong mandibles I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371585
+    m_Localized: Soldiers deal 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371586
+    m_Localized: Strong mandibles II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371587
+    m_Localized: Soldiers deal 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371588
+    m_Localized: Strong mandibles III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371589
+    m_Localized: Soldiers deal 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371590
+    m_Localized: Strong mandibles IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371591
+    m_Localized: Soldiers deal 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371592
+    m_Localized: Strong mandibles V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371593
+    m_Localized: Soldiers deal 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371594
+    m_Localized: Carapace I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371595
+    m_Localized: Soldiers have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371596
+    m_Localized: Carapace II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371597
+    m_Localized: Soldiers have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371598
+    m_Localized: Carapace III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371599
+    m_Localized: Soldiers have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371600
+    m_Localized: Carapace IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371601
+    m_Localized: Soldiers have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371602
+    m_Localized: Carapace V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371603
+    m_Localized: Soldiers have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371604
+    m_Localized: Recovery I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371605
+    m_Localized: Wounded soldiers start healing 10% sooner per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371606
+    m_Localized: Recovery II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371607
+    m_Localized: Wounded soldiers start healing 10% sooner per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371608
+    m_Localized: Recovery III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371609
+    m_Localized: Wounded soldiers start healing 10% sooner per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371610
+    m_Localized: Recovery IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371611
+    m_Localized: Wounded soldiers start healing 10% sooner per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371612
+    m_Localized: Recovery V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371613
+    m_Localized: Wounded soldiers start healing 10% sooner per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371614
+    m_Localized: Charge I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371615
+    m_Localized: Soldiers walk 5% faster in battle per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371616
+    m_Localized: Charge II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371617
+    m_Localized: Soldiers walk 5% faster in battle per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371618
+    m_Localized: Charge III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371619
+    m_Localized: Soldiers walk 5% faster in battle per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371620
+    m_Localized: Charge IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371621
+    m_Localized: Soldiers walk 5% faster in battle per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371622
+    m_Localized: Charge V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371623
+    m_Localized: Soldiers walk 5% faster in battle per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371624
+    m_Localized: Strong acid I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371625
+    m_Localized: Spitters' spit deals 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371626
+    m_Localized: Strong acid II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371627
+    m_Localized: Spitters' spit deals 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371628
+    m_Localized: Strong acid III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371629
+    m_Localized: Spitters' spit deals 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371630
+    m_Localized: Strong acid IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371631
+    m_Localized: Spitters' spit deals 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371632
+    m_Localized: Strong acid V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371633
+    m_Localized: Spitters' spit deals 10% more damage per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371634
+    m_Localized: Fire rate I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371635
+    m_Localized: Spitters spit 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371636
+    m_Localized: Fire rate II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371637
+    m_Localized: Spitters spit 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371638
+    m_Localized: Fire rate III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371639
+    m_Localized: Spitters spit 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371640
+    m_Localized: Fire rate IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371641
+    m_Localized: Spitters spit 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371642
+    m_Localized: Fire rate V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371643
+    m_Localized: Spitters spit 5% faster per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371644
+    m_Localized: Range I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371645
+    m_Localized: Spitters spit 1 cell farther
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371646
+    m_Localized: Range II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371647
+    m_Localized: Spitters spit 1 cell farther
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371648
+    m_Localized: Range III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371649
+    m_Localized: Spitters spit 1 cell farther
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371650
+    m_Localized: Range IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371651
+    m_Localized: Spitters spit 1 cell farther
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371652
+    m_Localized: Range V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371653
+    m_Localized: Spitters spit 1 cell farther
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371654
+    m_Localized: Light armor I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371655
+    m_Localized: Spitters have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371656
+    m_Localized: Light armor II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371657
+    m_Localized: Spitters have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371658
+    m_Localized: Light armor III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371659
+    m_Localized: Spitters have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371660
+    m_Localized: Light armor IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371661
+    m_Localized: Spitters have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371662
+    m_Localized: Light armor V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371663
+    m_Localized: Spitters have 10% more health per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847580684955648
+    m_Localized: SOLDIER LOOKOUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847581402181632
+    m_Localized: SPITTER LOOKOUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743246000128
+    m_Localized: BLOCKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583040
+    m_Localized: Dirt salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583041
+    m_Localized: "Broken dirt block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583042
+    m_Localized: Dirt salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583043
+    m_Localized: "Broken dirt block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583044
+    m_Localized: Dirt salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583045
+    m_Localized: "Broken dirt block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583046
+    m_Localized: Dirt salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583047
+    m_Localized: "Broken dirt block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583048
+    m_Localized: Dirt salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583049
+    m_Localized: "Broken dirt block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583050
+    m_Localized: Loose soil salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583051
+    m_Localized: "Broken loose soil block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583052
+    m_Localized: Loose soil salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583053
+    m_Localized: "Broken loose soil block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583054
+    m_Localized: Loose soil salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583055
+    m_Localized: "Broken loose soil block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583056
+    m_Localized: Loose soil salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583057
+    m_Localized: "Broken loose soil block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583058
+    m_Localized: Loose soil salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583059
+    m_Localized: "Broken loose soil block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583060
+    m_Localized: Grass salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583061
+    m_Localized: "Broken grass block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583062
+    m_Localized: Grass salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583063
+    m_Localized: "Broken grass block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583064
+    m_Localized: Grass salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583065
+    m_Localized: "Broken grass block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583066
+    m_Localized: Grass salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583067
+    m_Localized: "Broken grass block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583068
+    m_Localized: Grass salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583069
+    m_Localized: "Broken grass block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583070
+    m_Localized: Sand salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583071
+    m_Localized: "Broken sand block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777344
+    m_Localized: Sand salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777345
+    m_Localized: "Broken sand block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777346
+    m_Localized: Sand salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777347
+    m_Localized: "Broken sand block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777348
+    m_Localized: Sand salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777349
+    m_Localized: "Broken sand block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777350
+    m_Localized: Sand salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777351
+    m_Localized: "Broken sand block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777352
+    m_Localized: Compost salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777353
+    m_Localized: "Broken compost block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777354
+    m_Localized: Compost salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777355
+    m_Localized: "Broken compost block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777356
+    m_Localized: Compost salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777357
+    m_Localized: "Broken compost block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777358
+    m_Localized: Compost salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777359
+    m_Localized: "Broken compost block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777360
+    m_Localized: Compost salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777361
+    m_Localized: "Broken compost block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777362
+    m_Localized: Leaf litter salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777363
+    m_Localized: "Broken leaf litter block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777364
+    m_Localized: Leaf litter salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777365
+    m_Localized: "Broken leaf litter block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777366
+    m_Localized: Leaf litter salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777367
+    m_Localized: "Broken leaf litter block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777368
+    m_Localized: Leaf litter salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777369
+    m_Localized: "Broken leaf litter block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777370
+    m_Localized: Leaf litter salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777371
+    m_Localized: "Broken leaf litter block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777372
+    m_Localized: Rock salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777373
+    m_Localized: "Broken rock block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777374
+    m_Localized: Rock salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777375
+    m_Localized: "Broken rock block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777376
+    m_Localized: Rock salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777377
+    m_Localized: "Broken rock block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777378
+    m_Localized: Rock salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777379
+    m_Localized: "Broken rock block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777380
+    m_Localized: Rock salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777381
+    m_Localized: "Broken rock block: \u22126 points per level on the chance of yielding
+      nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777382
+    m_Localized: Copper salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777383
+    m_Localized: "Broken copper ore block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777384
+    m_Localized: Copper salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777385
+    m_Localized: "Broken copper ore block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777386
+    m_Localized: Copper salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777387
+    m_Localized: "Broken copper ore block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777388
+    m_Localized: Copper salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777389
+    m_Localized: "Broken copper ore block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777390
+    m_Localized: Copper salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777391
+    m_Localized: "Broken copper ore block: \u22126 points per level on the chance
+      of yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777392
+    m_Localized: Iron salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777393
+    m_Localized: "Broken iron ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777394
+    m_Localized: Iron salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777395
+    m_Localized: "Broken iron ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777396
+    m_Localized: Iron salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777397
+    m_Localized: "Broken iron ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777398
+    m_Localized: Iron salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777399
+    m_Localized: "Broken iron ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777400
+    m_Localized: Iron salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777401
+    m_Localized: "Broken iron ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777402
+    m_Localized: Gold salvage I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777403
+    m_Localized: "Broken gold ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777404
+    m_Localized: Gold salvage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777405
+    m_Localized: "Broken gold ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777406
+    m_Localized: Gold salvage III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777407
+    m_Localized: "Broken gold ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777408
+    m_Localized: Gold salvage IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777409
+    m_Localized: "Broken gold ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777410
+    m_Localized: Gold salvage V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777411
+    m_Localized: "Broken gold ore block: \u22126 points per level on the chance of
+      yielding nothing (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252080857088
+    m_Localized: Breaking craft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051392
+    m_Localized: Opens the worker's leaf cutting, leaf gathering and block breaking
+      upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051393
+    m_Localized: Hauling craft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051394
+    m_Localized: Opens the worker's leaf, water and soil load upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051395
+    m_Localized: Salvage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051396
+    m_Localized: Opens the upgrades that cut the chance of broken dirt, loose soil,
+      grass, sand and compost yielding nothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2898486935826432
+    m_Localized: Repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2898486940020736
+    m_Localized: 'Repair: paint over the buildings you want to keep. A cracked block
+      there (a hit left halfway or water from a puddle touching a surface building)
+      gets a grain of sand from an ant and is whole again. The sand comes from the
+      sand storage, loose or freshly dug. The mark stays in place. Right button unmarks.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2898486940020737
+    m_Localized: 'Marked blocks waiting for sand: {0}. Repaired: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2898489456603136
+    m_Localized: REPAIR
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -53,6 +53,11 @@ namespace Fabula.Incrementant.Audio
                     b.Noise(0f, 0.1f, 0.7f, 0.18f, 0.001f, 32f);
                     b.Tone(0f, 0.09f, 130f, 70f, Wave.Sine, 0.6f, 0.001f, 30f);
                     break;
+                case SfxId.BlockHit:
+                    // Baque abafado de terra: grave e com pouco ruído, porque toca até dez vezes por segundo.
+                    b.Tone(0f, 0.08f, 120f, 70f, Wave.Sine, 0.8f, 0.004f, 40f);
+                    b.Noise(0f, 0.06f, 0.35f, 0.08f, 0.004f, 50f);
+                    break;
                 case SfxId.Build:
                     b.Tone(0f, 0.14f, 150f, 60f, Wave.Sine, 0.9f, 0.001f, 24f);
                     b.Noise(0f, 0.08f, 0.5f, 0.2f, 0.001f, 40f);
@@ -128,6 +133,7 @@ namespace Fabula.Incrementant.Audio
                 case SfxId.Dig: return 0.15f;
                 case SfxId.Drop: return 0.18f;
                 case SfxId.Build: return 0.25f;
+                case SfxId.BlockHit: return 0.1f;
                 case SfxId.Plant: return 0.15f;
                 case SfxId.EggLaid: return 0.3f;
                 case SfxId.AntBorn: return 0.4f;

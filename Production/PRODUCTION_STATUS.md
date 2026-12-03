@@ -7,9 +7,33 @@
 - **Engine:** Unity 6000.3.11f1, URP 17.3.0
 - **Plataformas-alvo:** Pendente de definição
 - **Marco atual:** Pendente de definição
-- **Última avaliação:** 2026-10-25
+- **Última avaliação:** 2026-10-26
 
 ## Resumo executivo
+
+Carga na obra em 2026-10-26 (REQ-097; PRG-102): com depósito de construção, as construtoras levam à obra até a carga de terra do papel (a mesma da escavação, com as melhorias e a escavadora 1 acima de carregadora e operária), em vez de um bloco por viagem, sem pegar mais do que a obra pede. Suíte EditMode na Unity: 580 passaram, 0 falhas (71 ignorados); Play Mode não conferido.
+
+SFX em 2026-10-26: a troca por efeitos gravados no ElevenLabs (REQ-095) foi desfeita a pedido; o jogo voltou aos sons sintetizados, com o pincel soando também ao arrastar e um golpe sintetizado a cada batida da formiga no bloco. A barra de HP passou a aparecer também na planta em coleta (REQ-096, PRG-101).
+
+Música em 2026-10-26 (REQ-094, AUD-003): o menu e a partida têm faixas próprias geradas no ElevenLabs e escolhidas pelo desenvolvedor, com crossfade ao trocar de cena, conferido em Play Mode pelo agente; tocam de vez em quando e cada volta sorteia entre a faixa da cena e seis faixas do pack tribal.
+
+Obras, água e reparo em 2026-10-26 (REQ-093; PRG-101, GD-027): a poça da chuva encostada numa construção da superfície a desmancha em ~8 s (o bloco volta a grão solto e cai); o pincel Reparar (menu FERRAMENTA) faz as formigas levarem areia aos blocos com dano dentro da marca; todo bloco com dano (golpes ou água) mostra uma barra de HP; cheat F3 dá +500 nutrientes. Suíte EditMode sem falhas depois de remontar o HUD e reparo/barras/cheat conferidos em Play Mode; a poça desfazendo a obra só foi vista em teste.
+
+Aproveitamento dos blocos em 2026-10-26 (REQ-092; PRG-100, GD-026): na cena, 80% dos blocos quebrados não rendem nada e cada bloco (terra, terra solta, grama, areia, terra adubada, serapilheira, rocha, cobre, ferro, ouro) tem uma linha de 5 etapas na nova coluna Blocos que leva a chance a 20%; as linhas dos blocos e as da operária agora saem de câmaras de entrada (ilhas) em vez da Câmara real, e em toda a árvore as galerias de uma ilha no mesmo nível dividem um buraco com um túnel só. Suíte EditMode com 562 aprovados e 0 falhas; falta jogar e conferir a árvore radial maior.
+
+Soldado e cuspideira em 2026-10-26 (REQ-091; PRG-099, GD-025): linhas de combate de cada classe (soldado: dano, vida, cura e investida; cuspideira: ácido, cadência, alcance e vida), vigias pintadas na superfície onde, com a câmara de prontidão, a classe espera no aviso de ataque (a cuspideira cospe do posto), no lugar dos postos de guarda nas entradas; barra de vida sobre quem está ferido e números de dano em cada golpe. suíte EditMode na Unity em 2026-10-26: 551 passaram, 0 falhas (71 ignorados, KI-063), com 13 testes novos em `SkillEffectTests` (dano, vida, cura, investida, ácido, cadência, alcance, vida da cuspideira, prontidão e ovos VS/VK) e 6 em `CombatSpreadTests`; Play Mode pelo agente em 2026-10-26 num mapa novo, com soldado e cuspideira liberados e cupins postos à mão: no aviso os soldados esperaram no posto à direita da entrada e as cuspideiras no da esquerda; na luta, barras de vida sobre formigas e cupins feridos e números "-3" (mordida do soldado) e "-2" (cupim na formiga); menu AMBIENTES com os dois pincéis e a pintura dos postos no céu conferidos em captura; falta uma pessoa jogar.
+
+Cupins brancos em 2026-10-26 (REQ-088, ART-032): 16 sprites de 32×32 recoloridos e conferidos em prancha, mantendo contorno, asas e metadados. Aparência no jogo pendente.
+
+Sala de folhas em 2026-10-26 (REQ-090; PRG-098, GD-024): a folha só vira nutriente com formiga cuidando da sala; a lixeira é a especialista e a comum cuida até haver lixeira. suíte EditMode na Unity em 2026-10-26: 530 passaram, 0 falhas (75 ignorados, KI-063), com 4 testes novos em `LeafCareTests`; Play Mode pelo agente com o quicksave do desenvolvedor e 5 folhas postas na sala só no teste: uma lixeira (como trabalho dela), uma comum e uma cuidadora emprestada cuidaram, e as 5 viraram nutriente em ~34 s; no save, a sala estava vazia porque a planta vai antes aos canteiros e ao depósito de alimentos.
+
+Jardineira em 2026-10-26 (REQ-089; PRG-097, GD-023): o canteiro rende 2 nutrientes (antes até 4) e volta a 4 com JNR; JPL dá chance de a planta ficar no canteiro, JAG de a folha do orvalho render o dobro de água, JQC e JQO aceleram o canteiro e a gota com jardineira; a sala de orvalho pinga só embaixo das folhas (KI-075). suíte EditMode na Unity em 2026-10-26: 526 passaram, 0 falhas (75 ignorados, KI-063), depois de remontar o HUD com o layout novo; Play Mode pelo agente com o quicksave do desenvolvedor: canteiro com rendimento 2 e o primeiro a brotar rendeu 2 nutrientes; árvore aberta sem erro e Colheita farta I conferida no painel; a sala de orvalho do save não estava pronta, então a gota só foi conferida nos testes; falta uma pessoa jogar.
+
+Cuidadora em 2026-10-26 (REQ-087; PRG-096, GD-022): cada formiga cobre 1 cria por vez (a cuidadora sobe com NCR) e fica 5 s com cada uma (NQC encurta); a larva come 4 vezes, 1 nutriente que a formiga pega da rainha (NAL corta até sobrar a do fim); com cuidadora, só ela leva o ovo da rainha ao berçário; NOV dá chance de ovo extra; com a rainha fora do formigueiro as crias param no tempo e o total de formigas não vai mais a X/0 (KI-074). suíte EditMode na Unity em 2026-10-26: 520 passaram, 0 falhas (75 ignorados, KI-063; 5 testes sem relação reprovados pelo log de queda do MCP passaram ao rodar de novo); Play Mode pelo agente com o quicksave do desenvolvedor: cuidadora pegou 1 N da rainha, alimentou a larva e ela parou na mamada seguinte; falta uma pessoa jogar.
+
+Corpos de cupim em 2026-10-26 (REQ-086; PRG-095, GD-021): os corpos vão para o save (versão 29); a formiga leva na boca uma fatia do sprite do corpo, que some do corpo no chão; com área de resíduos de restos com lugar, uma formiga leva o corpo inteiro, que ocupa 3 × 2 células e se decompõe em 20 folhas (4× o desmembrado); os cupins pousam perto das entradas, sempre na superfície. Suíte EditMode verde na Unity e conferido em Play Mode pelo agente; falta uma pessoa jogar.
+
+Tela Evolução radial em 2026-10-26 (REQ-085; PRG-094): a Câmara real no centro, cada nível do formigueiro num anel, ramos em fatias e as linhas de etapas como raios; a tela abre enquadrando os anéis já abertos. Mockup aprovado pelo desenvolvedor; conferido em Play Mode pelo agente com o quicksave. No mesmo dia, a pedido dele: nós só com ícone, sem nomes de ramo, todas as ligações à vista com pulso mais leve, fundo desfocado, idle flutuante nos upgrades disponíveis e o desenho manual do REQ-078 removido.
 
 Tela Evolução menos poluída em 2026-10-25 (REQ-084; PRG-093): os túneis entre colunas passam por baixo das regiões coloridas, as ligações só aparecem com o nó selecionado, o nó completo fica dourado e a galeria se preenche de verde conforme os níveis. Conferido em Play Mode pelo agente; a cor dourada é escolha do agente, a aprovar.
 
@@ -88,7 +112,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | Arte | Direção unificada aprovada; refinamento das formigas e Rainha implementado e importado, aguardando conferência em jogo | [ART.md](ART.md) |
 | Programação | Protótipo do formigário implementado; núcleo verificado | [PROGRAMMING.md](PROGRAMMING.md) |
 | Game design | Referência revisada organizada em 38 Markdown (GD-006); melhorias incrementais documentadas (GD-008); loop do protótipo a validar | [GAME_DESIGN.md](GAME_DESIGN.md) |
-| Áudio | SFX sintetizados em código (AUD-001) e som espacial da colônia (AUD-002, REQ-041, DONE); SFX IMPLEMENTED | [AUDIO.md](AUDIO.md) |
+| Áudio | SFX sintetizados em código (AUD-001) e som espacial da colônia (AUD-002, REQ-041, DONE); SFX IMPLEMENTED (troca por gravados cancelada, REQ-095); música do menu e da partida (AUD-003, REQ-094, VERIFIED) | [AUDIO.md](AUDIO.md) |
 | Release | Build Assistant instalado (REL-001), versão na tela (REL-002) e histórico de versões (REL-003); nenhuma build gerada | [RELEASE.md](RELEASE.md) |
 
 ### Arte
@@ -135,7 +159,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 
 - **Árvore de evolução:** GD-014 em andamento (REQ-073): [documento 46](../Docs/01_Design/46_Arvore_de_evolucao_em_niveis_e_tuneis.md) aprovado em 2026-10-23 (formigueiro descendo da rainha, domínios em colunas, níveis por progresso, túneis por valor do upgrade); etapa 1 (dados) verificada em PRG-078; etapa 2 (tela em colunas e níveis) verificada em PRG-079; etapa 3 (compra unificada) verificada em PRG-080 (suíte 493/493); etapa 4 (nós de Minérios e Forja e galerias de nível 5) implementada em PRG-081, com custos e efeitos assumidos pelo agente.
 - **Ritmo das evoluções:** GD-015 e PRG-083 implementados (REQ-077, [documento 47](../Docs/01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md)): primeiras compras de 2 a 5 N, custos por nível do formigueiro na curva de ~500 compras em ~8 h, ovo que encarece com a colônia; Suíte EditMode 516/516 na Unity em 2026-10-24 (`TestResults.xml`); falta medir num save novo.
-- **Árvore desenhada:** GD-016 e PRG-084 implementados (REQ-078, [documento 48](../Docs/01_Design/48_Arvore_desenhada_tuneis_interligados.md)): desenho em asset gerado automaticamente (colunas reconhecíveis, túneis entre domínios que se encontram em salões) e janela de Editor para redesenhar à mão; suíte EditMode 522/522 em 2026-10-25; falta o desenvolvedor ver em jogo e redesenhar.
+- **Árvore desenhada:** GD-016 e PRG-084 cancelados (REQ-078): removido a pedido do desenvolvedor em 2026-10-26 ("Pode remover o desenho manual antigo"), substituído pela árvore radial (REQ-085).
 - **Árvore experimental:** REQ-079 implementado na branch `experimento/arvore-habilidades` ([documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md)). Frente A (grupos de habilidades: um buraco por grupo) em PRG-085; frente B (catálogo só com as salas, começo com a sala da rainha e a de folhas em nutrientes) em PRG-086; frente C (galerias da operária com teto) em PRG-087. Classes liberadas e linhas de 5 etapas da operária, carregadora e cortadeira em PRG-089 (REQ-080); melhorias da escavadora e rocha em PRG-092 (REQ-083); limite da água a 2 células (KI-065). Testes do catálogo antigo ignorados nesta branch (KI-063). Falta o desenvolvedor jogar.
 - **Exterior:** GD-012 em andamento (dois biomas implementados, PRG-074, com valores assumidos); (REQ-070): direção A decidida pelo desenvolvedor em 2026-10-23 (biomas laterais com insumos únicos e postos avançados) e regra do cenário (elementos grandes só no bioma deles, gramado central limpo, decoração não imita insumo); biomas, insumos, números e biomas da demo a aprovar.
 - **Entregas verificadas:** GD-006 Documento revisado convertido e conferido contra o DOCX (38 seções e 28 tabelas); [índice](../Docs/README.md)
@@ -145,8 +169,8 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 
 ### Áudio
 
-- **Entregas verificadas:** AUD-002 Som espacial da colônia (DONE, aprovado pelo desenvolvedor em 2026-10-20)
-- **Pendências:** AUD-001 sem aprovação registrada (IMPLEMENTED); REQ-023 ainda PLANNED no registro embora os SFX existam
+- **Entregas verificadas:** AUD-002 Som espacial da colônia (DONE, aprovado pelo desenvolvedor em 2026-10-20); AUD-003 Música do menu e da partida (VERIFIED, Play Mode pelo agente em 2026-10-26)
+- **Pendências:** AUD-001 sem aprovação registrada (IMPLEMENTED); emenda do laço das músicas não ouvida (AUD-003); REQ-023 ainda PLANNED no registro embora os SFX existam
 - **Bloqueios:** Nenhum
 - **Riscos:** Nenhum
 
@@ -201,6 +225,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | Salas construídas com visual próprio (reboco em volta da sala e fundo da sala pronta) | IMPLEMENTED | PRG-071, ART-023 |
 | Ferramenta Coletar e entrega do bloco a quem precisa | IMPLEMENTED | PRG-090 |
 | Cortadeira recolhe o pedaço caído; ovos e vagas no Berçário; árvore esconde o bloqueado | IMPLEMENTED | PRG-091 |
+| Carga máxima no transporte de blocos para a obra | IMPLEMENTED | PRG-102 |
 
 ## Problemas e riscos
 
@@ -282,13 +307,25 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | REQ-074 | Ritmo lento do começo: escavação e movimento, operária comum a mais lenta, mutirão de escavação e sala de folhas em nutrientes | IMPLEMENTED | UNDEFINED |
 | REQ-075 | Painel da colônia: controle de formigas por depósito e da sala de resíduos, agrupado em abas | IMPLEMENTED | UNDEFINED |
 | REQ-077 | Evoluções em passos pequenos: formigas e nutrientes no centro, ~20 N nos primeiros 3 minutos | IMPLEMENTED | UNDEFINED |
-| REQ-078 | Árvore de evolução desenhada: túneis interligados gerados e redesenhados à mão | IMPLEMENTED | UNDEFINED |
+| REQ-078 | Árvore de evolução desenhada: túneis interligados gerados e redesenhados à mão | CANCELLED | UNDEFINED |
 | REQ-079 | Árvore experimental: grupos de habilidades, habilidades novas e velocidades da operária com teto | IMPLEMENTED | UNDEFINED |
 | REQ-080 | Árvore experimental: mais habilidades da operária e criação das outras classes | IMPLEMENTED | UNDEFINED |
 | REQ-081 | Ferramenta Coletar e entrega do bloco a quem precisa | IMPLEMENTED | UNDEFINED |
 | REQ-082 | Cortadeira recolhe o pedaço caído, habilidades de ovo e vagas, árvore só com o que dá para comprar | IMPLEMENTED | UNDEFINED |
 | REQ-083 | Melhorias da escavadora: quebra de bloco, carga de terra e quebra de rocha | IMPLEMENTED | UNDEFINED |
 | REQ-084 | Árvore menos poluída: túneis por baixo, linhas só do selecionado, nós preenchidos | IMPLEMENTED | UNDEFINED |
+| REQ-085 | Árvore de evolução radial: Câmara real no centro, níveis em anéis e ramos em fatias | IMPLEMENTED | UNDEFINED |
+| REQ-086 | Corpos de cupim no save, pedaços do sprite, corpo inteiro na sala de resíduos e pouso nas entradas | IMPLEMENTED | UNDEFINED |
+| REQ-087 | Cuidadora: 1 cria por vez, ovo da rainha, mamadas da larva, rainha fora e melhorias | IMPLEMENTED | UNDEFINED |
+| REQ-089 | Jardineira: rendimento do canteiro, planta que fica, gota dupla, eficiência e água só da folha | IMPLEMENTED | UNDEFINED |
+| REQ-090 | Sala de folhas em nutrientes com formigas trabalhando nela | IMPLEMENTED | UNDEFINED |
+| REQ-091 | Soldado e cuspideira: linhas de combate, vigias com prontidão, barra de vida e números de dano | IMPLEMENTED | UNDEFINED |
+| REQ-092 | Bloco quebrado pode não render nada (80% → 20% com a linha de cada bloco) | IMPLEMENTED | UNDEFINED |
+| REQ-093 | Cheat de +500 nutrientes, água que desfaz obras, pincel Reparar e barra de HP | IMPLEMENTED | UNDEFINED |
+| REQ-094 | Músicas do menu e do jogo pelo ElevenLabs | VERIFIED | UNDEFINED |
+| REQ-095 | SFX gravados no lugar dos sintetizados | CANCELLED | UNDEFINED |
+| REQ-096 | Barra de HP nos blocos em coleta | IMPLEMENTED | UNDEFINED |
+| REQ-097 | Carga máxima também ao levar blocos para a obra | IMPLEMENTED | UNDEFINED |
 
 Registro completo: [REQUESTS.md](REQUESTS.md)
 
@@ -303,7 +340,6 @@ Registro completo: [REQUESTS.md](REQUESTS.md)
 
 ### Sugeridas pelo agente
 
-- Abrir a tela Evolução e a janela Incrementant/Árvore/Editor de desenho; aprovar a primeira versão gerada ou redesenhar e aplicar na cena (REQ-078, PRG-084).
 - Jogar a fazenda de pulgões (comprar A0 e Z0, pintar a fazenda e os depósitos de areia e de cogumelos) e um ataque com pulgões; aprovar ou ajustar os valores assumidos e a arte da fazendeira (REQ-061, GD-011, ART-022).
 - Jogar um ataque (F4) com cuspideiras e lixeiras e aprovar ou ajustar os valores assumidos (REQ-056, REQ-057, GD-009).
 - Pintar os ambientes até o limite, comprar uma galeria de área e conferir barra e aviso; ajustar os limites de base (REQ-046, PRG-058).
@@ -323,14 +359,21 @@ Registro completo: [REQUESTS.md](REQUESTS.md)
 
 ## Decisões necessárias
 
-- Ovos e vagas (REQ-082, GD-019): aprovar os valores assumidos (ovo −6%/nível, vagas +5%/célula e −4% de espaço por nível) e decidir se soldado, cuspideira, lixeira e fazendeira ganham ovo mais barato; dizer se os buracos dos grupos também devem sumir com os nós escondidos.
+- Obras e reparo (REQ-093): aprovar os 8 s de água até desfazer a obra, só a obra acima do solo original sofrer, 1 grão de areia por bloco, o reparo valer também para a rachadura dos golpes, a seção Construção e o dano continuar fora do save (ao carregar, as obras voltam inteiras).
+- Aproveitamento dos blocos (REQ-092): aprovar as câmaras de entrada OQ, OL e BL (2 N, sem efeito próprio),  o agrupamento dos materiais, o que sempre rende (planta, entulho, cogumelo luminoso, terra da pilha de obra), o passo de −6 pontos por nível, níveis, custos e requisitos das linhas e a árvore radial maior (anel 1 com raio 540); dizer se a terra despejada que volta a ser cavada também deve perder.
+- Soldado e cuspideira (REQ-091): aprovar valores e custos das linhas, das câmaras GS, GK, SPT, KPT e dos ovos VS e VK, a área de 120 células por vigia, as cores dos postos e dos números de dano, e a árvore radial maior (anel 1 com raio 500).
+- Ovos e vagas (REQ-082, GD-019): aprovar os valores assumidos (ovo −6%/nível, vagas +5%/célula e −4% de espaço por nível) e decidir se lixeira e fazendeira ganham ovo mais barato (soldado e cuspideira ganharam VS e VK com o REQ-091); dizer se os buracos dos grupos também devem sumir com os nós escondidos.
+- Tela Evolução radial (REQ-085): aprovar a ordem dos ramos, as medidas dos anéis, a amplitude do idle e a cor das ligações discretas.
+- Corpos de cupim (REQ-086): aprovar a distância do pouso às entradas (24 células), o tamanho do corpo deitado (3 × 2 células) e o corpo inteiro também na área de folhas em água.
+- Cuidadora (REQ-087): aprovar custos e níveis das linhas NCR, NQC, NOV e NAL, a comum também cobrindo 1 cria e o ovo ser só da cuidadora quando houver uma.
+- Jardineira (REQ-089): aprovar valores e custos das linhas JNR, JPL, JQC, JAG e JQO, a árvore radial maior e confirmar que "fazenda" era a sala de nutrientes.
+- Sala de folhas (REQ-090): aprovar capacidades e ritmo da lixeira (a ordem da planta foi decidida: depósito primeiro, depois repartida pelo preenchimento).
 - Tela Evolução (REQ-084): aprovar o dourado do nó completo.
 - Escavadora (REQ-083, GD-020): aprovar os valores assumidos (Pá −5%/nível, Carga de terra 6 → 11, Quebra de rocha 60 N, Britador −8%/nível) e a carregadora começando com 5 de terra; dizer se a Escavação larga entra depois.
 - Coleta da superfície (REQ-081, GD-018): confirmar que a água de dentro do formigueiro segue automática e se a areia da fazenda e o reboco das salas devem receber o bloco direto da escavação.
 
 - Ritmo das evoluções (REQ-077, GD-015, PRG-083): calibrar curva, custos e ovo depois de medir um save novo; efeito dos marcos visíveis nos níveis 5, 10 e 25 ([documento 47](../Docs/01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md)).
 - Árvore experimental (REQ-079, GD-017), branch `experimento/arvore-habilidades`: jogar a partida nova e aprovar o catálogo de salas e os custos; conferir os tetos da operária propostos pelo agente, inclusive a carga abaixo das especialistas ([documento 49](../Docs/01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md)).
-- Árvore desenhada (REQ-078, GD-016): aprovar a primeira versão gerada e redesenhar à mão na janela Incrementant/Árvore/Editor de desenho ([documento 48](../Docs/01_Design/48_Arvore_desenhada_tuneis_interligados.md)).
 - Árvore de evolução em níveis (REQ-073, GD-014): limite do nível 5, ordem das colunas, aprovação dos custos e efeitos dos nós de Minérios e Forja ([documento 46](../Docs/01_Design/46_Arvore_de_evolucao_em_niveis_e_tuneis.md)).
 - Blocos em porcentagem (REQ-072): lugar da melhoria de tamanho nas árvores de melhoria (árvore incompleta, a trabalhar no futuro pelo desenvolvedor) e quais depósitos a ganham; avaliação da arte da rachadura (ART-030).
 - Minérios e forja (REQ-071, GD-013): aprovar os números do documento 45 e a transformação automática da fundição e da forja; fruto da fruteira; uso das roupas; custos dos nós da árvore (PRG-081).

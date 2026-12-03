@@ -82,6 +82,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "brush.dig", "Cavar", "Dig");
             Add(l, "brush.build", "Construir", "Build");
             Add(l, "brush.collect", "Coletar", "Collect");
+            Add(l, "brush.repair", "Reparar", "Repair");
             Add(l, "brush.queenroom", "Sala da rainha", "Queen room");
             Add(l, "brush.nutrientroom", "Sala de nutrientes", "Nutrient room");
             Add(l, "brush.nursery", "Berçário", "Nursery");
@@ -102,6 +103,8 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "brush.forge", "Forja", "Forge");
             Add(l, "brush.armory", "Armazém de ferramentas e armas", "Tools and weapons storage");
             Add(l, "brush.wardrobe", "Armazém de roupas e armaduras", "Clothing and armor storage");
+            Add(l, "brush.soldierpost", "Vigia do soldado", "Soldier lookout");
+            Add(l, "brush.spitterpost", "Vigia da cuspideira", "Spitter lookout");
             Add(l, "ui.depots", "DEPÓSITO", "STORAGE");
             Add(l, "queen.mode.auto", "AUTOMÁTICO", "AUTOMATIC");
             Add(l, "queen.mode.specific", "TIPO ESPECÍFICO", "SPECIFIC TYPE");
@@ -259,7 +262,9 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.brush.dig", "Cavar: marque a terra que as escavadoras devem tirar. Botão esquerdo marca, direito desmarca.", "Dig: mark the soil the diggers must remove. Left button marks, right button unmarks.");
             Add(l, "tip.brush.collect", "Coletar: marque folhas, a grama do chão e água da superfície, fora dos depósitos, para as formigas buscarem. Terra e pedra ficam para o Cavar. A grama colhida volta a crescer. Sem a marca, elas não coletam nada lá fora. Botão direito desmarca.", "Collect: mark leaves, the ground grass and water on the surface, outside the storages, for the ants to fetch. Soil and stone are left to Dig. Collected grass grows back. Without the mark, they collect nothing outside. Right button unmarks.");
             Add(l, "tip.brush.build", "Construir: marque células vazias para as formigas levantarem terra, até acima do solo. Botão direito desmarca.", "Build: mark empty cells for the ants to fill with soil, even above the ground. Right button unmarks.");
+            Add(l, "tip.brush.repair", "Reparar: pinte a área das construções que quer manter. Bloco com rachadura ali (golpe largado no meio ou a água de uma poça encostada numa obra da superfície) recebe um grão de areia de uma formiga e volta inteiro. A areia vem do depósito de areia, solta ou recém-cavada. A marca fica no lugar. Botão direito desmarca.", "Repair: paint over the buildings you want to keep. A cracked block there (a hit left halfway or water from a puddle touching a surface building) gets a grain of sand from an ant and is whole again. The sand comes from the sand storage, loose or freshly dug. The mark stays in place. Right button unmarks.");
             Add(l, "tip.brush.glowmushroom", "Cogumelo luminoso: clique numa célula do túnel encostada na terra. Uma formiga leva até lá um cogumelo colhido dos pulgões e o planta; ele ilumina os túneis em volta. Botão direito desmarca; para tirar um cogumelo, cave-o.", "Glowing mushroom: click a tunnel cell next to the soil. An ant brings a mushroom harvested from the aphids and plants it; it lights the tunnels around it. Right button unmarks; to remove a mushroom, dig it.");
+            Add(l, "tip.st.repair", "Blocos marcados esperando areia: {0}. Reparados: {1}.", "Marked blocks waiting for sand: {0}. Repaired: {1}.");
             Add(l, "tip.st.mushroom.stock", "Cogumelos guardados: {0}. Eles vêm da ordenha dos pulgões na fazenda e ficam no depósito de cogumelos.", "Mushrooms stored: {0}. They come from milking the aphids on the farm and are kept in mushroom storage.");
             Add(l, "tip.brush.finger", "Dedo: clique num cupim para feri-lo. Clicar na rainha força um ovo.", "Finger: click a termite to hurt it. Clicking the queen forces an egg.");
             Add(l, "tip.room.paint", "Esquerdo pinta, direito apaga.", "Left paints, right erases.");
@@ -290,6 +295,10 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.brush.armory.locked", "Armazém de ferramentas e armas: bloqueado até você comprar a câmara correspondente em Evolução.", "Tools and weapons storage: locked until you buy its chamber in Evolution.");
             Add(l, "tip.brush.wardrobe.locked", "Armazém de roupas e armaduras: bloqueado até você comprar a câmara correspondente em Evolução.", "Clothing and armor storage: locked until you buy its chamber in Evolution.");
             Add(l, "tip.brush.locked", "Bloqueado: compre a câmara {0} em Evolução.", "Locked: buy the {0} chamber in Evolution.");
+            Add(l, "tip.brush.soldierpost", "Vigia do soldado: pinte na superfície, fora do formigueiro. Com a Prontidão do soldado, no aviso de ataque os soldados vêm esperar aqui e só saem quando um cupim chega perto.", "Soldier lookout: paint it on the surface, outside the anthill. With Soldier readiness, on the attack warning soldiers come and wait here, leaving only when a termite gets close.");
+            Add(l, "tip.brush.spitterpost", "Vigia da cuspideira: pinte na superfície, fora do formigueiro. Com a Prontidão da cuspideira, no aviso de ataque as cuspideiras esperam aqui e cospem nos cupins que chegam ao alcance.", "Spitter lookout: paint it on the surface, outside the anthill. With Spitter readiness, on the attack warning spitters wait here and spit at the termites that come into range.");
+            Add(l, "tip.post.noreadiness", "Ainda sem uso: compre {0} em Evolução.", "Not used yet: buy {0} in Evolution.");
+            Add(l, "tip.post.ready", "No aviso e no ataque, esperam aqui. No posto agora: {0}.", "On the warning and during the attack, they wait here. On the post now: {0}.");
             Add(l, "tip.brush.farm.locked", "Fazenda de pulgões: bloqueada até você comprar a câmara Fazenda de pulgões em Evolução.", "Aphid farm: locked until you buy the Aphid farm chamber in Evolution.");
             Add(l, "tip.st.farm.paint", "Falta: pintar a fazenda (Ambientes > Fazenda de pulgões).", "Missing: paint the farm (Environments > Aphid farm).");
             Add(l, "tip.st.farm.nospot", "Falta: espaço para baias. Cave a fazenda com chão reto de pelo menos {0} células.", "Missing: room for stalls. Dig the farm with a flat floor at least {0} cells wide.");
@@ -437,6 +446,8 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "domain.guard", "GUARDA", "GUARD");
             Add(l, "domain.ores", "MINÉRIOS", "ORES");
             Add(l, "domain.forge", "FORJA", "FORGE");
+            Add(l, "domain.spit", "CUSPIDEIRA", "SPITTER");
+            Add(l, "domain.blocks", "BLOCOS", "BLOCKS");
             Add(l, "tree.controls", "ARRASTE PARA MOVER  ·  RODA DO MOUSE PARA ZOOM", "DRAG TO MOVE  ·  MOUSE WHEEL TO ZOOM");
             Add(l, "tree.max", "MÁX", "MAX");
             Add(l, "tree.depth", "PROFUNDIDADE {0}", "DEPTH {0}");
@@ -647,6 +658,13 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("VE", "Ovo de escavadora", "O ovo de escavadora custa 6% menos por nível", "Digger egg", "Digger eggs cost 6% less per level"),
             ("VJ", "Ovo de jardineira", "O ovo de jardineira custa 6% menos por nível", "Gardener egg", "Gardener eggs cost 6% less per level"),
             ("VN", "Ovo de cuidadora", "O ovo de cuidadora custa 6% menos por nível", "Nurse egg", "Nurse eggs cost 6% less per level"),
+            ("VS", "Ovo de soldado", "O ovo de soldado custa 6% menos por nível", "Soldier egg", "Soldier eggs cost 6% less per level"),
+            ("VK", "Ovo de cuspideira", "O ovo de cuspideira custa 6% menos por nível", "Spitter egg", "Spitter eggs cost 6% less per level"),
+            // Postos de vigia e prontidão (2026-10-26).
+            ("GS", "Vigia do soldado", "Libera o pincel da vigia do soldado, pintada na superfície, onde os soldados esperam o ataque", "Soldier lookout", "Unlocks the soldier lookout brush, painted on the surface, where soldiers wait for the attack"),
+            ("GK", "Vigia da cuspideira", "Libera o pincel da vigia da cuspideira, pintada na superfície, onde as cuspideiras esperam o ataque", "Spitter lookout", "Unlocks the spitter lookout brush, painted on the surface, where spitters wait for the attack"),
+            ("SPT", "Prontidão do soldado", "No aviso de ataque, os soldados vão à vigia do soldado e esperam lá até um cupim chegar perto", "Soldier readiness", "On the attack warning, soldiers go to the soldier lookout and wait there until a termite gets close"),
+            ("KPT", "Prontidão da cuspideira", "No aviso de ataque, as cuspideiras vão à vigia da cuspideira e cospem de lá nos cupins que chegam ao alcance", "Spitter readiness", "On the attack warning, spitters go to the spitter lookout and spit from there at the termites that come into range"),
             ("AR", "Armazém de roupas e armaduras", "Libera o pincel do armazém de roupas e armaduras", "Clothing and armor storage", "Unlocks the clothing and armor storage brush"),
             ("T0", "Túnel comum", "Os túneis do formigueiro", "Common tunnel", "The anthill tunnels"),
             ("C5", "Jardim da rainha", "Nutrientes prontos perto da rainha entram direto no saldo, sem transporte", "Queen's garden", "Ready nutrients near the queen go straight to the balance, with no carrying"),
@@ -737,6 +755,9 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("S+2", "Carapaça grossa", "Soldados têm 8% mais vida por nível", "Thick carapace", "Soldiers have 8% more health per level"),
             ("S+3", "Recuperação", "Soldados feridos começam a se curar 5% mais cedo por nível", "Recovery", "Wounded soldiers start healing 5% sooner per level"),
             ("S+4", "Fúria de batalha", "Soldados andam 5% mais rápido enquanto estão em batalha, por nível", "Battle fury", "Soldiers walk 5% faster while in battle, per level"),
+            ("OQ", "Ofício da quebra", "Abre as melhorias de corte de folha, coleta de folha e quebra de bloco da operária", "Breaking craft", "Opens the worker's leaf cutting, leaf gathering and block breaking upgrades"),
+            ("OL", "Ofício da carga", "Abre as melhorias de carga de folha, água e terra da operária", "Hauling craft", "Opens the worker's leaf, water and soil load upgrades"),
+            ("BL", "Aproveitamento", "Abre as melhorias que tiram a chance de terra, terra solta, grama, areia e terra adubada quebradas não renderem nada", "Salvage", "Opens the upgrades that cut the chance of broken dirt, loose soil, grass, sand and compost yielding nothing"),
             ("ER", "Quebra de rocha", "Escavadoras conseguem quebrar a rocha marcada", "Rock breaking", "Diggers can break marked rock"),
         };
 
@@ -762,6 +783,36 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("ERQ", "Britador", "Escavadoras quebram rocha 8% mais rápido por nível", "Crusher", "Diggers break rock 8% faster per level"),
             ("VCC", "Câmaras amplas", "Cada célula do formigueiro abriga 5% mais formigas por nível", "Roomy chambers", "Each anthill cell houses 5% more ants per level"),
             ("VEF", "Formigas encolhidas", "Cada formiga ocupa 4% menos espaço no formigueiro por nível", "Tucked in", "Each ant takes up 4% less anthill space per level"),
+            // Cuidadora (2026-10-26). NAL tem só 3 etapas: as chaves IV e V sobram sem uso.
+            ("NCR", "Colo cheio", "Cada cuidadora cuida de +1 cria ao mesmo tempo", "Full arms", "Each nurse tends +1 more brood at a time"),
+            ("NQC", "Mãos ágeis", "Cuidadoras cuidam de cada cria 5% mais rápido por nível", "Nimble hands", "Nurses tend each brood 5% faster per level"),
+            ("NOV", "Ninhada farta", "+5% de chance de a rainha pôr um ovo a mais em cada postura", "Bountiful clutch", "+5% chance for the queen to lay one extra egg each time"),
+            // Jardineira (2026-10-26). JNR tem só 2 etapas: as chaves III a V sobram sem uso.
+            ("JNR", "Colheita farta", "Cada canteiro rende +1 nutriente ao brotar (até 4, um por lado livre)", "Bountiful harvest", "Each bed yields +1 nutrient when it sprouts (up to 4, one per free side)"),
+            ("JPL", "Raiz firme", "+10% de chance de a planta ficar no canteiro depois de brotar: ele só precisa de água de novo", "Firm roots", "+10% chance the plant stays in the bed after sprouting: it only needs water again"),
+            ("JQC", "Mãos verdes", "O canteiro que a jardineira cuida brota 5% mais rápido por nível", "Green thumb", "The bed a gardener tends sprouts 5% faster per level"),
+            ("JAG", "Gota dupla", "+10% de chance de cada folha da sala de orvalho render o dobro de água", "Double drop", "+10% chance that each dew room leaf yields twice the water"),
+            ("JQO", "Ritmo do orvalho", "Jardineiras aceleram as gotas da sala de orvalho 10% mais por nível", "Dew rhythm", "Gardeners speed up the dew room drops 10% more per level"),
+            ("SDN", "Mandíbulas fortes", "Soldados causam 10% mais dano por nível", "Strong mandibles", "Soldiers deal 10% more damage per level"),
+            ("SVD", "Carapaça", "Soldados têm 10% mais vida por nível", "Carapace", "Soldiers have 10% more health per level"),
+            ("SRG", "Recuperação", "Soldados feridos começam a se curar 10% mais cedo por nível", "Recovery", "Wounded soldiers start healing 10% sooner per level"),
+            ("SVB", "Investida", "Soldados andam 5% mais rápido em batalha por nível", "Charge", "Soldiers walk 5% faster in battle per level"),
+            ("KDN", "Ácido forte", "O cuspe das cuspideiras causa 10% mais dano por nível", "Strong acid", "Spitters' spit deals 10% more damage per level"),
+            ("KCD", "Cadência", "Cuspideiras cospem 5% mais depressa por nível", "Fire rate", "Spitters spit 5% faster per level"),
+            ("KAL", "Alcance", "Cuspideiras cospem 1 célula mais longe", "Range", "Spitters spit 1 cell farther"),
+            ("KVD", "Couraça leve", "Cuspideiras têm 10% mais vida por nível", "Light armor", "Spitters have 10% more health per level"),
+            // Aproveitamento dos blocos (2026-10-26): cada bloco quebrado começa com 80% de chance de não render nada.
+            ("BTE", "Aproveitar terra", "Bloco de terra quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Dirt salvage", "Broken dirt block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BTS", "Aproveitar terra solta", "Bloco de terra solta quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Loose soil salvage", "Broken loose soil block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BGR", "Aproveitar grama", "Bloco de grama quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Grass salvage", "Broken grass block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BAR", "Aproveitar areia", "Bloco de areia quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Sand salvage", "Broken sand block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BAD", "Aproveitar terra adubada", "Bloco de terra adubada quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Compost salvage", "Broken compost block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BSE", "Aproveitar serapilheira", "Bloco de serapilheira quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Leaf litter salvage", "Broken leaf litter block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BRO", "Aproveitar rocha", "Bloco de rocha quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Rock salvage", "Broken rock block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BCO", "Aproveitar cobre", "Bloco de minério de cobre quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Copper salvage", "Broken copper ore block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BFE", "Aproveitar ferro", "Bloco de minério de ferro quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Iron salvage", "Broken iron ore block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("BOU", "Aproveitar ouro", "Bloco de minério de ouro quebrado: −6 pontos por nível na chance de não render nada (80% → 20%)", "Gold salvage", "Broken gold ore block: −6 points per level on the chance of yielding nothing (80% → 20%)"),
+            ("NAL", "Larva econômica", "A larva pede uma mamada a menos (1 nutriente). A do fim, antes de virar pupa, sempre fica", "Thrifty larva", "Larvae need one feeding less (1 nutrient). The last one, before pupating, always stays"),
         };
 
         static readonly string[] StageNumerals = { "I", "II", "III", "IV", "V" };

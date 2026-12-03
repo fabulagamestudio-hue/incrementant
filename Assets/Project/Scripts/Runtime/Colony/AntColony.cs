@@ -33,6 +33,8 @@ namespace Fabula.Incrementant.Colony
         readonly ColonySettings _settings;
         readonly TerrainLayout _layout;
         readonly System.Random _rng;
+        // Sorteio do bloco que vem vazio, separado de _rng para não mudar as outras sequências de uma seed.
+        readonly System.Random _breakRng;
         readonly int _seed;
         readonly List<Ant> _ants = new List<Ant>();
         readonly List<int> _sources = new List<int>();
@@ -70,6 +72,8 @@ namespace Fabula.Incrementant.Colony
         bool _hasBuildWork;
         bool _hasSite;
         int _activeBuilders;
+        /// <summary>Blocos na mão das construtoras além do primeiro de cada (pontos da obra já cobertos). Recontado a cada Tick.</summary>
+        int _buildExtraLoad;
         int _buildFieldsVersion = -1;
         readonly WalkabilityMap _walkability;
         readonly int[] _candidates = new int[8];
@@ -85,7 +89,7 @@ namespace Fabula.Incrementant.Colony
         readonly FlowField _colonyField;
         // Criação: o ciclo de ovo/larva/pupa e o espaço que o limita (recontado quando o formigueiro muda).
         readonly BroodCycle _brood;
-        readonly List<AntRole> _born = new List<AntRole>();
+        readonly List<BroodRecord> _born = new List<BroodRecord>();
         int _usableCells;
         int _nurseryCells;
         readonly List<Vector2Int> _nurseryFloor = new List<Vector2Int>();
@@ -177,6 +181,12 @@ namespace Fabula.Incrementant.Colony
         /// <summary>A rainha já está dentro da sala dela.</summary>
         public bool QueenInRoom => _queenLabel != 0 && _roomLabel[_grid.ToIndex(Queen.X, Queen.Y)] == _queenLabel;
 
+        /// <summary>
+        /// A rainha saiu do formigueiro (está acima da superfície): as crias ficam paradas no tempo até ela voltar, mas
+        /// seguem existindo e recebendo cuidado (pedido do desenvolvedor em 2026-10-26).
+        /// </summary>
+        public bool QueenAway => IsOutdoor(Queen.X, Queen.Y);
+
         /// <summary>Há caminho da rainha até a sala dela (fora dela e sem caminho, ela espera onde está).</summary>
         public bool QueenCanReachRoom => _queenRoomField.Get(Queen.X, Queen.Y) != FlowField.Unreachable;
 
@@ -204,7 +214,8 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Os cortadores pararam porque nenhum canteiro espera planta e voltaram ao formigueiro. Só voltam a cortar quando
-        /// mais da metade dos canteiros espera planta (histerese, para não alternar a cada canteiro que brota).
+        /// mais da metade dos canteiros espera planta (histerese, para não alternar a cada canteiro que brota); com depósito
+        /// de alimentos, com qualquer vaga (<see cref="UpdateHarvestPause"/>).
         /// </summary>
         public bool HarvestPaused => _harvestPaused;
         bool _harvestPaused;
@@ -289,6 +300,7 @@ namespace Fabula.Incrementant.Colony
             PaintBudget = new PaintBudget(_grid, _settings, Effects);
             _layout = layout;
             _rng = new System.Random(seed);
+            _breakRng = new System.Random(seed ^ 0x5EED);
             _seed = seed;
             _fieldScratch = new FlowField.Scratch(grid.Width, grid.Height);
             _digField = new FlowField(grid.Width, grid.Height, _fieldScratch);
@@ -305,7 +317,7 @@ namespace Fabula.Incrementant.Colony
             _roomLabel = new int[grid.Width * grid.Height];
             _queenRoomField = new FlowField(grid.Width, grid.Height, _fieldScratch);
             _colonyField = new FlowField(grid.Width, grid.Height, _fieldScratch);
-            _brood = new BroodCycle(settings);
+            _brood = new BroodCycle(settings, _rng);
             _nextRoleProvider = NextRole;
             _costProvider = CostOf;
             _nurseryField = new FlowField(grid.Width, grid.Height, _fieldScratch);
@@ -534,7 +546,7 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Avança o ciclo de criação: debita o alimento de um ovo novo, desenvolve as crias e faz nascer as adultas prontas
-        /// (onde a rainha está). Pausada, a rainha não põe ovos novos, mas as crias existentes seguem.
+        /// (no ponto do berçário onde estava a pupa). Pausada, a rainha não põe ovos novos, mas as crias existentes seguem.
         /// </summary>
         Func<AntRole> _nextRoleProvider;
         Func<AntRole, int> _costProvider;
@@ -546,11 +558,14 @@ namespace Fabula.Incrementant.Colony
             _brood.LarvaTimeFactor = Effects.LarvaTime;
             _brood.PupaTimeFactor = Effects.PupaTime;
             _brood.EggsPerLay = Tree.EggsPerLay;
+            _brood.LarvaFeedings = Mathf.Max(1, _settings.LarvaFeedings - Effects.LarvaFeedingsCut);
+            _brood.ExtraEggChance = Effects.ExtraEggChance;
             return new BroodContext
             {
                 Mode = QueenMode, Role = role, Cost = CostOf(role), Nutrients = Nutrients, Adults = _ants.Count,
                 AdultCapacity = AdultCapacity, NurserySlots = NurserySlots, QueenX = Queen.X, QueenY = Queen.Y,
                 QueenOutsideRoom = !QueenInRoom && !Effects.QueenLaysAnywhere,
+                Frozen = QueenAway,
                 RoleProvider = _nextRoleProvider, CostProvider = _costProvider,
                 CareCapacity = _nursery.CapacityInside, Boosts = _boosts,
             };
@@ -585,9 +600,13 @@ namespace Fabula.Incrementant.Colony
             EmitSpent(spent);
             if (spent > 0)
                 Emit(SfxId.EggLaid, Queen.X, Queen.Y);
-            foreach (AntRole born in _born)
+            foreach (BroodRecord born in _born)
             {
-                Ant newborn = Spawn(born);
+                // A adulta sai da pupa, no ponto do berçário onde ela estava (a que uma cuidadora muda de ponto ainda guarda
+                // o ponto de origem); sem ponto válido, junto da rainha.
+                Ant newborn = born.Slot >= 0 && born.Slot < _nurserySpots.Count
+                    ? SpawnAt(born.Role, _nurserySpots[born.Slot].x, _nurserySpots[born.Slot].y)
+                    : Spawn(born.Role);
                 Emit(SfxId.AntBorn, newborn.X, newborn.Y);
                 EmitFx(FxId.Hatch, newborn.X, newborn.Y);
             }
@@ -698,8 +717,13 @@ namespace Fabula.Incrementant.Colony
                     ant.State == AntState.Tending || ant.State == AntState.MovingBrood ||
                     ant.State == AntState.Gardening || ant.State == AntState.MovingNutrient ||
                     ant.State == AntState.Fighting || ant.State == AntState.Dismembering || ant.State == AntState.CarryingWaste ||
-                    ant.State == AntState.TendingDew || ant.State == AntState.TakingStored || ant.State == AntState.Rescuing)
+                    ant.State == AntState.TendingDew || ant.State == AntState.TakingStored || ant.State == AntState.Rescuing ||
+                    ant.State == AntState.CarryingCorpse || ant.State == AntState.FeedingBrood || ant.State == AntState.TendingLeaves)
                     ant.State = AntState.Idle;
+                // A areia do reparo segue como carga comum (depósito de areia ou despejo).
+                if (ant.State == AntState.Repairing)
+                    ant.State = AntState.Carrying;
+                ant.HoldsFood = false;
                 ant.DumpSide = -1;
                 ant.GuardGroup = -1;
                 SnapVisual(ant);
@@ -710,6 +734,7 @@ namespace Fabula.Incrementant.Colony
             _gardenDirty = true;
             // O ataque em curso não vai para o save; os resíduos voltam a se decompor do começo.
             _termites.Clear();
+            _corpseCells.Clear();
             _spits.Clear();
             RaidState = RaidState.Calm;
             _raidDirty = true;
@@ -722,6 +747,13 @@ namespace Fabula.Incrementant.Colony
             Nutrients = nutrients;
             TotalNutrients = totalNutrients;
             HarvestedPixels = harvestedPixels;
+        }
+
+        /// <summary>Soma nutrientes ao saldo da rainha sem contar no total consumido (cheat F3 e testes).</summary>
+        public void AddNutrients(int amount)
+        {
+            if (amount > 0)
+                Nutrients += amount;
         }
 
         /// <summary>Põe a rainha onde o save a deixou (depois de <see cref="RestoreState"/>).</summary>
@@ -745,6 +777,7 @@ namespace Fabula.Incrementant.Colony
             SimulationTime += deltaTime;
             _seekTick++;
             _activeBuilders = 0;
+            _buildExtraLoad = 0;
             _plantsInFlight = 0;
             _debrisClaims = 0;
             _cutters = 0;
@@ -755,9 +788,11 @@ namespace Fabula.Incrementant.Colony
             _harvesters = 0;
             _diggers = 0;
             _dismemberers = 0;
+            _corpseCarriers = 0;
             ResetWasteCounts();
             ResetStorageCounts();
             ResetFarmCounts();
+            ResetRepairCounts();
             ClearSectionCounts();
             ResetCare();
             _claimed.Clear();
@@ -856,11 +891,15 @@ namespace Fabula.Incrementant.Colony
             if (ant.State == AntState.Digging && CellMaterials.IsPlant(_grid.Get(ant.DigX, ant.DigY)))
                 _cutters++;
             if (ant.State == AntState.Gathering || ant.State == AntState.Hauling || ant.State == AntState.Placing)
+            {
                 _activeBuilders++;
+                _buildExtraLoad += Mathf.Max(0, ant.CarriedCount - 1);
+            }
             if (ant.State == AntState.Placing)
                 _reserved.Add(_grid.ToIndex(ant.DigX, ant.DigY));
             // Com depósito de alimentos, a planta que saiu dele vai aos canteiros; a de fora, ao depósito.
-            if (IsHarvesting(ant))
+            // A folha de corpo a caminho da área de restos ou de folhas em água não atende canteiro nenhum: não conta.
+            if (IsHarvesting(ant) && !(ant.State == AntState.CarryingWaste && ant.WasteTarget != LeafNutrientMode))
             {
                 if (ant.FromStore && FoodDepot)
                 {
@@ -874,6 +913,7 @@ namespace Fabula.Incrementant.Colony
             CountStorage(ant);
             CountSlotOrder(ant);
             CountFarm(ant);
+            CountRepair(ant);
             if (ant.Role == AntRole.Digger)
                 _diggers++;
             CountCare(ant);
@@ -882,6 +922,8 @@ namespace Fabula.Incrementant.Colony
                 _fetchers++;
             else if (ant.State == AntState.Dismembering)
                 _dismemberers++;
+            else if (ant.State == AntState.CarryingCorpse)
+                _corpseCarriers++;
             CountWasteCarrier(ant);
             CountWasteDirtFetcher(ant);
         }
@@ -896,18 +938,22 @@ namespace Fabula.Incrementant.Colony
             ReleaseDumpSide(ant);
             if (ant.State == AntState.FetchingEgg || ant.State == AntState.CarryingEgg || ant.State == AntState.MovingBrood)
                 _brood.ReleaseEgg(ant.EggId, ant.X, ant.Y); // o ovo volta ao chão (ou a cria ao ponto de onde saiu)
+            ReturnFood(ant);
+            DropCorpse(ant); // o corpo inteiro na boca fica no chão
             _ants.RemoveAt(index);
         }
 
         /// <summary>
         /// Sem canteiro esperando planta, a colheita pausa; ela só reabre quando mais da metade dos canteiros espera planta
-        /// (descontando os pixels já cortados ou a caminho).
+        /// (descontando os pixels já cortados ou a caminho). Com depósito de alimentos, reabre com qualquer vaga: a
+        /// metade do depósito inteiro segurava as cortadeiras com a planta marcada e 17 vagas livres de 150 (relato do
+        /// desenvolvedor em 2026-10-26). A planta só é colhida marcada, então quem decide cortar é o jogador.
         /// </summary>
         void UpdateHarvestPause()
         {
             if (!_harvestPaused)
                 _harvestPaused = !CanHarvest;
-            else if ((PlantSupplyDemand - _plantsInFlight - PlantsWaiting) * 2 > HarvestCapacity)
+            else if (StockOpen(StorageKind.Food) ? CanHarvest : (PlantSupplyDemand - _plantsInFlight - PlantsWaiting) * 2 > HarvestCapacity)
                 _harvestPaused = false;
         }
 
@@ -944,7 +990,7 @@ namespace Fabula.Incrementant.Colony
             bool liningChanged = _grid.LiningVersion != _liningGridVersion;
             if (!_dirtyUnderground && !_dirtySurface && !_dirtyNearMarks && !buildStructure && !marksChanged && !queenMoved
                 && !nutrientsChanged && !harvestChanged && !_gardenDirty && !_nurseryDirty && !_raidDirty && !_dewDirty
-                && !DewClaimsChanged && !_farmDirty && !liningChanged)
+                && !DewClaimsChanged && !_farmDirty && !liningChanged && !RepairStale)
                 return;
             // O intervalo limita o custo dos BFS.
             if (_fieldTimer > 0f && !firstBuild)
@@ -1068,6 +1114,8 @@ namespace Fabula.Incrementant.Colony
                     BuildStorageFields();
                     // Fazenda depois dos depósitos: o que a fazenda segura (cochos, areia sem depósito) já sai dos itens soltos.
                     BuildFarmFields();
+                    // Reparo depois da fazenda: a areia que ela segura nos cochos já está fora.
+                    BuildRepairFields();
                     BuildNutrientFields();
                     return ProfileStage.FieldNutrients;
                 case 6:
@@ -1548,12 +1596,15 @@ namespace Fabula.Incrementant.Colony
         // ---------------------------------------------------------------- ovo
 
         /// <summary>
-        /// Ociosa (operária ou carregadora): se a rainha pôs um ovo que ninguém foi buscar e há berçário com ponto de chão
-        /// alcançável, vai buscá-lo.
+        /// Ociosa (cuidadora; sem cuidadora na colônia, operária ou carregadora): se a rainha pôs um ovo que ninguém foi buscar e
+        /// há berçário com ponto de chão alcançável, vai buscá-lo.
         /// </summary>
         bool TryStartEggFetch(Ant ant)
         {
             if (!SectionAllows(WorkSection.Nursery, ant) || _nurserySpots.Count == 0 || !_brood.HasEggToCarry || _homeField.Get(ant.X, ant.Y) == FlowField.Unreachable)
+                return false;
+            // Com cuidadora na colônia, levar o ovo da rainha ao berçário é trabalho dela (pedido do desenvolvedor em 2026-10-26).
+            if (ant.Role != AntRole.Nurse && !ReferenceEquals(ant, Queen) && CountOf(AntRole.Nurse) > 0)
                 return false;
             if (!_brood.TryClaimEgg(out int id))
                 return false;
@@ -2154,7 +2205,6 @@ namespace Fabula.Incrementant.Colony
             foreach (Ant ant in _ants)
             {
                 ant.DumpSide = -1;
-                ant.GuardGroup = -1; // os grupos de guarda são as aberturas: quem estava num posto escolhe de novo
             }
             _sidesArea = area;
             _allOpenings.Clear();
@@ -2509,6 +2559,17 @@ namespace Fabula.Incrementant.Colony
                 if (i / w > _grid.GetSurfaceY(i % w) || _grid.IsBuildMarked(i % w, i / w))
                     _sources.RemoveAt(n);
             }
+            if (_sources.Count == 0)
+            {
+                // A rainha saiu do formigueiro: a região continua sendo a da sala dela, senão as vagas de adulta e os pontos do
+                // berçário iam a zero (o "X/0" e as crias que sumiam, pedido do desenvolvedor em 2026-10-26). Sem sala, a região
+                // fica a de antes até ela voltar.
+                foreach (int i in _roomCells)
+                    if (i / w <= _grid.GetSurfaceY(i % w) && !_grid.IsBuildMarked(i % w, i / w))
+                        _sources.Add(i);
+                if (_sources.Count == 0 && _colonyField.ReachedCount > 0)
+                    return;
+            }
             _colonyField.Build(_walkability, _sources, anthillOnly: true);
             RecountUsableSpace();
         }
@@ -2609,6 +2670,9 @@ namespace Fabula.Incrementant.Colony
                 case AntState.MovingBrood:
                     UpdateMovingBrood(queen);
                     return true;
+                case AntState.FeedingBrood:
+                    UpdateFeedingBrood(queen);
+                    return true;
                 case AntState.Tending:
                     if (_ants.Count > 0)
                         Leave(queen, ref _nursery);
@@ -2674,7 +2738,7 @@ namespace Fabula.Incrementant.Colony
             // em 2026-10-18).
             if (ant.State != AntState.Fighting &&
                 (_groundTermites > 0 && (AntRoles.IsWarrior(ant.Role) || _nestIntruders > 0 || IsUnderAttack(ant)) ||
-                 _postingActive && AntRoles.IsWarrior(ant.Role)))
+                 PostingFor(ant.Role)))
                 InterruptForCombat(ant);
 
             ant.Cooldown -= deltaTime;
@@ -2708,6 +2772,9 @@ namespace Fabula.Incrementant.Colony
                 case AntState.CarryingWaste:
                     UpdateCarryingWaste(ant);
                     break;
+                case AntState.CarryingCorpse:
+                    UpdateCarryingCorpse(ant);
+                    break;
                 case AntState.TakingStored:
                     UpdateTaking(ant);
                     break;
@@ -2737,6 +2804,12 @@ namespace Fabula.Incrementant.Colony
                 case AntState.MovingBrood:
                     UpdateMovingBrood(ant);
                     break;
+                case AntState.FeedingBrood:
+                    UpdateFeedingBrood(ant);
+                    break;
+                case AntState.TendingLeaves:
+                    UpdateTendingLeaves(ant);
+                    break;
                 case AntState.Gardening:
                     UpdateGardening(ant);
                     break;
@@ -2745,6 +2818,9 @@ namespace Fabula.Incrementant.Colony
                     break;
                 case AntState.FeedingAphid:
                     UpdateFeedingAphid(ant);
+                    break;
+                case AntState.Repairing:
+                    UpdateRepairing(ant);
                     break;
                 case AntState.TendingAphid:
                     UpdateTendingAphid(ant);
@@ -2889,7 +2965,8 @@ namespace Fabula.Incrementant.Colony
             // devolve) e a terra que a área de terra → água pede. Sem nada disso, faz o trabalho da comum.
             _stepMark = 11;
             if (role == AntRole.Midden)
-                return TryStartDismember(ant) || TryStartLoose(ant) || TryStartWasteRestock(ant);
+                return TryStartDismember(ant) || TryStartLoose(ant) || TryStartWasteRestock(ant) || TryStartLeafRoomSupply(ant) ||
+                       TryStartCare(ant);
 
             // A fazendeira vive na fazenda de pulgões: enche os cochos e ordenha. Sem nada disso, faz o trabalho da comum.
             _stepMark = 28;
@@ -2912,7 +2989,10 @@ namespace Fabula.Incrementant.Colony
             // Construção primeiro (pedido do desenvolvedor em 2026-10-22): a obra marcada e o reboco das salas pintadas são
             // escolhas pontuais do jogador; cuidado, ovo, rega, comida da rainha e o abastecimento automático vêm depois.
             // Só a comum (e quem age como ela): a escavadora cava antes de construir, cuidadora e jardineira ficam no papel.
+            // O reparo dos blocos marcados vale tanto quanto a obra e vem logo antes dela (pedido do desenvolvedor em 2026-10-28).
             _stepMark = 22;
+            if (role == AntRole.Worker && TryStartRepairWork(ant))
+                return true;
             if (role == AntRole.Worker && _hasSite && TryBuildWork(ant))
                 return true;
             // A comum também abastece a fundição com o minério e a serapilheira dos depósitos.
@@ -2923,6 +3003,9 @@ namespace Fabula.Incrementant.Colony
             // A especialista (cuidadora, jardineira) vai à região antes de tudo; a comum, logo depois do ovo e antes das obras.
             bool specialist = role == AntRole.Nurse || role == AntRole.Gardener;
             _stepMark = 13;
+            // A cuidadora busca o ovo da rainha antes de cuidar do berçário (pedido do desenvolvedor em 2026-10-26).
+            if (role == AntRole.Nurse && TryStartEggFetch(ant))
+                return true;
             if (specialist && TryStartCare(ant))
                 return true;
 
@@ -2941,7 +3024,7 @@ namespace Fabula.Incrementant.Colony
             // Regar vem logo depois do cuidado: canteiro com planta parado sem água segura a produção. Com depósito, quem
             // trabalha na sala de nutrientes busca nele a água e a planta dos canteiros.
             _stepMark = 16;
-            if (TryStartGardenSupply(ant) || AntRoles.CarriesWater(role) && TryStartWaterFetch(ant))
+            if (TryStartGardenSupply(ant) || TryStartLeafRoomSupply(ant) || AntRoles.CarriesWater(role) && TryStartWaterFetch(ant))
                 return true;
 
             // Com depósito de alimentos, a folha da sala Gotas de Orvalho vem de lá (a de fora vai ao depósito).
@@ -2956,8 +3039,10 @@ namespace Fabula.Incrementant.Colony
                     return true;
                 if (TryStartWaterStock(ant))
                     return true;
-                // Sala Gotas de Orvalho: terra fofa da pilha de fora e, depois dela, a folha cortada da planta.
-                if (TryStartSoilFetch(ant, dewOnly: true))
+                // Terra fofa da pilha de fora para os canteiros novos e o teto da sala Gotas de Orvalho e, depois dela, a
+                // folha cortada da planta. Montar canteiro é da jardineira: sem isso ela ficava "sem trabalho do papel" com
+                // canteiro esperando terra e ia cavar pela segunda função (relato de 2026-10-26).
+                if (TryStartSoilFetch(ant))
                     return true;
                 if (_dewLeafSpots > 0 && !_harvestPaused && TryCutWork(ant))
                     return true;
@@ -2999,6 +3084,9 @@ namespace Fabula.Incrementant.Colony
                 return true;
             // Marca de cogumelo luminoso: o cogumelo vem dos pulgões (depósito de construção ou solto na fazenda).
             if (TryStartMushroomWork(ant))
+                return true;
+            // Marca do pincel Reparar: areia do depósito de areia (ou solta) para os blocos com dano.
+            if (TryStartRepairWork(ant))
                 return true;
 
             // Itens soltos (depósito apagado, folhas do resto de cupim) e encher o depósito de água com a água do mapa.
@@ -3061,6 +3149,8 @@ namespace Fabula.Incrementant.Colony
                     return _nursery.Blocks > 0 && _nursery.Specialists < Desired(_nursery.Blocks) && Work.IsEnabled(WorkSection.Nursery);
                 case AntRole.Gardener:
                     return _garden.Blocks > 0 && _garden.Specialists < Desired(_garden.Blocks) && Work.IsEnabled(WorkSection.Garden);
+                case AntRole.Midden:
+                    return _leafCare.Blocks > 0 && _leafCare.Specialists < Desired(_leafCare.Blocks) && Work.IsEnabled(WorkSection.WasteRoom);
                 case AntRole.Carrier:
                     return LooseWanted > 0 || BlockRestockWanted || GardenSupplyOpen;
                 case AntRole.Farmer:
@@ -3614,11 +3704,16 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Só a folha do chão (pedaço solto e grama marcada) vale como alvo da busca de escavação (<see cref="IsWorkTarget"/>).</summary>
         bool _leafOnly;
 
-        /// <summary>Teto de células da busca da cortadeira pelo pedaço caído: o que caiu perto, não as folhas do mapa todo.</summary>
-        const int FallenLeafSearchLimit = 1500;
+        /// <summary>
+        /// Teto de células da busca da cortadeira pela folha do chão: o mesmo da busca longa (<see cref="FreeWorkSearchLimit"/>).
+        /// Com o teto antigo (1500, só o pedaço que caiu perto), a cortadeira que voltava da área de resíduos não achava as
+        /// folhas marcadas na superfície, ficava "sem trabalho do papel" e ia cavar como comum (relato de 2026-10-26). A busca
+        /// para na folha mais perto; sem nenhuma, a nova tentativa espera de 0,5 a 1 s.
+        /// </summary>
+        const int FallenLeafSearchLimit = FreeWorkSearchLimit;
 
         /// <summary>
-        /// A cortadeira recolhe a folha do chão perto dela (o pedaço que cai da planta que ela corta) como trabalho do papel,
+        /// A cortadeira recolhe a folha do chão (o pedaço que cai da planta que ela corta e a folha marcada para coletar) como trabalho do papel,
         /// antes das tarefas da comum. Antes ela só o pegava agindo como comum, depois de obra, ovo, cuidado, água e nutriente.
         /// <c>false</c> = nenhum pedaço livre por perto, sem lugar para a folha ou Coleta desligada.
         /// </summary>
@@ -3769,15 +3864,19 @@ namespace Fabula.Incrementant.Colony
             // Cada célula cavada gasta um uso da ferramenta (documento 45); planta e rocha não.
             if (!rock && !CellMaterials.IsAnyPlant(work))
                 WearTool(ant);
-            // Bloco inteiro racha com os golpes (REQ-072); planta em pé e pedaço de planta não.
+            // Bloco inteiro racha com os golpes (REQ-072); planta em pé e pedaço de planta não, mas mostram a barra do corte.
             if (!CellMaterials.IsAnyPlant(work))
             {
+                ant.CutTotal = 0f;
                 StartHits(ant);
                 if (!rock && ant.HitCell >= 0)
                     _digOwners[ant.HitCell] = ant;
             }
             else
+            {
                 ant.HitCell = -1;
+                ant.CutTotal = ant.Cooldown;
+            }
         }
 
         /// <summary>Com a mão cheia pela metade, só vale o que é do mesmo tipo do que já se leva (terra com terra, planta com planta).</summary>
@@ -3826,14 +3925,15 @@ namespace Fabula.Incrementant.Colony
             ant.State = AntState.Carrying;
             ant.StoreTarget = StorageKind.None;
             // O bloco tirado vai primeiro a quem precisa dele agora e só depois ao depósito ou ao despejo (pedido do
-            // desenvolvedor em 2026-10-25). Planta: canteiro esperando planta ou folha da sala Gotas de Orvalho, senão o
-            // depósito de alimentos (sem ele, UpdateStoring já a leva aos canteiros). Entulho e restos de cupim vão à área de
-            // resíduos, se houver lugar. Terra: obra marcada, canteiro novo ou teto da sala Gotas de Orvalho, depois o depósito
-            // de construção, depois o despejo.
+            // desenvolvedor em 2026-10-25). A planta é a exceção (pedido de 2026-10-26): vai primeiro ao depósito de alimentos,
+            // e de lá é repartida entre os canteiros e a sala de folhas em nutrientes pelo preenchimento (PlantGoesToLeafRoom);
+            // com o depósito cheio, vai direto a quem pede; sem depósito, UpdateStoring faz a mesma repartição. Entulho e restos
+            // de cupim vão à área de resíduos, se houver lugar. Terra: obra marcada, canteiro novo ou teto da sala Gotas de
+            // Orvalho, depois o depósito de construção, depois o despejo.
             if (CellMaterials.IsPlant(ant.Carried))
             {
-                if (FoodDepot && !ant.FromStore && !TrySendPlantToConsumer(ant))
-                    TryStartStock(ant, StorageKind.Food);
+                if (FoodDepot && !ant.FromStore && !TryStartStock(ant, StorageKind.Food))
+                    TrySendPlantToConsumer(ant);
                 return;
             }
             // O cogumelo dos pulgões, o néctar das flores e o minério dos veios não são terra: vão ao depósito deles ou ficam no
@@ -3848,6 +3948,9 @@ namespace Fabula.Incrementant.Colony
                 return;
             }
             if (TryStartWaste(ant))
+                return;
+            // Areia: primeiro o reparo dos blocos marcados com dano, se houver.
+            if (TryStartRepairDelivery(ant))
                 return;
             if (TryStartBedSoil(ant) || TryStartBuildDelivery(ant))
                 return;
@@ -3874,6 +3977,11 @@ namespace Fabula.Incrementant.Colony
         bool TrySendPlantToConsumer(Ant ant)
         {
             int count = ant.CarriedCount;
+            if (PlantGoesToLeafRoom && TryStartLeafRoom(ant))
+            {
+                _plantsInFlight = Mathf.Max(0, _plantsInFlight - count);
+                return true;
+            }
             bool toBed = _bedsAwaitingPlant - _gardenPlants > 0 && SectionAllows(WorkSection.Garden, ant) &&
                          _bedPlantField.Get(ant.X, ant.Y) != FlowField.Unreachable;
             bool toDew = !toBed && _dewLeafSpots - (_plantsToBeds - _gardenPlants) > 0 &&
@@ -3931,6 +4039,18 @@ namespace Fabula.Incrementant.Colony
             TryStartDig(ant);
         }
 
+        /// <summary>
+        /// Sorteia se o bloco quebrado vem vazio: <see cref="ColonySettings.EmptyBreakChance"/> menos a linha de aproveitamento
+        /// do bloco (<see cref="UpgradeEffects.EmptyBreakCut"/>). Material sem linha sempre rende.
+        /// </summary>
+        bool BreaksEmpty(CellMaterial material)
+        {
+            if (UpgradeCatalog.BlockLineOf(material) == null)
+                return false;
+            float chance = _settings.EmptyBreakChance - Effects.EmptyBreakCut(material);
+            return chance > 0f && _breakRng.NextDouble() < chance;
+        }
+
         void FinishDig(Ant ant)
         {
             ant.State = AntState.Idle;
@@ -3976,6 +4096,16 @@ namespace Fabula.Incrementant.Colony
                 VegetationSimulation.DropDisconnected(_grid, ant.DigX, ant.DigY);
                 Emit(SfxId.Dig, ant.DigX, ant.DigY);
                 EmitFx(FxId.Dig, ant.DigX, ant.DigY, material);
+                return;
+            }
+
+            if (!debris && BreaksEmpty(material))
+            {
+                // O bloco não rendeu nada (pedido do desenvolvedor em 2026-10-26): a célula some e a mão fica como estava.
+                _grid.Set(ant.DigX, ant.DigY, CellMaterial.Empty, 0);
+                Emit(SfxId.Dig, ant.DigX, ant.DigY);
+                EmitFx(FxId.Dig, ant.DigX, ant.DigY, material);
+                TryStartDig(ant);
                 return;
             }
 

@@ -308,8 +308,11 @@ namespace Fabula.Incrementant.Colony
             return 3;
         }
 
-        /// <summary>Crias que o papel atende ao mesmo tempo no berçário: comum 4, cuidadora 4 (N1: 8).</summary>
-        public int CareCapacity(AntRole role) => role == AntRole.Nurse && Owns(QueenNode.N1) ? 8 : 4;
+        /// <summary>
+        /// Crias que o papel atende ao mesmo tempo no berçário: 1 (pedido do desenvolvedor em 2026-10-26; a cuidadora sobe com a
+        /// galeria NCR, em <see cref="AntColony.CareCapacity"/>). N1 saiu da tabela; num save antigo que o tem, dá +1.
+        /// </summary>
+        public int CareCapacity(AntRole role) => role == AntRole.Nurse && Owns(QueenNode.N1) ? 2 : 1;
 
         /// <summary>Velocidade do cuidado em relação à comum (4 crias em 4 s): a cuidadora faz 4 em 3 s.</summary>
         public float CareRate(AntRole role) => role == AntRole.Nurse ? 4f / 3f : 1f;

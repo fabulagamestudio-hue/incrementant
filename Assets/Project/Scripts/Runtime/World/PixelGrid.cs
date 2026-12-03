@@ -47,6 +47,9 @@ namespace Fabula.Incrementant.World
         readonly bool[] _dewRoom;
         // Fazenda de pulgões: lugar pintado (como as outras salas). Os pulgões vivem nas baias do chão dela.
         readonly bool[] _farmRoom;
+        // Postos de vigia (pedido do desenvolvedor em 2026-10-26): lugar pintado na superfície, acima do solo original, onde o
+        // soldado (1) ou a cuspideira (2) esperam o ataque com a câmara de prontidão; 0 = nenhum.
+        readonly byte[] _guardPost;
         // Nutriente pronto: camada à parte, só em célula sem material. Não bloqueia a passagem (a célula continua vazia).
         readonly bool[] _nutrient;
         // Canteiro: etapa do cultivo de uma célula de terra fofa (Spoil) e segundos que faltam para ele brotar.
@@ -98,6 +101,8 @@ namespace Fabula.Incrementant.World
         readonly int[] _chunkWasteRoom;
         readonly int[] _chunkDewRoom;
         readonly int[] _chunkFarmRoom;
+        readonly int[] _chunkGuardPost;
+        readonly int[] _guardPostCount = new int[GuardPostKinds];
         readonly int[] _chunkNutrient;
         readonly int[] _chunkWater;
         readonly int[] _rowWater;
@@ -158,6 +163,9 @@ namespace Fabula.Incrementant.World
         /// <summary>Células pintadas como fazenda de pulgões.</summary>
         public int FarmRoomCount { get; private set; }
 
+        /// <summary>Tipos de posto de vigia mais o 0 (nenhum): 1 = soldado, 2 = cuspideira.</summary>
+        public const int GuardPostKinds = 3;
+
         /// <summary>Nutrientes prontos no chão (células com a camada de nutriente), à espera de serem levados à rainha.</summary>
         public int NutrientCount { get; private set; }
 
@@ -201,6 +209,7 @@ namespace Fabula.Incrementant.World
             _wasteKind = new byte[width * height];
             _dewRoom = new bool[width * height];
             _farmRoom = new bool[width * height];
+            _guardPost = new byte[width * height];
             _nutrient = new bool[width * height];
             _bedStage = new BedStage[width * height];
             _bedGrow = new float[width * height];
@@ -239,6 +248,7 @@ namespace Fabula.Incrementant.World
             _chunkWasteRoom = new int[chunks];
             _chunkDewRoom = new int[chunks];
             _chunkFarmRoom = new int[chunks];
+            _chunkGuardPost = new int[chunks];
             _chunkNutrient = new int[chunks];
             _chunkWater = new int[chunks];
             _rowWater = new int[ChunkRows];
@@ -428,6 +438,12 @@ namespace Fabula.Incrementant.World
 
         /// <summary>A célula está pintada como fazenda de pulgões.</summary>
         public bool IsFarmRoom(int x, int y) => InBounds(x, y) && _farmRoom[y * Width + x];
+
+        /// <summary>Posto de vigia pintado na célula (1 = soldado, 2 = cuspideira, 0 = nenhum).</summary>
+        public byte GetGuardPost(int x, int y) => InBounds(x, y) ? _guardPost[y * Width + x] : (byte)0;
+
+        /// <summary>Células pintadas como posto de vigia do tipo dado.</summary>
+        public int GuardPostCount(byte kind) => kind > 0 && kind < GuardPostKinds ? _guardPostCount[kind] : 0;
 
         /// <summary>A célula guarda um nutriente (só células sem material guardam).</summary>
         public bool HasNutrient(int x, int y) => InBounds(x, y) && _nutrient[y * Width + x];
@@ -891,6 +907,36 @@ namespace Fabula.Incrementant.World
         }
 
         /// <summary>
+        /// Pinta/apaga um posto de vigia (<paramref name="kind"/> 1 = soldado, 2 = cuspideira). Ao contrário das salas, só na
+        /// superfície: acima do solo original da coluna, sólida ou não (as salas ficam abaixo dela, então nunca se sobrepõem).
+        /// Pintar com o outro tipo troca o da célula; apagar só tira o posto do mesmo tipo.
+        /// </summary>
+        public bool SetGuardPost(int x, int y, byte kind, bool post)
+        {
+            if (!InBounds(x, y) || kind == 0 || kind >= GuardPostKinds)
+                return false;
+            int i = y * Width + x;
+            byte current = _guardPost[i];
+            if (post ? current == kind || y <= GetSurfaceY(x) : current != kind)
+                return false;
+            if (current != 0)
+            {
+                _guardPostCount[current]--;
+                _chunkGuardPost[ChunkOf(i)]--;
+            }
+            byte next = post ? kind : (byte)0;
+            _guardPost[i] = next;
+            if (next != 0)
+            {
+                _guardPostCount[next]++;
+                _chunkGuardPost[ChunkOf(i)]++;
+            }
+            DirtyRender(i);
+            MarkVersion++;
+            return true;
+        }
+
+        /// <summary>
         /// Pinta/apaga a sala de nutrientes. Como a sala da rainha: só células do formigueiro (no solo original ou abaixo),
         /// sólidas ou não, e nunca por cima da sala da rainha. Apagar não destrói o nutriente guardado ali (ele ainda pode
         /// ser levado à rainha), só tira o slot.
@@ -994,9 +1040,10 @@ namespace Fabula.Incrementant.World
         }
 
         /// <summary>
-        /// Avança os canteiros regados. O que termina de brotar põe um nutriente pronto em cada um dos 4 lados livres
-        /// (célula sem material e sem nutriente; lado bloqueado não gera) e volta a <see cref="BedStage.Soil"/>: a terra
-        /// fica, a planta e a água se gastam. Devolve quantos nutrientes nasceram.
+        /// Avança os canteiros regados. O que termina de brotar põe um nutriente pronto em cada lado livre, até
+        /// <see cref="BedYield"/> (célula sem material e sem nutriente; lado bloqueado não gera) e volta a
+        /// <see cref="BedStage.Soil"/>: a terra fica, a planta e a água se gastam (com <see cref="BedKeepPlantChance"/>, a
+        /// planta pode ficar e ele volta a <see cref="BedStage.Planted"/>). Devolve quantos nutrientes nasceram.
         /// </summary>
         public int AdvanceBedGrowth(float deltaTime, float rate = 1f)
         {
@@ -1046,11 +1093,23 @@ namespace Fabula.Incrementant.World
         public static readonly int[] SideDx = { -1, 1, 0, 0 };
         public static readonly int[] SideDy = { 0, 0, 1, -1 };
 
+        /// <summary>
+        /// Nutrientes que um canteiro põe ao brotar, um por lado livre, até 4 (a colônia ajusta: 2 no começo, mais com a
+        /// galeria da jardineira; pedido do desenvolvedor em 2026-10-26).
+        /// </summary>
+        public int BedYield { get; set; } = 4;
+
+        /// <summary>Chance (0 a 1) de a planta ficar no canteiro depois de brotar: ele volta a esperar só a água.</summary>
+        public float BedKeepPlantChance { get; set; }
+
+        /// <summary>Sorteio de <see cref="BedKeepPlantChance"/>; sem ele, a planta nunca fica.</summary>
+        public System.Random BedRandom { get; set; }
+
         int FinishBed(int index)
         {
             int x = index % Width, y = index / Width;
             int born = 0;
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < 4 && born < BedYield; k++)
             {
                 int nx = x + SideDx[k], ny = y + SideDy[k];
                 if (!InBounds(nx, ny))
@@ -1061,7 +1120,8 @@ namespace Fabula.Incrementant.World
                 SetNutrientAt(n, true);
                 born++;
             }
-            _bedStage[index] = BedStage.Soil;
+            bool keepPlant = BedKeepPlantChance > 0f && BedRandom != null && BedRandom.NextDouble() < BedKeepPlantChance;
+            _bedStage[index] = keepPlant ? BedStage.Planted : BedStage.Soil;
             _bedGrow[index] = 0f;
             GrowingBedCount--;
             NutrientVersion++;
@@ -1297,6 +1357,9 @@ namespace Fabula.Incrementant.World
         public int GetChunkDewRoomCount(int cx, int cy) => _chunkDewRoom[cy * ChunkColumns + cx];
 
         public int GetChunkFarmRoomCount(int cx, int cy) => _chunkFarmRoom[cy * ChunkColumns + cx];
+
+        /// <summary>Células de posto de vigia (os dois tipos juntos) no bloco.</summary>
+        public int GetChunkGuardPostCount(int cx, int cy) => _chunkGuardPost[cy * ChunkColumns + cx];
 
         /// <summary>Células pintadas como qualquer sala ou depósito no bloco.</summary>
         public int GetChunkAnyRoomCount(int cx, int cy)

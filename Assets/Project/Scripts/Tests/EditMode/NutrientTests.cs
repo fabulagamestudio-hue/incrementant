@@ -871,6 +871,52 @@ namespace Fabula.Incrementant.Tests
         }
 
         /// <summary>
+        /// Relato de 2026-10-26 (auto-save com o depósito de alimentos em 133 de 150): com depósito, a colheita só reabria com
+        /// mais da metade dele livre, e as cortadeiras ignoravam a planta marcada mesmo com vaga. Com depósito, qualquer vaga
+        /// reabre.
+        /// </summary>
+        [Test]
+        public void WithAFoodDepotMoreThanHalfFull_CuttersStillCutTheMarkedPlant()
+        {
+            var (grid, vegetation, _, _) = MakeGarden();
+            // Depósito de 7 × 3 células no corredor, cheio: a colheita pausa.
+            for (int x = 50; x <= 56; x++)
+            for (int y = 1; y <= 3; y++)
+            {
+                Assert.IsTrue(grid.SetStorageRoom(x, y, StorageKind.Food, true));
+                Assert.IsTrue(grid.SetStored(x, y, StoredItems.Of(CellMaterial.PlantLeaf)));
+            }
+            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5);
+            colony.AttachVegetation(vegetation);
+            foreach (Ant ant in colony.Ants)
+                ant.Role = AntRole.Cutter;
+            var granular = new GranularSimulation();
+            void Run(float seconds)
+            {
+                for (float t = 0f; t < seconds; t += Dt)
+                {
+                    colony.Tick(Dt);
+                    granular.Step(grid);
+                }
+            }
+
+            Run(5f);
+            Assert.IsTrue(colony.HarvestPaused, "Depósito cheio: a colheita pausa.");
+            // Saem 3 itens (as 3 vagas são bem menos que a metade do depósito).
+            for (int y = 1; y <= 3; y++)
+                Assert.IsTrue(grid.SetStored(56, y, StoredItems.None));
+            Run(1f);
+            Assert.IsFalse(colony.HarvestPaused, "Com vaga no depósito, a colheita reabre.");
+            int Stored() => grid.StoredCount(StorageKind.Food);
+            for (float t = 0f; t < 120f && Stored() < 21; t += Dt)
+            {
+                colony.Tick(Dt);
+                granular.Step(grid);
+            }
+            Assert.AreEqual(21, Stored(), "As cortadeiras cortam a planta marcada até encher as vagas.");
+        }
+
+        /// <summary>
         /// Pedido atendido (pedido do desenvolvedor em 2026-10-19): um canteiro esperando planta chama uma formiga para
         /// cortar, não a colônia inteira em fila até a planta.
         /// </summary>

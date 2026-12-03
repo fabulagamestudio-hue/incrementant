@@ -220,6 +220,74 @@ namespace Fabula.Incrementant.Tests
         /// água dos canteiros é quem trabalha na sala (jardineira e comum) e a carregadora, que entrega do estoque (pedido do
         /// mesmo dia); cortadeira, escavadora e as outras classes não.
         /// </summary>
+        /// <summary>Pedido do desenvolvedor em 2026-10-26: a planta cortada vai primeiro ao depósito, mesmo com canteiro pedindo.</summary>
+        [Test]
+        public void CutPlant_GoesToTheFoodDepotFirst_EvenWithABedWaiting()
+        {
+            PixelGrid grid = MakeWorld();
+            PaintDepot(grid, StorageKind.Food, 20);
+            foreach (int x in new[] { 84, 85, 86 })
+            {
+                grid.Set(x, 1, CellMaterial.FallenLeaf, 120);
+                Assert.IsTrue(grid.SetMarked(x, 1, true));
+            }
+            grid.Set(62, 1, CellMaterial.Spoil);
+            Assert.IsTrue(grid.SetBed(62, 1, BedStage.Soil));
+            AntColony colony = MakeColony(grid);
+
+            int storedBeforePlanting = 0;
+            Assert.IsTrue(TickUntil(colony, () =>
+            {
+                if (grid.GetBedStage(62, 1) != BedStage.Soil)
+                    return true;
+                storedBeforePlanting = Mathf.Max(storedBeforePlanting, CountStoredIn(grid, StorageKind.Food, 20));
+                return false;
+            }, 120f), "O canteiro recebe planta.");
+            Assert.GreaterOrEqual(storedBeforePlanting, 1, "A planta passou pelo depósito antes de ir ao canteiro (antes ia direto).");
+        }
+
+        /// <summary>
+        /// Pedido do desenvolvedor em 2026-10-26: do depósito, a planta é repartida entre os canteiros e a sala de folhas em
+        /// nutrientes para os dois ficarem com o mesmo preenchimento. 4 canteiros e 4 vagas na sala, 6 plantas: 3 e 3.
+        /// </summary>
+        [Test]
+        public void DepotPlant_IsSplitBetweenTheBedsAndTheLeafRoom_ByFill()
+        {
+            PixelGrid grid = MakeWorld();
+            PaintDepot(grid, StorageKind.Food, 20);
+            for (int x = 21; x <= 26; x++)
+                Assert.IsTrue(grid.SetStored(x, 1, StoredItems.Of(CellMaterial.PlantLeaf)));
+            for (int x = 12; x <= 15; x++)
+                Assert.IsTrue(grid.SetWasteRoom(x, 1, true, (byte)WasteMode.LeavesToNutrient));
+            foreach (int x in new[] { 62, 65, 68, 71 })
+            {
+                grid.Set(x, 1, CellMaterial.Spoil);
+                Assert.IsTrue(grid.SetBed(x, 1, BedStage.Soil));
+            }
+            AntColony colony = MakeColony(grid);
+            foreach (Ant ant in colony.Ants)
+                ant.Role = AntRole.Carrier;
+
+            int LeavesInRoom()
+            {
+                int n = 0;
+                for (int x = 12; x <= 15; x++)
+                    n += grid.GetStored(x, 1) == StoredItems.Of(CellMaterial.PlantLeaf) ? 1 : 0;
+                return n + colony.LeavesToNutrients;
+            }
+            int Planted()
+            {
+                int n = 0;
+                foreach (int x in new[] { 62, 65, 68, 71 })
+                    n += grid.GetBedStage(x, 1) != BedStage.Soil ? 1 : 0;
+                return n;
+            }
+
+            Assert.IsTrue(TickUntil(colony, () => Planted() + LeavesInRoom() == 6, 240f),
+                          $"As 6 plantas saem do depósito (canteiros {Planted()}, sala {LeavesInRoom()}).");
+            Assert.LessOrEqual(Mathf.Abs(Planted() - LeavesInRoom()), 1, $"Repartidas por igual: canteiros {Planted()}, sala {LeavesInRoom()}.");
+        }
+
         [Test]
         public void NutrientRoomWorkersAndCarriers_FetchPlantAndWaterFromTheDepots()
         {

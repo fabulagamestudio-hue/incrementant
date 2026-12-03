@@ -1,5 +1,11 @@
 # Formiga inimiga alada
 
+## Cupins brancos — 2026-10-26 (REQ-088)
+
+Os 16 sprites atuais de 32×32 (8 PPU, experimento 8×8) receberam corpo branco quente: `3A1A5C` → `BBB29F`, `504D55` → `F5EDD9` e `6B1F45` → `BBB29F`. Contorno escuro, asas, dimensões, alpha e todos os `.meta` foram preservados. A troca exata de paleta está em `../Source~/recolor-termite-white.ps1`, que também é chamada pelo exportador dos masters para manter a nova cor nas reexportações. O exportador continua produzindo 64×64; não o execute para apenas recolorir os sprites atuais.
+
+Validação: 16 quadros conferidos em prancha; 476 pixels recoloridos, dimensões e alpha preservados; nenhum `.meta` alterado. Importação e aparência em Play Mode não verificadas nesta tarefa. Nenhuma build gerada. O histórico abaixo descreve a paleta anterior.
+
 ## Cupins refinados — 2026-10-21 (REQ-050)
 
 Os 16 quadros atuais receberam o tratamento de carapaça segmentada e luz superior esquerda aprovado para as formigas e a Rainha. Mantidas a carapaça carvão/violeta, as patas vinho, os olhos âmbar e as asas claras: somente `1B1815`, `3A1A5C`, `504D55`, `6B1F45`, `D6872F`, `F5EDD9` e `BBB29F`, todas da paleta mestra. Canvas **64×64**, **16 PPU**, filtro Point, sem mipmaps/compressão; alpha exclusivamente 0/255, inclusive nas asas.

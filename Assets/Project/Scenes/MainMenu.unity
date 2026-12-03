@@ -618,8 +618,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2940a75b6394f9489da56f9626a8fbf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Fabula.Incrementant::Fabula.Incrementant.Audio.SceneMusic
-  _track: {fileID: 8300000, guid: b1cc15c6f30890848a2bb3c64252d2b1, type: 3}
+  _track: {fileID: 8300000, guid: e5497d82a028a0146b44a7ee3af14699, type: 3}
   _fadeSeconds: 2.5
+  _sporadic: 1
+  _silenceSeconds: {x: 60, y: 180}
+  _extraTracks:
+  - {fileID: 8300000, guid: e8fa356cf0ca610408ebfc714bf2e174, type: 3}
+  - {fileID: 8300000, guid: b1cc15c6f30890848a2bb3c64252d2b1, type: 3}
+  - {fileID: 8300000, guid: 695c0373c6909b24dbb8e6e736883879, type: 3}
+  - {fileID: 8300000, guid: 1919d88101d3baf4aa037b8496dfc8e2, type: 3}
+  - {fileID: 8300000, guid: 1daf7ddc1b3698b41947dcfa7e554a72, type: 3}
+  - {fileID: 8300000, guid: 1ee86059c0d67d04ebc9087435bd0588, type: 3}
 --- !u!114 &71955515
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3093,6 +3102,12 @@ MonoBehaviour:
   _buildMarkColor:
     serializedVersion: 2
     rgba: 4294950470
+  _collectMarkColor:
+    serializedVersion: 2
+    rgba: 4285458040
+  _repairMarkColor:
+    serializedVersion: 2
+    rgba: 4282808560
   _queenRoomColor:
     serializedVersion: 2
     rgba: 4293288150
@@ -3112,6 +3127,9 @@ MonoBehaviour:
   _wasteDirtColor:
     serializedVersion: 2
     rgba: 4282808510
+  _wasteNutrientColor:
+    serializedVersion: 2
+    rgba: 4283486870
   _dewRoomColor:
     serializedVersion: 2
     rgba: 4293312090
@@ -3154,6 +3172,12 @@ MonoBehaviour:
   _farmRoomColor:
     serializedVersion: 2
     rgba: 4286105740
+  _soldierPostColor:
+    serializedVersion: 2
+    rgba: 4282801358
+  _spitterPostColor:
+    serializedVersion: 2
+    rgba: 4282440888
   _storedStrength: 0.8
   _nutrientRoomStrength: 0.35
   _nutrientColor:
@@ -3177,6 +3201,7 @@ MonoBehaviour:
   _glowMushroomLight: 16
   _glowSolidLightCost: 4
   _glowMushroomEmission: 2.5
+  _soilGlowEmission: 1.5
   _glowMushroomColor:
     serializedVersion: 2
     rgba: 4286764784
@@ -3206,6 +3231,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 88064c7d4ead6c541bc474ee2c1ad85f, type: 3}
   - {fileID: 21300000, guid: fcf585e405a5c4c4f96802bc2e5751b2, type: 3}
   - {fileID: 21300000, guid: 891f96aba4a808a40abc4525b7a8bd0f, type: 3}
+  _equipItemSprites: []
   _debugSignedDistance: 0
 --- !u!212 &647253885
 SpriteRenderer:
@@ -9384,6 +9410,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: c5cbe3587cd7298418dfdd5a6bb2a6ba, type: 3}
     - {fileID: 21300000, guid: 2a754a394f680a5429f3dd3409a36df7, type: 3}
     - {fileID: 21300000, guid: 589ed9cea0ad6fe4494bbd34b8296893, type: 3}
+    WalkLift: 
   - Role: 1
     Walk:
     - {fileID: 21300000, guid: e04c963471564b64d91f321df0fd1b96, type: 3}
@@ -9395,6 +9422,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: a96bfff7184e3a445b02fda865adf6a5, type: 3}
     - {fileID: 21300000, guid: 9c4cdf1fb67cac243bc8ede41156b212, type: 3}
     - {fileID: 21300000, guid: a01747c4503c5e848a4205ac4a936d54, type: 3}
+    WalkLift: 
   - Role: 2
     Walk:
     - {fileID: 21300000, guid: 709ce07001c159d4280ec8ad575afb5b, type: 3}
@@ -9406,6 +9434,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 9988de766a0572348a6cd82d3081cc8d, type: 3}
     - {fileID: 21300000, guid: afb15719e6340a2458c4376e82523bde, type: 3}
     - {fileID: 21300000, guid: 160b78d04b8e14b43a79a49a3abd457d, type: 3}
+    WalkLift: 
   - Role: 3
     Walk:
     - {fileID: 21300000, guid: fcd5e7bd789bb6d41b44c263d92a419b, type: 3}
@@ -9417,6 +9446,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 03ace5dc1becaf74e89d574825a54532, type: 3}
     - {fileID: 21300000, guid: 30baf7b966205b74ba5ef3ab912ad7c5, type: 3}
     - {fileID: 21300000, guid: 4cf1e7c9ba596fe40ac222e7f3a34629, type: 3}
+    WalkLift: 
   - Role: 4
     Walk:
     - {fileID: 21300000, guid: c5821d3e780948c42a12e76f56dfc184, type: 3}
@@ -9428,6 +9458,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: fc213163ae7c698458efb4c135146607, type: 3}
     - {fileID: 21300000, guid: d8848cec0a53e054298c6e4cc8746adb, type: 3}
     - {fileID: 21300000, guid: af7b842330732ec4892f3938d3240014, type: 3}
+    WalkLift: 
   - Role: 5
     Walk:
     - {fileID: 21300000, guid: 77bd8531830aae74897f71f857bb1053, type: 3}
@@ -9439,6 +9470,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: c7eeb349862ec074a9ff8d8238dad09a, type: 3}
     - {fileID: 21300000, guid: 8daabc15cd4c3cc4fbc80ad8d3503344, type: 3}
     - {fileID: 21300000, guid: a6dc7940fbe43fc4292060651deb31e6, type: 3}
+    WalkLift: 
   - Role: 6
     Walk:
     - {fileID: 21300000, guid: 74f57b18074065940aded2cbb6413dc5, type: 3}
@@ -9450,6 +9482,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 20a8ce51610bb0e4893f1cbc850d8850, type: 3}
     - {fileID: 21300000, guid: d48f3ee27881c5549832f288c9755d74, type: 3}
     - {fileID: 21300000, guid: 93b8405f91f91824e826b60bb665afcf, type: 3}
+    WalkLift: 
   _queenWalkFrames:
   - {fileID: 21300000, guid: 77c35d98980c6fe4f88aa92dad0c73c7, type: 3}
   - {fileID: 21300000, guid: 514fa4dbde55fea40a4f63ce6e790d2b, type: 3}
@@ -9494,10 +9527,18 @@ MonoBehaviour:
   _digFramesPerSecond: 10
   _turnSpeed: 900
   _sortingOrder: 10
+  _strikeSeconds: 0.45
+  _strikeLunge: 0.3
+  _pickSeconds: 0.2
+  _pickArc: 0.8
+  _releaseSeconds: 0.25
+  _careNodSeconds: 0.7
   _carriedOffset: {x: 1.2, y: 0.5}
   _carriedOffsetTop: {x: 1.35, y: 0}
   _carriedSize: 1
   _carriedAsBlock: 1
+  _carriedCorpseOffset: {x: 0.9, y: 1.3}
+  _carriedCorpseOffsetTop: {x: 2.7, y: 0}
   _carriedBroodOffset: {x: 2.4, y: 0.5}
   _nutrientColor:
     serializedVersion: 2
@@ -9514,6 +9555,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 88064c7d4ead6c541bc474ee2c1ad85f, type: 3}
   - {fileID: 21300000, guid: fcf585e405a5c4c4f96802bc2e5751b2, type: 3}
   - {fileID: 21300000, guid: 891f96aba4a808a40abc4525b7a8bd0f, type: 3}
+  _equipItemSprites: []
+  _equipWalk: []
+  _equipTop: []
+  _roleEquip: []
   _queenScale: 2
   _layBarHeight: 3
   _layBarWidth: 8
@@ -9521,6 +9566,17 @@ MonoBehaviour:
   _layBarBackColor: {r: 0.1, g: 0.07, b: 0.05, a: 0.85}
   _layBarFillColor: {r: 0.94, g: 0.87, b: 0.75, a: 1}
   _layBarBlockedColor: {r: 0.55, g: 0.52, b: 0.5, a: 1}
+  _healthBarHeight: 1.6
+  _healthBarWidth: 3
+  _healthBarThickness: 0.5
+  _healthBarBorder: 0.15
+  _healthBackColor: {r: 0.1, g: 0.07, b: 0.05, a: 0.85}
+  _healthHighColor: {r: 0.60784316, g: 0.8392157, b: 0.41960785, a: 1}
+  _healthMidColor: {r: 0.9098039, g: 0.8392157, b: 0.36078432, a: 1}
+  _healthLowColor: {r: 0.78431374, g: 0.28235295, b: 0.23529412, a: 1}
+  _healthLagColor: {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
+  _healthLagDelay: 0.25
+  _healthLagSpeed: 1.2
 --- !u!4 &1885727715
 Transform:
   m_ObjectHideFlags: 0
@@ -10484,10 +10540,14 @@ MonoBehaviour:
     _maxAnts: 4000
     _antSpeed: 8
     _idleSpeedRate: 0.5
+    _digTimeMultiplier: 24
     _workerSpeedRate: 0.8
     _workerTaskTimeFactor: 1.6667
+    _workerMaxSpeedRate: 0.9
+    _workerMinDigTimeFactor: 1.1
+    _emptyBreakChance: 0
     _assistDig: 1
-    _digTimeMultiplier: 24
+    _leafNutrientSeconds: 30
     _dropSeconds: 0.1
     _nutrientCureSeconds: 30
     _fieldRebuildInterval: 0.1
@@ -10497,14 +10557,21 @@ MonoBehaviour:
     _maxDumpOpenings: 4
     _rockBreakSeconds: 1
     _carePauseSeconds: 1
+    _nurseryCareSeconds: 5
+    _bedNutrients: 2
+    _larvaFeedings: 4
     _blocksPerTender: 2
     _commonTenderShare: 0.5
     _layIntervalSeconds: 18
     _eggSeconds: 8
     _larvaSeconds: 14
     _pupaSeconds: 12
+    _eggBaseCost: 6
+    _eggCostGrowth: 1.04
+    _eggCostFreeAdults: 6
     _minNutrientReserve: 30
     _cellsPerAdultSlot: 72
+    _cellsPerGardenBlock: 24
     _cellsPerNurserySlot: 16
     _dewDropSeconds: 24
     _dewSoilShare: 0.3
@@ -10535,6 +10602,7 @@ MonoBehaviour:
     _dewRoomCells: 100
     _depotCells: 150
     _farmRoomCells: 120
+    _guardPostCells: 120
     _maxPaintRooms: 2
   _termiteRaids: 0
   _raidSettings:
@@ -10548,6 +10616,7 @@ MonoBehaviour:
     _flightHeight: 40
     _flightSeconds: 3
     _landingSeconds: 1.2
+    _landingSpread: 24
     _termiteHealth: 10
     _termiteDamage: 2
     _termiteSpeed: 15
@@ -10576,6 +10645,8 @@ MonoBehaviour:
     _remainsLeaves: 3
     _leafWaterSeconds: 60
     _dirtWaterSeconds: 60
+    _wholeCorpseYield: 4
+    _wholeCorpseSize: {x: 3, y: 2}
   _ticksPerSecond: 60
   _maxTicksPerFrame: 12
   _maxSimMsPerFrame: 25
@@ -10602,6 +10673,7 @@ MonoBehaviour:
     ErosionSeconds: 6
     CheckInterval: 0.25
     InfiltrationReach: 5
+    BuiltDamageSeconds: 8
     EvaporationSeconds: 40
   _vegetationSettings:
     _slotWidth: 100

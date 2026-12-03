@@ -90,7 +90,22 @@ namespace Fabula.Incrementant.Colony
                 _waterCarriers += ant.State == AntState.CarryingWater ? Mathf.Max(1, ant.WaterLoad) : 1;
         }
 
-        void AdvanceBeds(float deltaTime) => GrownNutrients += _grid.AdvanceBedGrowth(deltaTime, GardenCureRate() / Effects.BedTime);
+        void AdvanceBeds(float deltaTime)
+        {
+            ConfigureBeds();
+            GrownNutrients += _grid.AdvanceBedGrowth(deltaTime, GardenCureRate() / Effects.BedTime);
+        }
+
+        /// <summary>
+        /// Rendimento do canteiro (pedido do desenvolvedor em 2026-10-26): <see cref="ColonySettings.BedNutrients"/> (2) mais a
+        /// galeria JNR, até os 4 lados; e a chance de a planta ficar depois de brotar (JPL).
+        /// </summary>
+        void ConfigureBeds()
+        {
+            _grid.BedYield = Mathf.Clamp(_settings.BedNutrients + Effects.BedYieldBonus, 1, 4);
+            _grid.BedKeepPlantChance = Effects.BedKeepPlantChance;
+            _grid.BedRandom = _rng;
+        }
 
         // ---------------------------------------------------------------- campos
 
@@ -743,6 +758,10 @@ namespace Fabula.Incrementant.Colony
                     return;
                 ant.GardenSupply = false; // nenhum canteiro esperando planta: segue o caminho de sempre
             }
+            // Planta colhida (não a do depósito, que já tem destino): vai ao ambiente menos cheio entre os canteiros e a sala
+            // de folhas em nutrientes (pedido do desenvolvedor em 2026-10-26).
+            if (!ant.FromStore && PlantGoesToLeafRoom && TryStartLeafRoom(ant))
+                return;
             if (!PlantStillWanted)
             {
                 if (FoodDepot && TryStartStock(ant, StorageKind.Food))

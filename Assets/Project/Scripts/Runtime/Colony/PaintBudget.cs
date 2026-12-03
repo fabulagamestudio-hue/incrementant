@@ -8,9 +8,19 @@ namespace Fabula.Incrementant.Colony
     /// <summary>
     /// Ambiente que o pincel pinta e que tem limite de área (KI-043). Os depósitos têm limites separados, e cada modo da
     /// área de resíduos também: <see cref="Waste"/> é o modo restos em folhas, <see cref="WasteLeaves"/> e <see cref="WasteDirt"/>
-    /// vêm no fim para não renumerar os ambientes (o reboco do save guarda o índice).
+    /// vêm no fim para não renumerar os ambientes (o reboco do save guarda o índice). Os postos de vigia do soldado e da
+    /// cuspideira (<see cref="SoldierPost"/>, <see cref="SpitterPost"/>) são pintados na superfície, não no formigueiro.
     /// </summary>
-    public enum PaintRoom { Queen, Nutrient, Nursery, Waste, Dew, FoodStore, BlockStore, WaterStore, Farm, SandStore, MushroomStore, LitterStore, NectarStore, OreStore, Smelter, Forge, Armory, Wardrobe, WasteLeaves, WasteDirt, WasteNutrient }
+    public enum PaintRoom { Queen, Nutrient, Nursery, Waste, Dew, FoodStore, BlockStore, WaterStore, Farm, SandStore, MushroomStore, LitterStore, NectarStore, OreStore, Smelter, Forge, Armory, Wardrobe, WasteLeaves, WasteDirt, WasteNutrient, SoldierPost, SpitterPost }
+
+    /// <summary>Tipos de posto de vigia gravados na grade (<see cref="PixelGrid.GetGuardPost"/>); vão para o save: não renumerar.</summary>
+    public static class GuardPosts
+    {
+        public const byte None = 0, Soldier = 1, Spitter = 2;
+
+        /// <summary>O posto de quem tem o papel (soldado ou cuspideira); <see cref="None"/> nas demais.</summary>
+        public static byte Of(AntRole role) => role == AntRole.Soldier ? Soldier : role == AntRole.Spitter ? Spitter : None;
+    }
 
     /// <summary>Por que o pincel não pode pintar uma célula do ambiente.</summary>
     public enum PaintBlock
@@ -70,6 +80,8 @@ namespace Fabula.Incrementant.Colony
                 case PaintRoom.WasteNutrient: return _grid.GetWasteKindCount(WasteKindOf(room));
                 case PaintRoom.Dew: return _grid.DewRoomCount;
                 case PaintRoom.Farm: return _grid.FarmRoomCount;
+                case PaintRoom.SoldierPost:
+                case PaintRoom.SpitterPost: return _grid.GuardPostCount(PostKindOf(room));
                 default: return _grid.StorageRoomCount(StorageOf(room));
             }
         }
@@ -144,8 +156,29 @@ namespace Fabula.Incrementant.Colony
                 case PaintRoom.WasteNutrient: return grid.IsWasteRoom(x, y) && grid.GetWasteKind(x, y) == WasteKindOf(room);
                 case PaintRoom.Dew: return grid.IsDewRoom(x, y);
                 case PaintRoom.Farm: return grid.IsFarmRoom(x, y);
+                case PaintRoom.SoldierPost:
+                case PaintRoom.SpitterPost: return grid.GetGuardPost(x, y) == PostKindOf(room);
                 default: return grid.GetStorageRoom(x, y) == StorageOf(room);
             }
+        }
+
+        /// <summary>Tipo de posto de vigia na grade (<see cref="PixelGrid.GetGuardPost"/>) do ambiente; 0 se não é posto.</summary>
+        public static byte PostKindOf(PaintRoom room) =>
+            (byte)(room == PaintRoom.SoldierPost ? GuardPosts.Soldier : room == PaintRoom.SpitterPost ? GuardPosts.Spitter : 0);
+
+        /// <summary>
+        /// Ambiente pintado na célula, salas e postos de vigia (a dica do mapa). <see cref="TryGetRoomAt"/> deixa os postos de
+        /// fora: eles ficam na superfície e não têm reboco nem fundo de sala pronta.
+        /// </summary>
+        public static bool TryGetPaintedAt(PixelGrid grid, int x, int y, out PaintRoom room)
+        {
+            byte post = grid.GetGuardPost(x, y);
+            if (post != 0)
+            {
+                room = post == GuardPosts.Soldier ? PaintRoom.SoldierPost : PaintRoom.SpitterPost;
+                return true;
+            }
+            return TryGetRoomAt(grid, x, y, out room);
         }
 
         /// <summary>Modo de conversão (<see cref="WasteMode"/> como byte) da área de resíduos de um ambiente <c>Waste*</c>.</summary>
@@ -222,6 +255,8 @@ namespace Fabula.Incrementant.Colony
                 case PaintRoom.WasteNutrient: return _grid.GetChunkWasteRoomCount(cx, cy); // os modos juntos: IsRoom separa
                 case PaintRoom.Dew: return _grid.GetChunkDewRoomCount(cx, cy);
                 case PaintRoom.Farm: return _grid.GetChunkFarmRoomCount(cx, cy);
+                case PaintRoom.SoldierPost:
+                case PaintRoom.SpitterPost: return _grid.GetChunkGuardPostCount(cx, cy); // os dois tipos juntos: IsRoom separa
                 default: return _grid.GetChunkStorageRoomCount(cx, cy); // os depósitos juntos: IsRoom separa
             }
         }

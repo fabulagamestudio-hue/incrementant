@@ -13,7 +13,8 @@ namespace Fabula.Incrementant.Colony
     /// camadas de parede em volta dos setores (menos a sala da rainha) e sai pelas laterais do mapa. Enquanto há cupim no
     /// chão, as formigas largam o trabalho e vão mordê-los. O cupim morto vira um corpo que as formigas desmembram em folhas
     /// (para os canteiros) e restos (para a área de resíduos, ver <c>AntColony.Waste</c>). Depois do primeiro ataque, o
-    /// soldado e a área de resíduos ficam liberados. Cupins, corpos e o ataque em curso não vão para o save.
+    /// soldado e a área de resíduos ficam liberados. Cupins vivos e o ataque em curso não vão para o save; os corpos vão
+    /// (<c>AntColony.Corpses</c>, pedido do desenvolvedor em 2026-10-26).
     /// </summary>
     public sealed partial class AntColony
     {
@@ -51,12 +52,16 @@ namespace Fabula.Incrementant.Colony
         bool _freeTermiteExists;
         // Quais cupins estão no teto de atacantes mudou: o campo do combate precisa de outras origens.
         int _saturationSignature;
-        // Postos de guarda (M2): os soldados esperam nas entradas em vez de caçar de longe (KI-030).
-        bool _postingActive;
-        readonly List<int> _guardMin = new List<int>();
-        readonly List<int> _guardMax = new List<int>();
-        readonly List<int> _guardCount = new List<int>();
-        readonly List<bool> _guardTriggered = new List<bool>();
+        // Prontidão (SPT e KPT, 2026-10-26; substitui o M2 e o KI-030): no aviso e no ataque, o soldado e a cuspideira esperam no
+        // posto de vigia pintado da classe. Índice = GuardPosts (1 soldado, 2 cuspideira); o 0 fica sem uso.
+        readonly bool[] _postingActive = new bool[PixelGrid.GuardPostKinds];
+        readonly bool[] _postTriggered = new bool[PixelGrid.GuardPostKinds];
+        readonly int[] _postMinX = new int[PixelGrid.GuardPostKinds];
+        readonly int[] _postMaxX = new int[PixelGrid.GuardPostKinds];
+        // Células caminháveis de cada posto: a origem do campo e os lugares onde cada formiga espera (espalhadas, não na borda).
+        readonly List<int>[] _postSpots = { null, new List<int>(), new List<int>() };
+        readonly FlowField[] _postFields = new FlowField[PixelGrid.GuardPostKinds];
+        bool _postFieldsIdle = true;
 
         /// <summary>Números do ataque e do combate. <see cref="AntFarmGame"/> passa os do Inspector.</summary>
         public RaidSettings RaidSettings { get; set; } = new RaidSettings();
@@ -158,6 +163,7 @@ namespace Fabula.Incrementant.Colony
             Tree.SoldiersAvailable = RaidsSurvived > 0;
             _raidTimer = Mathf.Max(0f, secondsToNextRaid);
             _termites.Clear();
+            _corpseCells.Clear();
             _spits.Clear();
             RaidState = RaidState.Calm;
             _raidDirty = true;
@@ -306,54 +312,95 @@ namespace Fabula.Incrementant.Colony
         }
 
         /// <summary>
-        /// Postos de guarda (M2, KI-030): os grupos são as aberturas do formigueiro (as faixas de despejo ficam ao lado delas).
-        /// Cada grupo espera até um cupim chegar a <see cref="RaidSettings.GuardRange"/> células da sua abertura.
+        /// Prontidão (2026-10-26): com a câmara da classe (SPT, KPT) e o posto de vigia pintado, no aviso e enquanto há cupim vivo
+        /// e nenhum dentro do ninho, a classe larga o trabalho e espera no posto. O posto é liberado quando um cupim no chão fica
+        /// a <see cref="RaidSettings.GuardRange"/> células em X da área pintada; cupim dentro do ninho desliga tudo.
         /// </summary>
         void RefreshGuardPosts()
         {
-            bool wanted = Effects.SoldierPosting && _nestIntruders == 0 &&
-                          (RaidState == RaidState.Warning || RaidState == RaidState.Active && _liveTermites > 0);
-            _postingActive = false;
-            if (!wanted || _dumpSides.Count == 0)
-                return;
-            int groups = 0;
-            foreach (DumpSide side in _dumpSides)
-                groups = Mathf.Max(groups, side.Group + 1);
-            _guardMin.Clear();
-            _guardMax.Clear();
-            _guardCount.Clear();
-            _guardTriggered.Clear();
-            for (int g = 0; g < groups; g++)
+            bool raid = _nestIntruders == 0 && (RaidState == RaidState.Warning || RaidState == RaidState.Active && _liveTermites > 0);
+            for (byte kind = GuardPosts.Soldier; kind <= GuardPosts.Spitter; kind++)
             {
-                _guardMin.Add(int.MaxValue);
-                _guardMax.Add(int.MinValue);
-                _guardCount.Add(0);
-                _guardTriggered.Add(false);
-            }
-            foreach (DumpSide side in _dumpSides)
-            {
-                _guardMin[side.Group] = Mathf.Min(_guardMin[side.Group], side.MinX);
-                _guardMax[side.Group] = Mathf.Max(_guardMax[side.Group], side.MaxX);
-            }
-            int range = RaidSettings.GuardRange;
-            foreach (Termite t in _termites)
-            {
-                if (!t.OnGround)
+                bool ready = kind == GuardPosts.Soldier ? Effects.SoldierReadiness : Effects.SpitterReadiness;
+                bool wanted = raid && ready && _grid.GuardPostCount(kind) > 0;
+                if (wanted && !_postingActive[kind])
+                    _raidDirty = true; // o campo do posto só existe enquanto a prontidão vale
+                _postingActive[kind] = wanted;
+                _postTriggered[kind] = false;
+                if (!wanted || _postSpots[kind].Count == 0)
                     continue;
-                for (int g = 0; g < groups; g++)
-                    _guardTriggered[g] |= t.X >= _guardMin[g] - range && t.X <= _guardMax[g] + range;
+                int range = RaidSettings.GuardRange;
+                foreach (Termite t in _termites)
+                {
+                    if (t.OnGround && t.X >= _postMinX[kind] - range && t.X <= _postMaxX[kind] + range)
+                    {
+                        _postTriggered[kind] = true;
+                        break;
+                    }
+                }
             }
-            foreach (Ant ant in _ants)
-            {
-                if (AntRoles.IsWarrior(ant.Role) && ant.OnGuard && ant.GuardGroup >= 0 && ant.GuardGroup < groups)
-                    _guardCount[ant.GuardGroup]++;
-            }
-            _postingActive = true;
+        }
+
+        /// <summary>A prontidão vale agora para o papel (soldado ou cuspideira com a câmara, o posto pintado e o ataque vindo).</summary>
+        bool PostingFor(AntRole role)
+        {
+            byte kind = GuardPosts.Of(role);
+            return kind != GuardPosts.None && _postingActive[kind];
         }
 
         /// <summary>
-        /// Velocidade por situação (KI-038): a carregadora com carga na mão (L+3) e o soldado em batalha (S+4), não a caminho
-        /// do posto de guarda.
+        /// Campos dos postos de vigia: as células caminháveis de cada área pintada, só enquanto a prontidão da classe vale. Na
+        /// mesma varredura, a faixa em X de cada área (gatilho da liberação).
+        /// </summary>
+        void BuildPostFields()
+        {
+            bool any = false;
+            for (byte kind = GuardPosts.Soldier; kind <= GuardPosts.Spitter; kind++)
+            {
+                List<int> spots = _postSpots[kind];
+                spots.Clear();
+                if (!_postingActive[kind])
+                    continue;
+                any = true;
+                _postMinX[kind] = int.MaxValue;
+                _postMaxX[kind] = int.MinValue;
+                for (int cy = 0; cy < _grid.ChunkRows; cy++)
+                for (int cx = 0; cx < _grid.ChunkColumns; cx++)
+                {
+                    if (_grid.GetChunkGuardPostCount(cx, cy) == 0)
+                        continue;
+                    int x0 = cx << PixelGrid.ChunkShift, y0 = cy << PixelGrid.ChunkShift;
+                    int x1 = Mathf.Min(_grid.Width, x0 + PixelGrid.ChunkSize), y1 = Mathf.Min(_grid.Height, y0 + PixelGrid.ChunkSize);
+                    for (int y = y0; y < y1; y++)
+                    for (int x = x0; x < x1; x++)
+                    {
+                        if (_grid.GetGuardPost(x, y) != kind)
+                            continue;
+                        _postMinX[kind] = Mathf.Min(_postMinX[kind], x);
+                        _postMaxX[kind] = Mathf.Max(_postMaxX[kind], x);
+                        int i = _grid.ToIndex(x, y);
+                        if (_walkability.IsWalkableAt(i))
+                            spots.Add(i);
+                    }
+                }
+                _postFields[kind] ??= new FlowField(_grid.Width, _grid.Height, _fieldScratch);
+                UpdateField(_postFields[kind], spots);
+            }
+            if (any)
+            {
+                _postFieldsIdle = false;
+                return;
+            }
+            if (_postFieldsIdle)
+                return;
+            foreach (FlowField field in _postFields)
+                field?.Invalidate();
+            _postFieldsIdle = true;
+        }
+
+        /// <summary>
+        /// Velocidade por situação (KI-038): a carregadora com carga na mão (L+3) e o soldado em batalha (SVB, antes S+4), não a
+        /// caminho do posto de vigia.
         /// </summary>
         float SituationalSpeedRate(Ant ant)
         {
@@ -377,6 +424,7 @@ namespace Fabula.Incrementant.Colony
                 case AntState.MovingBrood:
                 case AntState.Hauling:
                 case AntState.BringingSoil:
+                case AntState.CarryingCorpse:
                     return true;
                 default:
                     return false;
@@ -431,7 +479,7 @@ namespace Fabula.Incrementant.Colony
 
         Termite NewTermite(int x, int y)
         {
-            var t = new Termite { Health = RaidSettings.TermiteHealth };
+            var t = new Termite { Health = RaidSettings.TermiteHealth, MaxHealth = RaidSettings.TermiteHealth };
             t.Body.X = x;
             t.Body.Y = y;
             t.Body.FacingX = 1;
@@ -442,19 +490,39 @@ namespace Fabula.Incrementant.Colony
         }
 
         /// <summary>
-        /// Um ponto de pouso sorteado na área ativa: a primeira célula vazia, de cima para baixo, com algo sólido embaixo
-        /// (chão, monte, planta, obra), sem água e caminhável.
+        /// Um ponto de pouso perto de uma entrada do formigueiro (pedido do desenvolvedor em 2026-10-26: antes a coluna era
+        /// sorteada no mapa todo): até <see cref="RaidSettings.LandingSpread"/> células de cada lado de uma abertura sorteada
+        /// (sem abertura, da entrada do mapa), fora das colunas da própria abertura. A célula é a primeira vazia, de cima para
+        /// baixo, com algo sólido embaixo (chão, monte, planta, obra), sem água, caminhável e acima do solo original: pousar
+        /// no fundo de um poço deixava cupins voando para dentro do formigueiro.
         /// </summary>
         bool TryPickLanding(out int x, out int y)
         {
             RectInt area = _grid.Active;
-            for (int attempt = 0; attempt < 40; attempt++)
+            int spread = RaidSettings.LandingSpread;
+            for (int attempt = 0; attempt < 60; attempt++)
             {
-                x = RaidRng.Next(area.xMin + 3, Mathf.Max(area.xMin + 4, area.xMax - 3));
+                int openMin, openMax;
+                if (_allOpenings.Count > 0)
+                {
+                    Vector2Int opening = _allOpenings[RaidRng.Next(_allOpenings.Count)];
+                    openMin = opening.x;
+                    openMax = opening.y;
+                }
+                else
+                {
+                    openMin = openMax = _layout.EntranceX;
+                }
+                // Um lado sorteado; a abertura e a folga dela ficam de fora.
+                int offset = RaidRng.Next(OpeningClearance + 1, Mathf.Max(OpeningClearance + 2, spread + 1));
+                x = RaidRng.Next(2) == 0 ? openMin - offset : openMax + offset;
+                x = Mathf.Clamp(x, area.xMin + 3, Mathf.Max(area.xMin + 3, area.xMax - 4));
+                if (IsOpenColumn(x, area))
+                    continue;
                 y = area.yMax - 1;
                 while (y > area.yMin + 1 && !_grid.IsSolid(x, y - 1))
                     y--;
-                if (_grid.IsSolid(x, y) || _grid.HasWater(x, y) || !AntNavigation.IsWalkable(_grid, x, y))
+                if (y <= _grid.GetSurfaceY(x) || _grid.IsSolid(x, y) || _grid.HasWater(x, y) || !AntNavigation.IsWalkable(_grid, x, y))
                     continue;
                 return true;
             }
@@ -580,7 +648,19 @@ namespace Fabula.Incrementant.Colony
                         }
                         break;
                     case TermitePhase.Dead:
-                        if (t.LeavesLeft + t.RemainsLeft <= 0)
+                        if (t.Placed)
+                        {
+                            if (UpdatePlacedCorpse(t, deltaTime))
+                            {
+                                _termites.RemoveAt(i);
+                                _raidDirty = true;
+                            }
+                        }
+                        else if (t.Carrier != null)
+                        {
+                            FollowCarrier(t);
+                        }
+                        else if (t.LeavesLeft + t.RemainsLeft <= 0)
                         {
                             _termites.RemoveAt(i);
                             _raidDirty = true;
@@ -693,10 +773,7 @@ namespace Fabula.Incrementant.Colony
                 if (t.AttackTimer <= 0f)
                 {
                     t.AttackTimer = RaidSettings.AttackSeconds;
-                    victim.Wounds += RaidSettings.TermiteDamage * ArmorFactor(victim);
-                    Emit(SfxId.AntHurt, victim.X, victim.Y);
-                    EmitFx(FxId.AntHurt, victim.X, victim.Y);
-                    victim.LastHitTime = SimulationTime;
+                    WoundAnt(victim, RaidSettings.TermiteDamage);
                 }
                 return false;
             }
@@ -894,7 +971,9 @@ namespace Fabula.Incrementant.Colony
 
         float DamageOf(AntRole role) => Tree.Damage(role) * (role == AntRole.Soldier ? Effects.SoldierDamageFactor : 1f);
 
-        float MaxHealthOf(AntRole role) => Tree.MaxHealth(role) * Effects.VitalityFactor * (role == AntRole.Soldier ? Effects.SoldierHealthFactor : 1f);
+        float MaxHealthOf(AntRole role) =>
+            Tree.MaxHealth(role) * Effects.VitalityFactor *
+            (role == AntRole.Soldier ? Effects.SoldierHealthFactor : role == AntRole.Spitter ? Effects.SpitterHealthFactor : 1f);
 
         /// <summary>Recupera 1 ponto de vida por segundo depois de um tempo sem levar mordida (design 27).</summary>
         void HealAnts(float deltaTime)
@@ -910,10 +989,33 @@ namespace Fabula.Incrementant.Colony
             }
         }
 
+        /// <summary>
+        /// Vida que sobra, de 0 a 1 (a barra sobre a cabeça, 2026-10-26): a da classe com as melhorias, ou a da rainha. 1 = cheia.
+        /// </summary>
+        public float HealthFraction(Ant ant)
+        {
+            if (ant.Wounds <= 0f)
+                return 1f;
+            float max = ReferenceEquals(ant, Queen) ? RaidSettings.QueenHealth * Effects.QueenHealthFactor : MaxHealthOf(ant.Role);
+            return max > 0f ? Mathf.Clamp01(1f - ant.Wounds / max) : 1f;
+        }
+
+        /// <summary>Mordida de cupim ou de pulgão preto numa formiga (ou na rainha): a armadura desconta; som, partícula e número.</summary>
+        void WoundAnt(Ant victim, float damage)
+        {
+            float taken = damage * ArmorFactor(victim);
+            victim.Wounds += taken;
+            victim.LastHitTime = SimulationTime;
+            Emit(SfxId.AntHurt, victim.X, victim.Y);
+            EmitFx(FxId.AntHurt, victim.X, victim.Y);
+            EmitDamage(victim.X, victim.Y, taken, toAnt: true, killed: false);
+        }
+
         void HitTermite(Termite t, float damage)
         {
             t.Health -= damage;
             t.LastHitTime = SimulationTime;
+            EmitDamage(t.X, t.Y, damage, toAnt: false, killed: t.Health <= 0f);
             if (t.Health > 0f)
             {
                 Emit(SfxId.TermiteHit, t.X, t.Y);
@@ -935,6 +1037,7 @@ namespace Fabula.Incrementant.Colony
             // O pulgão preto deixa um corpo menor: uma folha e um resto.
             t.LeavesLeft = t.Aphid ? 1 : RaidSettings.CorpseLeaves;
             t.RemainsLeft = RaidSettings.CorpseRemains;
+            t.Pieces = t.LeavesLeft + t.RemainsLeft;
             if (t.Aphid)
                 CountAphidKilled();
             else
@@ -1447,6 +1550,8 @@ namespace Fabula.Incrementant.Colony
         {
             _raidDirty = false;
             BuildWasteField();
+            // Antes da saída sem cupins: no aviso ainda não há cupim, e a prontidão já leva as guerreiras aos postos.
+            BuildPostFields();
             if (_termites.Count == 0)
             {
                 if (!_raidFieldsIdle)
@@ -1679,11 +1784,15 @@ namespace Fabula.Incrementant.Colony
                     _brood.ReleaseEgg(ant.EggId, ant.X, ant.Y);
                     _nurseryDirty = true;
                     break;
+                case AntState.FeedingBrood:
+                    ReturnFood(ant);
+                    break;
                 case AntState.Delivering:
                     DropNutrientNear(ant.X, ant.Y);
                     break;
             }
             ReleaseDumpSide(ant);
+            DropCorpse(ant);
             ant.ClearSeek();
             ant.Interacting = false;
             ant.ReturningSoil = false;
@@ -1715,15 +1824,15 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Morde o cupim ao alcance. O soldado, sem cupim ao alcance, desce o campo do combate até um com vaga (KI-041); as
-        /// demais só se defendem: sem cupim ao alcance, voltam ao trabalho. Sem cupim no chão, todas voltam. Com os postos
-        /// de guarda (M2), o soldado antes espera na abertura do formigueiro (KI-030).
+        /// demais só se defendem: sem cupim ao alcance, voltam ao trabalho. Sem cupim no chão, todas voltam. Com a prontidão
+        /// (SPT, KPT), a guerreira antes espera no posto de vigia pintado da classe.
         /// </summary>
         void UpdateFighting(Ant ant)
         {
             bool wasBiting = ant.Biting;
             ant.Biting = false;
             bool hunter = AntRoles.IsWarrior(ant.Role) || _nestIntruders > 0;
-            if (AntRoles.IsWarrior(ant.Role) && _postingActive && !ant.GuardReleased && UpdateGuarding(ant))
+            if (PostingFor(ant.Role) && !ant.GuardReleased && UpdateGuarding(ant))
                 return;
             if (_groundTermites == 0)
             {
@@ -1861,15 +1970,15 @@ namespace Fabula.Incrementant.Colony
             if (target.X != ant.X)
                 ant.FacingX = target.X > ant.X ? 1 : -1;
             float distance = Mathf.Sqrt((target.X - ant.X) * (target.X - ant.X) + (target.Y - ant.Y) * (target.Y - ant.Y));
-            _spits.Add(new SpitShot(ant.X, ant.Y, target, distance / RaidSettings.SpitSpeed, WeaponFactor(ant)));
-            ant.Cooldown = RaidSettings.SpitSeconds;
+            _spits.Add(new SpitShot(ant.X, ant.Y, target, distance / RaidSettings.SpitSpeed, WeaponFactor(ant) * Effects.SpitDamageFactor));
+            ant.Cooldown = RaidSettings.SpitSeconds * Effects.SpitTimeFactor;
             return true;
         }
 
         /// <summary>O cupim no chão mais perto (em xadrez) dentro do alcance do cuspe e à vista; no empate, o de menor índice.</summary>
         Termite SpitTarget(Ant ant)
         {
-            int range = RaidSettings.SpitRange;
+            int range = SpitRange;
             Termite best = null;
             int bestDistance = int.MaxValue;
             foreach (Termite t in _termites)
@@ -1884,6 +1993,9 @@ namespace Fabula.Incrementant.Colony
             }
             return best;
         }
+
+        /// <summary>Alcance do cuspe em células (o de <see cref="RaidSettings.SpitRange"/> mais a linha KAL).</summary>
+        public int SpitRange => RaidSettings.SpitRange + Effects.SpitRangeBonus;
 
         /// <summary>Nenhuma célula sólida entre as duas pontas (Bresenham, sem contar as pontas).</summary>
         bool ClearLine(int x0, int y0, int x1, int y1)
@@ -1927,45 +2039,47 @@ namespace Fabula.Incrementant.Colony
         }
 
         /// <summary>
-        /// Soldado nos postos de guarda (M2): vai à faixa ao lado de uma abertura do formigueiro e espera. O grupo é liberado
-        /// quando um cupim chega perto da abertura (ou chega ao alcance do soldado). <c>true</c> = segue de guarda neste passo.
+        /// Guerreira de prontidão (SPT, KPT): vai a um lugar do posto de vigia da classe e espera. Sai para caçar quando o
+        /// posto é liberado (cupim perto da área) ou quando um cupim chega ao alcance da mordida. A cuspideira cospe do posto
+        /// no que estiver à vista e só sai se, liberada, não tiver nada a que cuspir. <c>true</c> = segue no posto neste passo.
         /// </summary>
         bool UpdateGuarding(Ant ant)
         {
-            if (TermiteInReach(ant.X, ant.Y) != null)
+            byte kind = GuardPosts.Of(ant.Role);
+            if (AntRoles.Spits(ant.Role) && _groundTermites > 0 && TrySpit(ant))
             {
-                ReleaseGuard(ant);
-                return false;
+                ant.OnGuard = true;
+                return true;
             }
-            if (ant.GuardGroup < 0 || ant.GuardGroup >= _guardCount.Count)
-                AssignGuardGroup(ant);
-            else if (_guardTriggered[ant.GuardGroup])
+            if (_postTriggered[kind] || TermiteInReach(ant.X, ant.Y) != null)
             {
                 ReleaseGuard(ant);
                 return false;
             }
             ant.OnGuard = true;
-
-            FlowField post = null;
-            int postDistance = FlowField.Unreachable;
-            foreach (DumpSide side in _dumpSides)
+            List<int> spots = _postSpots[kind];
+            FlowField post = _postFields[kind];
+            int d = post != null && spots.Count > 0 ? post.Get(ant.X, ant.Y) : FlowField.Unreachable;
+            if (d == FlowField.Unreachable)
             {
-                if (side.Group != ant.GuardGroup)
-                    continue;
-                int d = side.Field.Get(ant.X, ant.Y);
-                if (d != FlowField.Unreachable && (post == null || d < postDistance))
-                {
-                    post = side.Field;
-                    postDistance = d;
-                }
-            }
-            if (post == null)
-            {
-                ant.GuardGroup = -1; // sem caminho até este posto: tenta outro no próximo passo
+                ant.GuardGroup = -1; // sem caminho até o posto (ou campo ainda por fazer): espera em casa
                 WanderHome(ant);
                 return true;
             }
-            if (postDistance > 0 && StepDownhill(ant, post))
+            // Cada uma espera num lugar próprio do posto (sorteado uma vez), para não se amontoarem na borda mais perto.
+            if (ant.GuardGroup < 0 || ant.GuardGroup >= spots.Count)
+                ant.GuardGroup = _rng.Next(spots.Count);
+            int spot = spots[ant.GuardGroup];
+            int sx = spot % _grid.Width, sy = spot / _grid.Width;
+            if (ant.X == sx && ant.Y == sy)
+            {
+                Hold(ant);
+                return true;
+            }
+            bool inside = _grid.GetGuardPost(ant.X, ant.Y) == kind;
+            if (!inside && d > 0 && StepDownhill(ant, post))
+                return true;
+            if (StepTowardsCell(ant, sx, sy, keepQueenRoom: false))
                 return true;
             Hold(ant);
             return true;
@@ -1975,42 +2089,23 @@ namespace Fabula.Incrementant.Colony
         {
             ant.GuardReleased = true;
             ant.OnGuard = false;
-        }
-
-        /// <summary>Escolhe o posto com menos soldados entre os que a soldado alcança (no empate, o de menor índice).</summary>
-        void AssignGuardGroup(Ant ant)
-        {
-            int bestGroup = -1, bestCount = int.MaxValue;
-            for (int g = 0; g < _guardCount.Count; g++)
-            {
-                if (_guardCount[g] >= bestCount || !GuardGroupReachable(ant, g))
-                    continue;
-                bestGroup = g;
-                bestCount = _guardCount[g];
-            }
-            ant.GuardGroup = bestGroup;
-            if (bestGroup >= 0)
-                _guardCount[bestGroup]++;
-        }
-
-        bool GuardGroupReachable(Ant ant, int group)
-        {
-            foreach (DumpSide side in _dumpSides)
-            {
-                if (side.Group == group && side.Field.Get(ant.X, ant.Y) != FlowField.Unreachable)
-                    return true;
-            }
-            return false;
+            ant.GuardGroup = -1;
         }
 
         // ---------------------------------------------------------------- corpos
 
-        /// <summary>Partes que dá para tirar agora: os restos e, se algum canteiro espera planta, as folhas.</summary>
+        /// <summary>
+        /// Partes que dá para tirar agora: os restos e, se algum canteiro espera planta ou há área de resíduos com vaga, as
+        /// folhas. O corpo inteiro que dá para levar a uma área de resíduos conta com todas. O corpo na boca de uma formiga ou
+        /// já deitado numa área não conta.
+        /// </summary>
         int CorpsePiecesAvailable(Termite t)
         {
-            if (t.Alive)
+            if (t.Alive || t.Carrier != null || t.Placed)
                 return 0;
-            return t.RemainsLeft + (CanHarvest ? t.LeavesLeft : 0);
+            if (WholeCorpseOpen && IsWholeCorpse(t))
+                return t.LeavesLeft + t.RemainsLeft;
+            return t.RemainsLeft + (CanHarvest || CorpseLeafWasteOpen ? t.LeavesLeft : 0);
         }
 
         /// <summary>Ociosa que retira corpos: se há parte de corpo sem ninguém indo tirá-la, vai desmembrar o mais perto.</summary>
@@ -2035,9 +2130,14 @@ namespace Fabula.Incrementant.Colony
             if (ant.Biting)
             {
                 ant.Biting = false;
+                // Corpo inteiro e área de resíduos com lugar: leva o corpo todo (rende mais lá, pedido de 2026-10-26).
+                if (corpse != null && TryTakeWholeCorpse(corpse, ant))
+                    return;
                 if (corpse != null && TakeCorpsePiece(corpse, ant))
                 {
-                    StartDelivery(ant);
+                    // A folha que nenhum consumidor pede já saiu a caminho da área de resíduos.
+                    if (ant.State != AntState.CarryingWaste)
+                        StartDelivery(ant);
                     return;
                 }
                 ant.State = AntState.Idle;
@@ -2096,24 +2196,42 @@ namespace Fabula.Incrementant.Colony
             return best < int.MaxValue ? _termites[best] : null;
         }
 
-        /// <summary>Tira uma parte: a folha se algum canteiro espera planta, senão um resto.</summary>
+        /// <summary>
+        /// Tira uma parte: a folha se algum canteiro espera planta, senão um resto; sem resto, a folha vai à área de resíduos
+        /// (estado <see cref="AntState.CarryingWaste"/>), se houver uma com vaga e caminho.
+        /// </summary>
         bool TakeCorpsePiece(Termite corpse, Ant ant)
         {
+            // A fatia que sai é a próxima do sprite do corpo (o desenho mostra o pedaço na boca e o corpo sem ele).
+            int piece = corpse.PiecesTaken;
+            int from = _grid.ToIndex(corpse.X, corpse.Y);
+            int wasteMode;
             if (corpse.LeavesLeft > 0 && CanHarvest)
             {
                 corpse.LeavesLeft--;
-                ant.PickUp(CellMaterial.PlantLeaf, 128);
+                ant.PickUp(CellMaterial.PlantLeaf, 128, from);
                 _plantsInFlight++;
             }
             else if (corpse.RemainsLeft > 0)
             {
                 corpse.RemainsLeft--;
-                ant.PickUp(CellMaterial.TermiteRemains, 128);
+                ant.PickUp(CellMaterial.TermiteRemains, 128, from);
+            }
+            else if (corpse.LeavesLeft > 0 && (wasteMode = CorpseLeafWasteMode(ant)) >= 0)
+            {
+                corpse.LeavesLeft--;
+                ant.PickUp(CellMaterial.PlantLeaf, 128, from);
+                ant.State = AntState.CarryingWaste;
+                ant.WasteTarget = (byte)wasteMode;
+                _wasteCarriers[wasteMode]++;
             }
             else
             {
                 return false;
             }
+            ant.CorpsePiece = piece;
+            ant.CorpsePieces = corpse.Pieces;
+            ant.CorpsePieceAphid = corpse.Aphid;
             _raidDirty = true;
             return true;
         }

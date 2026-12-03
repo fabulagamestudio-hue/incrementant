@@ -158,6 +158,63 @@ namespace Fabula.Incrementant.Tests
             Assert.Greater(grid.MarkedCount - Leaves(), 0, "Ainda havia terra marcada (a escavação não tinha acabado).");
         }
 
+        /// <summary>
+        /// Relato de 2026-10-26 (auto-save com folhas marcadas na superfície, longe da área de resíduos): a cortadeira só
+        /// procurava a folha do chão perto dela; voltando da área, não achava nenhuma, ficava sem trabalho do papel e ia
+        /// cavar como comum. Coletar a folha marcada é do papel dela, esteja onde estiver.
+        /// </summary>
+        [Test]
+        public void Cutters_CollectFarMarkedLeaves_BeforeDigging()
+        {
+            var grid = new PixelGrid(400, 40);
+            for (int x = 0; x < grid.Width; x++)
+            {
+                grid.Set(x, 0, CellMaterial.Rock);
+                grid.SetSurfaceY(x, 20);
+                for (int y = 1; y <= 20; y++)
+                    grid.Set(x, y, CellMaterial.Dirt);
+            }
+            // Galeria alta (y 1 a 5): mais de 1500 células caminháveis entre a área de resíduos e a saída.
+            for (int x = 10; x <= 380; x++)
+            for (int y = 1; y <= 5; y++)
+                grid.Set(x, y, CellMaterial.Empty);
+            for (int x = 50; x <= 51; x++)
+            for (int y = 6; y <= 20; y++)
+                grid.Set(x, y, CellMaterial.Empty);
+            for (int x = 88; x <= 98; x++)
+            for (int y = 1; y <= 3; y++)
+                Assert.IsTrue(grid.SetQueenRoom(x, y, true));
+            for (int x = 20; x <= 30; x++)
+            for (int y = 1; y <= 3; y++)
+                Assert.IsTrue(grid.SetWasteRoom(x, y, true, (byte)WasteMode.LeavesToNutrient));
+            RoomLiningTests.LineAllRooms(grid);
+            // Terra marcada ao lado da área de resíduos; as folhas, na superfície, a mais de 1500 células de busca dela.
+            for (int x = 36; x <= 47; x++)
+            for (int y = 6; y <= 10; y++)
+                Assert.IsTrue(grid.SetMarked(x, y, true));
+            for (int x = 340; x <= 351; x++)
+            {
+                grid.Set(x, 21, CellMaterial.FallenLeaf);
+                Assert.IsTrue(grid.SetMarked(x, 21, true));
+            }
+            AntColony colony = MakeColony(grid);
+            foreach (Ant ant in colony.Ants)
+                ant.Role = AntRole.Cutter;
+            Assert.Greater(colony.Ants.Count, 0);
+
+            int Leaves()
+            {
+                int n = 0;
+                for (int x = 330; x <= 360; x++)
+                for (int y = 21; y <= 23; y++)
+                    n += CellMaterials.IsPlantDebris(grid.Get(x, y)) ? 1 : 0;
+                return n;
+            }
+            int markedDirt = grid.MarkedCount - Leaves();
+            Assert.IsTrue(TickUntil(colony, () => Leaves() == 0, 300f), "As cortadeiras recolhem as folhas marcadas, mesmo longe.");
+            Assert.Greater(grid.MarkedCount, markedDirt / 2, "As folhas vieram antes da terra: a maior parte dela ainda estava marcada.");
+        }
+
         [Test]
         public void DugSoil_GoesToTheMarkedBuild_BeforeTheBlockDepot()
         {

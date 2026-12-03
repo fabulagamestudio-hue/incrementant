@@ -71,8 +71,11 @@ namespace Fabula.Incrementant.Save
         /// <see cref="AphidFed"/>. Antes dela, cada célula com item tem um.
         /// 28: marca da ferramenta Coletar no bit 1 de <see cref="Water"/> (<see cref="CollectBit"/>): a da água
         /// (<c>PixelGrid.IsCollectMarked</c>) e a da planta em pé. Antes dela a planta em pé não guardava marca.
+        /// 29: corpos de cupim (<see cref="Corpses"/>), depois de <see cref="StoredAmounts"/>. Antes dela os corpos sumiam ao carregar.
+        /// 30: mamadas de cada cria (<see cref="BroodRecord.Feeds"/>), um byte depois de <see cref="BroodRecord.Remaining"/>.
+        /// 31: postos de vigia do soldado e da cuspideira (<c>GuardPosts</c>) nos bits 6-7 de <see cref="NurseryRoom"/>; o formato não muda.
         /// </summary>
-        public const int CurrentVersion = 28;
+        public const int CurrentVersion = 31;
         /// <summary>
         /// Versão mais antiga que ainda carrega (a 2 volta sem sala pintada e com a rainha no ninho; a 2 e a 3 voltam sem
         /// sala de nutrientes e com 0 nutrientes).
@@ -91,6 +94,8 @@ namespace Fabula.Incrementant.Save
         const int FleetingBit = 128;
         /// <summary>Bit 0 de <see cref="Water"/> é a água; o bit 1 é a marca da ferramenta Coletar (versão 28; antes sempre 0).</summary>
         const int CollectBit = 2;
+        /// <summary>Bit 2 de <see cref="Water"/>: marca do pincel Reparar (<c>PixelGrid.IsRepairMarked</c>; sem mudar a versão, antes sempre 0).</summary>
+        const int RepairBit = 4;
 
         /// <summary>Origem do mapa (<c>MapSource</c> como int): um save não carrega em outro modo.</summary>
         public int MapSource;
@@ -192,6 +197,8 @@ namespace Fabula.Incrementant.Save
         public float AphidBreedTimer;
         /// <summary>Versão 26: o pulgão de mesmo índice em <see cref="Aphids"/> já comeu (<c>Aphid.Fed</c>). Vazio antes: todos com fome.</summary>
         public bool[] AphidFed = Array.Empty<bool>();
+        /// <summary>Versão 29: corpos de cupim e de pulgão preto, no chão ou deitados inteiros numa área de resíduos.</summary>
+        public CorpseRecord[] Corpses = Array.Empty<CorpseRecord>();
 
         public static GameSnapshot Capture(PixelGrid grid, AntColony colony, RainSimulation rain, WaterSimulation water,
                                            int mapSource, int seed, double matchSeconds, VegetationSimulation vegetation = null)
@@ -261,6 +268,9 @@ namespace Fabula.Incrementant.Save
                 snapshot.AphidFed[a] = colony.Aphids[a].Fed;
             }
             snapshot.AphidBreedTimer = colony.AphidBreedTimer;
+            var corpses = new List<CorpseRecord>();
+            colony.ExportCorpses(corpses);
+            snapshot.Corpses = corpses.ToArray();
 
             int i = 0;
             for (int y = area.yMin; y < area.yMax; y++)
@@ -273,13 +283,14 @@ namespace Fabula.Incrementant.Save
                                             (grid.IsFleetingGlow(x, y) ? FleetingBit : 0));
                 snapshot.Wetness[i] = grid.GetWetness(x, y);
                 bool collect = grid.IsCollectMarked(x, y) || CellMaterials.IsPlant(grid.Get(x, y)) && grid.IsMarked(x, y);
-                snapshot.Water[i] = (byte)((grid.HasWater(x, y) ? 1 : 0) | (collect ? CollectBit : 0));
+                snapshot.Water[i] = (byte)((grid.HasWater(x, y) ? 1 : 0) | (collect ? CollectBit : 0) |
+                                           (grid.IsRepairMarked(x, y) ? RepairBit : 0));
                 snapshot.QueenRoom[i] = grid.IsQueenRoom(x, y) ? (byte)1 : (byte)0;
                 // Bit 0 berçário, bit 1 área de resíduos (versão 13), bit 2 sala Gotas de Orvalho (saves antigos têm 0: sem sala),
-                // bits 3-4 modo da área de resíduos (versão 22).
+                // bits 3-4 modo da área de resíduos (versão 22), bit 5 fazenda (versão 24), bits 6-7 posto de vigia (versão 31).
                 snapshot.NurseryRoom[i] = (byte)((grid.IsNurseryRoom(x, y) ? 1 : 0) | (grid.IsWasteRoom(x, y) ? 2 : 0) |
                                                  (grid.IsDewRoom(x, y) ? 4 : 0) | (grid.GetWasteKind(x, y) & 3) << 3 |
-                                                 (grid.IsFarmRoom(x, y) ? 32 : 0));
+                                                 (grid.IsFarmRoom(x, y) ? 32 : 0) | (grid.GetGuardPost(x, y) & 3) << 6);
                 snapshot.Behind[i] = (byte)grid.GetBehind(x, y);
                 snapshot.BehindShades[i] = grid.GetBehindShade(x, y);
                 // Bits 2-7 eram a cura que faltava (até a versão 11); hoje vão sempre 0 e são ignorados ao ler.
@@ -364,6 +375,7 @@ namespace Fabula.Incrementant.Save
                 grid.SetWater(x, y, (Water[i] & 1) != 0);
                 if (collectMark && !CellMaterials.IsPlant((CellMaterial)Cells[i]))
                     grid.SetCollectMarked(x, y, true, skipPlacementCheck: true);
+                grid.SetRepairMarked(x, y, (Water[i] & RepairBit) != 0);
                 if (QueenRoom.Length != 0)
                     grid.SetQueenRoom(x, y, QueenRoom[i] != 0);
                 if (NutrientRoom.Length != 0)
@@ -380,6 +392,12 @@ namespace Fabula.Incrementant.Save
                     grid.SetWasteRoom(x, y, (NurseryRoom[i] & 2) != 0, (byte)(wasteKind != 0 ? wasteKind : WasteMode));
                     grid.SetDewRoom(x, y, (NurseryRoom[i] & 4) != 0);
                     grid.SetFarmRoom(x, y, (NurseryRoom[i] & 32) != 0);
+                    // Bits 6-7: posto de vigia (versão 31); saves anteriores têm 0 (sem posto).
+                    byte post = (byte)(NurseryRoom[i] >> 6);
+                    if (post != GuardPosts.None)
+                        grid.SetGuardPost(x, y, post, true);
+                    else
+                        grid.SetGuardPost(x, y, grid.GetGuardPost(x, y), false);
                 }
                 // Depósitos e itens: troca o que o mapa tinha pelo do save (item só entra em célula sem material).
                 StorageKind room = grid.GetStorageRoom(x, y);
@@ -425,6 +443,7 @@ namespace Fabula.Incrementant.Save
             colony.QueenJob = Enum.IsDefined(typeof(QueenJob), (QueenJob)QueenJob) ? (QueenJob)QueenJob : Colony.QueenJob.Nest;
             colony.Work.Restore(WorkEnabled, WorkLimits);
             colony.RestoreFarm(Aphids, AphidBreedTimer, AphidFed);
+            colony.RestoreCorpses(Corpses);
         }
 
         /// <summary>Linhas enterradas das plantas (chame depois de <c>MarkPopulated</c>; as células já vêm da grade).</summary>
@@ -499,7 +518,7 @@ namespace Fabula.Incrementant.Save
                 w.Write(Brood.Length);
                 foreach (BroodRecord b in Brood)
                 {
-                    w.Write((byte)b.Role); w.Write((byte)b.Stage); w.Write(b.Remaining);
+                    w.Write((byte)b.Role); w.Write((byte)b.Stage); w.Write(b.Remaining); w.Write(b.Feeds);
                 }
                 w.Write(TreeMask);
                 w.Write(Beds.Length);
@@ -538,6 +557,13 @@ namespace Fabula.Incrementant.Save
                 else
                     foreach (byte item in Stored)
                         w.Write(item != StoredItems.None ? (byte)1 : (byte)0);
+                w.Write(Corpses.Length);
+                foreach (CorpseRecord c in Corpses)
+                {
+                    w.Write(c.X); w.Write(c.Y); w.Write((sbyte)c.FacingX);
+                    w.Write((byte)c.Leaves); w.Write((byte)c.Remains); w.Write((byte)c.Pieces); w.Write(c.Aphid);
+                    w.Write(c.Placed); w.Write(c.DecayTimer); w.Write(c.PendingLeaves);
+                }
             }
         }
 
@@ -640,7 +666,11 @@ namespace Fabula.Incrementant.Save
                             throw new InvalidDataException("O save tem uma contagem de crias inválida.");
                         s.Brood = new BroodRecord[broodCount];
                         for (int i = 0; i < broodCount; i++)
-                            s.Brood[i] = new BroodRecord { Role = (AntRole)r.ReadByte(), Stage = (BroodStage)r.ReadByte(), Remaining = r.ReadSingle() };
+                            s.Brood[i] = new BroodRecord
+                            {
+                                Role = (AntRole)r.ReadByte(), Stage = (BroodStage)r.ReadByte(), Remaining = r.ReadSingle(),
+                                Feeds = version >= 30 ? r.ReadByte() : (byte)0,
+                            };
                     }
                     if (version >= 9)
                         s.TreeMask = r.ReadUInt64();
@@ -721,6 +751,22 @@ namespace Fabula.Incrementant.Save
                     }
                     if (version >= 27)
                         s.StoredAmounts = ReadBlock(r, count);
+                    if (version >= 29)
+                    {
+                        int corpses = r.ReadInt32();
+                        if (corpses < 0 || corpses > 100000)
+                            throw new InvalidDataException("O save tem uma contagem de corpos inválida.");
+                        s.Corpses = new CorpseRecord[corpses];
+                        for (int i = 0; i < corpses; i++)
+                        {
+                            s.Corpses[i] = new CorpseRecord
+                            {
+                                X = r.ReadInt32(), Y = r.ReadInt32(), FacingX = r.ReadSByte(),
+                                Leaves = r.ReadByte(), Remains = r.ReadByte(), Pieces = r.ReadByte(), Aphid = r.ReadBoolean(),
+                                Placed = r.ReadBoolean(), DecayTimer = r.ReadSingle(), PendingLeaves = r.ReadInt32(),
+                            };
+                        }
+                    }
                     return s;
                 }
             }

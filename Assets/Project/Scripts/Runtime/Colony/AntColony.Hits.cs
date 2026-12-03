@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Fabula.Incrementant.Audio;
 using Fabula.Incrementant.World;
 using UnityEngine;
 
@@ -31,8 +33,39 @@ namespace Fabula.Incrementant.Colony
             if (!(total >= 2f * HitSeconds) || float.IsInfinity(total))
                 return;
             ant.HitTotal = total;
+            ant.HitsDone = 0;
             ant.HitCell = _grid.ToIndex(ant.DigX, ant.DigY);
             ant.Cooldown = total * (1f - _grid.GetDamage(ant.DigX, ant.DigY));
+        }
+
+        /// <summary>Uma planta sendo cortada agora e quanto dela ainda falta (1 = inteira, 0 = solta).</summary>
+        public struct CutProgress
+        {
+            public int X;
+            public int Y;
+            public float Remaining;
+        }
+
+        /// <summary>
+        /// Plantas em coleta neste passo, para a barra de HP (pedido do desenvolvedor em 2026-10-26): a planta não guarda dano
+        /// na célula (não racha nem vira alvo do Reparar), então o progresso vem do corte de cada formiga.
+        /// </summary>
+        public void GetCutProgress(List<CutProgress> into)
+        {
+            into.Clear();
+            foreach (Ant ant in _ants)
+            {
+                if (ant.State != AntState.Digging || ant.HitCell >= 0 || !(ant.CutTotal > 0f) || float.IsInfinity(ant.CutTotal))
+                    continue;
+                if (!CellMaterials.IsAnyPlant(WorkMaterialAt(ant.DigX, ant.DigY)))
+                    continue;
+                into.Add(new CutProgress
+                {
+                    X = ant.DigX,
+                    Y = ant.DigY,
+                    Remaining = Mathf.Clamp01(ant.Cooldown / ant.CutTotal),
+                });
+            }
         }
 
         /// <summary>A cada passo da espera: os golpes já dados viram dano na célula.</summary>
@@ -47,6 +80,12 @@ namespace Fabula.Incrementant.Colony
             int hits = Mathf.FloorToInt(elapsed / HitSeconds);
             if (hits > 0)
                 _grid.SetDamage(ant.DigX, ant.DigY, hits * HitSeconds / ant.HitTotal);
+            // Som de cada golpe (pedido do desenvolvedor em 2026-10-26); o intervalo da regra do som segura o coro de formigas.
+            if (hits > ant.HitsDone)
+            {
+                ant.HitsDone = hits;
+                Emit(SfxId.BlockHit, ant.DigX, ant.DigY);
+            }
         }
     }
 }

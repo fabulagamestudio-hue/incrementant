@@ -1,5 +1,22 @@
+using UnityEngine;
+
 namespace Fabula.Incrementant.Colony
 {
+    /// <summary>
+    /// Corpo de cupim (ou de pulgão preto) no save, versão 29 (pedido do desenvolvedor em 2026-10-26). O corpo que estava na
+    /// boca de uma formiga volta no chão, onde ela estava.
+    /// </summary>
+    public struct CorpseRecord
+    {
+        public int X, Y, FacingX;
+        public int Leaves, Remains, Pieces;
+        public bool Aphid;
+        /// <summary>Deitado inteiro numa área de resíduos, com o tempo que faltava e as folhas que vai render.</summary>
+        public bool Placed;
+        public float DecayTimer;
+        public int PendingLeaves;
+    }
+
     /// <summary>Etapa de um cupim no ataque.</summary>
     public enum TermitePhase : byte
     {
@@ -43,13 +60,16 @@ namespace Fabula.Incrementant.Colony
 
     /// <summary>
     /// Um cupim. O corpo (<see cref="Body"/>) é um <see cref="Ant"/> só para reaproveitar a navegação e o desenho das
-    /// formigas (posição, passo, apoio); ele nunca entra em <see cref="AntColony.Ants"/>. Não vai para o save.
+    /// formigas (posição, passo, apoio); ele nunca entra em <see cref="AntColony.Ants"/>. Vivo não vai para o save; o
+    /// corpo morto vai (<see cref="CorpseRecord"/>, versão 29).
     /// </summary>
     public sealed class Termite
     {
         public readonly Ant Body = new Ant();
         public TermitePhase Phase;
         public float Health;
+        /// <summary>Vida com que nasceu (cupim ou pulgão preto): a barra de vida mostra <see cref="Health"/> sobre ela.</summary>
+        public float MaxHealth = 1f;
         /// <summary>Segundos que faltam no voo ou no pouso.</summary>
         public float PhaseTimer;
         /// <summary>Tempo simulado em que o voo (ou o pouso) começou e de onde (células) o cupim veio voando: só desenho.</summary>
@@ -78,8 +98,23 @@ namespace Fabula.Incrementant.Colony
         /// formigas até morrer. Usa o corpo e o combate dos cupins, mas não segue o objetivo do ataque nem vai embora.
         /// </summary>
         public bool Aphid;
+        /// <summary>Partes que o corpo tinha ao morrer (folhas + restos): o desenho corta o sprite nesse número de fatias.</summary>
+        public int Pieces;
+        /// <summary>Formiga levando o corpo inteiro à área de resíduos (pedido do desenvolvedor em 2026-10-26); null = no chão.</summary>
+        public Ant Carrier;
+        /// <summary>
+        /// Corpo inteiro deitado numa área de resíduos: ocupa as células de <see cref="Site"/> até se decompor em
+        /// <see cref="PendingLeaves"/> folhas, depois de <see cref="DecayTimer"/> segundos.
+        /// </summary>
+        public bool Placed;
+        public RectInt Site;
+        public float DecayTimer;
+        public int PendingLeaves;
 
         public bool Alive => Phase != TermitePhase.Dead;
+
+        /// <summary>Partes já tiradas do corpo (as primeiras fatias do sprite somem).</summary>
+        public int PiecesTaken => Mathf.Clamp(Pieces - LeavesLeft - RemainsLeft, 0, Pieces);
 
         /// <summary>Já pousou e está vivo: entra no combate.</summary>
         public bool OnGround => Phase == TermitePhase.Raiding || Phase == TermitePhase.Leaving || Phase == TermitePhase.Landing;

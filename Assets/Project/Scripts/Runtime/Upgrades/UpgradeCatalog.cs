@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Fabula.Incrementant.Colony;
+using Fabula.Incrementant.World;
 
 namespace Fabula.Incrementant.Upgrades
 {
@@ -33,6 +34,10 @@ namespace Fabula.Incrementant.Upgrades
         Guard,
         Ores,
         Forge,
+        /// <summary>Cuspideira (2026-10-26): o soldado fica em <see cref="Guard"/>.</summary>
+        Spit,
+        /// <summary>Aproveitamento dos blocos quebrados (2026-10-26): as linhas que tiram a chance de o bloco não render nada.</summary>
+        Blocks,
     }
 
     /// <summary>Domínio e o nível do formigueiro em que fica o salão dele (documento 46, "Domínios").</summary>
@@ -206,7 +211,10 @@ namespace Fabula.Incrementant.Upgrades
             new UpgradeDomainDef(UpgradeDomain.Queen, 0),
             new UpgradeDomainDef(UpgradeDomain.Common, 0),
             new UpgradeDomainDef(UpgradeDomain.Ants, 2),
+            new UpgradeDomainDef(UpgradeDomain.Guard, 3),
+            new UpgradeDomainDef(UpgradeDomain.Spit, 3),
             new UpgradeDomainDef(UpgradeDomain.Digging, 2),
+            new UpgradeDomainDef(UpgradeDomain.Blocks, 1),
             new UpgradeDomainDef(UpgradeDomain.Storage, 1),
             new UpgradeDomainDef(UpgradeDomain.Waste, 1),
             new UpgradeDomainDef(UpgradeDomain.Ores, 4),
@@ -265,6 +273,9 @@ namespace Fabula.Incrementant.Upgrades
             Room("FO", Deposito, 5, 800, "FU", PaintRoom.Forge);
             Room("AF", Deposito, 5, 900, "FO", PaintRoom.Armory);
             Room("AR", Deposito, 5, 900, "FO", PaintRoom.Wardrobe);
+            // Postos de vigia (pedido do desenvolvedor em 2026-10-26): pintados na superfície, cada um pela classe que espera nele.
+            Room("GS", Defesa, 3, 50, "S0", PaintRoom.SoldierPost);
+            Room("GK", Defesa, 3, 55, "K0", PaintRoom.SpitterPost);
 
             // Frente C: galerias da operária comum, cada uma até um teto que a deixa a mais fraca do formigueiro (os tetos de
             // verdade ficam em ColonySettings e limitam o efeito; aqui só o passo por nível e quantos níveis cabem).
@@ -288,17 +299,25 @@ namespace Fabula.Incrementant.Upgrades
             // completa. Custos na faixa de cada nível (documento 47); assumidos.
             int[] workerTiers = { 1, 2, 3, 4, 5 }, classTiers = { 2, 2, 3, 4, 5 };
             int[] speedCosts = { 3, 10, 40, 150, 800 }, loadCosts = { 5, 15, 60, 250, 1000 }, classCosts = { 8, 20, 60, 250, 1000 };
+            // Ilhas (pedido do desenvolvedor em 2026-10-26): as linhas da operária e as dos blocos saíam todas da Câmara real e
+            // o anel 1 virava um leque de raios. Cada grupo agora sai de uma câmara de entrada barata, sem efeito próprio, como
+            // as linhas das classes saem do nó da classe: OQ (quebra), OL (carga) e BL (aproveitamento dos blocos).
+            Chamber("OQ", Comum, 1, 2, "P0");
+            Chamber("OL", Comum, 1, 2, "P0");
+            Chamber("BL", Escavadora, 1, 2, "P0");
+            Place(UpgradeDomain.Common, 1, "OQ,OL");
+            Place(UpgradeDomain.Blocks, 1, "BL");
             // Operária: quebra de folha (cortar a planta em pé), de folha coletável (pegar o pedaço caído) e de bloco (terra),
             // −4% no tempo por nível até o piso de ColonySettings.WorkerMinDigTimeFactor.
-            SpeedLine(UpgradeDomain.Common, Comum, "OQF", workerTiers, speedCosts, -0.04f, "P0");
-            SpeedLine(UpgradeDomain.Common, Comum, "OQC", workerTiers, speedCosts, -0.04f, "P0");
-            SpeedLine(UpgradeDomain.Common, Comum, "OQB", workerTiers, speedCosts, -0.04f, "P0");
+            SpeedLine(UpgradeDomain.Common, Comum, "OQF", workerTiers, speedCosts, -0.04f, "OQ");
+            SpeedLine(UpgradeDomain.Common, Comum, "OQC", workerTiers, speedCosts, -0.04f, "OQ");
+            SpeedLine(UpgradeDomain.Common, Comum, "OQB", workerTiers, speedCosts, -0.04f, "OQ");
             // Carga da operária: +1 por etapa, até 1 abaixo da carregadora (folha, água) e da escavadora (terra). A etapa que só
             // vale com a carregadora melhor exige a etapa dela: folha 2 + k precisa da carregadora com 4 + (k − 1).
-            LoadLine(UpgradeDomain.Common, Comum, "OCF", workerTiers, loadCosts, 2f, "P0", k => k >= 2 ? "LCF" + (k - 1) : null);
-            LoadLine(UpgradeDomain.Common, Comum, "OCA", workerTiers, loadCosts, 1f, "P0", k => k >= 3 ? "LCA" + (k - 2) : null);
+            LoadLine(UpgradeDomain.Common, Comum, "OCF", workerTiers, loadCosts, 2f, "OL", k => k >= 2 ? "LCF" + (k - 1) : null);
+            LoadLine(UpgradeDomain.Common, Comum, "OCA", workerTiers, loadCosts, 1f, "OL", k => k >= 3 ? "LCA" + (k - 2) : null);
             // Terra: até a escavadora − 1, então da etapa 3 em diante (3 + k > 5) exige a carga da escavadora k − 2.
-            LoadLine(UpgradeDomain.Common, Comum, "OCT", workerTiers, loadCosts, 3f, "P0", k => k >= 3 ? "ECT" + (k - 2) : null);
+            LoadLine(UpgradeDomain.Common, Comum, "OCT", workerTiers, loadCosts, 3f, "OL", k => k >= 3 ? "ECT" + (k - 2) : null);
             // Carregadora: a especialista em folha e água (4), +1 por etapa. Na terra fica um abaixo da escavadora (5 contra
             // 6), e cada etapa exige a mesma etapa da escavadora (pedido do desenvolvedor em 2026-10-25).
             LoadLine(UpgradeDomain.Storage, Carregadora, "LCF", classTiers, classCosts, 4f, "L0", k => null);
@@ -329,6 +348,66 @@ namespace Fabula.Incrementant.Upgrades
             SpeedLine(UpgradeDomain.Nursery, Bercario, "VCC", workerTiers, speedCosts, 0.05f, "BE");
             SpeedLine(UpgradeDomain.Nursery, Bercario, "VEF", workerTiers, speedCosts, -0.04f, "BE");
 
+            // Cuidadora (pedido do desenvolvedor em 2026-10-26), no berçário: crias por cuidadora (1 → 6), cuidado mais rápido
+            // (−5% no tempo de 5 s por nível, ~0,6 com tudo), chance de ovo a mais na postura (+5% por etapa, até 25%) e larva
+            // econômica (cada etapa tira uma mamada: as do meio, depois a do começo; a do fim fica). Os níveis do formigueiro
+            // repartem as etapas para nenhuma câmara lateral passar de 8 nós. Custos assumidos (documento 47).
+            LoadLine(UpgradeDomain.Nursery, Cuidadora, "NCR", new[] { 2, 3, 3, 4, 5 }, new[] { 20, 60, 80, 250, 1000 }, 1f, "N0", k => null);
+            SpeedLine(UpgradeDomain.Nursery, Cuidadora, "NQC", new[] { 3, 3, 4, 4, 5 }, new[] { 60, 80, 250, 320, 1000 }, -0.05f, "N0");
+            LoadLine(UpgradeDomain.Nursery, Cuidadora, "NOV", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0f, "N0", k => null);
+            LoadLine(UpgradeDomain.Nursery, Cuidadora, "NAL", new[] { 3, 4, 5 }, new[] { 70, 280, 1100 }, 0f, "N0", k => null);
+
+            // Jardineira (pedido do desenvolvedor em 2026-10-26), todas pelo J0. No Cultivo: rendimento do canteiro (JNR, +1
+            // nutriente por etapa, 2 → 4), raiz firme (JPL, +10% por etapa de chance de a planta ficar no canteiro depois de
+            // brotar) e mãos verdes (JQC, −5% por nível no tempo do canteiro que a jardineira cuida). No Orvalho: gota dupla (JAG,
+            // +10% por etapa de chance de a folha render o dobro de água) e ritmo do orvalho (JQO, +10% por nível no quanto a
+            // jardineira acelera a gota). Valores e custos assumidos (documento 47).
+            LoadLine(UpgradeDomain.Cultivation, Jardineira, "JNR", new[] { 3, 4 }, new[] { 60, 250 }, 2f, "J0", k => null);
+            LoadLine(UpgradeDomain.Cultivation, Jardineira, "JPL", new[] { 2, 3, 3, 4, 5 }, new[] { 22, 60, 80, 250, 1000 }, 0f, "J0", k => null);
+            SpeedLine(UpgradeDomain.Cultivation, Jardineira, "JQC", new[] { 2, 2, 3, 4, 5 }, new[] { 20, 30, 60, 250, 1000 }, -0.05f, "J0");
+            LoadLine(UpgradeDomain.Dew, Jardineira, "JAG", new[] { 2, 3, 3, 4, 5 }, new[] { 22, 60, 80, 250, 1000 }, 0f, "J0", k => null);
+            SpeedLine(UpgradeDomain.Dew, Jardineira, "JQO", new[] { 2, 2, 3, 4, 5 }, new[] { 20, 30, 60, 250, 1000 }, 0.1f, "J0");
+
+            // Soldado (pedido do desenvolvedor em 2026-10-26), na coluna Guarda, todas pelo S0. Etapas de 2 níveis; dano, vida,
+            // recuperação e investida somam por nível (UpgradeEffects.LineGain): +10% de dano e de vida por nível (3 → 6 de dano,
+            // 18 → 36 de vida), −10% na espera para curar (10 s → 4 s) e +5% de velocidade em batalha (+30%). A prontidão (SPT)
+            // manda o soldado ao posto de vigia dele no aviso e no ataque. Valores e custos assumidos (documento 47).
+            Chamber("SPT", Soldado, 3, 70, "S0,GS");
+            Place(UpgradeDomain.Guard, 3, "SPT");
+            SpeedLine(UpgradeDomain.Guard, Soldado, "SDN", new[] { 3, 3, 4, 4, 5 }, new[] { 60, 80, 250, 320, 1000 }, 0.1f, "S0");
+            SpeedLine(UpgradeDomain.Guard, Soldado, "SVD", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0.1f, "S0");
+            SpeedLine(UpgradeDomain.Guard, Soldado, "SRG", new[] { 4, 4, 5 }, new[] { 250, 320, 1000 }, -0.1f, "S0");
+            SpeedLine(UpgradeDomain.Guard, Soldado, "SVB", new[] { 4, 5, 5 }, new[] { 280, 1000, 1300 }, 0.05f, "S0");
+            EggCost("VS", Soldado, 3, 60, "S0", UpgradeDomain.Guard);
+            // Cuspideira (mesmo pedido), na coluna Cuspideira, todas pelo K0: dano do cuspe +10% por nível somado (2 → 4),
+            // cadência −5% por nível no intervalo entre cuspes (multiplica: 1,5 s → ~0,9 s), alcance +1 célula por etapa (8 → 13)
+            // e vida +10% por nível (multiplica: 8 → ~14). A prontidão (KPT) faz o mesmo que a do soldado. Nenhuma linha tem duas
+            // etapas no nível 3: o K0 já é filho do S0 nesse nível e o terceiro degrau sairia do anel da árvore radial.
+            Chamber("KPT", Soldado, 3, 75, "K0,GK");
+            Place(UpgradeDomain.Spit, 3, "KPT");
+            SpeedLine(UpgradeDomain.Spit, Soldado, "KDN", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0.1f, "K0");
+            SpeedLine(UpgradeDomain.Spit, Soldado, "KCD", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, -0.05f, "K0");
+            LoadLine(UpgradeDomain.Spit, Soldado, "KAL", new[] { 3, 4, 4, 5, 5 }, new[] { 70, 280, 350, 1100, 1400 }, 8f, "K0", k => null);
+            SpeedLine(UpgradeDomain.Spit, Soldado, "KVD", new[] { 4, 5, 5 }, new[] { 250, 1000, 1300 }, 0.1f, "K0");
+            EggCost("VK", Soldado, 3, 60, "K0", UpgradeDomain.Spit);
+
+            // Aproveitamento dos blocos (pedido do desenvolvedor em 2026-10-26): quebrar um bloco tem 80% de chance de não render
+            // nada (ColonySettings.EmptyBreakChance); cada bloco tem a sua linha, 5 etapas de 2 níveis com −6 pontos por nível,
+            // até 20%. Terra, terra solta, grama, areia e terra adubada desde o nível 1, pela câmara BL; serapilheira pelo depósito dela, rocha pela
+            // Quebra de rocha e os minérios pelo depósito de minério. Custos assumidos (documento 47).
+            int[] lateTiers = { 3, 4, 4, 5, 5 }, lateCosts = { 60, 250, 320, 1000, 1300 };
+            int[] oreTiers = { 4, 4, 5, 5, 5 }, oreCosts = { 200, 300, 900, 1200, 1500 };
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BTE", workerTiers, speedCosts, -EmptyBreakCutPerLevel, "BL");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BTS", workerTiers, speedCosts, -EmptyBreakCutPerLevel, "BL");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BGR", workerTiers, speedCosts, -EmptyBreakCutPerLevel, "BL");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BAR", workerTiers, speedCosts, -EmptyBreakCutPerLevel, "BL");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BAD", workerTiers, speedCosts, -EmptyBreakCutPerLevel, "BL");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BSE", lateTiers, lateCosts, -EmptyBreakCutPerLevel, "DL");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BRO", lateTiers, lateCosts, -EmptyBreakCutPerLevel, "ER");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BCO", oreTiers, oreCosts, -EmptyBreakCutPerLevel, "MI");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BFE", oreTiers, oreCosts, -EmptyBreakCutPerLevel, "MI");
+            SpeedLine(UpgradeDomain.Blocks, Escavadora, "BOU", oreTiers, oreCosts, -EmptyBreakCutPerLevel, "MI");
+
             // ---------------- posição no formigueiro (domínio, nível); o nível é o anel da tabela acima.
             Place(UpgradeDomain.Root, 0, "P0");
             Place(UpgradeDomain.Queen, 1, "QR");
@@ -346,6 +425,8 @@ namespace Fabula.Incrementant.Upgrades
             Place(UpgradeDomain.Farm, 2, "PU");
             Place(UpgradeDomain.Ores, 4, "MI,FU");
             Place(UpgradeDomain.Forge, 5, "FO,AF,AR");
+            Place(UpgradeDomain.Guard, 3, "GS");
+            Place(UpgradeDomain.Spit, 3, "GK");
         }
 
         // ---------------------------------------------------------------- consulta
@@ -376,6 +457,35 @@ namespace Fabula.Incrementant.Upgrades
         /// <summary>Linha de etapas do nó ("OQF" para "OQF3"), ou null se o nó não é etapa de uma linha (REQ-080).</summary>
         public static string LineOf(string id) =>
             id != null && id.Length == 4 && char.IsDigit(id[3]) && char.IsLetter(id[0]) && char.IsLetter(id[2]) ? id.Substring(0, 3) : null;
+
+        /// <summary>Pontos que cada nível de uma linha de aproveitamento tira da chance de o bloco não render nada.</summary>
+        public const float EmptyBreakCutPerLevel = 0.06f;
+
+        /// <summary>
+        /// Linha de aproveitamento do bloco quebrado ("BTE" para a terra), ou null se o material não é bloco com chance de vir
+        /// vazio: planta, folha solta, entulho (o jogador quer que suma) e cogumelo luminoso (item que o jogador pôs) ficam de fora.
+        /// As variantes compactadas e a terra mole contam como o bloco de origem.
+        /// </summary>
+        public static string BlockLineOf(CellMaterial material)
+        {
+            switch (material)
+            {
+                case CellMaterial.Dirt:
+                case CellMaterial.Mud: return "BTE";
+                case CellMaterial.Spoil:
+                case CellMaterial.PackedSpoil: return "BTS";
+                case CellMaterial.Grass: return "BGR";
+                case CellMaterial.Sand:
+                case CellMaterial.PackedSand: return "BAR";
+                case CellMaterial.Compost: return "BAD";
+                case CellMaterial.Litter: return "BSE";
+                case CellMaterial.Rock: return "BRO";
+                case CellMaterial.CopperOre: return "BCO";
+                case CellMaterial.IronOre: return "BFE";
+                case CellMaterial.GoldOre: return "BOU";
+                default: return null;
+            }
+        }
 
         /// <summary>A câmara que libera o pincel da sala, ou null se nenhuma libera (pincel livre).</summary>
         public static UpgradeDef UnlockerOf(PaintRoom room)
@@ -523,11 +633,14 @@ namespace Fabula.Incrementant.Upgrades
             }
         }
 
-        /// <summary>Ovo mais barato de uma classe: galeria de 5 níveis, −6% no custo por nível, no berçário.</summary>
-        static void EggCost(string id, int branch, int tier, int cost, string requires)
+        /// <summary>
+        /// Ovo mais barato de uma classe: galeria de 5 níveis, −6% no custo por nível, no berçário (ou na coluna da classe,
+        /// quando o berçário já tem as câmaras laterais cheias).
+        /// </summary>
+        static void EggCost(string id, int branch, int tier, int cost, string requires, UpgradeDomain domain = UpgradeDomain.Nursery)
         {
             Gallery(UpgradeTab.Queen, id, branch, tier, cost, requires, GalleryType.Physical, 5, 1f, -0.06f);
-            Place(UpgradeDomain.Nursery, tier, id);
+            Place(domain, tier, id);
             Live(id);
         }
 

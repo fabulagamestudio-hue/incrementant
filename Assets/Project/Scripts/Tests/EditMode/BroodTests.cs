@@ -59,9 +59,12 @@ namespace Fabula.Incrementant.Tests
             return settings;
         }
 
-        static AntColony MakeColony(int nurseryWidth, int nutrients, int corridorHeight = 8)
+        static AntColony MakeColony(int nurseryWidth, int nutrients, int corridorHeight = 8) =>
+            MakeColony(MakeWorld(nurseryWidth, corridorHeight), nutrients);
+
+        static AntColony MakeColony(PixelGrid grid, int nutrients)
         {
-            var colony = new AntColony(MakeWorld(nurseryWidth, corridorHeight), CycleSettings(), Layout, seed: 1);
+            var colony = new AntColony(grid, CycleSettings(), Layout, seed: 1);
             colony.Tree.Restore(QueenTree.LegacyMask | 1UL << (int)QueenNode.N0); // só as classes liberadas; estes testes são do ciclo, não da árvore (ver QueenTreeTests)
             colony.RestoreNutrients(nutrients, 0, 0);
             Tick(colony, 1f); // monta os campos e conta o espaço
@@ -149,14 +152,47 @@ namespace Fabula.Incrementant.Tests
             colony.SetQueenPolicy(QueenMode.Specific, AntRole.Carrier);
             int adults = colony.Ants.Count;
             int carriers = colony.CountOf(AntRole.Carrier);
-            // A postura sai aos 18 s; o ovo só se desenvolve depois de levado ao berçário, então a pupa vem uns segundos depois.
-            Assert.IsTrue(TickUntil(colony, () => colony.Brood.Pupae == 1, 60f), "Ovo → larva → pupa.");
+            // A postura sai aos 18 s; o ovo só se desenvolve depois de levado ao berçário, e a larva para em cada mamada até
+            // uma formiga trazer o nutriente da rainha (2026-10-26).
+            Assert.IsTrue(TickUntil(colony, () => colony.Brood.Pupae == 1, 120f), "Ovo → larva → pupa.");
             Assert.AreEqual(adults, colony.Ants.Count, "Ainda é pupa.");
 
             Assert.IsTrue(TickUntil(colony, () => colony.Ants.Count == adults + 1, 30f), "Pupa → adulta.");
             Assert.AreEqual(carriers + 1, colony.CountOf(AntRole.Carrier));
-            // Um ovo por postura (24 N cada): o que nasceu mais os que ainda estão na lista.
-            Assert.AreEqual(1000 - 24 * (colony.Brood.Count + 1), colony.Nutrients);
+            // Um ovo por postura (24 N cada) e as mamadas (1 N cada; 4 por larva completa): o que nasceu mais os da lista.
+            int feedings = 4;
+            foreach (BroodRecord b in colony.Brood.Brood)
+                feedings += b.Stage == BroodStage.Pupa ? 4 : b.Stage == BroodStage.Larva ? b.Feeds : 0;
+            int carried = 0;
+            foreach (Ant ant in colony.Ants)
+                carried += ant.HoldsFood ? 1 : 0;
+            Assert.AreEqual(1000 - 24 * (colony.Brood.Count + 1) - feedings - carried, colony.Nutrients);
+        }
+
+        [Test]
+        public void TheAdult_IsBornAtThePupaSpotInTheNursery_NotNextToTheQueen()
+        {
+            PixelGrid grid = MakeWorld(21);
+            AntColony colony = MakeColony(grid, 1000);
+            int adults = colony.Ants.Count;
+            var pupaSpots = new System.Collections.Generic.List<Vector2Int>();
+            Assert.IsTrue(TickUntil(colony, () =>
+            {
+                if (colony.Ants.Count > adults)
+                    return true;
+                // Pontos das pupas do passo anterior ao nascimento: a adulta sai de um deles.
+                pupaSpots.Clear();
+                foreach (BroodRecord b in colony.Brood.Brood)
+                    if (b.Stage == BroodStage.Pupa && b.Slot >= 0)
+                        pupaSpots.Add(colony.NurserySpots[b.Slot]);
+                return false;
+            }, 120f), "Nasceu uma adulta.");
+            Ant newborn = colony.Ants[colony.Ants.Count - 1];
+            Assert.IsTrue(grid.IsNurseryRoom(newborn.X, newborn.Y), $"Nasce no berçário, não junto da rainha ({newborn.X}, {newborn.Y}).");
+            int nearest = int.MaxValue;
+            foreach (Vector2Int spot in pupaSpots)
+                nearest = Mathf.Min(nearest, Mathf.Abs(newborn.X - spot.x) + Mathf.Abs(newborn.Y - spot.y));
+            Assert.LessOrEqual(nearest, 2, "Nasce no ponto da pupa.");
         }
 
         [Test]
@@ -218,7 +254,7 @@ namespace Fabula.Incrementant.Tests
                 Mode = QueenMode.Specific, Role = AntRole.Worker, Cost = 18, Nutrients = 1000, Adults = 0, AdultCapacity = 100,
                 NurserySlots = 5, QueenX = 7, QueenY = 3,
             };
-            var born = new System.Collections.Generic.List<AntRole>();
+            var born = new System.Collections.Generic.List<BroodRecord>();
             for (float t = 0f; t < 19f && cycle.Count == 0; t += Dt)
                 cycle.Tick(Dt, context, born);
             Assert.AreEqual(1, cycle.Count);

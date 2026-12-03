@@ -26,6 +26,12 @@ namespace Fabula.Incrementant.World
                  "tantas células ao redor (a mais alta, depois a mais perto), como se a água subisse pelo solo. 0 desliga.")]
         [Range(0, 16)] public int InfiltrationReach = 5;
 
+        [Header("Dano às obras (fora do formigueiro)")]
+        [Tooltip("Segundos de água parada encostada numa obra da superfície (bloco construído acima do solo original) até ela " +
+                 "se desfazer em terra solta (ou areia), que cai pela física granular. O dano vai se acumulando como a " +
+                 "rachadura dos golpes e só o pincel Reparar o zera. 0 desliga.")]
+        [Min(0f)] public float BuiltDamageSeconds = 8f;
+
         [Header("Evaporação (fora do formigueiro)")]
         [Tooltip("Vida média, em segundos simulados, de um pixel de água da chuva no céu. Só o laguinho original (até o " +
                  "nível dele) não evapora; 0 desliga a evaporação.")]
@@ -43,7 +49,10 @@ namespace Fabula.Incrementant.World
     /// encostada na água (4 vizinhos) há <see cref="WaterSettings.ErosionSeconds"/> seguidos vira
     /// <see cref="CellMaterial.Mud"/>, que cai pela física granular, e a água que a molhou é consumida (solo já solto
     /// ou mole só absorve a água; exceto a água dentro da sala Gotas de Orvalho, que nada absorve). No céu a água não infiltra: a do laguinho original (até <see cref="PixelGrid.GetLakeLevelY"/>)
-    /// só escorre; a da chuva fora dele evapora aos poucos (<see cref="WaterSettings.EvaporationSeconds"/>).
+    /// só escorre; a da chuva fora dele evapora aos poucos (<see cref="WaterSettings.EvaporationSeconds"/>). A água do céu
+    /// encostada numa obra (<see cref="PixelGrid.IsBuilt"/>) acima do solo original a danifica (<see cref="PixelGrid.SetDamage"/>,
+    /// pedido do desenvolvedor em 2026-10-26): com o dano cheio (<see cref="WaterSettings.BuiltDamageSeconds"/>), o bloco volta a
+    /// ser grão solto (<see cref="ToLoose"/>) e cai; a poça que a chuva fizer em cima de uma construção a desmancha.
     /// </summary>
     public sealed class WaterSimulation
     {
@@ -56,6 +65,8 @@ namespace Fabula.Incrementant.World
         // Contato com a água por célula de terra: quantas verificações seguidas e a última em que encostou.
         readonly ushort[] _soak;
         readonly int[] _soakCheck;
+        // Verificação em que a obra já levou o dano da água: várias células de água em volta não somam no mesmo passo.
+        readonly int[] _damageCheck;
         readonly System.Random _evaporationRng;
         int _tick;
         int _check;
@@ -72,10 +83,14 @@ namespace Fabula.Incrementant.World
             _moved = new int[cells];
             _soak = new ushort[cells];
             _soakCheck = new int[cells];
+            _damageCheck = new int[cells];
         }
 
         /// <summary>Células de terra fixa que a água amoleceu desde o começo do mapa.</summary>
         public int ErodedCells { get; private set; }
+
+        /// <summary>Blocos de obra da superfície que a água desfez em grão solto (não vai para o save).</summary>
+        public int WashedBuiltCells { get; private set; }
 
         /// <summary>Células de água que o solo absorveu dentro do formigueiro sem amolecer nada.</summary>
         public int AbsorbedCells { get; private set; }
@@ -285,6 +300,7 @@ namespace Fabula.Incrementant.World
             _check++;
             int needed = Mathf.Max(1, Mathf.CeilToInt(_settings.ErosionSeconds / _settings.CheckInterval - 0.001f));
             double evaporation = _settings.EvaporationSeconds > 0f ? _settings.CheckInterval / _settings.EvaporationSeconds : 0.0;
+            float builtDamage = _settings.BuiltDamageSeconds > 0f ? _settings.CheckInterval / _settings.BuiltDamageSeconds : 0f;
             RectInt area = grid.Active;
             int w = grid.Width;
             int cxMin = area.xMin >> PixelGrid.ChunkShift, cxMax = (area.xMax - 1) >> PixelGrid.ChunkShift;
@@ -313,14 +329,49 @@ namespace Fabula.Incrementant.World
                             if (!grid.IsDewRoom(x, y))
                                 Soak(grid, x, y, needed);
                         }
-                        else if (evaporation > 0.0 && y > grid.GetLakeLevelY(x) && _evaporationRng.NextDouble() < evaporation)
+                        else
                         {
-                            grid.SetWater(x, y, false);
+                            if (builtDamage > 0f)
+                                DamageBuilt(grid, x, y, builtDamage);
+                            if (evaporation > 0.0 && y > grid.GetLakeLevelY(x) && _evaporationRng.NextDouble() < evaporation)
+                                grid.SetWater(x, y, false);
                         }
                     }
                 }
             }
         }
+
+        /// <summary>
+        /// Água do céu: danifica as obras da superfície encostadas nela (4 vizinhos), uma vez por verificação cada. Com o dano
+        /// cheio, a obra vira grão solto e cai.
+        /// </summary>
+        void DamageBuilt(PixelGrid grid, int x, int y, float amount)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                int nx = x + NeighborDx[k], ny = y + NeighborDy[k];
+                if (!grid.IsBuilt(nx, ny) || ny <= grid.GetSurfaceY(nx))
+                    continue;
+                int n = ny * grid.Width + nx;
+                if (_damageCheck[n] == _check)
+                    continue;
+                _damageCheck[n] = _check;
+                float damage = grid.GetDamage(nx, ny) + amount;
+                if (damage < 1f)
+                {
+                    grid.SetDamage(nx, ny, damage);
+                    continue;
+                }
+                // Set desfaz a marca de obra e o dano junto com o material.
+                grid.Set(nx, ny, ToLoose(grid.Get(nx, ny)), grid.GetShade(nx, ny));
+                WashedBuiltCells++;
+            }
+        }
+
+        /// <summary>Em que grão a obra desfeita pela água vira: areia volta a ser areia, o resto vira terra solta.</summary>
+        public static CellMaterial ToLoose(CellMaterial material) =>
+            material == CellMaterial.Sand || material == CellMaterial.PackedSand ? CellMaterial.Sand
+            : CellMaterials.IsGranular(material) ? material : CellMaterial.Spoil;
 
         /// <summary>
         /// Conta mais uma verificação de contato para o solo em volta da água. No limite, a água que o molhou é consumida

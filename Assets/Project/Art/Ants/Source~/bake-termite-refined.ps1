@@ -27,4 +27,5 @@ foreach($view in @('Top','Walk','Fly','Land')) {
 }
 New-Item -ItemType Directory -Force -Path $OutputRoot | Out-Null
 foreach($item in $validated){Copy-Item -LiteralPath $item.Path -Destination (Join-Path $OutputRoot $item.Name)}
+& (Join-Path $PSScriptRoot 'recolor-termite-white.ps1') -OutputRoot $OutputRoot
 Write-Output '16 sprites exportados; 65.536 pixels conferidos (64x64, paleta e alpha binario). Metadados nao alterados.'

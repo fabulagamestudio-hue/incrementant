@@ -25,8 +25,19 @@ namespace Fabula.Incrementant.EditorTools.UI
     public static partial class AntFarmHudSetup
     {
         const string HudName = "HUD";
-        const string MenuMusicPath = "Assets/Tribal Jungle Music Free Pack/Primal.ogg";
-        const string GameMusicPath = "Assets/Tribal Jungle Music Free Pack/Lost in the Jungle.ogg";
+        const string MenuMusicPath = "Assets/Project/Audio/Music/Music_Menu.mp3";
+        const string GameMusicPath = "Assets/Project/Audio/Music/Music_Gameplay.mp3";
+        // Faixas do pack sorteadas na música de vez em quando, no menu e na partida. "Lost in the Jungle" com ambiência fica
+        // de fora por ser a mesma da versão sem ambiência.
+        static readonly string[] ExtraMusicPaths =
+        {
+            "Assets/Tribal Jungle Music Free Pack/Lost in the Jungle no ambience.ogg",
+            "Assets/Tribal Jungle Music Free Pack/Primal.ogg",
+            "Assets/Tribal Jungle Music Free Pack/Primal Lands 32_48_Tempo_112.ogg",
+            "Assets/Tribal Jungle Music Free Pack/The Jungle God Awakens.ogg",
+            "Assets/Tribal Jungle Music Free Pack/Tribal Victory.ogg",
+            "Assets/Tribal Jungle Music Free Pack/Loop 1 Primal Combat.ogg",
+        };
         const string Sprites = UiSpriteImporter.SpritesFolder;
 
         static readonly Color Ink = new Color(0.23f, 0.13f, 0.07f);
@@ -60,7 +71,10 @@ namespace Fabula.Incrementant.EditorTools.UI
             Debug.Log("[AntFarmHudSetup] HUD montado na cena do AntFarm.");
         }
 
-        /// <summary>Põe no objeto o <see cref="SceneMusic"/> com a faixa da cena (o crossfade entre cenas é do <see cref="MusicPlayer"/>).</summary>
+        /// <summary>
+        /// Põe no objeto o <see cref="SceneMusic"/> com a faixa da cena e as extras do sorteio (o crossfade entre cenas é do
+        /// <see cref="MusicPlayer"/>).
+        /// </summary>
         static void AddSceneMusic(GameObject target, string clipPath)
         {
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath);
@@ -68,7 +82,50 @@ namespace Fabula.Incrementant.EditorTools.UI
                 Debug.LogError($"[AntFarmHudSetup] Música ausente: {clipPath}");
             var music = new SerializedObject(target.AddComponent<SceneMusic>());
             music.FindProperty("_track").objectReferenceValue = clip;
+            AssignExtraMusic(music);
             music.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Preenche <c>_extraTracks</c> com <see cref="ExtraMusicPaths"/>, importadas em Streaming para não descomprimir faixas longas na memória.</summary>
+        static void AssignExtraMusic(SerializedObject music)
+        {
+            SerializedProperty extras = music.FindProperty("_extraTracks");
+            extras.arraySize = 0;
+            foreach (string path in ExtraMusicPaths)
+            {
+                if (AssetImporter.GetAtPath(path) is AudioImporter importer)
+                {
+                    AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+                    if (settings.loadType != AudioClipLoadType.Streaming)
+                    {
+                        settings.loadType = AudioClipLoadType.Streaming;
+                        importer.defaultSampleSettings = settings;
+                        importer.SaveAndReimport();
+                    }
+                }
+                var extra = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (extra == null)
+                {
+                    Debug.LogError($"[AntFarmHudSetup] Música extra ausente: {path}");
+                    continue;
+                }
+                extras.InsertArrayElementAtIndex(extras.arraySize);
+                extras.GetArrayElementAtIndex(extras.arraySize - 1).objectReferenceValue = extra;
+            }
+        }
+
+        /// <summary>Atualiza as extras do sorteio nos <see cref="SceneMusic"/> das cenas abertas, sem remontar menu e HUD.</summary>
+        [MenuItem("Incrementant/Setup/Atualizar músicas extras")]
+        static void UpdateExtraMusicInOpenScenes()
+        {
+            foreach (SceneMusic sceneMusic in Object.FindObjectsByType<SceneMusic>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var music = new SerializedObject(sceneMusic);
+                AssignExtraMusic(music);
+                music.ApplyModifiedPropertiesWithoutUndo();
+                EditorSceneManager.MarkSceneDirty(sceneMusic.gameObject.scene);
+                Debug.Log($"[AntFarmHudSetup] Músicas extras atualizadas em {sceneMusic.gameObject.scene.name}/{sceneMusic.name}.");
+            }
         }
 
         /// <summary>Reaplica os importadores de sprites e fontes de UI e carrega a fonte do HUD. Usado também pelo menu principal.</summary>
@@ -181,11 +238,12 @@ namespace Fabula.Incrementant.EditorTools.UI
                 "icons/shovel", "icons/crate", "icons/crown", "icons/mushroom", "icons/egg", "icons/leaf", "icons/hand_index_up", "icons/leaf",
                 "icons/leaf", "icons/crate", "icons/arrow_down", "icons/mushroom", "icons/ant", "icons/crate", "icons/mushroom",
                 "icons/leaf", "icons/crate", "icons/equip_ore", "icons/equip_smelter", "icons/equip_forge", "icons/equip_armory", "icons/equip_wardrobe",
-                "icons/arrow_down", "icons/shovel", "icons/leaf", "icons/leaf",
+                "icons/arrow_down", "icons/shovel", "icons/leaf", "icons/leaf", "icons/warning", "icons/warning", "icons/plus",
             };
-            int[] paintBrushes = { 0, 1, 25, 11, 6 };   // Cavar, Construir, Coletar, Cogumelo luminoso, Dedo
-            // Sala da rainha, Sala de nutrientes, Berçário, Gotas de orvalho, Fazenda de pulgões, Fundição, Forja
-            int[] environmentBrushes = { 2, 3, 4, 7, 12, 18, 19 };
+            int[] paintBrushes = { 0, 1, 25, 28, 11, 6 };   // Cavar, Construir, Coletar, Reparar, Cogumelo luminoso, Dedo
+            // Sala da rainha, Sala de nutrientes, Berçário, Gotas de orvalho, Fazenda de pulgões, Fundição, Forja e os postos de
+            // vigia do soldado e da cuspideira (2026-10-26, pintados na superfície)
+            int[] environmentBrushes = { 2, 3, 4, 7, 12, 18, 19, 26, 27 };
             // Restos em folhas, folhas em água e terra em areia e água (submenu RESÍDUOS, cada um com a própria área)
             int[] wasteBrushes = { 5, 22, 23, 24 };
             // Depósitos de alimentos, construção, água, areia, cogumelos, serapilheira, néctar e minério e os armazéns de
@@ -207,10 +265,10 @@ namespace Fabula.Incrementant.EditorTools.UI
             // Mais largo: "DEPÓSITO DE CONSTRUÇÃO" tem 22 letras de 16 px (e "TERRA EM AREIA E ÁGUA", 21).
             Image waste = BuildBrushPanel(root, "SubmenuResiduos", "RESÍDUOS", wasteBrushes, brushIcons, brushButtons, brushImages,
                                           brushFills, width: 456);
-            waste.rectTransform.anchoredPosition = new Vector2(696, -214 - environmentBrushes.Length * 50);
+            waste.rectTransform.anchoredPosition = new Vector2(696, FitTop(-214 - environmentBrushes.Length * 50, waste));
             Image depot = BuildBrushPanel(root, "SubmenuDeposito", "DEPÓSITO", depotBrushes, brushIcons, brushButtons, brushImages,
                                           brushFills, width: 456);
-            depot.rectTransform.anchoredPosition = new Vector2(696, -214 - (environmentBrushes.Length + 1) * 50);
+            depot.rectTransform.anchoredPosition = new Vector2(696, FitTop(-214 - (environmentBrushes.Length + 1) * 50, depot));
             SetObject(refs, "_paintPanel", paint.gameObject);
             SetObject(refs, "_environmentPanel", environment.gameObject);
             SetObject(refs, "_wasteButton", wasteButton);
@@ -309,6 +367,12 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetObject(refs, "_raidAlert", panel.gameObject);
             SetText(refs, "_raidAlertText", text);
         }
+
+        /// <summary>
+        /// Topo do submenu ao lado do botão que o abre, subido o quanto for preciso para o painel inteiro caber na tela de
+        /// referência (1080 de altura, 16 de margem): com os postos de vigia no AMBIENTES, o DEPÓSITO passava do pé da tela.
+        /// </summary>
+        static float FitTop(float top, Image panel) => Mathf.Max(top, -1080f + 16f + panel.rectTransform.sizeDelta.y);
 
         /// <summary>Painel de pincéis ao lado do menu Colônia, com um botão por índice de <paramref name="brushes"/>; começa escondido.</summary>
         /// <param name="extraRows">Linhas a mais no fim do painel para botões que não são pincel (quem chama os põe).</param>
@@ -852,6 +916,8 @@ namespace Fabula.Incrementant.EditorTools.UI
         const string Kit = SkillTreeSpriteImporter.Folder;
         // O kit é pixel art: 1 pixel do sprite = 2 pixels do canvas (1920x1080), então tudo sai crisp.
         const float PixelScale = 2f;
+        /// <summary>Meia diagonal do losango visível nos sprites <c>Nodes/diamond_*</c> (56 px, losango de 35 px).</summary>
+        const float NodeHalfDiagonal = 17.5f;
 
         static readonly Color Green = new Color(0.55f, 0.78f, 0.35f);
         static readonly Color Muted = new Color(0.72f, 0.66f, 0.55f);
@@ -877,7 +943,8 @@ namespace Fabula.Incrementant.EditorTools.UI
             go.transform.SetParent(root, false);
             Stretch((RectTransform)go.transform);
             var background = go.GetComponent<Image>();
-            background.sprite = LoadKit("Backgrounds/skill_tree_earth_1920x1080");
+            // Fundo desfocado e mais escuro (pedido do desenvolvedor em 2026-10-26): a terra não se mistura com os nós e as linhas.
+            background.sprite = LoadKit("Backgrounds/skill_tree_earth_1920x1080_blur");
             background.type = Image.Type.Simple;
             background.raycastTarget = true;
             Transform screen = go.transform;
@@ -1051,6 +1118,12 @@ namespace Fabula.Incrementant.EditorTools.UI
             button.transition = Selectable.Transition.None;
 
             var widget = go.GetComponent<SkillNodeWidget>();
+            // Só o losango visível recebe o clique, sem crescer com o pulso da seleção: o vizinho coberto pelo nó selecionado
+            // continua clicável (relato do desenvolvedor em 2026-10-26).
+            var hitSo = new SerializedObject(hit.AddComponent<DiamondHitArea>());
+            hitSo.FindProperty("_halfDiagonal").floatValue = NodeHalfDiagonal * PixelScale;
+            SetObject(hitSo, "_widget", widget);
+            hitSo.ApplyModifiedPropertiesWithoutUndo();
             var so = new SerializedObject(widget);
             SetObject(so, "_button", button);
             SetObject(so, "_diamond", diamond);

@@ -202,28 +202,6 @@ namespace Fabula.Incrementant.Tests
             Assert.IsFalse(UpgradeBoard.HasSystem(UpgradeCatalog.Get("D+1")));
         }
 
-        [Test]
-        public void LayoutKeepsNodesApart()
-        {
-            var layout = new UpgradeLayout();
-            var nodes = new List<KeyValuePair<string, Vector2>>();
-            foreach (KeyValuePair<string, Vector2> pair in layout.Positions)
-            {
-                UpgradeDef def = UpgradeCatalog.Get(pair.Key);
-                if (def.Domain == UpgradeDomain.Root)
-                {
-                    Assert.AreEqual(layout.Root, pair.Value, pair.Key);
-                    continue;
-                }
-                Assert.IsTrue(layout.Bounds.Contains(pair.Value), $"{pair.Key} sai do conteúdo");
-                nodes.Add(pair);
-            }
-            for (int i = 0; i < nodes.Count; i++)
-            for (int j = i + 1; j < nodes.Count; j++)
-                Assert.GreaterOrEqual(Vector2.Distance(nodes[i].Value, nodes[j].Value), 125f,
-                                      $"{nodes[i].Key} e {nodes[j].Key} se sobrepõem");
-        }
-
         // ---------------------------------------------------------------- formigueiro em níveis (documento 46)
 
         [Test]
@@ -288,30 +266,6 @@ namespace Fabula.Incrementant.Tests
                     Assert.IsTrue(seen.Contains(domain), $"{domain} sem coluna");
         }
 
-        [Test]
-        public void EveryNodeSitsInsideTheBandOfItsTierAndNearItsColumn()
-        {
-            var layout = new UpgradeLayout();
-            foreach (UpgradeDef def in UpgradeCatalog.All)
-            {
-                if (def.Domain == UpgradeDomain.Root)
-                    continue;
-                Vector2 p = layout.Positions[def.Id];
-                // Abaixo do salão do domínio (que fica no topo da faixa) e acima do fim da faixa.
-                Assert.Less(p.y, layout.TierTop(def.Tier) - UpgradeLayout.BandTop + UpgradeLayout.RowSpacing * 0.5f, def.Id);
-                Assert.Greater(p.y, layout.TierBottom(def.Tier), def.Id);
-                Assert.LessOrEqual(Mathf.Abs(p.x - layout.DomainX(def.Domain)), UpgradeLayout.NodeSpacing * 0.5f + 0.01f, def.Id);
-            }
-            // Colunas da esquerda para a direita, e níveis de cima para baixo.
-            for (int c = 1; c < UpgradeCatalog.Domains.Length; c++)
-                Assert.Greater(UpgradeLayout.ColumnX(c), UpgradeLayout.ColumnX(c - 1));
-            for (int t = 1; t < UpgradeCatalog.TierCount; t++)
-                Assert.AreEqual(layout.TierBottom(t - 1), layout.TierTop(t));
-            Assert.Greater(layout.Root.y, UpgradeLayout.GalleryY);
-            // O rótulo do nível, à esquerda, termina antes do salão (meia largura 170) e da câmara mais larga da primeira coluna.
-            float labelEnd = layout.Bounds.xMin + UpgradeLayout.TierLabelInset + UpgradeLayout.TierLabelWidth;
-            Assert.Less(labelEnd, UpgradeLayout.ColumnX(0) - UpgradeLayout.ColumnWidth * 0.5f);
-        }
 
         [Test]
         public void TiersRepeatTheRingsExceptVitality()

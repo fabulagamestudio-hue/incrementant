@@ -32,6 +32,8 @@ namespace Fabula.Incrementant.Audio
         Rain,
         // Sinos
         EmergencyBell,
+        // Colônia: cada golpe da formiga num bloco (no fim da lista para não mudar o número dos que já existiam)
+        BlockHit,
         Count,
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fabula.Incrementant.Settings;
 using UnityEngine;
 
@@ -6,8 +7,10 @@ namespace Fabula.Incrementant.Audio
     /// <summary>
     /// Serviço de música. Dois <see cref="AudioSource"/> num objeto que sobrevive às cenas se revezam: ao pedir outra faixa,
     /// a atual some e a nova entra ao mesmo tempo (crossfade), sem corte seco. Pedir a faixa que já toca não faz nada, então
-    /// cada cena só declara a sua (<see cref="SceneMusic"/>). O volume final é <see cref="GameSettings.MusicVolume"/> por cima
-    /// do nível do fade; o geral entra pelo <see cref="AudioListener.volume"/>.
+    /// cada cena só declara a sua (<see cref="SceneMusic"/>). A faixa pode tocar em laço ou de vez em quando: toca uma vez,
+    /// fica um silêncio sorteado e volta, sorteando a próxima entre a faixa da cena e as extras (pedidos do desenvolvedor em
+    /// 2026-10-26). O volume final é
+    /// <see cref="GameSettings.MusicVolume"/> por cima do nível do fade; o geral entra pelo <see cref="AudioListener.volume"/>.
     /// </summary>
     public static class MusicPlayer
     {
@@ -20,7 +23,15 @@ namespace Fabula.Incrementant.Audio
         static void ResetStatics() => _runner = null;
 
         /// <summary>Passa a tocar <paramref name="clip"/> em laço, com crossfade. <c>null</c> faz a música atual sumir.</summary>
-        public static void Play(AudioClip clip, float fadeSeconds = DefaultFadeSeconds)
+        public static void Play(AudioClip clip, float fadeSeconds = DefaultFadeSeconds) => Play(clip, fadeSeconds, 0f, 0f);
+
+        /// <summary>
+        /// Passa a tocar <paramref name="clip"/> com crossfade. Com <paramref name="maxSilence"/> &gt; 0 a faixa toca uma vez e,
+        /// depois de um silêncio sorteado entre <paramref name="minSilence"/> e <paramref name="maxSilence"/> segundos, toca de
+        /// novo; com 0 fica em laço. Cada volta depois do silêncio sorteia entre <paramref name="clip"/> e
+        /// <paramref name="extras"/>, sem repetir a que acabou de tocar. <c>null</c> faz a música atual sumir.
+        /// </summary>
+        public static void Play(AudioClip clip, float fadeSeconds, float minSilence, float maxSilence, AudioClip[] extras = null)
         {
             if (!Application.isPlaying)
                 return;
@@ -32,7 +43,7 @@ namespace Fabula.Incrementant.Audio
                 Object.DontDestroyOnLoad(go);
                 _runner = go.AddComponent<Runner>();
             }
-            _runner.Crossfade(clip, Mathf.Max(0.01f, fadeSeconds));
+            _runner.Crossfade(clip, Mathf.Max(0.01f, fadeSeconds), Mathf.Max(0f, minSilence), Mathf.Max(0f, maxSilence, minSilence), extras);
         }
 
         sealed class Runner : MonoBehaviour
@@ -47,6 +58,14 @@ namespace Fabula.Incrementant.Audio
             Voice[] _voices;
             int _active;
             float _fadeSeconds = DefaultFadeSeconds;
+            // Faixa da cena (pedir a mesma não reinicia nada) e o sorteio das voltas: ela mais as extras.
+            AudioClip _track;
+            readonly List<AudioClip> _pool = new();
+            float _minSilence, _maxSilence;
+            // Tempo (não escalado) em que a faixa volta depois do silêncio; negativo = não está em silêncio.
+            float _nextStart = -1f;
+
+            bool Sporadic => _maxSilence > 0f;
 
             void Awake()
             {
@@ -55,21 +74,31 @@ namespace Fabula.Incrementant.Audio
                 {
                     AudioSource source = gameObject.AddComponent<AudioSource>();
                     source.playOnAwake = false;
-                    source.loop = true;
                     source.spatialBlend = 0f;
                     _voices[i] = new Voice { Source = source };
                 }
             }
 
-            public void Crossfade(AudioClip clip, float fadeSeconds)
+            public void Crossfade(AudioClip clip, float fadeSeconds, float minSilence, float maxSilence, AudioClip[] extras)
             {
-                Voice current = _voices[_active];
-                if (current.Source.clip == clip && current.Target > 0f)
+                // A mesma faixa (recarregar a cena) segue de onde está, inclusive no meio do silêncio.
+                if (clip != null && clip == _track)
+                {
+                    SetPool(clip, extras);
+                    _minSilence = minSilence;
+                    _maxSilence = maxSilence;
+                    _voices[_active].Source.loop = !Sporadic;
                     return;
-                if (clip == null && current.Target <= 0f)
+                }
+                if (clip == null && _track == null)
                     return;
                 _fadeSeconds = fadeSeconds;
-                current.Target = 0f;
+                _track = clip;
+                SetPool(clip, extras);
+                _minSilence = minSilence;
+                _maxSilence = maxSilence;
+                _nextStart = -1f;
+                _voices[_active].Target = 0f;
                 if (clip == null)
                     return;
 
@@ -77,9 +106,35 @@ namespace Fabula.Incrementant.Audio
                 Voice next = _voices[_active];
                 next.Source.Stop();
                 next.Source.clip = clip;
+                next.Source.loop = !Sporadic;
                 next.Level = 0f;
                 next.Target = 1f;
                 next.Source.Play();
+            }
+
+            void SetPool(AudioClip clip, AudioClip[] extras)
+            {
+                _pool.Clear();
+                if (clip == null)
+                    return;
+                _pool.Add(clip);
+                if (extras == null)
+                    return;
+                foreach (AudioClip extra in extras)
+                    if (extra != null && !_pool.Contains(extra))
+                        _pool.Add(extra);
+            }
+
+            /// <summary>Sorteia a próxima volta, sem repetir <paramref name="last"/> quando há outra opção.</summary>
+            AudioClip PickNext(AudioClip last)
+            {
+                if (_pool.Count <= 1)
+                    return _track;
+                int index = Random.Range(0, _pool.Count - 1);
+                int lastIndex = _pool.IndexOf(last);
+                if (lastIndex >= 0 && index >= lastIndex)
+                    index++;
+                return _pool[index];
             }
 
             void Update()
@@ -92,6 +147,30 @@ namespace Fabula.Incrementant.Audio
                     voice.Source.volume = voice.Level * music;
                     if (voice.Level <= 0f && voice.Target <= 0f && voice.Source.isPlaying)
                         voice.Source.Stop();
+                }
+                if (_track == null || !Sporadic)
+                    return;
+
+                Voice active = _voices[_active];
+                float now = Time.unscaledTime;
+                if (_nextStart < 0f)
+                {
+                    // A faixa chegou ao fim sozinha: começa o silêncio.
+                    if (active.Target > 0f && !active.Source.isPlaying)
+                    {
+                        active.Target = 0f;
+                        active.Level = 0f;
+                        _nextStart = now + Random.Range(_minSilence, _maxSilence);
+                    }
+                }
+                else if (now >= _nextStart)
+                {
+                    _nextStart = -1f;
+                    active.Source.clip = PickNext(active.Source.clip);
+                    active.Source.time = 0f;
+                    active.Level = 0f;
+                    active.Target = 1f;
+                    active.Source.Play();
                 }
             }
         }

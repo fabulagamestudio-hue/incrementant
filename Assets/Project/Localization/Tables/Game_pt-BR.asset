@@ -4791,6 +4791,1298 @@ MonoBehaviour:
     m_Localized: "Escavadoras quebram rocha 8% mais r\xE1pido por n\xEDvel"
     m_Metadata:
       m_Items: []
+  - m_Id: 2790949171376128
+    m_Localized: Colo cheio I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541952
+    m_Localized: Cada cuidadora cuida de +1 cria ao mesmo tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541953
+    m_Localized: Colo cheio II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541954
+    m_Localized: Cada cuidadora cuida de +1 cria ao mesmo tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541955
+    m_Localized: Colo cheio III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541956
+    m_Localized: Cada cuidadora cuida de +1 cria ao mesmo tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541957
+    m_Localized: Colo cheio IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541958
+    m_Localized: Cada cuidadora cuida de +1 cria ao mesmo tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541959
+    m_Localized: Colo cheio V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541960
+    m_Localized: Cada cuidadora cuida de +1 cria ao mesmo tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541961
+    m_Localized: "M\xE3os \xE1geis I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541962
+    m_Localized: "Cuidadoras cuidam de cada cria 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541963
+    m_Localized: "M\xE3os \xE1geis II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541964
+    m_Localized: "Cuidadoras cuidam de cada cria 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541965
+    m_Localized: "M\xE3os \xE1geis III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541966
+    m_Localized: "Cuidadoras cuidam de cada cria 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541967
+    m_Localized: "M\xE3os \xE1geis IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541968
+    m_Localized: "Cuidadoras cuidam de cada cria 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541969
+    m_Localized: "M\xE3os \xE1geis V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541970
+    m_Localized: "Cuidadoras cuidam de cada cria 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541971
+    m_Localized: Ninhada farta I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541972
+    m_Localized: "+5% de chance de a rainha p\xF4r um ovo a mais em cada postura"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541973
+    m_Localized: Ninhada farta II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541974
+    m_Localized: "+5% de chance de a rainha p\xF4r um ovo a mais em cada postura"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541975
+    m_Localized: Ninhada farta III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541976
+    m_Localized: "+5% de chance de a rainha p\xF4r um ovo a mais em cada postura"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541977
+    m_Localized: Ninhada farta IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541978
+    m_Localized: "+5% de chance de a rainha p\xF4r um ovo a mais em cada postura"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541979
+    m_Localized: Ninhada farta V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541980
+    m_Localized: "+5% de chance de a rainha p\xF4r um ovo a mais em cada postura"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541981
+    m_Localized: "Larva econ\xF4mica I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541982
+    m_Localized: A larva pede uma mamada a menos (1 nutriente). A do fim, antes de
+      virar pupa, sempre fica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541983
+    m_Localized: "Larva econ\xF4mica II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541984
+    m_Localized: A larva pede uma mamada a menos (1 nutriente). A do fim, antes de
+      virar pupa, sempre fica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541985
+    m_Localized: "Larva econ\xF4mica III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541986
+    m_Localized: A larva pede uma mamada a menos (1 nutriente). A do fim, antes de
+      virar pupa, sempre fica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541987
+    m_Localized: "Larva econ\xF4mica IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541988
+    m_Localized: A larva pede uma mamada a menos (1 nutriente). A do fim, antes de
+      virar pupa, sempre fica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541989
+    m_Localized: "Larva econ\xF4mica V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2790949196541990
+    m_Localized: A larva pede uma mamada a menos (1 nutriente). A do fim, antes de
+      virar pupa, sempre fica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791560675328
+    m_Localized: Colheita farta I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869632
+    m_Localized: "Cada canteiro rende +1 nutriente ao brotar (at\xE9 4, um por lado
+      livre)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869633
+    m_Localized: Colheita farta II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869634
+    m_Localized: "Cada canteiro rende +1 nutriente ao brotar (at\xE9 4, um por lado
+      livre)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869635
+    m_Localized: Colheita farta III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869636
+    m_Localized: "Cada canteiro rende +1 nutriente ao brotar (at\xE9 4, um por lado
+      livre)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869637
+    m_Localized: Colheita farta IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869638
+    m_Localized: "Cada canteiro rende +1 nutriente ao brotar (at\xE9 4, um por lado
+      livre)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869639
+    m_Localized: Colheita farta V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869640
+    m_Localized: "Cada canteiro rende +1 nutriente ao brotar (at\xE9 4, um por lado
+      livre)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869641
+    m_Localized: Raiz firme I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869642
+    m_Localized: "+10% de chance de a planta ficar no canteiro depois de brotar:
+      ele s\xF3 precisa de \xE1gua de novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869643
+    m_Localized: Raiz firme II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869644
+    m_Localized: "+10% de chance de a planta ficar no canteiro depois de brotar:
+      ele s\xF3 precisa de \xE1gua de novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869645
+    m_Localized: Raiz firme III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869646
+    m_Localized: "+10% de chance de a planta ficar no canteiro depois de brotar:
+      ele s\xF3 precisa de \xE1gua de novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869647
+    m_Localized: Raiz firme IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869648
+    m_Localized: "+10% de chance de a planta ficar no canteiro depois de brotar:
+      ele s\xF3 precisa de \xE1gua de novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869649
+    m_Localized: Raiz firme V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869650
+    m_Localized: "+10% de chance de a planta ficar no canteiro depois de brotar:
+      ele s\xF3 precisa de \xE1gua de novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869651
+    m_Localized: "M\xE3os verdes I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869652
+    m_Localized: "O canteiro que a jardineira cuida brota 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869653
+    m_Localized: "M\xE3os verdes II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869654
+    m_Localized: "O canteiro que a jardineira cuida brota 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869655
+    m_Localized: "M\xE3os verdes III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869656
+    m_Localized: "O canteiro que a jardineira cuida brota 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869657
+    m_Localized: "M\xE3os verdes IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869658
+    m_Localized: "O canteiro que a jardineira cuida brota 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869659
+    m_Localized: "M\xE3os verdes V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869660
+    m_Localized: "O canteiro que a jardineira cuida brota 5% mais r\xE1pido por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869661
+    m_Localized: Gota dupla I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869662
+    m_Localized: "+10% de chance de cada folha da sala de orvalho render o dobro
+      de \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869663
+    m_Localized: Gota dupla II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869664
+    m_Localized: "+10% de chance de cada folha da sala de orvalho render o dobro
+      de \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869665
+    m_Localized: Gota dupla III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869666
+    m_Localized: "+10% de chance de cada folha da sala de orvalho render o dobro
+      de \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869667
+    m_Localized: Gota dupla IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869668
+    m_Localized: "+10% de chance de cada folha da sala de orvalho render o dobro
+      de \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869669
+    m_Localized: Gota dupla V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869670
+    m_Localized: "+10% de chance de cada folha da sala de orvalho render o dobro
+      de \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869671
+    m_Localized: Ritmo do orvalho I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869672
+    m_Localized: "Jardineiras aceleram as gotas da sala de orvalho 10% mais por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869673
+    m_Localized: Ritmo do orvalho II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869674
+    m_Localized: "Jardineiras aceleram as gotas da sala de orvalho 10% mais por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869675
+    m_Localized: Ritmo do orvalho III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869676
+    m_Localized: "Jardineiras aceleram as gotas da sala de orvalho 10% mais por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869677
+    m_Localized: Ritmo do orvalho IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869678
+    m_Localized: "Jardineiras aceleram as gotas da sala de orvalho 10% mais por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869679
+    m_Localized: Ritmo do orvalho V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2813791564869680
+    m_Localized: "Jardineiras aceleram as gotas da sala de orvalho 10% mais por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569901400064
+    m_Localized: Vigia do soldado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569905594368
+    m_Localized: Vigia da cuspideira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788672
+    m_Localized: "Vigia do soldado: pinte na superf\xEDcie, fora do formigueiro.
+      Com a Prontid\xE3o do soldado, no aviso de ataque os soldados v\xEAm esperar
+      aqui e s\xF3 saem quando um cupim chega perto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788673
+    m_Localized: "Vigia da cuspideira: pinte na superf\xEDcie, fora do formigueiro.
+      Com a Prontid\xE3o da cuspideira, no aviso de ataque as cuspideiras esperam
+      aqui e cospem nos cupins que chegam ao alcance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788674
+    m_Localized: "Ainda sem uso: compre {0} em Evolu\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788675
+    m_Localized: 'No aviso e no ataque, esperam aqui. No posto agora: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569909788676
+    m_Localized: CUSPIDEIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982976
+    m_Localized: Ovo de soldado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982977
+    m_Localized: "O ovo de soldado custa 6% menos por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982978
+    m_Localized: Ovo de cuspideira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982979
+    m_Localized: "O ovo de cuspideira custa 6% menos por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982980
+    m_Localized: Vigia do soldado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982981
+    m_Localized: "Libera o pincel da vigia do soldado, pintada na superf\xEDcie,
+      onde os soldados esperam o ataque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982982
+    m_Localized: Vigia da cuspideira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982983
+    m_Localized: "Libera o pincel da vigia da cuspideira, pintada na superf\xEDcie,
+      onde as cuspideiras esperam o ataque"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982984
+    m_Localized: "Prontid\xE3o do soldado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982985
+    m_Localized: "No aviso de ataque, os soldados v\xE3o \xE0 vigia do soldado e
+      esperam l\xE1 at\xE9 um cupim chegar perto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982986
+    m_Localized: "Prontid\xE3o da cuspideira"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569913982987
+    m_Localized: "No aviso de ataque, as cuspideiras v\xE3o \xE0 vigia da cuspideira
+      e cospem de l\xE1 nos cupins que chegam ao alcance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371584
+    m_Localized: "Mand\xEDbulas fortes I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371585
+    m_Localized: "Soldados causam 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371586
+    m_Localized: "Mand\xEDbulas fortes II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371587
+    m_Localized: "Soldados causam 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371588
+    m_Localized: "Mand\xEDbulas fortes III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371589
+    m_Localized: "Soldados causam 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371590
+    m_Localized: "Mand\xEDbulas fortes IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371591
+    m_Localized: "Soldados causam 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371592
+    m_Localized: "Mand\xEDbulas fortes V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371593
+    m_Localized: "Soldados causam 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371594
+    m_Localized: "Carapa\xE7a I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371595
+    m_Localized: "Soldados t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371596
+    m_Localized: "Carapa\xE7a II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371597
+    m_Localized: "Soldados t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371598
+    m_Localized: "Carapa\xE7a III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371599
+    m_Localized: "Soldados t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371600
+    m_Localized: "Carapa\xE7a IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371601
+    m_Localized: "Soldados t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371602
+    m_Localized: "Carapa\xE7a V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371603
+    m_Localized: "Soldados t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371604
+    m_Localized: "Recupera\xE7\xE3o I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371605
+    m_Localized: "Soldados feridos come\xE7am a se curar 10% mais cedo por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371606
+    m_Localized: "Recupera\xE7\xE3o II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371607
+    m_Localized: "Soldados feridos come\xE7am a se curar 10% mais cedo por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371608
+    m_Localized: "Recupera\xE7\xE3o III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371609
+    m_Localized: "Soldados feridos come\xE7am a se curar 10% mais cedo por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371610
+    m_Localized: "Recupera\xE7\xE3o IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371611
+    m_Localized: "Soldados feridos come\xE7am a se curar 10% mais cedo por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371612
+    m_Localized: "Recupera\xE7\xE3o V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371613
+    m_Localized: "Soldados feridos come\xE7am a se curar 10% mais cedo por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371614
+    m_Localized: Investida I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371615
+    m_Localized: "Soldados andam 5% mais r\xE1pido em batalha por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371616
+    m_Localized: Investida II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371617
+    m_Localized: "Soldados andam 5% mais r\xE1pido em batalha por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371618
+    m_Localized: Investida III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371619
+    m_Localized: "Soldados andam 5% mais r\xE1pido em batalha por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371620
+    m_Localized: Investida IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371621
+    m_Localized: "Soldados andam 5% mais r\xE1pido em batalha por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371622
+    m_Localized: Investida V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371623
+    m_Localized: "Soldados andam 5% mais r\xE1pido em batalha por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371624
+    m_Localized: "\xC1cido forte I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371625
+    m_Localized: "O cuspe das cuspideiras causa 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371626
+    m_Localized: "\xC1cido forte II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371627
+    m_Localized: "O cuspe das cuspideiras causa 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371628
+    m_Localized: "\xC1cido forte III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371629
+    m_Localized: "O cuspe das cuspideiras causa 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371630
+    m_Localized: "\xC1cido forte IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371631
+    m_Localized: "O cuspe das cuspideiras causa 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371632
+    m_Localized: "\xC1cido forte V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371633
+    m_Localized: "O cuspe das cuspideiras causa 10% mais dano por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371634
+    m_Localized: "Cad\xEAncia I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371635
+    m_Localized: "Cuspideiras cospem 5% mais depressa por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371636
+    m_Localized: "Cad\xEAncia II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371637
+    m_Localized: "Cuspideiras cospem 5% mais depressa por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371638
+    m_Localized: "Cad\xEAncia III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371639
+    m_Localized: "Cuspideiras cospem 5% mais depressa por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371640
+    m_Localized: "Cad\xEAncia IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371641
+    m_Localized: "Cuspideiras cospem 5% mais depressa por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371642
+    m_Localized: "Cad\xEAncia V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371643
+    m_Localized: "Cuspideiras cospem 5% mais depressa por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371644
+    m_Localized: Alcance I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371645
+    m_Localized: "Cuspideiras cospem 1 c\xE9lula mais longe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371646
+    m_Localized: Alcance II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371647
+    m_Localized: "Cuspideiras cospem 1 c\xE9lula mais longe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371648
+    m_Localized: Alcance III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371649
+    m_Localized: "Cuspideiras cospem 1 c\xE9lula mais longe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371650
+    m_Localized: Alcance IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371651
+    m_Localized: "Cuspideiras cospem 1 c\xE9lula mais longe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371652
+    m_Localized: Alcance V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371653
+    m_Localized: "Cuspideiras cospem 1 c\xE9lula mais longe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371654
+    m_Localized: "Coura\xE7a leve I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371655
+    m_Localized: "Cuspideiras t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371656
+    m_Localized: "Coura\xE7a leve II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371657
+    m_Localized: "Cuspideiras t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371658
+    m_Localized: "Coura\xE7a leve III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371659
+    m_Localized: "Cuspideiras t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371660
+    m_Localized: "Coura\xE7a leve IV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371661
+    m_Localized: "Cuspideiras t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371662
+    m_Localized: "Coura\xE7a leve V"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847569922371663
+    m_Localized: "Cuspideiras t\xEAm 10% mais vida por n\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847580684955648
+    m_Localized: VIGIA DO SOLDADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2847581402181632
+    m_Localized: VIGIA DA CUSPIDEIRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743246000128
+    m_Localized: BLOCOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583040
+    m_Localized: Aproveitar terra I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583041
+    m_Localized: "Bloco de terra quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583042
+    m_Localized: Aproveitar terra II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583043
+    m_Localized: "Bloco de terra quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583044
+    m_Localized: Aproveitar terra III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583045
+    m_Localized: "Bloco de terra quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583046
+    m_Localized: Aproveitar terra IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583047
+    m_Localized: "Bloco de terra quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583048
+    m_Localized: Aproveitar terra V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583049
+    m_Localized: "Bloco de terra quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583050
+    m_Localized: Aproveitar terra solta I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583051
+    m_Localized: "Bloco de terra solta quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583052
+    m_Localized: Aproveitar terra solta II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583053
+    m_Localized: "Bloco de terra solta quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583054
+    m_Localized: Aproveitar terra solta III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583055
+    m_Localized: "Bloco de terra solta quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583056
+    m_Localized: Aproveitar terra solta IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583057
+    m_Localized: "Bloco de terra solta quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583058
+    m_Localized: Aproveitar terra solta V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583059
+    m_Localized: "Bloco de terra solta quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583060
+    m_Localized: Aproveitar grama I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583061
+    m_Localized: "Bloco de grama quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583062
+    m_Localized: Aproveitar grama II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583063
+    m_Localized: "Bloco de grama quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583064
+    m_Localized: Aproveitar grama III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583065
+    m_Localized: "Bloco de grama quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583066
+    m_Localized: Aproveitar grama IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583067
+    m_Localized: "Bloco de grama quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583068
+    m_Localized: Aproveitar grama V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583069
+    m_Localized: "Bloco de grama quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583070
+    m_Localized: Aproveitar areia I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743258583071
+    m_Localized: "Bloco de areia quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777344
+    m_Localized: Aproveitar areia II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777345
+    m_Localized: "Bloco de areia quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777346
+    m_Localized: Aproveitar areia III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777347
+    m_Localized: "Bloco de areia quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777348
+    m_Localized: Aproveitar areia IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777349
+    m_Localized: "Bloco de areia quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777350
+    m_Localized: Aproveitar areia V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777351
+    m_Localized: "Bloco de areia quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777352
+    m_Localized: Aproveitar terra adubada I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777353
+    m_Localized: "Bloco de terra adubada quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777354
+    m_Localized: Aproveitar terra adubada II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777355
+    m_Localized: "Bloco de terra adubada quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777356
+    m_Localized: Aproveitar terra adubada III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777357
+    m_Localized: "Bloco de terra adubada quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777358
+    m_Localized: Aproveitar terra adubada IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777359
+    m_Localized: "Bloco de terra adubada quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777360
+    m_Localized: Aproveitar terra adubada V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777361
+    m_Localized: "Bloco de terra adubada quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777362
+    m_Localized: Aproveitar serapilheira I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777363
+    m_Localized: "Bloco de serapilheira quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777364
+    m_Localized: Aproveitar serapilheira II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777365
+    m_Localized: "Bloco de serapilheira quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777366
+    m_Localized: Aproveitar serapilheira III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777367
+    m_Localized: "Bloco de serapilheira quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777368
+    m_Localized: Aproveitar serapilheira IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777369
+    m_Localized: "Bloco de serapilheira quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777370
+    m_Localized: Aproveitar serapilheira V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777371
+    m_Localized: "Bloco de serapilheira quebrado: \u22126 pontos por n\xEDvel na
+      chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777372
+    m_Localized: Aproveitar rocha I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777373
+    m_Localized: "Bloco de rocha quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777374
+    m_Localized: Aproveitar rocha II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777375
+    m_Localized: "Bloco de rocha quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777376
+    m_Localized: Aproveitar rocha III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777377
+    m_Localized: "Bloco de rocha quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777378
+    m_Localized: Aproveitar rocha IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777379
+    m_Localized: "Bloco de rocha quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777380
+    m_Localized: Aproveitar rocha V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777381
+    m_Localized: "Bloco de rocha quebrado: \u22126 pontos por n\xEDvel na chance
+      de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777382
+    m_Localized: Aproveitar cobre I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777383
+    m_Localized: "Bloco de min\xE9rio de cobre quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777384
+    m_Localized: Aproveitar cobre II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777385
+    m_Localized: "Bloco de min\xE9rio de cobre quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777386
+    m_Localized: Aproveitar cobre III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777387
+    m_Localized: "Bloco de min\xE9rio de cobre quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777388
+    m_Localized: Aproveitar cobre IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777389
+    m_Localized: "Bloco de min\xE9rio de cobre quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777390
+    m_Localized: Aproveitar cobre V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777391
+    m_Localized: "Bloco de min\xE9rio de cobre quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777392
+    m_Localized: Aproveitar ferro I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777393
+    m_Localized: "Bloco de min\xE9rio de ferro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777394
+    m_Localized: Aproveitar ferro II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777395
+    m_Localized: "Bloco de min\xE9rio de ferro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777396
+    m_Localized: Aproveitar ferro III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777397
+    m_Localized: "Bloco de min\xE9rio de ferro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777398
+    m_Localized: Aproveitar ferro IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777399
+    m_Localized: "Bloco de min\xE9rio de ferro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777400
+    m_Localized: Aproveitar ferro V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777401
+    m_Localized: "Bloco de min\xE9rio de ferro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777402
+    m_Localized: Aproveitar ouro I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777403
+    m_Localized: "Bloco de min\xE9rio de ouro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777404
+    m_Localized: Aproveitar ouro II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777405
+    m_Localized: "Bloco de min\xE9rio de ouro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777406
+    m_Localized: Aproveitar ouro III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777407
+    m_Localized: "Bloco de min\xE9rio de ouro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777408
+    m_Localized: Aproveitar ouro IV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777409
+    m_Localized: "Bloco de min\xE9rio de ouro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777410
+    m_Localized: Aproveitar ouro V
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2884743262777411
+    m_Localized: "Bloco de min\xE9rio de ouro quebrado: \u22126 pontos por n\xEDvel
+      na chance de n\xE3o render nada (80% \u2192 20%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252080857088
+    m_Localized: "Of\xEDcio da quebra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051392
+    m_Localized: "Abre as melhorias de corte de folha, coleta de folha e quebra de
+      bloco da oper\xE1ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051393
+    m_Localized: "Of\xEDcio da carga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051394
+    m_Localized: "Abre as melhorias de carga de folha, \xE1gua e terra da oper\xE1ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051395
+    m_Localized: Aproveitamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2889252085051396
+    m_Localized: "Abre as melhorias que tiram a chance de terra, terra solta, grama,
+      areia e terra adubada quebradas n\xE3o renderem nada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2898486935826432
+    m_Localized: Reparar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2898486940020736
+    m_Localized: "Reparar: pinte a \xE1rea das constru\xE7\xF5es que quer manter.
+      Bloco com rachadura ali (golpe largado no meio ou a \xE1gua de uma po\xE7a
+      encostada numa obra da superf\xEDcie) recebe um gr\xE3o de areia de uma formiga
+      e volta inteiro. A areia vem do dep\xF3sito de areia, solta ou rec\xE9m-cavada.
+      A marca fica no lugar. Bot\xE3o direito desmarca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2898486940020737
+    m_Localized: 'Blocos marcados esperando areia: {0}. Reparados: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2898489456603136
+    m_Localized: REPARAR
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

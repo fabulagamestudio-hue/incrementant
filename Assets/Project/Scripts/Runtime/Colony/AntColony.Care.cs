@@ -41,6 +41,10 @@ namespace Fabula.Incrementant.Colony
         {
             _nursery = new RegionLoad { Blocks = _brood.CaredCount };
             _garden = new RegionLoad { Blocks = _grid.GrowingBedCount };
+            CountConvertingLeaves();
+            _leafCare = new RegionLoad { Blocks = _leafCareBlocks };
+            _leafCareTargets.Clear();
+            _leafBoosts.Clear();
             _workerCount = 0;
             _commonTenders = 0;
             _boosts.Clear();
@@ -65,7 +69,12 @@ namespace Fabula.Incrementant.Colony
             }
             if (ant.TaskRole == AntRole.Worker)
                 _workerCount++;
-            bool nursery = ant.State == AntState.Tending || ant.State == AntState.MovingBrood;
+            if (ant.State == AntState.TendingLeaves)
+            {
+                CountLeafCare(ant);
+                return;
+            }
+            bool nursery = ant.State == AntState.Tending || ant.State == AntState.MovingBrood || ant.State == AntState.FeedingBrood;
             bool garden = ant.State == AntState.Gardening;
             if (!nursery && !garden)
                 return;
@@ -82,13 +91,13 @@ namespace Fabula.Incrementant.Colony
             }
             // Só quem está dentro da sala faz os blocos avançarem: ir até lá ainda não é cuidar.
             if (nursery ? _grid.IsNurseryRoom(ant.X, ant.Y) : _grid.IsNutrientRoom(ant.X, ant.Y))
-                region.CapacityInside += nursery ? Tree.CareCapacity(ant.Role) + (ant.Role == AntRole.Nurse ? Effects.NurseCapacityBonus : 0) : GardenCapacity(ant);
+                region.CapacityInside += nursery ? CareCapacity(ant.Role) : GardenCapacity(ant);
 
             if (nursery && ant.EggId != 0)
             {
                 _nurseryTargets.Add(ant.EggId);
                 if (ant.Interacting)
-                    _boosts.Add(new BlockBoost { Id = ant.EggId, Rate = Tree.CareRate(ant.Role) });
+                    _boosts.Add(new BlockBoost { Id = ant.EggId, Rate = CareRate(ant.Role) });
             }
             if (garden && ant.EggId != 0)
                 _gardenTargets.Add(ant.EggId);
@@ -122,20 +131,38 @@ namespace Fabula.Incrementant.Colony
             return ant.TaskRole != AntRole.Worker ? region.Specialists > desired : region.Commons > Mathf.Max(0, desired - region.Specialists);
         }
 
-        /// <summary>Ociosa: vai à região (berçário ou sala de nutrientes) mais carente entre as que o papel dela cuida e ainda querem gente.</summary>
+        /// <summary>
+        /// Ociosa: vai à região (berçário, sala de nutrientes ou sala de folhas em nutrientes) mais carente entre as que o papel
+        /// dela cuida e ainda querem gente. No empate, o berçário, depois a sala de nutrientes.
+        /// </summary>
         bool TryStartCare(Ant ant)
         {
             bool nursery = AntRoles.Tends(ant.TaskRole) && SectionAllows(WorkSection.Nursery, ant) && _nurserySpots.Count > 0 && WantsTender(ant, _nursery) &&
                            _nurseryField.Get(ant.X, ant.Y) != FlowField.Unreachable;
             bool garden = AntRoles.Gardens(ant.TaskRole) && SectionAllows(WorkSection.Garden, ant) && WantsTender(ant, _garden) &&
                           _curingField.Get(ant.X, ant.Y) != FlowField.Unreachable;
-            if (!nursery && !garden)
+            bool leaves = AntRoles.TendsLeaves(ant.TaskRole) && SectionAllows(WorkSection.WasteRoom, ant) && WantsTender(ant, _leafCare) &&
+                          LeafCareReachable(ant);
+            if (!nursery && !garden && !leaves)
                 return false;
-            bool chooseNursery = nursery && (!garden || Score(_nursery) >= Score(_garden));
+            float best = nursery ? Score(_nursery) : garden ? Score(_garden) : Score(_leafCare);
+            bool chooseNursery = nursery;
+            if (garden && (!nursery || Score(_garden) > best))
+            {
+                chooseNursery = false;
+                best = Score(_garden);
+            }
+            bool chooseLeaves = leaves && (!nursery && !garden || Score(_leafCare) > best);
 
             ant.EggId = 0;
             ant.Interacting = false;
-            if (chooseNursery)
+            if (chooseLeaves)
+            {
+                ant.State = AntState.TendingLeaves;
+                Join(ant, ref _leafCare);
+                UpdateTendingLeaves(ant);
+            }
+            else if (chooseNursery)
             {
                 ant.State = AntState.Tending;
                 Join(ant, ref _nursery);
@@ -186,19 +213,40 @@ namespace Fabula.Incrementant.Colony
         }
 
         float CarePause(Ant ant) =>
-            _settings.CarePauseSeconds / Tree.CareRate(ant.Role) * (ant.Role == AntRole.Nurse ? Effects.CarePauseFactor : 1f)
-            * (ant.Role == AntRole.Worker ? _settings.WorkerTaskTimeFactor : 1f);
+            _settings.CarePauseSeconds / Tree.CareRate(ant.Role) * (ant.Role == AntRole.Worker ? _settings.WorkerTaskTimeFactor : 1f);
+
+        /// <summary>Crias que o papel cobre no berçário: 1, e a cuidadora +1 por etapa de NCR (pedido do desenvolvedor em 2026-10-26).</summary>
+        public int CareCapacity(AntRole role) => Tree.CareCapacity(role) + (role == AntRole.Nurse ? Effects.NurseCapacityBonus : 0);
+
+        /// <summary>Ritmo da cria que a formiga toca: a cuidadora 4/3 da comum, mais rápida com NQC.</summary>
+        float CareRate(AntRole role) => Tree.CareRate(role) / (role == AntRole.Nurse ? Effects.CarePauseFactor : 1f);
+
+        /// <summary>
+        /// Tempo com cada cria do berçário: <see cref="ColonySettings.NurseryCareSeconds"/> para a cuidadora (menos com NQC);
+        /// as outras levam o tanto a mais que o ritmo delas é menor que o da cuidadora (a comum, 4/3 disso e a penalidade dela).
+        /// </summary>
+        float NurseryPause(Ant ant) =>
+            _settings.NurseryCareSeconds * CareRate(AntRole.Nurse) / CareRate(ant.Role) * (ant.Role == AntRole.Worker ? _settings.WorkerTaskTimeFactor : 1f);
 
         bool NearCell(Ant ant, Vector2Int cell) => Mathf.Abs(ant.X - cell.x) <= 1 && Mathf.Abs(ant.Y - cell.y) <= 1;
 
-        /// <summary>Um passo rumo à célula dentro da sala: entra nela pelo campo dado e, dentro, aproxima-se da célula.</summary>
+        /// <summary>
+        /// Um passo rumo à célula dentro da sala: entra nela pelo campo dado e, dentro, aproxima-se da célula. Ao entrar na
+        /// sala ou chegar ao fundo do campo, segue em linha reta até esse alvo, sem voltar ao campo: o campo leva ao ponto mais
+        /// perto de qualquer alvo (às vezes fora da sala, ao lado de outro canteiro), e alternar os dois a fazia ir e voltar
+        /// entre duas células (jardineira girando no começo do caminho, auto-save de 2026-10-28). Travada, volta ao campo.
+        /// </summary>
         void WalkToCell(Ant ant, Vector2Int cell, FlowField entry, bool insideRoom)
         {
+            int key = _grid.ToIndex(cell.x, cell.y) + 1;
             int d = entry.Get(ant.X, ant.Y);
-            if (!insideRoom && d != FlowField.Unreachable && d > 0 && StepDownhill(ant, entry))
+            if (insideRoom || d == 0)
+                ant.DirectTo = key;
+            if (ant.DirectTo != key && d != FlowField.Unreachable && d > 0 && StepDownhill(ant, entry))
                 return;
             if (StepTowardsCell(ant, cell.x, cell.y, keepQueenRoom: false))
                 return;
+            ant.DirectTo = 0;
             Wander(ant);
         }
 
@@ -211,14 +259,17 @@ namespace Fabula.Incrementant.Colony
         {
             int placed = _brood.PlacedCount;
             target = default;
-            for (int pass = 0; pass < 3; pass++)
+            // A larva com fome vem antes de tudo (e só uma formiga vai alimentá-la); depois, as outras crias, variando.
+            for (int pass = _brood.HungryCount > 0 ? -1 : 0; pass < 3; pass++)
             {
                 int seen = 0;
                 for (int k = 0; k < placed; k++)
                 {
                     if (!_brood.TryGetPlaced(k, out BroodRecord b))
                         break;
-                    if (pass < 2 && _nurseryTargets.Contains(b.Id) || pass < 1 && b.Id == ant.LastBlock)
+                    if (pass < 0 && (!_brood.IsHungry(b) || _nurseryTargets.Contains(b.Id)))
+                        continue;
+                    if (pass >= 0 && pass < 2 && _nurseryTargets.Contains(b.Id) || pass == 0 && b.Id == ant.LastBlock)
                         continue;
                     if (_rng.Next(++seen) == 0)
                         target = b;
@@ -246,6 +297,15 @@ namespace Fabula.Incrementant.Colony
             if (ant.EggId == 0 || !_brood.TryGet(ant.EggId, out target) || target.Phase != EggPhase.Placed)
             {
                 ant.Interacting = false;
+                // A cuidadora vai buscar o ovo que a rainha pôs antes de passar a outra cria (pedido do desenvolvedor em 2026-10-26).
+                if (ant.Role == AntRole.Nurse && _brood.HasEggToCarry)
+                {
+                    Unjoin(ant, ref _nursery);
+                    ant.EggId = 0;
+                    if (TryStartEggFetch(ant))
+                        return;
+                    Join(ant, ref _nursery);
+                }
                 if (!PickNurseryTarget(ant, out target))
                 {
                     Leave(ant, ref _nursery);
@@ -253,6 +313,13 @@ namespace Fabula.Incrementant.Colony
                 }
                 ant.EggId = target.Id;
                 _nurseryTargets.Add(target.Id);
+                if (_brood.IsHungry(target))
+                {
+                    ant.State = AntState.FeedingBrood;
+                    ant.HoldsFood = false;
+                    UpdateFeedingBrood(ant);
+                    return;
+                }
             }
 
             Vector2Int spot = SpotCell(target.Slot);
@@ -270,14 +337,79 @@ namespace Fabula.Incrementant.Colony
                 // Um ponto só: atende no lugar e passa para a próxima.
                 ant.LastBlock = target.Id;
                 ant.EggId = 0;
-                ant.Cooldown = CarePause(ant);
+                ant.Cooldown = NurseryPause(ant);
                 return;
             }
             _brood.BeginMove(target.Id);
             ant.State = AntState.MovingBrood;
             ant.DigX = destination;
-            ant.Cooldown = CarePause(ant);
+            ant.Cooldown = NurseryPause(ant);
             _nurseryDirty = true;
+        }
+
+        /// <summary>
+        /// Alimentando a larva com fome (<see cref="Ant.EggId"/>): vai até a rainha e pega 1 nutriente do saldo dela (tudo o
+        /// que a cria gasta sai da rainha, pedido do desenvolvedor em 2026-10-26), leva até a larva e a alimenta. Larva que
+        /// sumiu ou já comeu: o nutriente volta à rainha e a formiga volta a cuidar.
+        /// </summary>
+        void UpdateFeedingBrood(Ant ant)
+        {
+            if (!_brood.TryGet(ant.EggId, out BroodRecord larva) || !_brood.IsHungry(larva) || _nurserySpots.Count == 0)
+            {
+                ReturnFood(ant);
+                ant.State = AntState.Tending;
+                ant.EggId = 0;
+                ant.Interacting = false;
+                return;
+            }
+            if (!ant.HoldsFood)
+            {
+                // A rainha sozinha alimenta com o que ela mesma comeu, sem ir buscar.
+                if (!ReferenceEquals(ant, Queen) && (Mathf.Abs(ant.X - Queen.X) > 2 || Mathf.Abs(ant.Y - Queen.Y) > 2))
+                {
+                    ant.Interacting = false;
+                    WalkHomeTowards(ant, Queen.X, Queen.Y);
+                    return;
+                }
+                if (Nutrients < 1)
+                {
+                    Hold(ant); // espera ao lado da rainha até ela ter nutriente
+                    return;
+                }
+                Nutrients -= 1;
+                EmitSpent(1);
+                ant.HoldsFood = true;
+                ant.Cooldown = _settings.DropSeconds;
+                return;
+            }
+            if (larva.Phase != EggPhase.Placed)
+            {
+                Hold(ant); // outra formiga a está mudando de ponto: espera ela largar
+                return;
+            }
+            Vector2Int spot = SpotCell(larva.Slot);
+            if (!NearCell(ant, spot))
+            {
+                ant.Interacting = false;
+                WalkToCell(ant, spot, _nurseryField, _grid.IsNurseryRoom(ant.X, ant.Y));
+                return;
+            }
+            _brood.Feed(larva.Id);
+            ant.HoldsFood = false;
+            ant.Interacting = true;
+            ant.LastBlock = larva.Id;
+            ant.State = AntState.Tending;
+            ant.EggId = 0;
+            ant.Cooldown = NurseryPause(ant);
+        }
+
+        /// <summary>O nutriente que a formiga levava para a larva volta ao saldo da rainha (larva perdida, morte, combate, save).</summary>
+        void ReturnFood(Ant ant)
+        {
+            if (!ant.HoldsFood)
+                return;
+            ant.HoldsFood = false;
+            Nutrients += 1;
         }
 
         /// <summary>Ponto de destino da cria: entre os outros pontos, o de menor ocupação (sorteado no empate); -1 se não há outro.</summary>
@@ -347,7 +479,7 @@ namespace Fabula.Incrementant.Colony
             ant.State = AntState.Tending;
             ant.EggId = 0;
             ant.Interacting = false;
-            ant.Cooldown = CarePause(ant);
+            ant.Cooldown = NurseryPause(ant);
         }
 
         // ---------------------------------------------------------------- sala de nutrientes (cultivo)
@@ -370,6 +502,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>O ritmo da jardineira vale só para o canteiro que ela toca.</summary>
         void ApplyGardenBoosts(float deltaTime)
         {
+            ConfigureBeds();
             foreach (Ant ant in _ants)
             {
                 if (ant.State != AntState.Gardening || !ant.Interacting || ant.EggId == 0)

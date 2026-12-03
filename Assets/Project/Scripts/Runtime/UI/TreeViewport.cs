@@ -6,13 +6,13 @@ namespace Fabula.Incrementant.UI
     /// <summary>
     /// Janela arrastável da árvore da tela Evolução: arrastar move o conteúdo, a roda do mouse aproxima ou afasta em torno
     /// do ponteiro. O conteúdo (<see cref="_content"/>) é ancorado no centro desta janela e usa as coordenadas do
-    /// formigueiro (<c>UpgradeLayout</c>); a posição fica presa para o meio da janela nunca sair de <see cref="_contentBounds"/>.
+    /// árvore (<c>UpgradeRadialLayout</c>); a posição fica presa para o meio da janela nunca sair de <see cref="_contentBounds"/>.
     /// Os botões dos nós não tratam arrasto, então o arrasto que começa num nó chega aqui (e o EventSystem cancela o clique).
     /// </summary>
     public sealed class TreeViewport : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IScrollHandler
     {
         [SerializeField] RectTransform _content;
-        [Tooltip("Retângulo do formigueiro em pixels de UI (UpgradeLayout.Bounds): o meio da janela não sai dele.")]
+        [Tooltip("Retângulo da árvore em pixels de UI (UpgradeRadialLayout.Bounds): o meio da janela não sai dele.")]
         [SerializeField] Rect _contentBounds = new Rect(-2000f, -2000f, 4000f, 4000f);
         [Tooltip("Ponto do conteúdo que fica no meio da janela ao abrir a tela.")]
         [SerializeField] Vector2 _startPoint;
@@ -47,6 +47,21 @@ namespace Fabula.Incrementant.UI
         {
             SetZoom(_startZoom);
             CenterOn(_startPoint);
+        }
+
+        /// <summary>
+        /// Enquadra o círculo de raio <paramref name="radius"/> em volta de <paramref name="center"/> (coordenadas da árvore):
+        /// ele cabe na janela, dentro dos limites de zoom.
+        /// </summary>
+        public void Frame(Vector2 center, float radius)
+        {
+            if (_content == null)
+                return;
+            if (_rect == null)
+                _rect = (RectTransform)transform;
+            Vector2 size = _rect.rect.size;
+            SetZoom(radius > 0f && size.x > 0f && size.y > 0f ? Mathf.Min(size.x, size.y) / (2f * radius) : _startZoom);
+            CenterOn(center);
         }
 
         /// <summary>Põe o ponto do conteúdo (coordenadas da árvore, y para cima) no meio da janela.</summary>

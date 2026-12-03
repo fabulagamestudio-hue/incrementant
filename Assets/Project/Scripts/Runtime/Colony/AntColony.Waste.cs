@@ -95,11 +95,13 @@ namespace Fabula.Incrementant.Colony
             int w = _grid.Width;
             for (int i = _wasteCells.Count - 1; i >= 0; i--)
             {
-                _wasteTimes[i] -= deltaTime;
-                if (_wasteTimes[i] > 0f)
-                    continue;
                 int cell = _wasteCells[i];
                 int x = cell % w, y = cell / w;
+                // A folha da sala de folhas em nutrientes só anda com formiga cuidando da sala (2026-10-26): desconta só a
+                // parte do passo que o cuidado cobre.
+                _wasteTimes[i] -= IsConvertingLeaf(x, y) ? LeafCareStep(cell, deltaTime) : deltaTime;
+                if (_wasteTimes[i] > 0f)
+                    continue;
                 byte item = _grid.GetStored(x, y);
                 CellMaterial material = StoredItems.MaterialOf(item);
                 bool retry = false;
@@ -312,7 +314,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Célula livre da área de resíduos onde uma folha ou a areia pode ficar (sem material, item, nutriente nem água).</summary>
         bool IsLeafSpot(int x, int y) =>
             _grid.IsWasteRoom(x, y) && _grid.Get(x, y) == CellMaterial.Empty && _grid.GetStored(x, y) == StoredItems.None &&
-            !_grid.HasWater(x, y) && !_grid.HasNutrient(x, y);
+            !_grid.HasWater(x, y) && !_grid.HasNutrient(x, y) && !UnderCorpse(x, y);
 
         /// <summary>Restos de cupim que já viraram folhas na área de resíduos desde o começo do mapa (não vai para o save).</summary>
         public int RemainsRotted { get; private set; }
@@ -353,6 +355,9 @@ namespace Fabula.Incrementant.Colony
                 _wasteRoomCells[m] = 0;
                 _wasteSources[m].Clear();
             }
+            _corpseSiteSources.Clear();
+            _leafCareSources.Clear();
+            bool corpseSites = WholeCorpseWanted();
             if (_grid.WasteRoomCount > 0)
             {
                 RectInt area = _grid.Active;
@@ -378,6 +383,10 @@ namespace Fabula.Incrementant.Colony
                             _wasteSources[kind].Add(_grid.ToIndex(x, y));
                         else if (kind == DirtMode && _grid.GetStored(x, y) == StoredItems.Of(CellMaterial.Spoil))
                             _wasteDirt++;
+                        if (corpseSites && (kind == RemainsMode || kind == LeavesMode) && IsCorpseSite(x, y))
+                            _corpseSiteSources.Add(_grid.ToIndex(x, y));
+                        if (kind == LeafNutrientMode)
+                            CollectLeafCare(x, y);
                     }
                 }
             }
@@ -398,6 +407,8 @@ namespace Fabula.Incrementant.Colony
                 UpdateField(_wasteFields[m], _wasteSources[m]);
                 _wasteSources[m].Clear();
             }
+            BuildCorpseSiteField();
+            BuildLeafCareField();
         }
 
         /// <summary>
@@ -406,15 +417,18 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         bool IsWasteSpot(int x, int y) =>
             _grid.IsWasteRoom(x, y) && !_grid.IsSolid(x, y) && _grid.GetStored(x, y) == StoredItems.None &&
-            !_grid.HasNutrient(x, y) && !_grid.HasWater(x, y) && _walkability.IsWalkable(x, y);
+            !_grid.HasNutrient(x, y) && !_grid.HasWater(x, y) && _walkability.IsWalkable(x, y) && !UnderCorpse(x, y);
 
-        /// <summary>A área do modo recebe o material: entulho nas de restos em folhas; resto de cupim nas de restos e de folhas; terra nas de terra.</summary>
+        /// <summary>
+        /// A área do modo recebe o material: entulho nas de restos em folhas; resto de cupim e folha de corpo nas de restos e de
+        /// folhas; terra nas de terra. A folha só chega a elas pelo corpo (<see cref="CorpseLeafWasteMode"/>).
+        /// </summary>
         bool WasteAccepts(int mode, CellMaterial material)
         {
             switch (mode)
             {
-                case RemainsMode: return CellMaterials.IsWaste(material);
-                case LeavesMode: return material == CellMaterial.TermiteRemains;
+                case RemainsMode: return CellMaterials.IsWaste(material) || material == CellMaterial.PlantLeaf;
+                case LeavesMode: return material == CellMaterial.TermiteRemains || material == CellMaterial.PlantLeaf;
                 case LeafNutrientMode: return CellMaterials.IsPlant(material);
                 default: return IsBlockItem(material);
             }
@@ -495,6 +509,35 @@ namespace Fabula.Incrementant.Colony
             ant.WasteTarget = LeafNutrientMode;
             _wasteCarriers[LeafNutrientMode]++;
             return true;
+        }
+
+        /// <summary>
+        /// Há área de restos em folhas ou de folhas em água com vaga sobrando e a seção trabalha: a folha de corpo que nenhum
+        /// consumidor pede pode ir para lá (correção de 2026-10-28: corpos desmembrados antes de haver área ficavam só com as
+        /// folhas, parados no formigueiro).
+        /// </summary>
+        bool CorpseLeafWasteOpen =>
+            Work.IsEnabled(WorkSection.WasteRoom) &&
+            (_wasteSpots[RemainsMode] > _wasteCarriers[RemainsMode] || _wasteSpots[LeavesMode] > _wasteCarriers[LeavesMode]);
+
+        /// <summary>Modo da área mais perto (restos ou folhas em água) com vaga sobrando e caminho para a folha de corpo; -1 sem.</summary>
+        int CorpseLeafWasteMode(Ant ant)
+        {
+            if (!SectionAllows(WorkSection.WasteRoom, ant))
+                return -1;
+            int mode = -1, best = FlowField.Unreachable;
+            for (int m = RemainsMode; m <= LeavesMode; m++)
+            {
+                if (_wasteSpots[m] <= _wasteCarriers[m])
+                    continue;
+                int d = WasteDistance(m, ant.X, ant.Y);
+                if (d != FlowField.Unreachable && (mode < 0 || d < best))
+                {
+                    mode = m;
+                    best = d;
+                }
+            }
+            return mode;
         }
 
         bool DirtRoomLeft => _wasteDirt + _wasteCarriers[DirtMode] < _wasteSpots[DirtMode];
@@ -606,7 +649,7 @@ namespace Fabula.Incrementant.Colony
                 CellMaterial deposited = CellMaterials.IsPlant(ant.Carried) ? CellMaterial.PlantLeaf
                     : ant.Carried == CellMaterial.TermiteRemains ? CellMaterial.TermiteRemains
                     : CellMaterials.IsWaste(ant.Carried) ? CellMaterial.Refuse : CellMaterial.Spoil;
-                if (deposited == CellMaterial.PlantLeaf)
+                if (deposited == CellMaterial.PlantLeaf && mode == LeafNutrientMode)
                     _plantsInFlight = Mathf.Max(0, _plantsInFlight - 1);
                 _grid.SetStored(x, y, StoredItems.Of(deposited), ant.CarriedShade);
                 Emit(SfxId.Drop, x, y);

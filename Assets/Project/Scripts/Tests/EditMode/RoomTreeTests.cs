@@ -69,8 +69,9 @@ namespace Fabula.Incrementant.Tests
             foreach (string id in new[] { "NU", "BE", "DC", "DA", "OR" })
                 Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get(id), 1, out _), id);
             Assert.AreEqual(BuyBlock.NeedsDepth, colony.TryBuyUpgrade(UpgradeCatalog.Get("RF"), 1, out _), "só as salas ainda não abrem o nível 2");
-            // Passo completo (5 níveis + 3) e as primeiras etapas de quebra completas (2 níveis + 3 cada): 5 + 8 + 15 = 28 ≥ 25.
-            foreach (string id in new[] { "OP", "OQF1", "OQC1", "OQB1" })
+            // Passo completo (5 níveis + 3), a câmara da quebra (1) e as primeiras etapas de quebra completas (2 níveis + 3 cada):
+            // 5 + 8 + 1 + 15 = 29 ≥ 25.
+            foreach (string id in new[] { "OP", "OQ", "OQF1", "OQC1", "OQB1" })
                 Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get(id), 0, out _), id);
             Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(UpgradeCatalog.Get("RF"), 1, out _), "a profundidade 25 abre o nível 2");
             Assert.IsTrue(colony.WasteUnlocked);

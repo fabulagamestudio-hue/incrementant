@@ -7,8 +7,9 @@ using UnityEngine;
 namespace Fabula.Incrementant.Tests
 {
     /// <summary>
-    /// Distribuição dos soldados em combate (KI-041), postos de guarda nas entradas (M2, KI-030) e velocidade por situação
-    /// (L+3 e S+4, KI-038).
+    /// Distribuição dos soldados em combate (KI-041), postos de vigia pintados com a prontidão (SPT, KPT, 2026-10-26; antes os
+    /// postos do M2 nas entradas, KI-030), linhas de combate do soldado e da cuspideira e velocidade por situação (L+3 e SVB,
+    /// KI-038).
     /// </summary>
     public sealed class CombatSpreadTests
     {
@@ -92,29 +93,70 @@ namespace Fabula.Incrementant.Tests
             return flying;
         }
 
-        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
-        [Test]
-        public void NewUpgradesHaveASystem_AndTheEffectsGrowWithTheLevel()
+        static readonly string[] CombatLines =
         {
-            foreach (string id in new[] { "L+3", "S+4", "M2" })
+            "SDN1", "SDN2", "SVD1", "SVB1", "SVB2", "KDN1", "KCD1", "KAL1", "KAL2", "KVD1", "SPT", "KPT", "GS", "GK",
+        };
+
+        [Test]
+        public void CombatUpgradesHaveASystem_AndTheEffectsGrowWithTheLevel()
+        {
+            foreach (string id in CombatLines)
                 Assert.IsTrue(UpgradeBoard.HasSystem(UpgradeCatalog.Get(id)), id);
 
             var colony = MakeColony(MakeWorld());
-            Assert.AreEqual(1f, colony.Effects.CarrierLoadedSpeedRate, 1e-5f);
+            Assert.AreEqual(1f, colony.Effects.SoldierDamageFactor, 1e-5f);
             Assert.AreEqual(1f, colony.Effects.SoldierBattleSpeedRate, 1e-5f);
-            Assert.IsFalse(colony.Effects.SoldierPosting);
+            Assert.IsFalse(colony.Effects.SoldierReadiness);
+            Assert.AreEqual(8, colony.SpitRange);
 
-            colony.RestoreGalleries(new[] { "L+3", "S+4", "M2" }, new[] { 3, 10, 1 });
-            Assert.AreEqual(1.12f, colony.Effects.CarrierLoadedSpeedRate, 1e-4f);
-            Assert.AreEqual(1.5f, colony.Effects.SoldierBattleSpeedRate, 1e-4f);
-            Assert.IsTrue(colony.Effects.SoldierPosting);
+            colony.RestoreGalleries(CombatLines, new[] { 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 1, 1, 1, 1 });
+            // Soldado: as etapas somam (+10% por nível em 2 + 2 níveis = +40%), não multiplicam.
+            Assert.AreEqual(1.4f, colony.Effects.SoldierDamageFactor, 1e-4f);
+            Assert.AreEqual(1.2f, colony.Effects.SoldierHealthFactor, 1e-4f);
+            Assert.AreEqual(1.2f, colony.Effects.SoldierBattleSpeedRate, 1e-4f, "SVB: +5% por nível em 4 níveis.");
+            // Cuspideira: dano soma, cadência e vida multiplicam por etapa, alcance +1 por etapa.
+            Assert.AreEqual(1.2f, colony.Effects.SpitDamageFactor, 1e-4f);
+            Assert.AreEqual(0.9f, colony.Effects.SpitTimeFactor, 1e-4f);
+            Assert.AreEqual(1.2f, colony.Effects.SpitterHealthFactor, 1e-4f);
+            Assert.AreEqual(10, colony.SpitRange);
+            Assert.IsTrue(colony.Effects.SoldierReadiness);
+            Assert.IsTrue(colony.Effects.SpitterReadiness);
+            Assert.IsTrue(colony.RoomUnlocked(PaintRoom.SoldierPost));
+            Assert.IsTrue(colony.RoomUnlocked(PaintRoom.SpitterPost));
+        }
+
+        [Test]
+        public void TheCombatLines_ReachTheApprovedTotals()
+        {
+            var colony = MakeColony(MakeWorld());
+            var ids = new System.Collections.Generic.List<string>();
+            var levels = new System.Collections.Generic.List<int>();
+            foreach (string line in new[] { "SDN", "SVD", "SRG", "SVB", "KDN", "KCD", "KAL", "KVD" })
+            for (int k = 1; k <= 5; k++)
+            {
+                UpgradeDef def = UpgradeCatalog.Find(line + k);
+                if (def == null)
+                    continue;
+                ids.Add(def.Id);
+                levels.Add(def.Cap);
+            }
+            colony.RestoreGalleries(ids.ToArray(), levels.ToArray());
+            Assert.AreEqual(2f, colony.Effects.SoldierDamageFactor, 1e-4f, "dano do soldado 3 → 6");
+            Assert.AreEqual(2f, colony.Effects.SoldierHealthFactor, 1e-4f, "vida do soldado 18 → 36");
+            Assert.AreEqual(0.4f, colony.Effects.SoldierHealTime, 1e-4f, "espera para curar 10 s → 4 s");
+            Assert.AreEqual(1.3f, colony.Effects.SoldierBattleSpeedRate, 1e-4f, "investida +30%");
+            Assert.AreEqual(2f, colony.Effects.SpitDamageFactor, 1e-4f, "cuspe 2 → 4");
+            Assert.AreEqual(0.59f, colony.Effects.SpitTimeFactor, 0.01f, "intervalo 1,5 s → ~0,9 s");
+            Assert.AreEqual(13, colony.SpitRange, "alcance 8 → 13");
+            Assert.AreEqual(1.728f, colony.Effects.SpitterHealthFactor, 0.01f, "vida da cuspideira 8 → ~14");
         }
 
         static int SoldierDistanceAfter(int battleLevel)
         {
             AntColony colony = MakeColony(MakeWorld());
             if (battleLevel > 0)
-                Own(colony, "S+4", battleLevel);
+                colony.RestoreGalleries(new[] { "SVB1", "SVB2", "SVB3" }, new[] { battleLevel, battleLevel, battleLevel });
             Ant soldier = colony.SpawnAt(AntRole.Soldier, 95, 2);
             Termite far = colony.SpawnTermite(10, 21);
             far.Health = 1000f;
@@ -123,13 +165,12 @@ namespace Fabula.Incrementant.Tests
             return Mathf.Abs(soldier.X - 95);
         }
 
-        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
-        public void BattleFury_MakesTheSoldierWalkFasterWhileFighting()
+        public void Charge_MakesTheSoldierWalkFasterWhileFighting()
         {
             int slow = SoldierDistanceAfter(0);
-            int fast = SoldierDistanceAfter(10);
-            Assert.Greater(fast, slow, "S+4 no nível 10 dá 50% mais velocidade em batalha.");
+            int fast = SoldierDistanceAfter(2);
+            Assert.Greater(fast, slow, "SVB completa dá 30% mais velocidade em batalha.");
         }
 
         static int CarrierDistanceAfter(int level)
@@ -197,12 +238,37 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(crowded, "Com um só cupim, o teto é ignorado e todas as soldadas o atacam.");
         }
 
-        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
-        [Test]
-        public void GuardPosts_SoldiersWaitAtTheOpening_UntilATermiteGetsClose()
+        /// <summary>Pinta o posto de vigia na superfície (acima do solo em y = 20), de x0 a x1, nas linhas 21 a 23.</summary>
+        static void PaintPost(PixelGrid grid, byte kind, int x0, int x1)
         {
-            AntColony colony = MakeColony(MakeWorld());
-            Own(colony, "M2");
+            for (int x = x0; x <= x1; x++)
+            for (int y = 21; y <= 23; y++)
+                Assert.IsTrue(grid.SetGuardPost(x, y, kind, true));
+        }
+
+        [Test]
+        public void GuardPosts_ArePaintedOnlyAboveTheOriginalSoil_AndSwapKinds()
+        {
+            PixelGrid grid = MakeWorld();
+            Assert.IsFalse(grid.SetGuardPost(60, 20, GuardPosts.Soldier, true), "no solo original, não");
+            Assert.IsFalse(grid.SetGuardPost(60, 2, GuardPosts.Soldier, true), "dentro do formigueiro, não");
+            Assert.IsTrue(grid.SetGuardPost(60, 21, GuardPosts.Soldier, true));
+            Assert.AreEqual(1, grid.GuardPostCount(GuardPosts.Soldier));
+            Assert.IsTrue(grid.SetGuardPost(60, 21, GuardPosts.Spitter, true), "pintar com o outro tipo troca");
+            Assert.AreEqual(0, grid.GuardPostCount(GuardPosts.Soldier));
+            Assert.AreEqual(1, grid.GuardPostCount(GuardPosts.Spitter));
+            Assert.IsFalse(grid.SetGuardPost(60, 21, GuardPosts.Soldier, false), "apagar só tira o do mesmo tipo");
+            Assert.IsTrue(grid.SetGuardPost(60, 21, GuardPosts.Spitter, false));
+            Assert.AreEqual(0, grid.GuardPostCount(GuardPosts.Spitter));
+        }
+
+        [Test]
+        public void Readiness_SoldiersWaitInTheirPost_UntilATermiteGetsClose()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            PaintPost(grid, GuardPosts.Soldier, 60, 70);
+            colony.RestoreGalleries(new[] { "GS", "SPT" }, new[] { 1, 1 });
             var soldiers = new Ant[4];
             for (int i = 0; i < soldiers.Length; i++)
                 soldiers[i] = colony.SpawnAt(AntRole.Soldier, 95, 2);
@@ -213,49 +279,48 @@ namespace Fabula.Incrementant.Tests
             {
                 Assert.AreEqual(AntState.Fighting, soldier.State);
                 Assert.IsTrue(soldier.OnGuard, $"Sem cupim por perto, o soldado espera no posto (x = {soldier.X}, y = {soldier.Y}).");
-                bool atWestStrip = soldier.X >= 28 && soldier.X <= 44, atEastStrip = soldier.X >= 57 && soldier.X <= 73;
-                Assert.IsTrue(atWestStrip || atEastStrip, $"O posto fica nas faixas ao lado da abertura (x = {soldier.X}).");
-                Assert.Greater(soldier.Y, 15, "O posto é na superfície, fora do formigueiro.");
+                Assert.AreEqual(GuardPosts.Soldier, grid.GetGuardPost(soldier.X, soldier.Y),
+                                $"Ele espera dentro da área pintada (x = {soldier.X}, y = {soldier.Y}).");
             }
 
-            Termite near = colony.SpawnTermite(85, 21); // dentro de 30 células da abertura
+            Termite near = colony.SpawnTermite(95, 21); // dentro de 30 células da área
             TickFrozen(colony, 0.5f, near);
             foreach (Ant soldier in soldiers)
-                Assert.IsFalse(soldier.OnGuard, "O cupim chegou perto: o grupo sai para caçar.");
+                Assert.IsFalse(soldier.OnGuard, "O cupim chegou perto: o posto sai para caçar.");
         }
 
-        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
-        public void GuardPosts_SplitTheSoldiersAcrossTheOpenings_AndEachGroupLeavesOnItsOwn()
+        public void Readiness_TheSpitterSpitsFromItsPost_WithoutLeavingIt()
         {
-            AntColony colony = MakeColony(MakeWorld(secondOpening: true));
-            Own(colony, "M2");
-            var soldiers = new Ant[4];
-            for (int i = 0; i < soldiers.Length; i++)
-                soldiers[i] = colony.SpawnAt(AntRole.Soldier, 95, 2);
-            HoldRaidOpen(colony, 118);
-
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            colony.Tree.Restore((1UL << (int)QueenNode.S0) | (1UL << (int)QueenNode.K0));
+            PaintPost(grid, GuardPosts.Spitter, 60, 64);
+            colony.RestoreGalleries(new[] { "GK", "KPT" }, new[] { 1, 1 });
+            Ant spitter = colony.SpawnAt(AntRole.Spitter, 95, 2);
+            HoldRaidOpen(colony, 115);
             Tick(colony, 15f);
-            int[] perGroup = new int[2];
-            foreach (Ant soldier in soldiers)
-            {
-                Assert.GreaterOrEqual(soldier.GuardGroup, 0);
-                Assert.Less(soldier.GuardGroup, 2);
-                perGroup[soldier.GuardGroup]++;
-            }
-            Assert.AreEqual(2, perGroup[0], "Metade dos soldados em cada abertura.");
-            Assert.AreEqual(2, perGroup[1]);
+            Assert.IsTrue(spitter.OnGuard, $"A cuspideira espera no posto (x = {spitter.X}, y = {spitter.Y}).");
+            int postX = spitter.X;
 
-            Termite west = colony.SpawnTermite(5, 21); // só perto da abertura do oeste (x 50)
-            west.Health = 100000f;
-            TickFrozen(colony, 0.3f, west);
-            foreach (Ant soldier in soldiers)
-            {
-                if (soldier.GuardGroup == 0)
-                    Assert.IsFalse(soldier.OnGuard, "O grupo da abertura do cupim sai.");
-                else
-                    Assert.IsTrue(soldier.OnGuard, "O outro grupo continua esperando.");
-            }
+            Termite near = colony.SpawnTermite(spitter.X + 5, 21); // ao alcance do cuspe e perto da área
+            near.Health = near.MaxHealth = 1000f;
+            TickFrozen(colony, 4f, near);
+            Assert.Less(near.Health, 1000f, "Ela cospe do posto.");
+            Assert.IsTrue(spitter.OnGuard, "Com o cupim à vista, não sai do posto.");
+            Assert.AreEqual(GuardPosts.Spitter, grid.GetGuardPost(spitter.X, spitter.Y), $"Continua na área (x = {spitter.X}, antes {postX}).");
+        }
+
+        [Test]
+        public void WithoutAPaintedPost_TheReadySoldierHuntsAsBefore()
+        {
+            AntColony colony = MakeColony(MakeWorld());
+            colony.RestoreGalleries(new[] { "GS", "SPT" }, new[] { 1, 1 });
+            Ant soldier = colony.SpawnAt(AntRole.Soldier, 95, 2);
+            HoldRaidOpen(colony, 115);
+            Tick(colony, 3f);
+            Assert.IsFalse(soldier.OnGuard);
+            Assert.AreNotEqual(AntState.Fighting, soldier.State, "Só há cupim voando e nenhum posto: o soldado segue no que fazia.");
         }
 
         [Test]

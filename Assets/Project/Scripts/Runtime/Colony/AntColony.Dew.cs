@@ -200,7 +200,8 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Uma coluna da sala, de cima para baixo: a parte de cima (<see cref="ColonySettings.DewSoilShare"/> das células pintadas)
-        /// recebe terra fofa, a célula logo abaixo recebe a folha (colunas pares) e a livre embaixo de tudo é de onde cai a gota.
+        /// recebe terra fofa, a célula logo abaixo recebe a folha (colunas pares) e a livre embaixo da folha posta é de onde cai
+        /// a gota (coluna sem folha não pinga).
         /// Devolve quantas células da parte de cima já têm material (a terra fofa posta ou a parede natural).
         /// </summary>
         int ScanDewColumn(int x, int yBottom, int yTop, List<int> storeSources)
@@ -253,11 +254,13 @@ namespace Fabula.Incrementant.Colony
             if (!leafSlot)
                 return covered;
             int yDrop = yBand - 1;
+            bool leafPlaced = false;
             if ((x & 1) == 0)
             {
                 if (_grid.Get(x, yDrop) == CellMaterial.PlantLeaf)
                 {
                     _dewLeavesPlaced++;
+                    leafPlaced = true;
                     yDrop--;
                 }
                 else if (IsDewLeafSpot(x, yDrop) && IsReachableFromHome(x, yDrop))
@@ -267,7 +270,9 @@ namespace Fabula.Incrementant.Colony
                     _dewLeafSet.Add(i);
                 }
             }
-            if (!_grid.IsDewRoom(x, yDrop) || _grid.IsSolid(x, yDrop))
+            // A gota só cai do bloco de folha posta (pedido do desenvolvedor em 2026-10-26): antes cada coluna do teto era um
+            // ponto de queda, inclusive as ímpares, que não têm folha.
+            if (!leafPlaced || !_grid.IsDewRoom(x, yDrop) || _grid.IsSolid(x, yDrop))
                 return covered;
             _dewDropColumns++;
             if (!_grid.HasWater(x, yDrop))
@@ -367,7 +372,9 @@ namespace Fabula.Incrementant.Colony
                 int x = i % _grid.Width, y = i / _grid.Width;
                 if (!_grid.IsSolid(x, y + 1))
                     continue;
-                for (int d = 0, yy = y; d < perSlot && room > 0 && _grid.IsDewRoom(x, yy) && !_grid.IsSolid(x, yy); yy--)
+                // JAG (pedido do desenvolvedor em 2026-10-26): chance de a folha render o dobro de água nesta gota.
+                int drops = Effects.DewDoubleChance > 0f && _rng.NextDouble() < Effects.DewDoubleChance ? perSlot * 2 : perSlot;
+                for (int d = 0, yy = y; d < drops && room > 0 && _grid.IsDewRoom(x, yy) && !_grid.IsSolid(x, yy); yy--)
                 {
                     if (_grid.HasWater(x, yy))
                         continue;

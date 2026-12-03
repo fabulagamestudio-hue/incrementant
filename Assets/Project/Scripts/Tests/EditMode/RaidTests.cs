@@ -417,12 +417,21 @@ namespace Fabula.Incrementant.Tests
         {
             PixelGrid grid = MakeWorld();
             AntColony colony = MakeSoldierColony(grid);
+            // Sem levar o corpo inteiro: este teste é o do desmembramento (o corpo inteiro tem o próprio teste).
+            colony.RaidSettings.WholeCorpseYield = 0;
             for (int i = 0; i < 3; i++)
                 colony.Spawn(AntRole.Soldier);
             colony.SpawnTermite(30, 1);
 
             Assert.IsTrue(TickUntil(colony, () => colony.TermitesKilled == 1, 60f), "Os soldados matam o cupim.");
-            Assert.IsTrue(TickUntil(colony, () => colony.Termites.Count == 0, 120f), "O corpo é desmembrado até o fim.");
+            bool pieceInMouth = false;
+            Assert.IsTrue(TickUntil(colony, () =>
+            {
+                foreach (Ant ant in colony.Ants)
+                    pieceInMouth |= ant.CorpsePiece >= 0 && ant.CorpsePieces == 3;
+                return colony.Termites.Count == 0;
+            }, 120f), "O corpo é desmembrado até o fim.");
+            Assert.IsTrue(pieceInMouth, "Quem tira uma parte leva na boca a fatia do sprite do corpo (1 de 3).");
             Assert.IsTrue(TickUntil(colony, () => colony.HarvestedPixels >= 2 && colony.WasteDeposited >= 1, 120f),
                           $"As 2 folhas vão aos canteiros (plantadas {colony.HarvestedPixels}) e o resto à área de resíduos ({colony.WasteDeposited}).");
             Assert.AreEqual(1, CountStored(grid, CellMaterial.TermiteRemains), "O resto fica guardado na área como resto de cupim.");
@@ -696,6 +705,131 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(77f, loaded.SecondsToNextRaid, 1e-3f);
             Assert.IsTrue(loaded.Tree.SoldiersAvailable);
             Assert.AreEqual(QueenStance.Offensive, loaded.QueenStance);
+        }
+
+        static GameSnapshot SaveAndRead(PixelGrid grid, AntColony colony)
+        {
+            var rain = new RainSimulation(new RainSettings(), 3);
+            var water = new WaterSimulation(new WaterSettings(), grid, 3);
+            GameSnapshot snapshot = GameSnapshot.Capture(grid, colony, rain, water, 0, 3, 10.0);
+            var stream = new MemoryStream();
+            snapshot.Write(stream);
+            stream.Position = 0;
+            return GameSnapshot.Read(stream);
+        }
+
+        /// <summary>Pedido do desenvolvedor em 2026-10-26: os corpos dos cupins sumiam ao carregar o save.</summary>
+        [Test]
+        public void Corpses_SurviveSaveAndLoad_WithTheirMissingPieces_AndTheWholeOnesLyingInTheWasteRoom()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid, raids: false);
+            colony.RestoreCorpses(new[]
+            {
+                new CorpseRecord { X = 30, Y = 21, FacingX = -1, Leaves = 1, Remains = 1, Pieces = 3 },
+                new CorpseRecord { X = 13, Y = 1, FacingX = 1, Leaves = 2, Remains = 1, Pieces = 3, Placed = true, DecayTimer = 50f, PendingLeaves = 20 },
+            });
+
+            GameSnapshot read = SaveAndRead(grid, colony);
+            var loadedGrid = new PixelGrid(grid.Width, grid.Height);
+            for (int x = 0; x < grid.Width; x++)
+                loadedGrid.SetSurfaceY(x, grid.GetSurfaceY(x));
+            read.ApplyTo(loadedGrid);
+            var loaded = new AntColony(loadedGrid, new ColonySettings(), Layout, seed: 3);
+            read.ApplyTo(loaded);
+
+            Assert.AreEqual(2, loaded.Termites.Count, "Os dois corpos voltam.");
+            Termite ground = loaded.Termites[0], placed = loaded.Termites[1];
+            Assert.IsFalse(ground.Alive);
+            Assert.AreEqual(new Vector2Int(30, 21), new Vector2Int(ground.X, ground.Y));
+            Assert.AreEqual(1, ground.PiecesTaken, "A parte já tirada continua faltando.");
+            Assert.AreEqual(-1, ground.Body.FacingX);
+            Assert.IsTrue(placed.Placed, "O corpo inteiro continua deitado na área.");
+            Assert.AreEqual(50f, placed.DecayTimer, 1e-3f);
+            Assert.AreEqual(20, placed.PendingLeaves);
+            Assert.AreEqual(new RectInt(12, 1, 3, 2), placed.Site);
+        }
+
+        /// <summary>
+        /// Pedido do desenvolvedor em 2026-10-26: com a área de resíduos, a formiga leva o corpo inteiro para lá; ele ocupa as
+        /// células do desenho e rende 4× o que renderia desmembrado (2 folhas + 1 resto × 3 folhas = 5; inteiro, 20).
+        /// </summary>
+        [Test]
+        public void AWholeCorpse_IsCarriedToTheWasteRoom_OccupiesItsCells_AndRotsIntoFourTimesTheLeaves()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeSoldierColony(grid);
+            for (int i = 0; i < 3; i++)
+                colony.Spawn(AntRole.Soldier);
+            colony.SpawnTermite(30, 1);
+            Assert.IsTrue(TickUntil(colony, () => colony.TermitesKilled == 1, 60f), "Os soldados matam o cupim.");
+
+            Assert.IsTrue(TickUntil(colony, () => colony.WholeCorpsesPlaced == 1, 120f), "Uma formiga leva o corpo inteiro à área.");
+            Assert.AreEqual(1, colony.Termites.Count);
+            Termite corpse = colony.Termites[0];
+            Assert.IsTrue(corpse.Placed);
+            Assert.AreEqual(3, corpse.PiecesTaken + corpse.LeavesLeft + corpse.RemainsLeft, "Nenhuma parte foi tirada.");
+            Assert.AreEqual(0, corpse.PiecesTaken);
+            Assert.AreEqual(6, corpse.Site.width * corpse.Site.height, "Ocupa 3 × 2 células.");
+            for (int y = corpse.Site.yMin; y < corpse.Site.yMax; y++)
+            for (int x = corpse.Site.xMin; x < corpse.Site.xMax; x++)
+                Assert.IsTrue(grid.IsWasteRoom(x, y), $"A célula ({x}, {y}) do corpo fica dentro da área.");
+            Assert.AreEqual(0, colony.HarvestedPixels, "Inteiro, o corpo não dá folhas aos canteiros.");
+
+            Assert.IsTrue(TickUntil(colony, () => colony.WholeCorpsesRotted == 1, 130f), "Ele se decompõe como o resto (120 s).");
+            Assert.AreEqual(0, colony.Termites.Count);
+            Assert.AreEqual(20, CountStored(grid, CellMaterial.PlantLeaf), "4 × (2 + 1 × 3) folhas na área.");
+        }
+
+        /// <summary>
+        /// Pedido do desenvolvedor em 2026-10-28: corpos desmembrados antes de haver área de resíduos ficavam só com as 2
+        /// folhas, parados no formigueiro, porque a folha só saía para um canteiro. Sem ninguém pedindo planta, ela vai à área.
+        /// </summary>
+        [Test]
+        public void TheLeavesOfAnIncompleteCorpse_GoToTheWasteRoom_WhenNoBedWantsThem()
+        {
+            PixelGrid grid = MakeWorld();
+            foreach (int bx in new[] { 62, 68 })
+            {
+                Assert.IsTrue(grid.SetBed(bx, 1, BedStage.None));
+                grid.Set(bx, 1, CellMaterial.Empty);
+            }
+            AntColony colony = MakeColony(grid, raids: false);
+            for (int i = 0; i < 3; i++)
+                colony.Spawn(AntRole.Worker);
+            // O resto já foi tirado (para o despejo, antes da área): sobram as 2 folhas.
+            colony.RestoreCorpses(new[] { new CorpseRecord { X = 30, Y = 1, FacingX = 1, Leaves = 2, Remains = 0, Pieces = 3 } });
+            Assert.IsFalse(colony.CanHarvest, "Nenhum canteiro nem depósito pede planta.");
+
+            Assert.IsTrue(TickUntil(colony, () => colony.Termites.Count == 0, 120f), "As folhas saem do corpo e ele some.");
+            Assert.IsTrue(TickUntil(colony, () => CountStored(grid, CellMaterial.PlantLeaf) == 2, 60f),
+                          $"As 2 folhas ficam guardadas na área de resíduos ({CountStored(grid, CellMaterial.PlantLeaf)}).");
+            int inRoom = 0;
+            for (int x = 10; x <= 16; x++)
+            for (int y = 1; y <= 3; y++)
+                inRoom += grid.GetStored(x, y) == StoredItems.Of(CellMaterial.PlantLeaf) ? 1 : 0;
+            Assert.AreEqual(2, inRoom, "Dentro da área, não soltas pelo corredor.");
+            Assert.AreEqual(0, colony.HarvestedPixels, "Elas não viram plantio.");
+        }
+
+        /// <summary>Pedido do desenvolvedor em 2026-10-26: os cupins apareciam pelo mapa todo, e alguns dentro do formigueiro.</summary>
+        [Test]
+        public void Termites_LandNearTheNestEntrances_OnTheSurface_NeverInsideTheNest()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            for (int i = 0; i < 40; i++)
+                colony.Spawn(AntRole.Worker);
+            colony.Tick(Dt);
+            colony.ForceRaid(skipWarning: true);
+            Assert.GreaterOrEqual(colony.Termites.Count, 8);
+            int spread = colony.RaidSettings.LandingSpread;
+            foreach (Termite t in colony.Termites)
+            {
+                Assert.That(t.X, Is.InRange(50 - spread, 51 + spread), "Pousa perto da entrada do poço (x 50..51).");
+                Assert.IsTrue(t.X < 50 || t.X > 51, "Não pousa na coluna da entrada.");
+                Assert.Greater(t.Y, grid.GetSurfaceY(t.X), "Pousa na superfície, não dentro do formigueiro.");
+            }
         }
     }
 }

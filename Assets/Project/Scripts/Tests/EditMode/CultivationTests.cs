@@ -221,6 +221,37 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void Gardeners_BuildBedsBeforeDigging()
+        {
+            // Relato de 2026-10-26: com terra marcada, a jardineira ia cavar pela segunda função enquanto a sala de nutrientes
+            // ainda esperava terra para os canteiros. Montar canteiro é do papel dela, então vem antes de cavar.
+            PixelGrid grid = MakeWorld();
+            for (int x = 50; x <= 56; x++)
+            for (int y = Surface + 1; y <= Surface + 2; y++)
+                grid.Set(x, y, CellMaterial.Spoil);
+            RoomLiningTests.LineAllRooms(grid);
+            for (int x = 60; x <= 70; x++)
+            for (int y = 4; y <= 6; y++)
+                Assert.IsTrue(grid.SetMarked(x, y, true));
+            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            foreach (Ant ant in colony.Ants)
+                ant.Role = AntRole.Gardener;
+            var granular = new GranularSimulation();
+            bool sawPileSoil = false;
+            for (int i = 0; i < 60 * 30 && !sawPileSoil; i++)
+            {
+                colony.Tick(Dt);
+                granular.Step(grid);
+                foreach (Ant ant in colony.Ants)
+                    sawPileSoil |= !ant.DewJob && !ant.ActingAsWorker &&
+                                   (ant.State == AntState.FetchingSoil || ant.State == AntState.GatheringSoil);
+            }
+
+            Assert.Greater(grid.MarkedCount, 0, "Ainda havia terra marcada para cavar.");
+            Assert.IsTrue(sawPileSoil, "A jardineira foi buscar terra fofa para os canteiros como trabalho dela, não cavar.");
+        }
+
+        [Test]
         public void Ants_BringDugSoilToTheRoom_AndBuildSpacedBeds()
         {
             PixelGrid grid = MakeWorld();
@@ -270,7 +301,7 @@ namespace Fabula.Incrementant.Tests
             planter.State = AntState.Carrying;
 
             bool sawFetching = false, sawCarrying = false;
-            for (int i = 0; i < 60 * 150 && colony.TotalNutrients < 3; i++)
+            for (int i = 0; i < 60 * 150 && colony.TotalNutrients < 2; i++)
             {
                 colony.Tick(Dt);
                 foreach (Ant ant in colony.Ants)
@@ -284,8 +315,8 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(sawFetching && sawCarrying, "Uma formiga foi buscar a água e a levou ao canteiro.");
             Assert.AreEqual(1, colony.WaterCollected);
             Assert.AreEqual(2, grid.WaterCount, "O bloco de água saiu do mapa.");
-            Assert.AreEqual(3, colony.GrownNutrients, "Brotou um nutriente em cada lado livre.");
-            Assert.AreEqual(3, colony.TotalNutrients, "E a rainha consumiu os três.");
+            Assert.AreEqual(2, colony.GrownNutrients, "Brotaram 2 nutrientes (ColonySettings.BedNutrients), em lados livres.");
+            Assert.AreEqual(2, colony.TotalNutrients, "E a rainha consumiu os dois.");
             Assert.AreEqual(BedStage.Soil, grid.GetBedStage(34, 1), "O canteiro volta a esperar planta.");
         }
 

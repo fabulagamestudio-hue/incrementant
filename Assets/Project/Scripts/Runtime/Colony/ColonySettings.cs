@@ -22,6 +22,8 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Range(0.1f, 1f)] float _workerMaxSpeedRate = 0.9f;
         [Tooltip("Piso do tempo da operária para cortar folha, pegar folha coletável e quebrar bloco com as linhas de quebra (OQF, OQC, OQB; REQ-080), como fator sobre o tempo do material: acima das outras classes (1). Só limita o ganho: nunca deixa a operária mais lenta que WorkerTaskTimeFactor.")]
         [SerializeField, Min(1f)] float _workerMinDigTimeFactor = 1.1f;
+        [Tooltip("Chance de um bloco quebrado (terra, areia, rocha, minério…) não render nada: a célula some e a formiga fica de mão vazia. As linhas de aproveitamento de cada bloco (BTE, BRO…) tiram 0,06 por nível: com 0,8 (o da cena) vai até 0,2. Planta, entulho e cogumelo luminoso sempre rendem. 0 = sempre rende (padrão do código, para os testes que não medem isso).")]
+        [SerializeField, Range(0f, 1f)] float _emptyBreakChance = 0f;
         [Tooltip("Mutirão: formigas ociosas ao lado de um bloco que outra está soltando somam o trabalho delas a ele (acelera o bloco); só a primeira pega o pixel. Desligado, cada bloco é de uma formiga só.")]
         [SerializeField] bool _assistDig = false;
         [Tooltip("Segundos que uma folha leva para virar um nutriente na sala de folhas (cada folha tem o próprio tempo, em paralelo).")]
@@ -44,6 +46,12 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(0.05f)] float _rockBreakSeconds = 1f;
         [Tooltip("Segundos que a comum leva para pegar ou largar uma cria no berçário; a cuidadora é 4/3 mais rápida.")]
         [SerializeField, Min(0.05f)] float _carePauseSeconds = 1f;
+        [Tooltip("Segundos que a cuidadora leva com cada cria do berçário (pedido do desenvolvedor em 2026-10-26); a galeria NQC encurta. A comum leva 4/3 disso.")]
+        [SerializeField, Min(0.05f)] float _nurseryCareSeconds = 5f;
+        [Tooltip("Nutrientes que um canteiro põe ao brotar, um por lado livre (pedido do desenvolvedor em 2026-10-26: 2 no começo; a galeria JNR da jardineira sobe até 4).")]
+        [SerializeField, Range(1, 4)] int _bedNutrients = 2;
+        [Tooltip("Mamadas da larva sem a galeria NAL: 1 nutriente da rainha cada, a primeira ao virar larva e a última antes de virar pupa.")]
+        [SerializeField, Range(1, 8)] int _larvaFeedings = 4;
         [Tooltip("Blocos (crias, canteiros que brotam) por formiga que a região chama: quanto mais blocos, mais formigas vão trabalhar nela.")]
         [SerializeField, Min(1)] int _blocksPerTender = 2;
         [Tooltip("Parte das comuns que pode estar cuidando de regiões ao mesmo tempo (o resto continua cavando, construindo e cortando).")]
@@ -134,6 +142,8 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(1)] int _depotCells = 150;
         [Tooltip("Células de fazenda de pulgões, sem upgrades (A+3 soma por nível).")]
         [SerializeField, Min(1)] int _farmRoomCells = 120;
+        [Tooltip("Células de cada posto de vigia (soldado e cuspideira têm limites separados), pintadas na superfície. Valor assumido.")]
+        [SerializeField, Min(1)] int _guardPostCells = 120;
         [Tooltip("Salas não conectadas (sem lado em comum) de um mesmo ambiente, sem upgrades (T+3 soma por nível); todas dividem o limite de células dele.")]
         [SerializeField, Min(1)] int _maxPaintRooms = 2;
 
@@ -154,6 +164,8 @@ namespace Fabula.Incrementant.Colony
                 case PaintRoom.WasteNutrient: return _wasteRoomCells; // o mesmo valor, mas cada modo gasta o próprio limite
                 case PaintRoom.Dew: return _dewRoomCells;
                 case PaintRoom.Farm: return _farmRoomCells;
+                case PaintRoom.SoldierPost:
+                case PaintRoom.SpitterPost: return _guardPostCells;
                 default: return _depotCells;
             }
         }
@@ -163,6 +175,7 @@ namespace Fabula.Incrementant.Colony
         public float IdleSpeedRate => _idleSpeedRate;
         public float DigTimeMultiplier => _digTimeMultiplier;
         public bool AssistDig => _assistDig;
+        public float EmptyBreakChance => _emptyBreakChance;
         public float LeafNutrientSeconds => _leafNutrientSeconds;
         public float WorkerSpeedRate => _workerSpeedRate;
         public float WorkerTaskTimeFactor => _workerTaskTimeFactor;
@@ -177,6 +190,9 @@ namespace Fabula.Incrementant.Colony
         public int MaxDumpOpenings => _maxDumpOpenings;
         public float RockBreakSeconds => _rockBreakSeconds;
         public float CarePauseSeconds => _carePauseSeconds;
+        public float NurseryCareSeconds => _nurseryCareSeconds;
+        public int LarvaFeedings => _larvaFeedings;
+        public int BedNutrients => _bedNutrients;
         public int BlocksPerTender => _blocksPerTender;
         public float CommonTenderShare => _commonTenderShare;
         public float LayIntervalSeconds => _layIntervalSeconds;

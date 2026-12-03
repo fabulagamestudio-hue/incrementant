@@ -2,9 +2,11 @@
 
 **Projeto:** Incrementant
 **Setor:** ART
-**Última avaliação:** 2026-10-23
+**Última avaliação:** 2026-10-26
 
 ## Resumo
+
+Cupins brancos em 2026-10-26 (ART-032, REQ-088): troca de paleta nos 16 quadros atuais de 32×32, preservando contorno, asas, alpha e metadados. Prancha conferida; aparência no jogo pendente.
 
 Arte do equipamento das formigas aprovada em 2026-10-23 (ART-028, REQ-071): camadas vestidas, nove itens 8 × 8 e cinco ícones de HUD em cobre, ferro e ouro, vistos em Play Mode; minérios e barras do atlas foram redesenhados em 2026-10-23, aguardando aprovação; ferramentas, armas e armaduras do atlas continuam provisórias (ART-027).
 
@@ -28,6 +30,7 @@ Caminhada das formigas refeita em 2026-10-24 (ART-031, REQ-076): 6 quadros por v
 
 | ID | Título | Estado | Prioridade | Evidência | Dependências | Verificado em |
 |---|---|---|---|---|---|---|
+| ART-032 | Cupins brancos nos 16 quadros de voo, pouso, caminhada e vista superior | IMPLEMENTED | UNDEFINED | [Paleta, exportação e validação](../Assets/Project/Art/Ants/InimigaAlada/README.md); prancha conferida em 2026-10-26, 32×32, alpha e metadados preservados; aparência no jogo pendente | REQ-088, ART-015 | 2026-10-26 |
 | ART-001 | Sprites provisórios das formigas (caminhada, 4 quadros) | IMPLEMENTED | UNDEFINED | [Ant_Walk_0.png](../Assets/Project/Art/Ants/Ant_Walk_0.png) | PRG-006 | 2026-10-17 |
 | ART-002 | Sprites provisórios da formiga vista de cima (4 quadros) | IMPLEMENTED | UNDEFINED | [Ant_Top_0.png](../Assets/Project/Art/Ants/Ant_Top_0.png) | PRG-008 | 2026-10-17 |
 | ART-003 | Cenário provisório da superfície na escala das formigas | IMPLEMENTED | UNDEFINED | [Art/Scenery/](../Assets/Project/Art/Scenery/) (67 PNGs isolados), [SurfaceSceneryPainter.cs](../Assets/Project/Scripts/Runtime/AntFarm/SurfaceSceneryPainter.cs) | REQ-002, PRG-009 | 2026-10-17 |

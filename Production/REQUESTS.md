@@ -1,7 +1,7 @@
 # Solicitações do desenvolvedor
 
 **Projeto:** Incrementant
-**Última atualização:** 2026-10-25
+**Última atualização:** 2026-10-26
 
 ## Índice
 
@@ -84,13 +84,26 @@
 | REQ-075 | 2026-10-24 | Painel da colônia: controle de formigas por depósito e da sala de resíduos, agrupado em abas | PROGRAMMING, GAME_DESIGN | UNDEFINED | IMPLEMENTED |
 | REQ-076 | 2026-10-24 | Animação das formigas melhor sem aumentar a resolução: marcha em tripé, balanço e antenas nos dez papéis e na rainha | ART, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-077 | 2026-10-24 | Evoluções em passos pequenos: compras baratas, ovos e nutrientes no centro, ~20 N nos primeiros 3 minutos | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
-| REQ-078 | 2026-10-24 | Árvore de evolução desenhada: túneis interligados gerados automaticamente e redesenhados à mão | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-078 | 2026-10-24 | Árvore de evolução desenhada: túneis interligados gerados automaticamente e redesenhados à mão | GAME_DESIGN, PROGRAMMING | UNDEFINED | CANCELLED |
 | REQ-079 | 2026-10-25 | Árvore experimental: grupos de habilidades no desenho, habilidades novas e velocidades da operária com teto | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-080 | 2026-10-25 | Árvore experimental: mais habilidades da operária e criação das outras classes de formiga | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-081 | 2026-10-25 | Ferramenta Coletar (folha e água da superfície só com marca) e entrega do bloco tirado a quem precisa | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-082 | 2026-10-25 | Cortadeira recolhe o pedaço caído, habilidades de ovo e vagas, árvore só com o que dá para comprar | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-083 | 2026-10-25 | Melhorias da escavadora (especialista em terra): quebra de bloco, carga de terra e quebra de rocha | GAME_DESIGN, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-084 | 2026-10-25 | Árvore menos poluída: túneis por baixo das regiões, linhas só do nó selecionado, nó completo dourado e galeria preenchida pelos níveis | PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-085 | 2026-10-26 | Árvore de evolução radial: Câmara real no centro, níveis em anéis e ramos em fatias | PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-086 | 2026-10-26 | Corpos de cupim no save, pedaços do sprite na boca, corpo inteiro na sala de resíduos (4x) e pouso nas entradas | PROGRAMMING, GAME_DESIGN | UNDEFINED | IMPLEMENTED |
+| REQ-087 | 2026-10-26 | Cuidadora: cuida de 1 cria por vez, busca o ovo da rainha, alimenta a larva 4 vezes com nutriente da rainha, crias paradas com a rainha fora e quatro linhas de melhoria | PROGRAMMING, GAME_DESIGN | UNDEFINED | IMPLEMENTED |
+| REQ-088 | 2026-10-26 | Trocar a cor dos cupins de preta para branca | ART | UNDEFINED | IMPLEMENTED |
+| REQ-089 | 2026-10-26 | Jardineira: canteiro rende 2 nutrientes (até 4), planta que fica no canteiro, gota dupla, eficiência e a água só da folha | PROGRAMMING, GAME_DESIGN | UNDEFINED | IMPLEMENTED |
+| REQ-090 | 2026-10-26 | Sala de folhas em nutrientes com formigas trabalhando: a lixeira cuida (a comum até haver lixeira) e sem cuidado a folha para | PROGRAMMING, GAME_DESIGN | UNDEFINED | IMPLEMENTED |
+| REQ-091 | 2026-10-26 | Soldado e cuspideira: linhas de combate, vigias pintáveis na superfície com prontidão, barra de vida e números de dano | PROGRAMMING, GAME_DESIGN | UNDEFINED | IMPLEMENTED |
+| REQ-092 | 2026-10-26 | Bloco quebrado pode não render nada: 80% de chance no começo, até 20% com a linha de melhorias de cada bloco | PROGRAMMING, GAME_DESIGN | UNDEFINED | IMPLEMENTED |
+| REQ-093 | 2026-10-26 | Cheat de +500 nutrientes, água que desfaz obras da superfície, pincel Reparar com areia e barra de HP dos blocos | PROGRAMMING, GAME_DESIGN | UNDEFINED | IMPLEMENTED |
+| REQ-094 | 2026-10-26 | Duas músicas novas pelo ElevenLabs, para o menu e para o jogo, importadas e usadas no jogo | AUDIO | UNDEFINED | VERIFIED |
+| REQ-095 | 2026-10-26 | Trocar os SFX sintetizados por efeitos gravados: seguros suaves e sem picos, hostis (inimigos, chuva) com picos | AUDIO | UNDEFINED | CANCELLED |
+| REQ-096 | 2026-10-26 | Barra de HP também nos blocos em coleta | PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-097 | 2026-10-26 | Carga máxima também ao levar blocos para a obra | PROGRAMMING | UNDEFINED | IMPLEMENTED |
 
 ## Registros
 
@@ -1480,7 +1493,7 @@
 ### REQ-078 — Árvore de evolução desenhada: túneis interligados
 
 - **Data de registro:** 2026-10-24
-- **Estado:** IMPLEMENTED
+- **Estado:** CANCELLED
 - **Prioridade:** UNDEFINED
 - **Setores:** GAME_DESIGN, PROGRAMMING
 - **Descrição:** Pedido do desenvolvedor: túneis de formigueiro "se interligando com habilidades de formigas/salas/rainha, tudo se encontrando". Escolheu desenhar os caminhos à mão, "podendo mesclar com [a geração automática], onde é gerado automaticamente a primeira versão e depois eu redesenho".
@@ -1492,6 +1505,7 @@
 - **Histórico:**
   - 2026-10-24 — PLANNED: proposta escrita no documento 48; nada implementado.
   - 2026-10-25 — IMPLEMENTED: as 3 etapas do documento 48 (PRG-084). Asset `Data/UpgradeTreeDrawing.asset` com posição de cada nó e encontros dos túneis; gerador (nós acomodados dentro da coluna e da faixa do nível; salões de encontro `out:C0`, `out:B0`, `out:B3`, `out:Y1`, `in:M1`); janela de redesenho (arrastar e fixar, dobras, gerar, aplicar na cena); tela com câmara por nó, túneis do desenho e túneis entre domínios no escuro neutro, ligações entre domínios sempre à vista e apagadas. Suíte EditMode 522/522 na Unity; tela vista em Play Mode e arrasto/desfazer da janela exercitados pelo agente. Falta o desenvolvedor ver em jogo e redesenhar.
+  - 2026-10-26 — CANCELLED: asset do desenho, gerador, layout em colunas, janela e testes removido a pedido do desenvolvedor em 2026-10-26 ("Pode remover o desenho manual antigo"), substituído pela árvore radial (REQ-085).
 
 ### REQ-079 — Árvore experimental: grupos de habilidades, habilidades novas e velocidades da operária
 
@@ -1593,3 +1607,213 @@
 - **Decisões pendentes:** cor do nó completo (dourado, escolha do agente; sprite `diamond_complete` recolorido do adquirido, arte provisória); galeria sem teto com nível fica verde cheia, nunca dourada (não há nenhuma no catálogo desta branch); a decisão anterior de manter as ligações sempre à vista (REQ-078) foi substituída por este pedido.
 - **Histórico:**
   - 2026-10-25 — registrado e IMPLEMENTED (PRG-093). Conferido em Play Mode pelo agente (capturas): túneis entre colunas cobertos pelas regiões, só a ligação do nó selecionado com o "Nv N", nós completos dourados e a Pá II com metade verde (1 de 2 níveis). Na coluna Escavação, no mesmo enquadramento, o túnel cobria 22% depois dos troncos e passou a 10%. Sem teste automatizado da tela.
+
+### REQ-085 — Árvore de evolução radial: Câmara real no centro, níveis em anéis e ramos em fatias
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor: "a janela de upgrades não está boa, mesmo com a possibilidade de eu mudar o posicionamento dos elementos, ela está ficando muito confusa". O agente propôs câmaras com painel lateral, quatro poços e requisitos entre domínios como selo (mockup); o desenvolvedor recusou ("os upgrades ficaram apenas verticais, e o jogador tem que ficar indo e voltando na tela para ver o inicio dos upgrades. Vamos ter q ir para o upgrade radial"). Mockup radial aprovado ("O radial ficou bom. Implementa na tela Evolução da Unity nesse formato.").
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-073, REQ-078, REQ-084
+- **Itens relacionados:** PRG-094
+- **Referências:** [UpgradesGuide, "Árvore radial"](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md), [HudGuide, "Tela Evolução"](../Assets/Project/Scripts/Runtime/UI/HudGuide.md), [KnownIssues KI-070](../Assets/Project/Scripts/KnownIssues.md)
+- **Decisões pendentes:** ordem dos ramos e medidas dos anéis (escolhas do agente, a aprovar); amplitude do idle (4 px e 4°) e cor das ligações discretas (escolhas do agente).
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-094). Substitui a tela em colunas do REQ-073/REQ-078 na branch `experimento/arvore-habilidades`.
+  - 2026-10-26 — ajustes pedidos pelo desenvolvedor: "Pode remover o desenho manual antigo", "tire os nomes das grades ao redor do radial", "Faça as linhas entre os upgrades sempre estarem visíveis novamente, e faça a animação de pulsar ser mais sutil", "Tire o nome dos upgrades", "deixe o fundo menos nítido", "Faça todos os upgrades disponíveis para compra ficarem em idle flutuando com leve rotacionar". Feitos: desenho manual removido (asset, gerador, layout em colunas, janela e testes), nomes dos ramos e dos nós removidos, todas as ligações à vista com o pulso mais leve, fundo desfocado e idle nos disponíveis. suíte EditMode na Unity em 2026-10-26: 504 passaram, 0 falhas (75 ignorados, KI-063); Play Mode pelo agente com o quicksave (captura e 20 nós disponíveis balançando dessincronizados). Continua IMPLEMENTED.
+  - 2026-10-26 — relato do desenvolvedor: o nó selecionado, pelo tamanho, bloqueava o clique dos upgrades ao lado. Corrigido: clique só no losango visível, sem crescer com a seleção (`DiamondHitArea`), e primeiro anel mais afastado (260 → 300) para os losangos não se tocarem; teste `ClickDiamondsDoNotOverlap` e Play Mode pelo agente (raycast no centro dos 51 nós à mostra com a Sala da rainha selecionada: todos no próprio nó). Continua IMPLEMENTED.
+
+### REQ-086 — Corpos de cupim no save, pedaços do sprite, corpo inteiro na sala de resíduos e pouso nas entradas
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "Os corpos dos cupins não persistem no save"; "Quando a formiga pega o corpo, ele vira um bloco. Vamos fazer que as formigas peguem pedaços do sprite do cupim [...] se tiver o espaço de resíduo, a formiga leve o corpo inteiro para a região onde ela vira 4x recursos, ocupando este espaço do ambiente"; "os cupins estão aparecendo por todo o mapa, vamos focar o spawn deles nas entradas dos formigueiros, evitando elas aparecerem voando dentro do formigueiro". Respostas às perguntas do agente: o corpo inteiro rende 4× o desmembrado (20 folhas) e ocupa o tamanho do desenho (3 × 2 células).
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-029
+- **Itens relacionados:** PRG-095, GD-021
+- **Referências:** [RaidGuide](../Assets/Project/Scripts/Runtime/Colony/RaidGuide.md) ("Corpos: folhas e restos", "Save", "Quando vem um ataque")
+- **Decisões pendentes:** Landing Spread (24 células) e o tamanho de 3 × 2 células são escolhas do agente; o corpo inteiro vai às áreas de restos em folhas e de folhas em água (nesta, as 20 folhas viram água).
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-095). Suíte EditMode na Unity: 507 passaram, 0 falhas (75 ignorados, KI-063), com 3 testes novos em `RaidTests`; fatias do sprite conferidas no editor; Play Mode não conferido.
+  - 2026-10-26 — Play Mode pelo agente a pedido do desenvolvedor: pouso perto das entradas, fatia na boca, corpos deitados, decomposição e corpo inteiro na boca (de cima e de lado) conferidos em capturas; o corpo na boca, de cima, cobria a cabeça da formiga e foi afastado (1,8 → 2,7 células). Continua IMPLEMENTED.
+
+### REQ-087 — Cuidadora: 1 cria por vez, ovo da rainha, mamadas da larva, rainha fora e melhorias
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "aumentar numero de bebe cuidados, pegar o ovo da rainha fora da sala do berçário e levar até o respectivo ambiente, e também aumentar a complexidade da criação das larvas"; "Ovo e pupa não consomem nutrientes após a criação. Quando no estagio de larva, deverá se alimentar 4 vezes [...] Upgrades diminuem a necessidade de nutrientes até o máximo de 1 nutriente no final antes de virar"; "se a rainha sair do formigueiro os ovos desaparecem. Mantenha-os existindo, porém sem a possibilidade de passagem de tempo delas". Respostas à proposta do agente: começa cuidando de 1 cria e vai aumentando; tempo base de 5 s; o custo do ovo fica como está; o nutriente de cada mamada é pego da rainha pela formiga que cuida; com a rainha fora do formigueiro o total de formigas ia de X/Y para X/0.
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-018, REQ-080
+- **Itens relacionados:** PRG-096, GD-022
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md) ("Cuidadora e mamadas da larva"), [UpgradesGuide](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md) ("Cuidadora"), KI-074 em [KnownIssues](../Assets/Project/Scripts/KnownIssues.md)
+- **Decisões pendentes:** custos e níveis das linhas NCR, NQC, NOV e NAL são do agente; a comum também passou a cobrir 1 cria (antes 4); com cuidadora na colônia, operária e carregadora não levam mais o ovo; o primeiro anel da árvore radial foi aberto de 300 para 305 para os losangos não se tocarem.
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-096, GD-022). suíte EditMode na Unity em 2026-10-26: 520 passaram, 0 falhas (75 ignorados, KI-063; 5 testes sem relação reprovados pelo log de queda do MCP passaram ao rodar de novo); Play Mode pelo agente com o quicksave do desenvolvedor: cuidadora pegou 1 N da rainha, alimentou a larva e ela parou na mamada seguinte; falta uma pessoa jogar.
+  - 2026-10-26 — o desenvolvedor relatou erro ao abrir a árvore ("SkillTreeScreen com referências faltando"): o HUD não tinha sido remontado depois dos nós novos. Rodado Incrementant/Setup/Montar HUD da partida (134 nós); árvore aberta com o save do desenvolvedor no Play Mode, sem erro, e Colo cheio I conferido no painel. Continua IMPLEMENTED.
+
+### REQ-088 — Cupins brancos
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** ART
+- **Descrição:** Pedido do desenvolvedor: "troca a cor dos cupins de preto, para branca".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-050
+- **Itens relacionados:** ART-032
+- **Referências:** [Cupins](../Assets/Project/Art/Ants/InimigaAlada/README.md)
+- **Decisões pendentes:** Aprovação visual no jogo.
+- **Histórico:**
+  - 2026-10-26 — registrado como PLANNED e implementado nesta tarefa: rampa branca nos 16 sprites atuais, contorno e asas preservados; exportador aplica a nova paleta. Prancha conferida, 32×32, alpha e metadados preservados. Sem validação em Play Mode; nenhuma build gerada.
+
+### REQ-089 — Jardineira: rendimento do canteiro, planta que fica, gota dupla, eficiência e água só da folha
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "Ela tem que conseguir produzir mais recurso na fazenda, começando em 1 para 2, e indo até 1 para 4 (que é hoje). Também deverá conseguir melhorar a eficiência de folhas plantadas, aumentando a chance de, após produzir os nutrientes, continuar plantada na terra. E na etapa de produção de água, ter a chance de vir o dobro de água. Vale lembrar que a produção de água está contemplando todo o teto para a produção, e deveria ser apenas o bloco de folha colocada para esta produção de água. Vale também colocar os upgrades de eficiência de produção também." O agente leu "fazenda" como os canteiros da sala de nutrientes (1 planta → até 4 nutrientes, um por lado livre).
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-032, REQ-080
+- **Itens relacionados:** PRG-097, GD-023
+- **Referências:** [UpgradesGuide](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md) ("Jardineira"), [DewRoomGuide](../Assets/Project/Scripts/Runtime/Colony/DewRoomGuide.md), KI-075 em [KnownIssues](../Assets/Project/Scripts/KnownIssues.md)
+- **Decisões pendentes:** valores, níveis e custos das linhas JNR, JPL, JQC, JAG e JQO são do agente; a árvore radial cresceu (anel 1 de 300 para 350, degrau 62 → 70) para os losangos não se tocarem; confirmar que "fazenda" é a sala de nutrientes e não a fazenda de pulgões.
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-097, GD-023). suíte EditMode na Unity em 2026-10-26: 526 passaram, 0 falhas (75 ignorados, KI-063), depois de remontar o HUD com o layout novo; Play Mode pelo agente com o quicksave do desenvolvedor: canteiro com rendimento 2 e o primeiro a brotar rendeu 2 nutrientes; árvore aberta sem erro e Colheita farta I conferida no painel; a sala de orvalho do save não estava pronta, então a gota só foi conferida nos testes; falta uma pessoa jogar.
+
+### REQ-090 — Sala de folhas em nutrientes com formigas trabalhando nela
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "Existe uma sala de resíduo de folha em nutriente, mas nenhuma formiga está trabalhando nela. Deveria ser as formigas lixeira ou fazendeira". Respostas às perguntas do agente: a lixeira cuida (a comum cuida enquanto não há lixeira) e, sem formiga cuidando, a folha não vira nutriente.
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-080
+- **Itens relacionados:** PRG-098, GD-024
+- **Referências:** [RaidGuide](../Assets/Project/Scripts/Runtime/Colony/RaidGuide.md) ("Cuidado da sala de folhas")
+- **Decisões pendentes:** capacidade (lixeira 6, comum 4 folhas) e ritmo da lixeira (4/3) são do agente. Ordem da planta decidida pelo desenvolvedor em 2026-10-26: "Primeiro vai para o depósito, depois é escolhido de forma igualitária o ambiente que recebe, de forma a ambos terem a porcentagem de preenchimento igual".
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-098, GD-024). suíte EditMode na Unity em 2026-10-26: 530 passaram, 0 falhas (75 ignorados, KI-063), com 4 testes novos em `LeafCareTests`; Play Mode pelo agente com o quicksave do desenvolvedor e 5 folhas postas na sala só no teste: uma lixeira (como trabalho dela), uma comum e uma cuidadora emprestada cuidaram, e as 5 viraram nutriente em ~34 s; no save, a sala estava vazia porque a planta vai antes aos canteiros e ao depósito de alimentos.
+  - 2026-10-26 — planta: primeiro o depósito de alimentos, depois repartida entre canteiros e sala de folhas pelo preenchimento (`PlantGoesToLeafRoom`, `StoreUse.LeafRoomPlant`). Suíte EditMode na Unity: 532 passaram, 0 falhas (75 ignorados), com 2 testes novos em `StorageTests`; Play Mode com o quicksave: a sala passou a receber planta do depósito e o preenchimento foi de 26% (sala) e 83% (canteiros) para 58% e 61% em ~15 s. Continua IMPLEMENTED.
+
+### REQ-091 — Soldado e cuspideira: linhas de combate, vigias pintáveis com prontidão, barra de vida e números de dano
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "Soldado e cuspideira. Ambas terão aumento dos valores de combate, relativos a cada um. E ambas ganharão um ambiente de combate que o jogador poderá pintar (combate/vigia soldado e combate/vigia cuspideira). Estas serão as áreas que as formigas irão, quando tiverem o upgrade de ir para uma área externa ficar de prontidão." Proposta do agente aprovada como estava, com as respostas recomendadas: prontidão só no aviso e no ataque, posto só na superfície e o M2 substituído. No mesmo pedido: "quando uma formiga ou cupim não estiver com HP máximo, mostre uma barra de HP acima da cabeça dela. Adicione um contador (com dopamina) de dano".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-029, REQ-080
+- **Itens relacionados:** PRG-099, GD-025
+- **Referências:** [RaidGuide](../Assets/Project/Scripts/Runtime/Colony/RaidGuide.md) ("Postos de vigia e prontidão", "Linhas de combate", "Barra de vida e números de dano"), [UpgradesGuide](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md) ("Soldado e cuspideira"), [JuiceGuide](../Assets/Project/Scripts/Runtime/Juice/JuiceGuide.md), [KnownIssues](../Assets/Project/Scripts/KnownIssues.md) (KI-076)
+- **Decisões pendentes:** valores e custos das linhas (SDN, SVD, SRG, SVB, KDN, KCD, KAL, KVD), das câmaras GS, GK, SPT, KPT e dos ovos VS e VK, área de 120 células por posto, cores dos postos e dos números, e o anel 1 da árvore radial maior (500) são do agente.
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-099, GD-025). suíte EditMode na Unity em 2026-10-26: 551 passaram, 0 falhas (71 ignorados, KI-063), com 13 testes novos em `SkillEffectTests` (dano, vida, cura, investida, ácido, cadência, alcance, vida da cuspideira, prontidão e ovos VS/VK) e 6 em `CombatSpreadTests`; Play Mode pelo agente em 2026-10-26 num mapa novo, com soldado e cuspideira liberados e cupins postos à mão: no aviso os soldados esperaram no posto à direita da entrada e as cuspideiras no da esquerda; na luta, barras de vida sobre formigas e cupins feridos e números "-3" (mordida do soldado) e "-2" (cupim na formiga); menu AMBIENTES com os dois pincéis e a pintura dos postos no céu conferidos em captura; falta uma pessoa jogar.
+
+### REQ-092 — Bloco quebrado pode não render nada, com uma linha de melhorias por bloco
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "Adicione em todos os blocos, a possibilidade de não obter nada ao ser quebrado. Começa em 80% de não vir nenhum bloco e com upgrades vai até 20% de chance. Cada bloco tem sua própria linha de upgrades".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-079, REQ-080, REQ-085
+- **Itens relacionados:** PRG-100, GD-026
+- **Referências:** [UpgradesGuide](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md) ("Aproveitamento dos blocos"), [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md) ("Cuidados")
+- **Decisões pendentes:** agrupamento dos materiais em 10 blocos (terra mole com a terra, compactados com o de origem), o que fica de fora (planta, entulho, cogumelo luminoso, terra da pilha de obra), −6 pontos por nível em 5 etapas de 2 níveis, níveis, custos e requisitos das linhas (serapilheira pelo DL, rocha pelo ER, minérios pelo MI) e o anel 1 da árvore radial maior (540) são do agente.
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-100, GD-026). suíte EditMode na Unity em 2026-10-26: 562 passaram, 0 falhas (71 ignorados, KI-063), com 11 testes novos em `SkillEffectTests` (`BlockSalvage_*`: operárias, ou escavadoras na rocha, quebram 60 células de cada bloco, 30 no minério, e só ~20% vem para a mão sem a linha e ~80% com ela completa); HUD e localização remontadas pelos setups e cena AntFarm salva com 0,8; a árvore com os 50 nós novos não foi conferida em captura nem jogada.
+  - 2026-10-26 — o desenvolvedor mandou uma captura do anel 1 com as linhas em leque saindo da Câmara real e pediu para agrupá-las em ilhas como os outros upgrades: câmaras de entrada `OQ` e `OL` (operária) e `BL` (blocos), 2 N cada, sem efeito próprio. Suíte EditMode na Unity: 567 passaram, 0 falhas (71 ignorados, KI-063), com 5 casos novos de `IslandChambers_OpenTheirLines`; desenho do layout conferido numa imagem gerada das posições (não na tela do jogo).
+  - 2026-10-26 — nova captura do desenvolvedor: as etapas das linhas seguiam em raios soltos. Escolhida a opção "buraco por nível": as galerias de uma ilha no mesmo nível dividem um buraco, com um túnel só até ele, em toda a árvore (`UpgradeRadialLayout.Groups`); nós e compras não mudaram. Conferido em Play Mode pelo agente (ilha dos blocos e da operária, com os nós comprados por script e os saves comparados antes e depois); suíte EditMode na Unity: 576 passaram, 0 falhas (71 ignorados, KI-063), com 2 testes novos em `UpgradeRadialLayoutTests`.
+
+### REQ-093 — Cheat de nutrientes, água que desfaz obras, pincel Reparar e barra de HP dos blocos
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "Adicione um cheatcode para adicionar 500 de nutriente"; a água causa "dano" em blocos construídos na superfície, transformando-os de volta em bloco físico, não mais fixo (a poça da chuva destrói a estrutura do jogador); um pincel de "reparo" para as formigas levarem areia aos blocos danificados; e uma barra de HP nos blocos sendo destruídos, pelas formigas ou pela água.
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-016, REQ-072
+- **Itens relacionados:** PRG-101, GD-027
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md) ("Água nas obras, pincel Reparar e barra de HP" e "Controles")
+- **Decisões pendentes:** tecla F3, o cheat não contar no total consumido, 8 s de água até desfazer a obra, só a obra acima do solo original sofrer, 1 grão de areia reparar o bloco inteiro, reparo também da rachadura dos golpes, a areia recém-cavada passar no reparo, seção Construção, ícone, cor da marca e da barra, e o dano continuar fora do save são do agente.
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-101, GD-027). suíte EditMode na Unity em 2026-10-26: 573 passaram e 1 falha (71 ignorados, KI-063) — a falha era a tabela de localização sem `tip.brush.repair`, corrigida remontando o HUD (`LocalizationTests` + `RepairTests` depois: 14/14) —, com 7 testes novos em `RepairTests` (água desfaz obra da superfície em ~8 s, não toca bloco que não é obra, 0 desliga, formiga leva areia solta e zera o dano, bloco sem marca fica, versão da marca, cheat de nutrientes); Play Mode pelo agente em 2026-10-26: blocos danificados à mão mostraram as barras de HP do verde ao vermelho (captura), 3 grãos de areia soltos repararam 3 blocos marcados e o cheat F3 (chamado por reflexão) levou o saldo de 0 a 500 sem mudar o total consumido; a poça desfazendo uma obra não foi vista em jogo, só no teste; falta uma pessoa jogar.
+
+### REQ-094 — Músicas do menu e do jogo pelo ElevenLabs
+
+- **Data de registro:** 2026-10-26
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** AUDIO
+- **Descrição:** "Gera duas músicas novas para mim, para o menu e para o jogo, pelo eleven labs"; depois de ouvir, o desenvolvedor escolheu a versão 1 da música de jogo e a versão 1 da segunda leva do menu e pediu "Pode importar e usar no jogo".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** Nenhuma
+- **Itens relacionados:** AUD-003
+- **Referências:** [AudioGuide.md](../Assets/Project/Scripts/Runtime/Audio/AudioGuide.md) ("Música")
+- **Decisões pendentes:** estilo dos prompts (menu lento e atmosférico a ~70 BPM, jogo a ~100 BPM com violão abafado, marimba e synth chiptune), nomes dos arquivos, import Streaming/Vorbis e a escolha das faixas do pacote `Tribal Jungle Music Free Pack` que entram no sorteio foram do agente.
+- **Histórico:**
+  - 2026-10-26 — registrado e VERIFIED (AUD-003): faixas importadas em `Assets/Project/Audio/Music`, ligadas ao `SceneMusic` das cenas `MainMenu` e `AntFarm` e aos caminhos do setup; Play Mode pelo agente: menu tocou a faixa do menu e a troca para a partida fez o crossfade para a do jogo; a emenda do laço não foi ouvida.
+  - 2026-10-26 — VERIFIED: no jogo o desenvolvedor achou as duas "felizes de mais" e pediu "um pouco mais savana, algo mais floresta e menos festa na praia"; novas versões em tom menor com percussão de mão, mbira/balafon e flauta de madeira, e ele escolheu a v2 das duas. Arquivos trocados pelo mesmo nome (GUIDs mantidos); Play Mode pelo agente: menu (~4 min) e partida (~3 min) tocaram com o crossfade entre cenas.
+  - 2026-10-26 — VERIFIED: a pedido ("Ao invés de deixar a música em loop sempre, faça ela acontecer esporadicamente"), a faixa toca uma vez e volta depois de um silêncio sorteado de 60 a 180 s (`SceneMusic` `Sporadic`/`Silence Seconds`, `MusicPlayer.Play` com silêncio), nas duas cenas. Play Mode pelo agente no menu com uma faixa de teste de 2 s e silêncio de 1 a 1,5 s: tocou, entrou em silêncio, agendou e voltou; a música do menu já estava sem laço. Intervalo de 60 a 180 s escolhido pelo agente.
+  - 2026-10-26 — VERIFIED: a pedido ("No fluxo de música aleatória entre 1 a 3 minutos, adicione as outras para tocar também"), cada volta depois do silêncio sorteia entre a faixa da cena e seis faixas do `Tribal Jungle Music Free Pack` (`SceneMusic` `Extra Tracks`, sem repetir a anterior; a primeira vez segue a da cena), nas duas cenas, em Streaming. Play Mode pelo agente no menu com três faixas de teste de 0,5 s e silêncio de 0,2 a 0,3 s: 15 voltas alternando entre as três sem repetir seguida, sem erro no console. Escolha das faixas (todas menos "Lost in the Jungle" com ambiência) e pôr as extras também no menu foram do agente; as faixas do pack não foram ouvidas no jogo.
+
+### REQ-095 — SFX gravados no lugar dos sintetizados
+
+- **Data de registro:** 2026-10-26
+- **Estado:** CANCELLED
+- **Prioridade:** UNDEFINED
+- **Setores:** AUDIO
+- **Descrição:** "Vamos melhorar agora todos os SFX de jogo, para tirar os sintetizados e termos efeitos práticos que sejam gostosinhos de ouvir. Vamos manter tudo que não seja perigoso para o jogador, com sons suaves e sem picos, e tudo que for ofensivo para o jogador, como inimigos e chuva, tendendo à ter mais picos"
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-023
+- **Itens relacionados:** AUD-001
+- **Referências:** [AudioGuide.md](../Assets/Project/Scripts/Runtime/Audio/AudioGuide.md) ("Seguro × hostil", "Como adicionar ou trocar um som")
+- **Decisões pendentes:** origem (ElevenLabs SFX v2), prompts de cada som, quais sons são seguros ou hostis (fim do ataque contado como seguro; sino de recolhimento como hostil), os níveis (seguros −21 dB RMS e pico −8 dBFS, hostis −16 dB RMS e pico −1 dBFS), durações máximas, usar todas as variações sem escolha manual e manter as regras de volume da síntese foram do agente.
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (AUD-001): 77 arquivos (2 a 4 por som) tratados por `process_sfx.py`, biblioteca `SfxLibrary` montada, `SfxSynth` e seus testes removidos; suíte EditMode na Unity em 2026-10-26: 575 passaram, 0 falhas (71 ignorados, KI-063) (`SfxLibraryTests` novo); Play Mode pelo agente: os 24 sons tocaram pelos arquivos sem erro. Não ouvidos por uma pessoa.
+  - 2026-10-26 — IMPLEMENTED: o desenvolvedor relatou que as formigas e os blocos ficaram sem som e que o pincel só soava no clique. Causa: os arquivos saíram ~15 dB abaixo dos sintetizados (seguros −21 dB RMS) e, com o volume espacial, sumiam. Reprocessados com limitador (seguros −15 dB RMS e teto −4 dBFS, hostis −11 dB e −0,5 dBFS) e o pincel passou a soar a cada célula nova do arrasto (`AntFarmGame.PlayStrokeSound`, regra 0,09 s). Conferido nos arquivos importados (Dig_1 −15,9 dB RMS); não ouvido em jogo pelo agente.
+  - 2026-10-26 — IMPLEMENTED: a pedido ("coloca também o som dos blocos sendo interagidos com"), cada golpe da formiga no bloco toca o som novo `BlockHit` (4 variações geradas no ElevenLabs, tratadas como seguras); teste `BlockCrackTests.EachHit_PlaysTheBlockHitSound_AtTheBlock` e `BlockCrackTests`/`SfxLibraryTests`/`RepairTests` 17/17 na Unity. Não ouvido em jogo pelo agente.
+  - 2026-10-26 — IMPLEMENTED: o desenvolvedor achou o golpe parecido com madeira e agudo demais; gerado de novo como terra úmida raspada, com corte de agudos em 1,6 kHz (menos de 3,2% da energia acima de 2 kHz, antes o centro espectral chegava a 7,5 kHz) e variação de tom de ±8%; `BlockCrackTests` + `SfxLibraryTests` 10/10. Não ouvido em jogo pelo agente.
+  - 2026-10-26 — CANCELLED: "ficou tudo muito ruim, volte para o som sintetizado, desfaça tudo que geramos de SFX no elevenlabs". `SfxSynth` e `SfxSynthTests` voltaram do git, os WAVs, a `SfxLibrary`, o setup, o script de tratamento e `SfxLibraryTests` foram apagados. Ficaram o som do pincel ao arrastar (com a síntese) e o golpe no bloco, agora sintetizado (`SfxSynth` `BlockHit`: baque grave abafado); `SfxSynthTests` + `BlockCrackTests` + `RepairTests` 18/18 na Unity. As gerações continuam no fluxo do ElevenLabs (nada foi apagado lá).
+  - 2026-10-26 — CANCELLED: o desenvolvedor confirmou manter o golpe sintetizado no bloco e o som do pincel ao arrastar ("Pode manter o golpe sintetizado e o pincel ao arrastar.").
+
+### REQ-096 — Barra de HP nos blocos em coleta
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** "Tem que colocar a barrinha de HP nos blocos que estão em coleta também"
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-093
+- **Itens relacionados:** PRG-101
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md) ("Barra de HP")
+- **Decisões pendentes:** "em coleta" lido como a planta sendo cortada (pincel Coletar e cortadeiras), que antes não tinha barra por não guardar dano; a barra mostra o corte em andamento sem rachar a planta nem chamar o Reparar (escolha do agente).
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-101): Play Mode pelo agente com captura (barra sobre a folha em corte, do cheio ao quase vazio) e suíte EditMode na Unity em 2026-10-26: 575 passaram, 0 falhas (71 ignorados, KI-063).
+
+### REQ-097 — Carga máxima também ao levar blocos para a obra
+
+- **Data de registro:** 2026-10-26
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** As formigas levavam vários blocos ao escavar, mas um só por viagem ao construir. Pedido: respeitar a carga máxima também no transporte para a construção dos ambientes (salas/obras), a mesma da escavação, com as melhorias de carga e a diferença entre escavadora e carregadoras/operárias.
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-083
+- **Itens relacionados:** PRG-102
+- **Referências:** [StorageGuide](../Assets/Project/Scripts/Runtime/Colony/StorageGuide.md) ("Obra com carga cheia")
+- **Decisões pendentes:** escolhas do agente: a construtora anda até 4 passos dentro do depósito para completar a carga (`RefillReach`); o bloco solto levado ao depósito de construção também sai com carga cheia; planta e água seguem um item por viagem fora da carregadora. Sem depósito, a terra da pilha de fora já enchia a mão.
+- **Histórico:**
+  - 2026-10-26 — registrado e IMPLEMENTED (PRG-102): 3 testes novos (`BuildLoadTests`) e suíte EditMode na Unity em 2026-10-26: 580 passaram, 0 falhas (71 ignorados, KI-063). Play Mode não conferido; falta uma pessoa jogar.

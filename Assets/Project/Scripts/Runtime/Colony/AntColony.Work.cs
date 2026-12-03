@@ -48,6 +48,8 @@ namespace Fabula.Incrementant.Colony
                 case AntState.Dismembering:
                     return (int)WorkSection.Waste;
                 case AntState.CarryingWaste:
+                case AntState.CarryingCorpse:
+                case AntState.TendingLeaves:
                     return (int)WorkSection.WasteRoom;
                 case AntState.Fetching:
                 case AntState.Delivering:
@@ -56,6 +58,7 @@ namespace Fabula.Incrementant.Colony
                 case AntState.CarryingEgg:
                 case AntState.Tending:
                 case AntState.MovingBrood:
+                case AntState.FeedingBrood:
                     return (int)WorkSection.Nursery;
                 case AntState.FetchingWater:
                 case AntState.CarryingWater:
@@ -66,6 +69,10 @@ namespace Fabula.Incrementant.Colony
                     return (int)WorkSection.Garden;
                 case AntState.TakingStored:
                     // Planta e água do depósito para os canteiros: trabalho de quem cuida da sala de nutrientes.
+                    if (ant.StoreUse == StoreUse.LeafRoomPlant)
+                        return (int)WorkSection.WasteRoom;
+                    if (ant.StoreUse == StoreUse.RepairSand)
+                        return (int)WorkSection.Build;
                     return ant.StoreUse == StoreUse.BedPlant || ant.StoreUse == StoreUse.Water ? (int)WorkSection.Garden : -1;
                 case AntState.TendingDew:
                     return (int)WorkSection.Dew;
@@ -76,6 +83,7 @@ namespace Fabula.Incrementant.Colony
                 case AntState.Gathering:
                 case AntState.Hauling:
                 case AntState.Placing:
+                case AntState.Repairing:
                     return (int)WorkSection.Build;
                 case AntState.Carrying:
                     if (CellMaterials.IsPlant(ant.Carried))
@@ -162,14 +170,15 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Demanda de cada seção em formigas, com o que a colônia já conta: berçário (ovo esperando e blocos de cria),
-        /// sala de nutrientes (canteiros esperando água e blocos que brotam), rainha (nutrientes prontos), escavação
+        /// sala de nutrientes (canteiros esperando água, pontos de canteiro esperando terra e blocos que brotam), rainha (nutrientes prontos), escavação
         /// (pontos de onde cavar), obra (marcas), coleta (planta que os canteiros ou o depósito ainda pedem), gotas de orvalho
         /// (pontos de terra e de folha e, pronta e ligada, os blocos de cuidado) e resíduos (partes de cupim no chão).
         /// </summary>
         void UpdateSectionWanted()
         {
             _sectionWanted[(int)WorkSection.Nursery] = (_brood.HasEggToCarry ? 1 : 0) + Desired(_nursery.Blocks);
-            _sectionWanted[(int)WorkSection.Garden] = _bedsAwaitingWater + (FoodDepot ? _bedsAwaitingPlant : 0) + Desired(_garden.Blocks);
+            _sectionWanted[(int)WorkSection.Garden] = _bedsAwaitingWater + (FoodDepot ? _bedsAwaitingPlant : 0) + Desired(_garden.Blocks) +
+                                                      (_bedSpotCells.Count > 0 ? WantedSoilCarriers : 0);
             _sectionWanted[(int)WorkSection.QueenFeed] = UnityEngine.Mathf.Min(_grid.NutrientCount, MaxFetchers);
             _sectionWanted[(int)WorkSection.Dig] = _grid.MarkedCount > 0 ? _digSpots : 0;
             _sectionWanted[(int)WorkSection.Build] = BuildWorkCount;
@@ -292,6 +301,7 @@ namespace Fabula.Incrementant.Colony
             {
                 case AntState.Tending: section = WorkSection.Nursery; break;
                 case AntState.Gardening: section = WorkSection.Garden; break;
+                case AntState.TendingLeaves: section = WorkSection.WasteRoom; break;
                 case AntState.TendingDew: section = WorkSection.Dew; break;
                 default: return false;
             }

@@ -190,17 +190,18 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
-        public void Care_CoversFourBroodPerAnt_AndTheNurseIsFaster()
+        public void Care_CoversTheCapacity_AndTheNurseIsFaster()
         {
-            var cycle = new BroodCycle(new ColonySettings());
+            // Só a mamada do fim: o assunto é a cobertura, não a fome (as mamadas têm teste em NurseTests).
+            var cycle = new BroodCycle(new ColonySettings()) { LarvaFeedings = 1 };
             var records = new List<BroodRecord>();
             for (int i = 0; i < 5; i++)
                 records.Add(Larva(10f));
             cycle.Restore(records, 100f);
-            // Uma cuidadora cobre 4 crias; ela carrega a última da lista (a quinta), que avança no ritmo dela (4/3).
+            // Capacidade 4 (quatro formigas, ou uma cuidadora com NCR III); ela carrega a última da lista (a quinta), que avança no ritmo dela (4/3).
             var boosts = new List<BlockBoost> { new BlockBoost { Id = cycle.Brood[4].Id, Rate = 4f / 3f } };
             var context = new BroodContext { Mode = QueenMode.Paused, CareCapacity = 4, Boosts = boosts, NurserySlots = 10 };
-            var born = new List<AntRole>();
+            var born = new List<BroodRecord>();
 
             cycle.Tick(3f, context, born);
             Assert.AreEqual(10f - 4f, cycle.Brood[4].Remaining, 1e-3f, "Só a cria em interação recebe o ritmo da cuidadora: 3 s × 4/3.");
@@ -210,18 +211,18 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
-        public void TheNurse_IsUnlockedByN0_AndN1RaisesHerCapacity()
+        public void TheNurse_IsUnlockedByN0_AndCaresForOneBrood()
         {
             var tree = new QueenTree();
             Assert.IsFalse(tree.IsRoleUnlocked(AntRole.Nurse));
             tree.Restore(1UL << (int)QueenNode.N0);
             Assert.IsTrue(tree.IsRoleUnlocked(AntRole.Nurse));
-            Assert.AreEqual(4, tree.CareCapacity(AntRole.Nurse));
+            Assert.AreEqual(1, tree.CareCapacity(AntRole.Nurse), "Uma cria por vez (2026-10-26); sobe com NCR.");
             Assert.AreEqual(4f / 3f, tree.CareRate(AntRole.Nurse), 1e-5f);
             Assert.AreEqual(1f, tree.CareRate(AntRole.Worker));
             tree.Restore(1UL << (int)QueenNode.N0 | 1UL << (int)QueenNode.N1);
-            Assert.AreEqual(8, tree.CareCapacity(AntRole.Nurse), "N1: 8 crias por viagem.");
-            Assert.AreEqual(4, tree.CareCapacity(AntRole.Worker));
+            Assert.AreEqual(2, tree.CareCapacity(AntRole.Nurse), "N1 saiu da tabela; num save antigo dá +1.");
+            Assert.AreEqual(1, tree.CareCapacity(AntRole.Worker));
         }
     }
 }

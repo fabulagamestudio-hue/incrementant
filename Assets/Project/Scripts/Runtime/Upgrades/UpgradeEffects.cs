@@ -1,5 +1,6 @@
 using System;
 using Fabula.Incrementant.Colony;
+using Fabula.Incrementant.World;
 
 namespace Fabula.Incrementant.Upgrades
 {
@@ -42,6 +43,13 @@ namespace Fabula.Incrementant.Upgrades
         // ---- cultivo
         /// <summary>Tempo do canteiro (C1, C+1, C+3); <see cref="GardenerBedTime"/> vale a mais com jardineira cuidando (J+1).</summary>
         public float BedTime, GardenerBedTime;
+        /// <summary>
+        /// Jardineira (2026-10-26): nutrientes a mais por canteiro (JNR), chance de a planta ficar no canteiro (JPL) e de a folha
+        /// do orvalho render o dobro de água (JAG). O tempo do canteiro dela é <see cref="GardenerBedTime"/> (JQC) e o ritmo da
+        /// gota, <see cref="GardenerDewRate"/> (JQO).
+        /// </summary>
+        public int BedYieldBonus;
+        public float BedKeepPlantChance, DewDoubleChance;
         /// <summary>Nutrientes por planta (C3) e valor de cada entrega (C+2).</summary>
         public float PlantYield, DeliveryValue;
         /// <summary>X+1: plantas de fora crescem mais rápido. X1: plantas cortadas perto da entrada voltam.</summary>
@@ -53,8 +61,14 @@ namespace Fabula.Incrementant.Upgrades
         /// <summary>VCC: fator sobre as vagas de adulta por célula útil (o espaço por formiga é <see cref="AdultSlotCellsFactor"/>, VEF).</summary>
         public float AdultCapacityFactor;
         readonly float[] _eggCost = new float[Enum.GetValues(typeof(AntRole)).Length];
+        /// <summary>
+        /// Cuidadora (2026-10-26): fator sobre o tempo com cada cria (NQC), crias a mais que ela cobre (NCR), chance de ovo a
+        /// mais na postura (NOV) e mamadas da larva a menos (NAL).
+        /// </summary>
         public float CarePauseFactor;
         public int NurseCapacityBonus;
+        public float ExtraEggChance;
+        public int LarvaFeedingsCut;
 
         // ---- orvalho, depósito e resíduos
         public float DewDropTime, GardenerDewRate, DewYield;
@@ -69,11 +83,25 @@ namespace Fabula.Incrementant.Upgrades
         /// <summary>Q3: a rainha põe ovos mesmo fora da sala dela.</summary>
         public bool QueenLaysAnywhere;
 
-        /// <summary>M2: no aviso de ataque os soldados se dividem em grupos nas entradas e só saem quando um cupim chega perto (KI-030).</summary>
-        public bool SoldierPosting;
+        /// <summary>
+        /// Prontidão (SPT e KPT, 2026-10-26; substitui os postos de guarda do M2): no aviso e no ataque, o soldado e a cuspideira
+        /// esperam no posto de vigia pintado da classe até um cupim chegar perto.
+        /// </summary>
+        public bool SoldierReadiness, SpitterReadiness;
 
         // ---- defesa
+        /// <summary>
+        /// Soldado (2026-10-26): SDN no dano, SVD na vida, SRG na espera para curar e SVB na velocidade em batalha, cada linha
+        /// somando o efeito por nível (<see cref="LineGain"/>).
+        /// </summary>
         public float WarningBonusSeconds, WallBreakTime,  SoldierDamageFactor, SoldierHealthFactor, SoldierHealTime;
+
+        /// <summary>
+        /// Cuspideira (2026-10-26): KDN no dano do cuspe (soma por nível), KCD no intervalo entre cuspes e KVD na vida (multiplicam
+        /// por nível) e KAL nas células a mais de alcance.
+        /// </summary>
+        public float SpitDamageFactor, SpitTimeFactor, SpitterHealthFactor;
+        public int SpitRangeBonus;
 
         /// <summary>Células a mais que o pincel pode pintar por ambiente (Q+4, C+4, B+3, R+1, G+3 e D+3 para cada depósito; KI-043).</summary>
         public int QueenRoomCellsBonus, NutrientRoomCellsBonus, NurseryRoomCellsBonus, WasteRoomCellsBonus, DewRoomCellsBonus, DepotCellsBonus;
@@ -113,9 +141,19 @@ namespace Fabula.Incrementant.Upgrades
                 case PaintRoom.WasteNutrient: return WasteRoomCellsBonus;
                 case PaintRoom.Dew: return DewRoomCellsBonus;
                 case PaintRoom.Farm: return FarmRoomCellsBonus;
+                case PaintRoom.SoldierPost:
+                case PaintRoom.SpitterPost: return 0;
                 default: return DepotCellsBonus;
             }
         }
+
+        readonly float[] _emptyBreakCut = new float[256];
+
+        /// <summary>
+        /// Quanto as linhas de aproveitamento (BTE, BRO…; <see cref="UpgradeCatalog.BlockLineOf"/>) tiram da chance de o bloco
+        /// quebrado não render nada: 0,06 por nível, 0,6 com a linha completa. 0 no material sem linha.
+        /// </summary>
+        public float EmptyBreakCut(CellMaterial material) => _emptyBreakCut[(int)material];
 
         /// <summary>Fator sobre o custo do ovo da classe (VO, VF, VL, VE, VJ, VN); 1 nas classes sem galeria.</summary>
         public float EggCostFactor(AntRole role) => _eggCost[(int)role];
@@ -143,6 +181,18 @@ namespace Fabula.Incrementant.Upgrades
             for (int k = 1; k <= 5; k++)
                 factor *= M(line + k);
             return factor;
+        }
+
+        /// <summary>
+        /// 1 mais a soma do que cada etapa da linha dá acima de 1 (dano e vida do soldado: +10% por nível são +100% com tudo,
+        /// e não os 2,5× que <see cref="Line"/> daria multiplicando as etapas).
+        /// </summary>
+        float LineGain(string line)
+        {
+            float gain = 1f;
+            for (int k = 1; k <= 5; k++)
+                gain += M(line + k) - 1f;
+            return gain;
         }
 
         /// <summary>Soma das 5 etapas da linha (carga).</summary>
@@ -175,7 +225,7 @@ namespace Fabula.Incrementant.Upgrades
             WorkerSpeedRate = M("OP"); // documento 49 (antes O+1); o teto é ColonySettings.WorkerMaxSpeedRate
             CarrierSpeedRate = M("L+2");
             CarrierLoadedSpeedRate = M("L+3");
-            SoldierBattleSpeedRate = M("S+4");
+            SoldierBattleSpeedRate = LineGain("SVB"); // 2026-10-26 (antes S+4)
             OutdoorSpeedRate = (x0 ? 1.1f : 1f) * M("X+2");
             TrailSpeedRate = t2 ? 1.1f : 1f;
 
@@ -198,7 +248,9 @@ namespace Fabula.Incrementant.Upgrades
             WideFront = Owns("E3");
 
             BedTime = (Owns("C1") ? 1f / 1.3f : 1f) / M("C+1") * M("C+3");
-            GardenerBedTime = 1f / M("J+1");
+            GardenerBedTime = 1f / M("J+1") * Line("JQC"); // 2026-10-26
+            BedYieldBonus = LineSum("JNR");
+            BedKeepPlantChance = 0.1f * LineSum("JPL");
             PlantYield = Owns("C3") ? 1.2f : 1f;
             DeliveryValue = M("C+2");
             OutdoorGrowthRate = M("X+1");
@@ -217,15 +269,20 @@ namespace Fabula.Incrementant.Upgrades
             _eggCost[(int)AntRole.Digger] = M("VE");
             _eggCost[(int)AntRole.Gardener] = M("VJ");
             _eggCost[(int)AntRole.Nurse] = M("VN");
+            _eggCost[(int)AntRole.Soldier] = M("VS"); // 2026-10-26
+            _eggCost[(int)AntRole.Spitter] = M("VK");
             LayTime = M("Q+1");
             BroodCostFactor = Owns("N3") ? Math.Max(0.6f, M("Q+2") - 0.1f) : M("Q+2");
             QueenHealthFactor = M("Q+3");
             VitalityFactor = M("O+2");
-            CarePauseFactor = M("N+1");
-            NurseCapacityBonus = (int)Math.Round(Extra("N+2"));
+            CarePauseFactor = Line("NQC"); // 2026-10-26 (antes N+1)
+            NurseCapacityBonus = LineSum("NCR"); // antes N+2
+            ExtraEggChance = 0.05f * LineSum("NOV");
+            LarvaFeedingsCut = LineSum("NAL");
 
             DewDropTime = M("G+1");
-            GardenerDewRate = M("J+2");
+            GardenerDewRate = M("J+2") * Line("JQO"); // 2026-10-26
+            DewDoubleChance = 0.1f * LineSum("JAG");
             DewYield = Owns("G1") ? 2f : 1f;
             DewRoomWaterBonus = (int)Math.Round(Extra("G+2"));
             StorageCapacityFactor = (Owns("D1") ? 1.5f : 1f) * M("D+1");
@@ -237,10 +294,17 @@ namespace Fabula.Incrementant.Upgrades
 
             WarningBonusSeconds = (Owns("M0") ? 4f : 0f) + Extra("M+2");
             WallBreakTime = M("M+1");
-            SoldierDamageFactor = M("S+1");
-            SoldierHealthFactor = M("S+2");
-            SoldierHealTime = M("S+3");
-            SoldierPosting = Owns("M2");
+            SoldierDamageFactor = LineGain("SDN"); // 2026-10-26 (antes S+1, S+2, S+3 e M2)
+            SoldierHealthFactor = LineGain("SVD");
+            SoldierHealTime = LineGain("SRG");
+            SoldierReadiness = Owns("SPT");
+            SpitDamageFactor = LineGain("KDN");
+            SpitTimeFactor = Line("KCD");
+            SpitterHealthFactor = Line("KVD");
+            SpitRangeBonus = LineSum("KAL");
+            SpitterReadiness = Owns("KPT");
+            for (int m = 0; m < _emptyBreakCut.Length; m++)
+                _emptyBreakCut[m] = UpgradeCatalog.BlockLineOf((CellMaterial)m) is string block ? 1f - LineGain(block) : 0f;
 
             QueenRoomCellsBonus = (int)Math.Round(Extra("Q+4"));
             NutrientRoomCellsBonus = (int)Math.Round(Extra("C+4"));

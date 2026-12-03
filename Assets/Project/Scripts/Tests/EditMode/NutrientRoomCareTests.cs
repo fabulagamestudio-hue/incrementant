@@ -74,7 +74,7 @@ namespace Fabula.Incrementant.Tests
 
             Assert.IsTrue(sawGardening, "Cuidar é ir de canteiro em canteiro dentro da sala.");
             Assert.AreEqual(0, grid.GrowingBedCount, "Cuidados, os três canteiros brotam.");
-            Assert.AreEqual(9, colony.GrownNutrients, "No chão, cada canteiro brota 3 nutrientes (esquerda, direita e cima).");
+            Assert.AreEqual(6, colony.GrownNutrients, "Cada canteiro brota 2 nutrientes (ColonySettings.BedNutrients; até 4 com JNR).");
             Assert.AreEqual(3, grid.BedCount, "A terra fica para o próximo ciclo.");
             Assert.AreEqual(BedStage.Soil, grid.GetBedStage(30, 1));
         }
