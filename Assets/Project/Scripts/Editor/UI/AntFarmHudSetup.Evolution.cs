@@ -260,15 +260,6 @@ namespace Fabula.Incrementant.EditorTools.UI
 
         static Vector2 Polar(float angle, float radius) => new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
 
-        /// <summary>Coluna antiga do domínio (índice em <see cref="UpgradeCatalog.Domains"/>), só para escolher o tom.</summary>
-        static int ColumnOf(UpgradeDomain domain)
-        {
-            UpgradeDomainDef[] domains = UpgradeCatalog.Domains;
-            for (int c = 0; c < domains.Length; c++)
-                if (domains[c].Domain == domain)
-                    return c;
-            return 0;
-        }
 
         static RingGraphic BuildRing(Transform parent, string name, Color color)
         {
@@ -298,13 +289,41 @@ namespace Fabula.Incrementant.EditorTools.UI
         const float GroupHoleWidth = 64f * GroupGrowth;
         static readonly Vector2 GroupNodeSize = new Vector2(38f, 34f) * GroupGrowth;
 
-        /// <summary>Tom da coluna: matizes espalhados pela roda de cor, na ordem das colunas.</summary>
-        static Color CaveTint(int column) => Color.HSVToRGB(column / (float)UpgradeCatalog.Domains.Length, 0.55f, 0.85f);
-
-        /// <summary>Vão do ramo: o escuro da caverna puxado para o tom dele, opaco (a parede clara fica só na borda).</summary>
-        static Color CaveFill(int column)
+        /// <summary>
+        /// Tom do ramo por família de tema (escolha do desenvolvedor em 2026-12-03, opção A, REQ-100): colônia em âmbar, água e
+        /// plantas em verdes/azul, depósito e resíduos em terra, defesa em vermelho/magenta, construção em barro/pedra, metal em
+        /// aço e brasa. Domínio sem tom próprio fica na terra neutra.
+        /// </summary>
+        static Color CaveTint(UpgradeDomain domain)
         {
-            Color fill = Color.Lerp(CaveBaseColor, CaveTint(column) * 0.5f, 0.6f);
+            switch (domain)
+            {
+                case UpgradeDomain.Common: return Hex(0xe0a64a);
+                case UpgradeDomain.Queen: return Hex(0xe8c060);
+                case UpgradeDomain.Ants: return Hex(0xd8843e);
+                case UpgradeDomain.Nursery: return Hex(0xe6b090);
+                case UpgradeDomain.Dew: return Hex(0x4fb0dc);
+                case UpgradeDomain.Cultivation: return Hex(0x5cc46a);
+                case UpgradeDomain.Farm: return Hex(0x8ccc52);
+                case UpgradeDomain.Foraging: return Hex(0xb4c44c);
+                case UpgradeDomain.Storage: return Hex(0xc4925a);
+                case UpgradeDomain.Waste: return Hex(0x8c8a4c);
+                case UpgradeDomain.Guard: return Hex(0xd84c40);
+                case UpgradeDomain.Spit: return Hex(0xc85a8c);
+                case UpgradeDomain.Digging: return Hex(0xb07850);
+                case UpgradeDomain.Blocks: return Hex(0xa4a2b0);
+                case UpgradeDomain.Ores: return Hex(0x6a92cc);
+                case UpgradeDomain.Forge: return Hex(0xe8662c);
+                default: return Hex(0x9a7a58);
+            }
+        }
+
+        static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 0xff);
+
+        /// <summary>Vão do ramo: o escuro da caverna puxado para o tom dele, opaco.</summary>
+        static Color CaveFill(UpgradeDomain domain)
+        {
+            Color fill = Color.Lerp(CaveBaseColor, CaveTint(domain) * 0.5f, 0.6f);
             fill.a = 1f;
             return fill;
         }
@@ -383,7 +402,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             // Só o vão na cor do ramo, sem parede clara nem território em volta (REQ-099, 2026-12-03: o contorno ficou estranho).
             for (int b = 0; b < count; b++)
             {
-                Color fill = CaveFill(ColumnOf(layout.Branches[b].Domain));
+                Color fill = CaveFill(layout.Branches[b].Domain);
                 BuildCave(layer, "RamoFino" + layout.Branches[b].Domain, none, thin[b], fill, 0f, CaveGalleryWidth);
                 BuildCave(layer, "Ramo" + layout.Branches[b].Domain, chambers[b], tunnels[b], fill, 0f);
                 BuildCave(layer, "Grupos" + layout.Branches[b].Domain, holeRooms[b], holes[b], fill, 0f, GroupHoleWidth);

@@ -106,6 +106,7 @@
 | REQ-097 | 2026-10-26 | Carga máxima também ao levar blocos para a obra | PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-098 | 2026-12-03 | Árvore de evolução com rolagem: não tentar caber num único quadro | PROGRAMMING, ART | UNDEFINED | IMPLEMENTED |
 | REQ-099 | 2026-12-03 | Aparência da árvore: túneis orgânicos de formigueiro e territórios das ilhas | ART, PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-100 | 2026-12-03 | Cores dos ramos da árvore por família de tema | ART | UNDEFINED | VERIFIED |
 
 ## Registros
 
@@ -1848,7 +1849,7 @@
 - **Dependências:** REQ-098
 - **Itens relacionados:** PRG-104, PRG-103
 - **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) ("Tela Evolução", camadas `Aneis` e `Cavernas`), [UpgradesGuide](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md) ("Túneis serpenteando")
-- **Decisões pendentes:** confirmar no jogo a versão sem contorno e o serpentear (14 px); cores dos ramos continuam como estão (frente de cores não escolhida).
+- **Decisões pendentes:** confirmar no jogo a versão sem contorno e o serpentear (14 px); cores dos ramos escolhidas e aprovadas no REQ-100 (famílias por tema).
 - **Histórico:**
   - 2026-12-03 — o desenvolvedor escolheu túneis; viu a opção C (parede fina, sem tracejado parado, nichos) e pediu algo mais orgânico, "a ideia é parecer um formigueiro"; dos mockups O1 (formigueiro de vidro) e O2 (escavado na terra) gostou dos dois e pediu para agrupar o que é semelhante ou do mesmo grupo de níveis; aprovou a sugestão G2 com a pele O1 (agrupamento por ilha: salão do grupo, linha em contas e território da ilha).
   - 2026-12-03 — IMPLEMENTED (PRG-104): EditMode na Unity, 581 passaram, 0 falhas (71 ignorados, KI-063); HUD remontado pelo setup; Play Mode pelo agente com o quicksave, no zoom de leitura e afastado (0,3). A primeira versão do território (contorno convexo transparente) pintava faixas inteiras do ramo e foi trocada no mesmo dia por salões enfileirados opacos. Falta o desenvolvedor ver no jogo.
@@ -1857,3 +1858,19 @@
   - 2026-12-03 — registrado na triagem; sugestão: Opus, ordem 3/3: nós que já começam adquiridos (`QR`, `FN`) dentro do disco da Câmara real, sem ramo próprio; o ramo Rainha sumiu. Compilado na Unity, `UpgradeRadialLayoutTests` + `RoomTreeTests` 19/19 e HUD remontado pelo setup.
   - 2026-12-03 — Play Mode pelo agente (sem quicksave, árvore inicial): `QR` abaixo e `FN` acima à esquerda, ambos no raio 370 dentro do anel central (raio 741), `FN` com o túnel para `RF`; console sem erros. Falta o desenvolvedor ver.
   - 2026-12-03 — o desenvolvedor viu a captura (QR e FN no disco claro, fora da mancha escura) e pediu caverna central maior e nós mais perto da coroa, com espaçamento decente: `HubRadius` 370 → ~222 (30% do disco) e a Câmara real (`CaveHallSize`) ligada a ele (meios-eixos 322 × 337). `UpgradeRadialLayoutTests` + `RoomTreeTests` 19/19, HUD remontado e Play Mode pelo agente: os dois nós dentro da mancha, sem tocar a coroa; console limpo, saves restaurados.
+
+### REQ-100 — Cores dos ramos da árvore por família de tema
+
+- **Data de registro:** 2026-12-03
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** ART
+- **Descrição:** Frente de cores da aparência da árvore (REQ-099). O desenvolvedor viu o mockup com quatro opções (hoje: arco-íris pela ordem do catálogo; A: famílias por tema; B: roda contínua pela posição; C: terra única, cor pelo progresso) e escolheu a A: ramos parecidos dividem família de cor (colônia em âmbar, água e plantas em verdes/azul, depósito e resíduos em terra, defesa em vermelho/magenta, construção em barro/pedra, metal em aço e brasa).
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-099
+- **Itens relacionados:** ART-033, PRG-104
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) ("Tela Evolução", camada `Cavernas`)
+- **Decisões pendentes:** a opção C (acender o caminho comprado) pode vir depois, por cima da A.
+- **Histórico:**
+  - 2026-12-03 — registrado e IMPLEMENTED (ART-033): tabela de tons por domínio em `AntFarmHudSetup.CaveTint` no lugar do matiz pela coluna do catálogo. Compilado na Unity sem erros, HUD remontado pelo setup e Play Mode pelo agente com o quicksave (zoom de leitura e afastado 0,2), console limpo, saves restaurados. Falta o desenvolvedor ver no jogo.
+  - 2026-12-03 — VERIFIED: o desenvolvedor aprovou os tons de cada ramo e o escurecimento.

@@ -11,6 +11,8 @@
 
 ## Resumo executivo
 
+Cores da árvore por família de tema em 2026-12-03 (REQ-100; ART-033): os ramos da tela Evolução trocaram o arco-íris pela ordem do catálogo por famílias (colônia em âmbar, água e plantas em verdes/azul, defesa em vermelho/magenta, construção em barro/pedra, metal em aço e brasa). Compilado, HUD remontado e Play Mode pelo agente; tons aprovados pelo desenvolvedor (VERIFIED).
+
 Árvore com cara de formigueiro em 2026-12-03 (REQ-099; PRG-104): na tela Evolução os túneis serpenteiam e mudam de largura, os salões viram cúpulas de piso reto, cada etapa solta ganha um bolsinho. Depois de ver no jogo, o desenvolvedor pediu para tirar o contorno: saíram a parede clara e o território das ilhas, ficou só a cor do ramo. EditMode sem falhas e Play Mode pelo agente; falta o desenvolvedor ver a versão sem contorno.
 
 Árvore de evolução com rolagem em 2026-12-03 (REQ-098; PRG-103): a tela Evolução não encolhe mais a árvore para caber num quadro; abre no zoom de leitura centrada na fronteira (o nó comprável mais perto da Câmara real), e o resto se alcança arrastando, com WASD/setas, roda ou Q/E, pelas setas na borda que apontam os upgrades disponíveis fora da vista ou por [C] CENTRALIZAR (o minimapa saiu depois que o desenvolvedor usou a árvore). Suíte EditMode e Play Mode pelo agente; falta uma pessoa usar. Primeira parte da aparência no mesmo dia: nós maiores (×1,3; galerias a 85% da câmara) e a árvore mais espaçada (×1,6), túneis com a mesma largura (opção B do mockup). Túneis, cores e o resto da aparência continuam abertos.
@@ -332,6 +334,7 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | REQ-097 | Carga máxima também ao levar blocos para a obra | IMPLEMENTED | UNDEFINED |
 | REQ-098 | Árvore de evolução com rolagem: não tentar caber num único quadro | IMPLEMENTED | UNDEFINED |
 | REQ-099 | Aparência da árvore: túneis orgânicos de formigueiro e territórios das ilhas | IMPLEMENTED | UNDEFINED |
+| REQ-100 | Cores dos ramos da árvore por família de tema | VERIFIED | UNDEFINED |
 
 Registro completo: [REQUESTS.md](REQUESTS.md)
 
@@ -371,7 +374,7 @@ Registro completo: [REQUESTS.md](REQUESTS.md)
 - Ovos e vagas (REQ-082, GD-019): aprovar os valores assumidos (ovo −6%/nível, vagas +5%/célula e −4% de espaço por nível) e decidir se lixeira e fazendeira ganham ovo mais barato (soldado e cuspideira ganharam VS e VK com o REQ-091); dizer se os buracos dos grupos também devem sumir com os nós escondidos.
 - Tela Evolução radial (REQ-085): aprovar a ordem dos ramos, as medidas dos anéis, a amplitude do idle e a cor das ligações discretas.
 - Árvore com rolagem (REQ-098): confirmar o zoom de leitura (0,8) e a regra da fronteira na abertura.
-- Aparência da árvore (REQ-099): ver no jogo os túneis orgânicos sem contorno (só a cor do ramo) e o serpentear; a frente de cores segue em aberto.
+- Aparência da árvore (REQ-099): ver no jogo os túneis orgânicos sem contorno (só a cor do ramo) e o serpentear.
 - Corpos de cupim (REQ-086): aprovar a distância do pouso às entradas (24 células), o tamanho do corpo deitado (3 × 2 células) e o corpo inteiro também na área de folhas em água.
 - Cuidadora (REQ-087): aprovar custos e níveis das linhas NCR, NQC, NOV e NAL, a comum também cobrindo 1 cria e o ovo ser só da cuidadora quando houver uma.
 - Jardineira (REQ-089): aprovar valores e custos das linhas JNR, JPL, JQC, JAG e JQO, a árvore radial maior e confirmar que "fazenda" era a sala de nutrientes.

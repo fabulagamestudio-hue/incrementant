@@ -2,9 +2,11 @@
 
 **Projeto:** Incrementant
 **Setor:** ART
-**Última avaliação:** 2026-10-26
+**Última avaliação:** 2026-12-03
 
 ## Resumo
+
+Cores dos ramos da árvore de evolução por família de tema em 2026-12-03 (ART-033, REQ-100): opção A do mockup, no lugar do arco-íris pela ordem do catálogo. Vista em Play Mode pelo agente; tons aprovados pelo desenvolvedor em 2026-12-03.
 
 Cupins brancos em 2026-10-26 (ART-032, REQ-088): troca de paleta nos 16 quadros atuais de 32×32, preservando contorno, asas, alpha e metadados. Prancha conferida; aparência no jogo pendente.
 
@@ -30,6 +32,7 @@ Caminhada das formigas refeita em 2026-10-24 (ART-031, REQ-076): 6 quadros por v
 
 | ID | Título | Estado | Prioridade | Evidência | Dependências | Verificado em |
 |---|---|---|---|---|---|---|
+| ART-033 | Cores dos ramos da tela Evolução por família de tema (REQ-100): colônia em âmbar, água e plantas em verdes/azul, depósito e resíduos em terra, defesa em vermelho/magenta, construção em barro/pedra, metal em aço e brasa | VERIFIED | UNDEFINED | [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) (camada `Cavernas`); `AntFarmHudSetup.CaveTint`; Play Mode pelo agente em 2026-12-03; tons aprovados pelo desenvolvedor em 2026-12-03 | REQ-099, PRG-104 | 2026-12-03 |
 | ART-032 | Cupins brancos nos 16 quadros de voo, pouso, caminhada e vista superior | IMPLEMENTED | UNDEFINED | [Paleta, exportação e validação](../Assets/Project/Art/Ants/InimigaAlada/README.md); prancha conferida em 2026-10-26, 32×32, alpha e metadados preservados; aparência no jogo pendente | REQ-088, ART-015 | 2026-10-26 |
 | ART-001 | Sprites provisórios das formigas (caminhada, 4 quadros) | IMPLEMENTED | UNDEFINED | [Ant_Walk_0.png](../Assets/Project/Art/Ants/Ant_Walk_0.png) | PRG-006 | 2026-10-17 |
 | ART-002 | Sprites provisórios da formiga vista de cima (4 quadros) | IMPLEMENTED | UNDEFINED | [Ant_Top_0.png](../Assets/Project/Art/Ants/Ant_Top_0.png) | PRG-008 | 2026-10-17 |
