@@ -20,7 +20,9 @@ namespace Fabula.Incrementant.EditorTools.UI
         // Área da janela da árvore na tela 1920x1080 (abaixo do cabeçalho; o detalhe e a legenda ficam por cima).
         static readonly Vector2 TreeViewTop = new Vector2(0, 210);
         static readonly Vector2 TreeViewSize = new Vector2(1920, 790);
-        const float GalleryScale = 0.75f;
+        // Nós maiores com a árvore rolável (2026-12-03, opção B do mockup): câmara ×1,3 e galeria a 85% dela (era 75%),
+        // ×1,47 no total. Os túneis mantêm a largura; as distâncias crescem em UpgradeRadialLayout.Spacing.
+        const float NodeScale = 1.3f, GalleryScale = 0.85f;
         static readonly Color TierLabelColor = new Color(0.72f, 0.66f, 0.55f, 0.9f);
         static readonly Color TierLineColor = new Color(0.30f, 0.22f, 0.14f, 0.85f);
         static readonly Color ClosedTierColor = new Color(0.08f, 0.05f, 0.03f, 0.78f);
@@ -32,8 +34,12 @@ namespace Fabula.Incrementant.EditorTools.UI
         const float RingLineWidth = 4f, BranchLineWidth = 3f;
         // Do rótulo do nível à borda de dentro do anel (os nós do nível ficam a 88 px dela).
         const float TierLabelInset = 26f;
-        // Abertura sem colônia (no jogo, a tela enquadra os anéis abertos: SkillTreeScreen.FrameOpenRings).
-        const float StartZoom = 0.5f, MinZoom = 0.15f;
+        // Abertura sem colônia; no jogo, a tela abre no zoom de leitura em volta da fronteira (SkillTreeScreen.FocusFrontier).
+        const float StartZoom = 0.5f, MinZoom = 0.12f, ReadZoom = 0.8f;
+        // CENTRALIZAR no canto superior direito da janela (o detalhe ocupa o inferior direito).
+        const float RecenterWidth = 300f;
+        static readonly Vector2 RecenterTop = new Vector2(1920 - 40 - RecenterWidth, 226);
+        const int EdgeMarkerCount = 8;
 
         static void BuildAnthillPage(Transform page, SerializedObject screen, string field)
         {
@@ -68,6 +74,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             viewportSo.FindProperty("_startPoint").vector2Value = Vector2.zero;
             viewportSo.FindProperty("_startZoom").floatValue = StartZoom;
             viewportSo.FindProperty("_minZoom").floatValue = MinZoom;
+            viewportSo.FindProperty("_readZoom").floatValue = ReadZoom;
             viewportSo.ApplyModifiedPropertiesWithoutUndo();
 
             List<UpgradeDef> defs = SkillTreeScreen.NodesOf();
@@ -164,7 +171,7 @@ namespace Fabula.Incrementant.EditorTools.UI
 
             // --- Câmara real e nós (só o ícone: o nome fica no painel de detalhe, pedido do desenvolvedor em 2026-10-26)
             var root = BuildNode(content, "Centro", null, Vector2.zero, "icons/crown", null, 40, true, out _);
-            ToContent(root, Vector2.zero, 1f);
+            ToContent(root, Vector2.zero, NodeScale);
             var widgets = new SkillNodeWidget[defs.Count];
             for (int i = 0; i < defs.Count; i++)
             {
@@ -172,13 +179,15 @@ namespace Fabula.Incrementant.EditorTools.UI
                 bool gallery = def.Kind == UpgradeKind.Gallery;
                 (string icon, string locked, bool kit) = UpgradeIcon(def);
                 var widget = BuildNode(content, def.Id, null, Vector2.zero, icon, locked, gallery ? 32 : 44, false, out _, kitIcon: kit);
-                ToContent(widget, positions[def.Id], gallery ? GalleryScale : 1f);
+                ToContent(widget, positions[def.Id], gallery ? NodeScale * GalleryScale : NodeScale);
                 var group = widget.gameObject.AddComponent<CanvasGroup>();
                 var widgetSo = new SerializedObject(widget);
                 SetObject(widgetSo, "_group", group);
                 widgetSo.ApplyModifiedPropertiesWithoutUndo();
                 widgets[i] = widget;
             }
+
+            BuildTreeNavigation(page, viewportGo.transform, viewport, screen);
 
             string prefix = field + ".";
             SetObject(screen, prefix + "Viewport", viewport);
@@ -187,6 +196,66 @@ namespace Fabula.Incrementant.EditorTools.UI
             WriteLinks(screen, prefix + "Links", links);
             SetArray(screen, prefix + "TierShades", shades);
             SetArray(screen, prefix + "TierLabels", tierLabels);
+        }
+
+        /// <summary>
+        /// Navegação da árvore que passa da tela (pedido do desenvolvedor em 2026-12-03): setas na borda da janela para os nós
+        /// compráveis fora da vista e CENTRALIZAR (o minimapa saiu a pedido do desenvolvedor em 2026-12-03). As setas ficam por cima do conteúdo, dentro da janela.
+        /// </summary>
+        static void BuildTreeNavigation(Transform page, Transform viewport, TreeViewport treeViewport, SerializedObject screen)
+        {
+            var markersGo = new GameObject("SetasDaBorda", typeof(RectTransform), typeof(TreeEdgeMarkers));
+            markersGo.layer = LayerMask.NameToLayer("UI");
+            markersGo.transform.SetParent(viewport, false);
+            Stretch((RectTransform)markersGo.transform);
+            var markers = markersGo.GetComponent<TreeEdgeMarkers>();
+            var markersSo = new SerializedObject(markers);
+            SetObject(markersSo, "_viewport", treeViewport);
+            SerializedProperty list = markersSo.FindProperty("_markers");
+            list.arraySize = EdgeMarkerCount;
+            for (int i = 0; i < EdgeMarkerCount; i++)
+            {
+                Image back = BuildSprite(markersGo.transform, "Seta" + i, "buttons/icon_button", new Vector2(0.5f, 0.5f),
+                                         new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56, 52));
+                back.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                back.raycastTarget = true;
+                var button = back.gameObject.AddComponent<Button>();
+                button.targetGraphic = back;
+                button.transition = Selectable.Transition.None;
+                Image arrow = BuildSprite(back.transform, "Ponta", "icons/arrow_up", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                                          Vector2.zero, new Vector2(24, 28));
+                arrow.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                arrow.raycastTarget = false;
+                Text count = BuildText(back.transform, "Quantidade", "", TextSmall, Cream, TextAnchor.MiddleCenter);
+                count.raycastTarget = false;
+                count.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
+                PlaceCentered(count.rectTransform, new Vector2(22, 20), new Vector2(40, 26), true);
+                back.gameObject.SetActive(false);
+                SerializedProperty item = list.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("Button").objectReferenceValue = button;
+                item.FindPropertyRelative("Arrow").objectReferenceValue = arrow.rectTransform;
+                item.FindPropertyRelative("Count").objectReferenceValue = count;
+            }
+            markersSo.ApplyModifiedPropertiesWithoutUndo();
+
+            Button recenter = BuildKitButton(page, "Centralizar", "Buttons/button_back", RecenterTop,
+                                             new Vector2(RecenterWidth, 52), "[C] CENTRALIZAR", Ink, TextSmall, out _);
+
+            // A seta não cai embaixo do CENTRALIZAR (o detalhe entra depois: AvoidWithEdgeMarkers).
+            AvoidWithEdgeMarkers(markers, (RectTransform)recenter.transform);
+
+            SetObject(screen, "_edgeMarkers", markers);
+            SetObject(screen, "_recenterButton", recenter);
+        }
+
+        /// <summary>Acrescenta uma peça que as setas da borda contornam.</summary>
+        static void AvoidWithEdgeMarkers(TreeEdgeMarkers markers, RectTransform piece)
+        {
+            var so = new SerializedObject(markers);
+            SerializedProperty list = so.FindProperty("_avoid");
+            list.arraySize++;
+            list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = piece;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static Vector2 Polar(float angle, float radius) => new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
@@ -213,17 +282,21 @@ namespace Fabula.Incrementant.EditorTools.UI
             return ring;
         }
 
-        // Terra escavada: parede clara (cópia engordada por baixo) e vão escuro, com o tom do ramo.
-        static readonly Color CaveWallColor = new Color(0.52f, 0.38f, 0.25f, 1f);
+        // Terra escavada: vão escuro com o tom do ramo, sem parede (o contorno claro saiu em 2026-12-03, REQ-099).
         static readonly Color CaveBaseColor = new Color(0.075f, 0.05f, 0.038f, 1f);
         // Túnel até uma câmara/classe e, mais fino, até uma galeria (as linhas de etapas são muitas e não devem pesar mais).
-        const float CaveTunnelWidth = 28f, CaveGalleryWidth = 12f, CaveWall = 10f;
-        // Meia largura e meia altura: Câmara real e câmara de cada câmara/classe.
-        static readonly Vector2 CaveHallSize = new Vector2(110f, 84f);
-        static readonly Vector2 CaveNodeSize = new Vector2(46f, 38f);
-        // Buraco do grupo de galerias: largura do corredor que passa pelos nós e o salãozinho em volta de cada um.
-        const float GroupHoleWidth = 64f;
-        static readonly Vector2 GroupNodeSize = new Vector2(38f, 34f);
+        const float CaveTunnelWidth = 28f, CaveGalleryWidth = 12f;
+        // Quanto os túneis alargam e estreitam (fração da largura) e quanto o corredor dos grupos.
+        const float CaveSwell = 0.3f, GroupSwell = 0.2f;
+        // Meia largura e meia altura: Câmara real e câmara de cada câmara/classe (crescem com o nó). A Câmara real cobre também
+        // os nós iniciais no círculo de HubRadius, com folga para o ícone deles (2026-12-03).
+        static readonly Vector2 CaveHallSize = new Vector2(UpgradeRadialLayout.HubRadius + 100f, UpgradeRadialLayout.HubRadius + 115f);
+        static readonly Vector2 CaveNodeSize = new Vector2(46f, 38f) * NodeScale;
+        // Buraco do grupo de galerias: largura do corredor que passa pelos nós e o salãozinho em volta de cada um (medidas
+        // feitas para a galeria a 75%; crescem com ela).
+        const float GroupGrowth = NodeScale * GalleryScale / 0.75f;
+        const float GroupHoleWidth = 64f * GroupGrowth;
+        static readonly Vector2 GroupNodeSize = new Vector2(38f, 34f) * GroupGrowth;
 
         /// <summary>Tom da coluna: matizes espalhados pela roda de cor, na ordem das colunas.</summary>
         static Color CaveTint(int column) => Color.HSVToRGB(column / (float)UpgradeCatalog.Domains.Length, 0.55f, 0.85f);
@@ -286,12 +359,18 @@ namespace Fabula.Incrementant.EditorTools.UI
             }
             foreach (UpgradeDef def in defs)
             {
+                // Nó inicial: fica no disco da Câmara real, que já é o salão; sem caverna nem túnel próprio.
+                if (UpgradeRadialLayout.IsHub(def))
+                    continue;
                 int b = branchIndex[layout.BranchOf(def.Id)];
                 Vector2 p = layout.Positions[def.Id];
                 if (def.Kind == UpgradeKind.Chamber)
                     chambers[b].Add(new Vector4(p.x, p.y, CaveNodeSize.x, CaveNodeSize.y));
                 if (layout.GroupOf(def.Id) != null)
                     continue;
+                // Galeria solta (etapa de uma linha): um bolsinho no fim do túnel, como uma conta de colar (REQ-099).
+                if (def.Kind != UpgradeKind.Chamber)
+                    holeRooms[b].Add(new Vector4(p.x, p.y, GroupNodeSize.x, GroupNodeSize.y));
                 Vector2[] points = layout.TunnelPoints(layout.Parent(def.Id), def.Id);
                 List<Vector4> target = def.Kind == UpgradeKind.Chamber ? tunnels[b] : thin[b];
                 for (int k = 0; k + 1 < points.Length; k++)
@@ -301,13 +380,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             Transform layer = Layer(content, "Cavernas");
             var none = new List<Vector4>();
             var hall = new List<Vector4> { new Vector4(0f, 0f, CaveHallSize.x, CaveHallSize.y) };
-            for (int b = 0; b < count; b++)
-            {
-                BuildCave(layer, "ParedeFina" + layout.Branches[b].Domain, none, thin[b], CaveWallColor, CaveWall * 0.5f, CaveGalleryWidth);
-                BuildCave(layer, "Parede" + layout.Branches[b].Domain, chambers[b], tunnels[b], CaveWallColor, CaveWall);
-                BuildCave(layer, "ParedeGrupos" + layout.Branches[b].Domain, holeRooms[b], holes[b], CaveWallColor, CaveWall, GroupHoleWidth);
-            }
-            BuildCave(layer, "ParedeCentro", hall, none, CaveWallColor, CaveWall);
+            // Só o vão na cor do ramo, sem parede clara nem território em volta (REQ-099, 2026-12-03: o contorno ficou estranho).
             for (int b = 0; b < count; b++)
             {
                 Color fill = CaveFill(ColumnOf(layout.Branches[b].Domain));
@@ -348,6 +421,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             graphic.raycastTarget = false;
             graphic.Set(chambers.ToArray(), tunnels.ToArray(), width, grow);
             graphic.SetSway(0f);
+            graphic.SetSwell(width >= GroupHoleWidth ? GroupSwell : CaveSwell);
         }
 
         /// <summary>Ícone do nó: os do kit quando existem (C, B, D, R antigos); senão, o ícone geral do ramo de origem (documento 39).</summary>

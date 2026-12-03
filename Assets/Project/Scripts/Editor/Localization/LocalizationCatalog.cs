@@ -448,7 +448,8 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "domain.forge", "FORJA", "FORGE");
             Add(l, "domain.spit", "CUSPIDEIRA", "SPITTER");
             Add(l, "domain.blocks", "BLOCOS", "BLOCKS");
-            Add(l, "tree.controls", "ARRASTE PARA MOVER  ·  RODA DO MOUSE PARA ZOOM", "DRAG TO MOVE  ·  MOUSE WHEEL TO ZOOM");
+            Add(l, "tree.controls", "ARRASTE OU WASD PARA MOVER  ·  RODA OU Q/E PARA ZOOM", "DRAG OR WASD TO MOVE  ·  WHEEL OR Q/E TO ZOOM");
+            Add(l, "tree.recenter", "[C] CENTRALIZAR", "[C] RECENTER");
             Add(l, "tree.max", "MÁX", "MAX");
             Add(l, "tree.depth", "PROFUNDIDADE {0}", "DEPTH {0}");
             Add(l, "tree.ring.closed", "TERRA NÃO ESCAVADA · ABRE COM PROFUNDIDADE {0}", "UNDUG SOIL · OPENS AT DEPTH {0}");

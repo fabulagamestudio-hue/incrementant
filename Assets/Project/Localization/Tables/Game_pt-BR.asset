@@ -1731,7 +1731,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 391819835707397
-    m_Localized: "ARRASTE PARA MOVER  \xB7  RODA DO MOUSE PARA ZOOM"
+    m_Localized: "ARRASTE OU WASD PARA MOVER  \xB7  RODA OU Q/E PARA ZOOM"
     m_Metadata:
       m_Items: []
   - m_Id: 391819835707398
@@ -6081,6 +6081,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2898489456603136
     m_Localized: REPARAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16514261465403392
+    m_Localized: '[C] CENTRALIZAR'
     m_Metadata:
       m_Items: []
   references:

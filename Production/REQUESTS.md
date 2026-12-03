@@ -1,7 +1,7 @@
 # Solicitações do desenvolvedor
 
 **Projeto:** Incrementant
-**Última atualização:** 2026-10-26
+**Última atualização:** 2026-12-03
 
 ## Índice
 
@@ -104,6 +104,8 @@
 | REQ-095 | 2026-10-26 | Trocar os SFX sintetizados por efeitos gravados: seguros suaves e sem picos, hostis (inimigos, chuva) com picos | AUDIO | UNDEFINED | CANCELLED |
 | REQ-096 | 2026-10-26 | Barra de HP também nos blocos em coleta | PROGRAMMING | UNDEFINED | IMPLEMENTED |
 | REQ-097 | 2026-10-26 | Carga máxima também ao levar blocos para a obra | PROGRAMMING | UNDEFINED | IMPLEMENTED |
+| REQ-098 | 2026-12-03 | Árvore de evolução com rolagem: não tentar caber num único quadro | PROGRAMMING, ART | UNDEFINED | IMPLEMENTED |
+| REQ-099 | 2026-12-03 | Aparência da árvore: túneis orgânicos de formigueiro e territórios das ilhas | ART, PROGRAMMING | UNDEFINED | IMPLEMENTED |
 
 ## Registros
 
@@ -1817,3 +1819,41 @@
 - **Decisões pendentes:** escolhas do agente: a construtora anda até 4 passos dentro do depósito para completar a carga (`RefillReach`); o bloco solto levado ao depósito de construção também sai com carga cheia; planta e água seguem um item por viagem fora da carregadora. Sem depósito, a terra da pilha de fora já enchia a mão.
 - **Histórico:**
   - 2026-10-26 — registrado e IMPLEMENTED (PRG-102): 3 testes novos (`BuildLoadTests`) e suíte EditMode na Unity em 2026-10-26: 580 passaram, 0 falhas (71 ignorados, KI-063). Play Mode não conferido; falta uma pessoa jogar.
+
+### REQ-098 — Árvore de evolução com rolagem: não tentar caber num único quadro
+
+- **Data de registro:** 2026-12-03
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, ART
+- **Descrição:** O desenvolvedor quer trabalhar na aparência da árvore de evolução: "Do jeito que está, não temos uma rolagem de tela e tudo parece querer caber em um único frame." Entre as opções (radial com câmera, corte vertical rolável), escolheu manter a radial com câmera: abrir em zoom de leitura centrado na fronteira, com o resto fora da tela, arrasto/roda/teclado, setas na borda para upgrades disponíveis fora da vista, minimapa e botão de centralizar.
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-085
+- **Itens relacionados:** PRG-103, PRG-094
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) ("Janela com câmera", "Setas da borda")
+- **Decisões pendentes:** escolhas do agente a confirmar: zoom de leitura 0,8; fronteira = nó selecionado se comprável, senão o comprável mais perto da Câmara real; 12 direções e 8 setas no máximo. Teclas C e Q/E e o zoom pela roda confirmados; minimapa retirado (2026-12-03). Nós maiores e mais espaço feitos (opção B); túneis, cores e o resto da aparência seguem em aberto.
+- **Histórico:**
+  - 2026-12-03 — registrado e IMPLEMENTED (PRG-103): suíte EditMode na Unity em 2026-12-03: 581 passaram, 0 falhas (71 ignorados, KI-063); Play Mode pelo agente com o quicksave (abertura no zoom de leitura, setas da borda fora do detalhe, clique numa seta deslizando até o nó, CENTRALIZAR voltando à fronteira, minimapa com a vista). Falta uma pessoa usar.
+  - 2026-12-03 — aparência, primeira parte: com a rolagem, o desenvolvedor pediu ícones e espaçamentos maiores e escolheu a opção B do mockup (nós ×1,3, galeria a 85% da câmara, distâncias ×1,6, túneis com a mesma largura; zoom mínimo 0,12). Corrigida a seta da borda que saía da tela ao fugir do detalhe. suíte EditMode na Unity: 581 passaram, 0 falhas (71 ignorados, KI-063) e Play Mode pelo agente com o quicksave; falta uma pessoa usar.
+  - 2026-12-03 — depois de usar a árvore, o desenvolvedor pediu para tirar o minimapa e manter C e Q/E, com zoom também pela roda (que já existia em `TreeViewport.OnScroll`). `TreeMinimap` apagado; CENTRALIZAR subiu para o canto superior direito. Compilado na Unity sem erros e HUD remontado pelo setup (cena sem o objeto Minimapa e sem scripts faltando); Play Mode não conferido de novo.
+
+### REQ-099 — Aparência da árvore: túneis orgânicos de formigueiro e territórios das ilhas
+
+- **Data de registro:** 2026-12-03
+- **Estado:** IMPLEMENTED
+- **Prioridade:** UNDEFINED
+- **Setores:** ART, PROGRAMMING
+- **Descrição:** Continuação da aparência da árvore de evolução (REQ-098). O desenvolvedor pediu para seguir, sem escolher ainda a frente: túneis (tracejado sempre visível, manchas dos grupos, galerias em nichos; a opção C do mockup) ou cores. Mostrar um mockup antes de implementar.
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-098
+- **Itens relacionados:** PRG-104, PRG-103
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) ("Tela Evolução", camadas `Aneis` e `Cavernas`), [UpgradesGuide](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md) ("Túneis serpenteando")
+- **Decisões pendentes:** confirmar no jogo a versão sem contorno e o serpentear (14 px); cores dos ramos continuam como estão (frente de cores não escolhida).
+- **Histórico:**
+  - 2026-12-03 — o desenvolvedor escolheu túneis; viu a opção C (parede fina, sem tracejado parado, nichos) e pediu algo mais orgânico, "a ideia é parecer um formigueiro"; dos mockups O1 (formigueiro de vidro) e O2 (escavado na terra) gostou dos dois e pediu para agrupar o que é semelhante ou do mesmo grupo de níveis; aprovou a sugestão G2 com a pele O1 (agrupamento por ilha: salão do grupo, linha em contas e território da ilha).
+  - 2026-12-03 — IMPLEMENTED (PRG-104): EditMode na Unity, 581 passaram, 0 falhas (71 ignorados, KI-063); HUD remontado pelo setup; Play Mode pelo agente com o quicksave, no zoom de leitura e afastado (0,3). A primeira versão do território (contorno convexo transparente) pintava faixas inteiras do ramo e foi trocada no mesmo dia por salões enfileirados opacos. Falta o desenvolvedor ver no jogo.
+  - 2026-12-03 — o desenvolvedor viu no jogo (com captura): "Esse desenho das paredes está estranho, e algumas áreas está com uma névoa atrás e outros não. Seria interessante deixar sem o contorno, apenas com a cor já seria o suficiente." Saíram a parede clara e o território das ilhas (`BuildIslands`); ficam só os vãos na cor do ramo. Compilado na Unity, HUD remontado e Play Mode pelo agente com o quicksave. Falta o desenvolvedor ver a versão nova.
+  - 2026-12-03 — o desenvolvedor aprovou o formato até aqui ("o formato, até agora, parece bom") e apontou rachaduras nas regiões (com captura): eram as cunhas entre trechos retos dos túneis, que a parede escondia; cada ponta de trecho ganhou um disco do mesmo raio (`CaveGraphic`). Compilado na Unity e Play Mode pelo agente com o quicksave no zoom 1,6, sem frestas.
+  - 2026-12-03 — registrado na triagem; sugestão: Opus, ordem 3/3: nós que já começam adquiridos (`QR`, `FN`) dentro do disco da Câmara real, sem ramo próprio; o ramo Rainha sumiu. Compilado na Unity, `UpgradeRadialLayoutTests` + `RoomTreeTests` 19/19 e HUD remontado pelo setup.
+  - 2026-12-03 — Play Mode pelo agente (sem quicksave, árvore inicial): `QR` abaixo e `FN` acima à esquerda, ambos no raio 370 dentro do anel central (raio 741), `FN` com o túnel para `RF`; console sem erros. Falta o desenvolvedor ver.
+  - 2026-12-03 — o desenvolvedor viu a captura (QR e FN no disco claro, fora da mancha escura) e pediu caverna central maior e nós mais perto da coroa, com espaçamento decente: `HubRadius` 370 → ~222 (30% do disco) e a Câmara real (`CaveHallSize`) ligada a ele (meios-eixos 322 × 337). `UpgradeRadialLayoutTests` + `RoomTreeTests` 19/19, HUD remontado e Play Mode pelo agente: os dois nós dentro da mancha, sem tocar a coroa; console limpo, saves restaurados.

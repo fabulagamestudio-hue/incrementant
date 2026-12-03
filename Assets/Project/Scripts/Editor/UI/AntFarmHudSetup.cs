@@ -963,7 +963,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             Text depth = BuildText(screen, "Profundidade", "", TextMedium, Green, TextAnchor.MiddleLeft);
             PlaceTop(depth.rectTransform, new Vector2(900, 136), new Vector2(560, 36));
             SetText(so, "_depth", depth);
-            Text controls = BuildText(screen, "Controles", "ARRASTE PARA MOVER  ·  RODA DO MOUSE PARA ZOOM", TextSmall, Muted, TextAnchor.MiddleLeft);
+            Text controls = BuildText(screen, "Controles", "ARRASTE OU WASD PARA MOVER  ·  RODA OU Q/E PARA ZOOM", TextSmall, Muted, TextAnchor.MiddleLeft);
             PlaceTop(controls.rectTransform, new Vector2(900, 174), new Vector2(900, 26));
             Button back = BuildKitButton(screen, "Voltar", "Buttons/button_back", new Vector2(1920 - 70 - 270, 34), new Vector2(270, 64),
                                          "[ESC] VOLTAR", Ink, TextSmall, out _);
@@ -1023,6 +1023,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetArray(so, "_amountImages", amountImages);
 
             BuildLegend(screen, so);
+            AvoidWithEdgeMarkers(page.GetComponentInChildren<TreeEdgeMarkers>(true), detail.rectTransform);
 
             SetObject(so, "_diamondComplete", LoadKit("Nodes/diamond_complete"));
             SetObject(so, "_diamondAcquired", LoadKit("Nodes/diamond_acquired"));

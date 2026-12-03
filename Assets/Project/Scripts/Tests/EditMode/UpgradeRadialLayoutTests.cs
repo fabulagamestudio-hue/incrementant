@@ -10,9 +10,10 @@ namespace Fabula.Incrementant.Tests
     {
         /// <summary>
         /// Meia diagonal do losango clicável (<c>DiamondHitArea</c>, montado pelo setup: 17,5 px do sprite × escala 2) na câmara
-        /// e na galeria (75%). Dois losangos que se tocam dividiriam o clique.
+        /// e na galeria, com os nós maiores de 2026-12-03 (câmara ×1,3, galeria a 85% dela). Dois losangos que se tocam
+        /// dividiriam o clique.
         /// </summary>
-        const float ChamberHit = 35f, GalleryHit = 35f * 0.75f;
+        const float ChamberHit = 35f * 1.3f, GalleryHit = ChamberHit * 0.85f;
 
         static IEnumerable<UpgradeDef> Nodes()
         {
@@ -28,10 +29,37 @@ namespace Fabula.Incrementant.Tests
             foreach (UpgradeDef def in Nodes())
             {
                 Assert.IsTrue(layout.Positions.ContainsKey(def.Id), def.Id);
+                if (UpgradeRadialLayout.IsHub(def))
+                    continue;
                 float r = layout.Positions[def.Id].magnitude;
                 Assert.GreaterOrEqual(r, UpgradeRadialLayout.RingInner(def.Tier), def.Id);
                 Assert.Less(r, UpgradeRadialLayout.RingOuter(def.Tier), def.Id);
             }
+        }
+
+        /// <summary>
+        /// Pedido do desenvolvedor em 2026-12-03: o que já começa adquirido (QR, FN) fica no disco da Câmara real, fora dos
+        /// ramos, para não parecer uma compra; os filhos (RF, de FN) continuam no ramo do domínio.
+        /// </summary>
+        [Test]
+        public void InitialNodesSitInsideTheRoyalChamber()
+        {
+            var layout = new UpgradeRadialLayout();
+            int hubs = 0;
+            foreach (UpgradeDef def in Nodes())
+            {
+                if (!def.Initial)
+                    continue;
+                hubs++;
+                Assert.IsTrue(UpgradeRadialLayout.IsHub(def), def.Id);
+                Assert.Less(layout.Positions[def.Id].magnitude, UpgradeRadialLayout.RingInner(1), def.Id);
+                Assert.IsNull(layout.BranchOf(def.Id), def.Id);
+            }
+            Assert.Greater(hubs, 0);
+            foreach (UpgradeRadialLayout.Branch branch in layout.Branches)
+                Assert.AreNotEqual(UpgradeDomain.Queen, branch.Domain, "QR não abre fatia vazia");
+            Assert.AreEqual("FN", layout.Parent("RF"));
+            Assert.AreEqual(UpgradeDomain.Waste, layout.BranchOf("RF").Domain);
         }
 
         [Test]

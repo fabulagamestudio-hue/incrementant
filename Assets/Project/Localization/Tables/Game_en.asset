@@ -1719,7 +1719,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 391819835707397
-    m_Localized: "DRAG TO MOVE  \xB7  MOUSE WHEEL TO ZOOM"
+    m_Localized: "DRAG OR WASD TO MOVE  \xB7  WHEEL OR Q/E TO ZOOM"
     m_Metadata:
       m_Items: []
   - m_Id: 391819835707398
@@ -6007,6 +6007,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2898489456603136
     m_Localized: REPAIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16514261465403392
+    m_Localized: '[C] RECENTER'
     m_Metadata:
       m_Items: []
   references:

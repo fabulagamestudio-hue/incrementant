@@ -10,6 +10,7 @@ using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.Upgrades;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Fabula.Incrementant.UI
@@ -63,6 +64,12 @@ namespace Fabula.Incrementant.UI
 
         [Header("Formigueiro")]
         [SerializeField] TreeView _tree = new TreeView();
+
+        [Header("Navegação (a árvore passa da tela)")]
+        [Tooltip("Setas na borda da janela para os nós que dá para comprar fora da vista.")]
+        [SerializeField] TreeEdgeMarkers _edgeMarkers;
+        [Tooltip("Volta a vista para a fronteira (também a tecla C).")]
+        [SerializeField] Button _recenterButton;
 
         [Header("Cabeçalho")]
         [SerializeField] Text _nutrients;
@@ -126,6 +133,10 @@ namespace Fabula.Incrementant.UI
         // Chave do aviso da última compra recusada (traduzida a cada quadro); vazio = sem aviso.
         string _message = "";
         UnityAction[] _nodeHandlers, _amountHandlers;
+        UnityAction _recenterHandler;
+        // Posição de cada nó na árvore (coordenadas do conteúdo), sem o balanço do idle.
+        Vector2[] _positions;
+        readonly List<Vector2> _buyable = new List<Vector2>();
         readonly StringBuilder _text = new StringBuilder(256);
 
         /// <summary>Nós desenhados (todos menos os da Câmara real), na ordem da tabela, que é a ordem dos widgets.</summary>
@@ -159,6 +170,11 @@ namespace Fabula.Incrementant.UI
                 int index = i;
                 _nodeHandlers[i] = () => Select(index);
             }
+            var layout = new UpgradeRadialLayout();
+            _positions = new Vector2[_defs.Count];
+            for (int i = 0; i < _defs.Count; i++)
+                _positions[i] = layout.Positions[_defs[i].Id];
+            _recenterHandler = () => FocusFrontier(false);
             _amountHandlers = new UnityAction[Amounts.Length];
             for (int i = 0; i < Amounts.Length; i++)
             {
@@ -185,17 +201,18 @@ namespace Fabula.Incrementant.UI
                 _tree.Nodes[i].Button.onClick.AddListener(_nodeHandlers[i]);
             for (int i = 0; i < _amountButtons.Length; i++)
                 _amountButtons[i].onClick.AddListener(_amountHandlers[i]);
-            FrameOpenRings();
+            if (_recenterButton != null)
+                _recenterButton.onClick.AddListener(_recenterHandler);
+            FocusFrontier(true);
         }
 
-        /// <summary>Folga em volta do último anel aberto ao abrir a tela (cabem os nomes dos nós de fora).</summary>
-        const float FrameMargin = 110f, FrameShift = 0.25f;
-
         /// <summary>
-        /// Toda abertura enquadra a Câmara real e os anéis já abertos: tudo o que o jogador pode comprar agora, sem precisar
-        /// arrastar (o motivo do radial, pedido do desenvolvedor em 2026-10-26).
+        /// Leva a vista, no zoom de leitura, à fronteira: o nó selecionado se dá para comprá-lo, senão o nó comprável mais perto
+        /// da Câmara real, senão a Câmara real. A árvore não encolhe para caber na tela (pedido do desenvolvedor em
+        /// 2026-12-03, no lugar do enquadramento de todos os anéis abertos de 2026-10-26): o resto se vê rolando, com as setas da
+        /// borda. Toda abertura vai na hora; CENTRALIZAR (ou C) desliza.
         /// </summary>
-        void FrameOpenRings()
+        void FocusFrontier(bool instant)
         {
             AntColony colony = _game.Colony;
             if (colony == null)
@@ -204,15 +221,29 @@ namespace Fabula.Incrementant.UI
                 return;
             }
             _board.Refresh(colony.Tree, colony.RaidsSurvived, colony.Ants.Count, colony.Galleries);
-            int open = 1;
-            for (int tier = 1; tier < UpgradeCatalog.TierCount; tier++)
-                if (_board.TierOpen(tier))
-                    open = tier;
-            // O centro da janela fica um pouco à direita do centro da árvore: o círculo anda para a esquerda e o painel de
-            // detalhe (canto inferior direito) cobre menos dele.
-            float radius = UpgradeRadialLayout.RingOuter(open) + FrameMargin;
-            _tree.Viewport.Frame(new Vector2(radius * FrameShift, 0f), radius);
+            Vector2 target = Vector2.zero;
+            if (Buyable(_defs[_selected]))
+                target = _positions[_selected];
+            else
+            {
+                float best = float.MaxValue;
+                for (int i = 0; i < _defs.Count; i++)
+                {
+                    if (!Buyable(_defs[i]))
+                        continue;
+                    float distance = _positions[i].sqrMagnitude;
+                    if (distance < best)
+                    {
+                        best = distance;
+                        target = _positions[i];
+                    }
+                }
+            }
+            _tree.Viewport.Focus(target, instant);
         }
+
+        /// <summary>Nó à mostra que dá para comprar (ou subir de nível) agora, fora o saldo: o que as setas e a fronteira procuram.</summary>
+        bool Buyable(UpgradeDef def) => Shown(def) && StateOf(def) == SkillNodeState.Available && Progress(def) < 1f;
 
         void OnDisable()
         {
@@ -224,6 +255,8 @@ namespace Fabula.Incrementant.UI
                 _tree.Nodes[i].Button.onClick.RemoveListener(_nodeHandlers[i]);
             for (int i = 0; i < _amountButtons.Length; i++)
                 _amountButtons[i].onClick.RemoveListener(_amountHandlers[i]);
+            if (_recenterButton != null)
+                _recenterButton.onClick.RemoveListener(_recenterHandler);
         }
 
         void Close() => gameObject.SetActive(false);
@@ -282,7 +315,11 @@ namespace Fabula.Incrementant.UI
             if (_depth != null)
                 _depth.text = Loc.T("tree.depth", _board.Depth);
             RefreshTree(_tree, _defs, _selected);
+            RefreshNavigation();
             RefreshDetail(colony, Selected);
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.cKey.wasPressedThisFrame)
+                FocusFrontier(false);
         }
 
         // ---------------------------------------------------------------- árvore
@@ -436,6 +473,20 @@ namespace Fabula.Incrementant.UI
         {
             int level = _board.Level(def);
             return def.Capped ? Loc.T("tree.level", level, def.Cap) : Loc.T("tree.level.open", level);
+        }
+
+        /// <summary>Setas da borda: os nós compráveis fora da vista.</summary>
+        void RefreshNavigation()
+        {
+            _buyable.Clear();
+            for (int i = 0; i < _defs.Count; i++)
+            {
+                UpgradeDef def = _defs[i];
+                if (Shown(def) && Buyable(def))
+                    _buyable.Add(_positions[i]);
+            }
+            if (_edgeMarkers != null)
+                _edgeMarkers.Refresh(_buyable);
         }
 
         // ---------------------------------------------------------------- detalhe

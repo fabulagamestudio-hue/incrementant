@@ -30,20 +30,34 @@ namespace Fabula.Incrementant.Upgrades
         /// OQB1 se tocavam (UpgradeRadialLayoutTests.ClickDiamondsDoNotOverlap); 350 → 500 com as do soldado e da cuspideira
         /// (mesmo dia): no topo do anel os filhos da operária ficam a ~6,3° um do outro, quase lado a lado, e o espaço entre os
         /// losangos é ~0,11 × o raio (precisa de 52,5); 500 → 540 com as linhas de aproveitamento dos blocos (mesmo dia: OQC1 e
-        /// OQB1 a 50 de 52,5).
+        /// OQB1 a 50 de 52,5). Em 2026-12-03, com a árvore rolável (REQ-098), nós maiores (×1,3) e tudo mais espaçado:
+        /// <see cref="Spacing"/> multiplica raio, anel e degrau.
         /// </summary>
-        public const float FirstRadius = 540f;
+        public const float FirstRadius = 540f * Spacing;
         /// <summary>Distância entre os anéis de dois níveis seguidos.</summary>
-        public const float RingWidth = 220f;
+        public const float RingWidth = 220f * Spacing;
+        /// <summary>
+        /// Escala das distâncias da árvore (pedido do desenvolvedor em 2026-12-03, opção B do mockup): maior que o aumento das
+        /// galerias (×1,47) para sobrar folga entre elas; a ×1,5 ficariam tão apertadas quanto antes.
+        /// </summary>
+        public const float Spacing = 1.6f;
         /// <summary>
         /// Quanto mais para fora fica um filho no mesmo nível do pai. 70 (62 até 2026-10-26): dois nós alinhados nunca se tocam,
         /// em qualquer ângulo; a 62, MI e FU se tocavam quando o ramo Depósitos ficava perto de um eixo.
         /// </summary>
-        public const float SubStep = 70f;
+        public const float SubStep = 70f * Spacing;
         /// <summary>Fração do anel antes do raio do nível (o resto fica depois, para os filhos do mesmo nível: o degrau 2, 140, cabe nos 65%).</summary>
         const float RingLead = 0.35f;
         /// <summary>Folga em volta do anel de fora: cabem os nomes dos nós e dos ramos.</summary>
         public const float Margin = 320f;
+        /// <summary>
+        /// Raio do círculo dos nós que já começam adquiridos (<see cref="UpgradeDef.Initial"/>), dentro do disco da Câmara real
+        /// (pedido do desenvolvedor em 2026-12-03: no anel 1 eles pareciam uma compra a fazer). 30% do disco (~220): perto da
+        /// coroa, dentro da caverna central, com uns 90 de folga entre os ícones (era metade do disco, fora da caverna).
+        /// </summary>
+        public static float HubRadius => RingInner(1) * 0.3f;
+        /// <summary>Distância angular entre dois nós iniciais sem filhos, a partir de baixo (radianos).</summary>
+        const float HubStep = 0.7f;
         /// <summary>Pontos de cada túnel (curva de Bézier amostrada).</summary>
         public const int TunnelSamples = 16;
 
@@ -102,10 +116,17 @@ namespace Fabula.Incrementant.Upgrades
         public float Radius(string id) => _radius[id];
         /// <summary>Pai do nó na árvore (o primeiro requisito); null na raiz.</summary>
         public string Parent(string id) => _parent.TryGetValue(id, out string p) ? p : null;
-        /// <summary>Ramo do nó; null na raiz.</summary>
+        /// <summary>Ramo do nó; null na raiz e nos nós iniciais (<see cref="IsHub"/>).</summary>
         public Branch BranchOf(string id) => _branchOf.TryGetValue(id, out Branch b) ? b : null;
         /// <summary>O requisito tem túnel (é o pai do nó); os outros só aparecem com o nó selecionado.</summary>
         public bool IsTunnel(string requirement, string id) => Parent(id) == requirement;
+
+        /// <summary>
+        /// Nó que já começa adquirido e fica dentro da Câmara real, fora dos ramos: não abre fatia própria (só os filhos dele
+        /// contam) e não tem caverna (o disco central já é o salão).
+        /// </summary>
+        public static bool IsHub(UpgradeDef def) => def.Initial && def.Domain != UpgradeDomain.Root;
+        public static bool IsHub(string id) => IsHub(UpgradeCatalog.Get(id));
 
         /// <summary>Raio do nível na árvore (o centro é o nível 0).</summary>
         public static float TierRadius(int tier) => tier <= 0 ? 0f : FirstRadius + (tier - 1) * RingWidth;
@@ -166,6 +187,7 @@ namespace Fabula.Incrementant.Upgrades
             }
             float start = Mathf.PI * 0.5f + Mathf.PI * firstSpan / total;
             Place(RootId, start, start - Mathf.PI * 2f, 0, null);
+            PlaceHub();
             BuildGroups();
 
             Bounds = new Rect(-OuterRadius - Margin, -OuterRadius - Margin, (OuterRadius + Margin) * 2f, (OuterRadius + Margin) * 2f);
@@ -178,7 +200,8 @@ namespace Fabula.Incrementant.Upgrades
             int sum = 0;
             foreach (string child in Children(id))
                 sum += CountLeaves(child);
-            return _leaves[id] = Math.Max(1, sum);
+            // Nó inicial sem filhos não ocupa fatia nos anéis (fica no disco central).
+            return _leaves[id] = id != RootId && IsHub(id) ? sum : Math.Max(1, sum);
         }
 
         static int BranchRank(UpgradeDomain domain)
@@ -205,8 +228,10 @@ namespace Fabula.Incrementant.Upgrades
         void Place(string id, float from, float to, int sub, Branch branch)
         {
             UpgradeDef def = UpgradeCatalog.Get(id);
-            bool root = id == RootId;
-            if (!root)
+            bool root = id == RootId, hub = !root && IsHub(def);
+            if (hub)
+                _angle[id] = (from + to) * 0.5f;
+            else if (!root)
             {
                 float angle = (from + to) * 0.5f;
                 float radius = TierRadius(def.Tier) + sub * SubStep;
@@ -219,9 +244,12 @@ namespace Fabula.Incrementant.Upgrades
             float at = from;
             foreach (string child in Children(id))
             {
-                float width = (to - from) * _leaves[child] / _leaves[id];
+                float width = _leaves[id] > 0 ? (to - from) * _leaves[child] / _leaves[id] : 0f;
                 Branch childBranch = branch;
-                if (root)
+                // Os filhos da raiz e os de um nó inicial abrem os ramos (o nó inicial fica no centro, fora deles).
+                if (IsHub(child))
+                    childBranch = null;
+                else if (root || hub)
                 {
                     UpgradeDomain domain = UpgradeCatalog.Get(child).Domain;
                     childBranch = _branches.Find(b => b.Domain == domain);
@@ -229,14 +257,40 @@ namespace Fabula.Incrementant.Upgrades
                         _branches.Add(childBranch = new Branch { Domain = domain, Start = at });
                     childBranch.End = at + width;
                 }
-                int childSub = !root && UpgradeCatalog.Get(child).Tier == def.Tier ? sub + 1 : 0;
+                int childSub = !root && !hub && UpgradeCatalog.Get(child).Tier == def.Tier ? sub + 1 : 0;
                 Place(child, at, at + width, childSub, childBranch);
                 at += width;
             }
         }
 
+        /// <summary>
+        /// Nós iniciais no círculo de <see cref="HubRadius"/>: quem tem filhos fica no ângulo da fatia deles (o túnel sai reto
+        /// para o ramo); os sem filhos, a partir de baixo, alternando os lados.
+        /// </summary>
+        void PlaceHub()
+        {
+            int loose = 0;
+            foreach (UpgradeDef def in UpgradeCatalog.All)
+            {
+                if (!IsHub(def))
+                    continue;
+                float angle;
+                if (_leaves[def.Id] > 0)
+                    angle = _angle[def.Id];
+                else
+                {
+                    int k = (loose + 1) / 2;
+                    angle = -Mathf.PI * 0.5f + (loose % 2 == 1 ? -k : k) * HubStep;
+                    loose++;
+                }
+                _angle[def.Id] = angle;
+                _radius[def.Id] = HubRadius;
+                _positions[def.Id] = Polar(angle, HubRadius);
+            }
+        }
+
         /// <summary>Câmara mais próxima acima do nó (a ilha dele), ou a Câmara real.</summary>
-        string AnchorOf(string id)
+        public string AnchorOf(string id)
         {
             string p = Parent(id);
             while (p != RootId && UpgradeCatalog.Get(p).Kind != UpgradeKind.Chamber)
@@ -306,7 +360,7 @@ namespace Fabula.Incrementant.Upgrades
                 r0 = _radius[source];
             }
             float mid = (r0 + group.Radius) * 0.5f;
-            return Bezier(Polar(a0, r0), Polar(a0, mid), Polar(group.Angle, mid), Polar(group.Angle, group.Radius));
+            return Wobble(Bezier(Polar(a0, r0), Polar(a0, mid), Polar(group.Angle, mid), Polar(group.Angle, group.Radius)));
         }
 
         /// <summary>
@@ -341,7 +395,42 @@ namespace Fabula.Incrementant.Upgrades
             if (parent == RootId)
                 a0 = a1;
             float mid = (r0 + r1) * 0.5f;
-            return Bezier(Polar(a0, r0), Polar(a0, mid), Polar(a1, mid), Polar(a1, r1));
+            return Wobble(Bezier(Polar(a0, r0), Polar(a0, mid), Polar(a1, mid), Polar(a1, r1)));
+        }
+
+        /// <summary>
+        /// Maior desvio lateral do serpentear dos túneis (REQ-099, 2026-12-03: túneis orgânicos, de formigueiro). A curva já
+        /// sai serpenteando daqui, então a caverna e a linha tracejada, que usam os mesmos pontos, andam juntas.
+        /// </summary>
+        public const float TunnelWobble = 14f;
+
+        /// <summary>
+        /// Desvia os pontos de dentro da curva para os lados, em duas ondas com fase tirada das pontas: as pontas não mexem e
+        /// o mesmo túnel sai igual em toda montagem. Um túnel longo faz mais ondas, não ondas mais largas.
+        /// </summary>
+        static Vector2[] Wobble(Vector2[] points)
+        {
+            int n = points.Length;
+            if (n < 3)
+                return points;
+            float length = 0f;
+            for (int i = 0; i + 1 < n; i++)
+                length += (points[i + 1] - points[i]).magnitude;
+            if (length < 1f)
+                return points;
+            Vector2 a = points[0], b = points[n - 1];
+            float phase = Mathf.Repeat(Mathf.Sin(a.x * 12.9898f + a.y * 78.233f + b.x * 37.719f + b.y * 4.581f) * 43758.5453f, 1f) * 6.283f;
+            float amplitude = Mathf.Min(TunnelWobble, length * 0.06f), waves = Mathf.Max(1f, length / 300f);
+            var result = (Vector2[])points.Clone();
+            for (int i = 1; i < n - 1; i++)
+            {
+                float t = i / (float)(n - 1);
+                Vector2 tangent = (points[i + 1] - points[i - 1]).normalized;
+                var normal = new Vector2(-tangent.y, tangent.x);
+                float wave = Mathf.Sin(t * waves * 6.283f + phase) * 0.7f + Mathf.Sin(t * waves * 14f + phase * 1.9f) * 0.3f;
+                result[i] = points[i] + normal * (wave * amplitude * Mathf.Sin(t * Mathf.PI));
+            }
+            return result;
         }
 
         /// <summary>Ligação de um requisito que não é o pai (outro ramo, em geral): uma curva puxada para o centro.</summary>
