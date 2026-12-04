@@ -169,18 +169,41 @@ namespace Fabula.Incrementant.Colony
             }
         }
 
-        /// <summary>Folha da sala que outra formiga ainda não escolheu (e não foi a última que esta tocou): folhas variadas.</summary>
+        /// <summary>
+        /// Folgas, em células (Chebyshev), da folha sorteada sobre a mais perto da formiga, e do alvo até ela quando o campo
+        /// acaba: mantêm o cuidado na sala de folhas onde ela está (ou na mais perto).
+        /// </summary>
+        const int LeafPickReach = 12;
+
+        static int CellDistance(Ant ant, int x, int y) => Mathf.Max(Mathf.Abs(ant.X - x), Mathf.Abs(ant.Y - y));
+
+        /// <summary>
+        /// Folha da sala que outra formiga ainda não escolheu (e não foi a última que esta tocou): folhas variadas, mas só
+        /// entre as perto da formiga (até <see cref="LeafPickReach"/> além da mais perto). Com duas salas de folhas, o campo
+        /// leva à folha mais perto de qualquer sala e o passo reto não atravessa a terra até a outra: sorteando no mapa
+        /// inteiro, a formiga ia e voltava entre o fundo do campo e a parede, sem nunca chegar (save de 2026-12-04).
+        /// </summary>
         bool PickLeafTarget(Ant ant, out int x, out int y)
         {
             x = y = 0;
             int w = _grid.Width;
+            int nearest = int.MaxValue;
+            foreach (int cell in _wasteCells)
+            {
+                int cx = cell % w, cy = cell / w;
+                if (IsConvertingLeaf(cx, cy))
+                    nearest = Mathf.Min(nearest, CellDistance(ant, cx, cy));
+            }
+            if (nearest == int.MaxValue)
+                return false;
+            int limit = nearest + LeafPickReach;
             for (int pass = 0; pass < 3; pass++)
             {
                 int seen = 0;
                 foreach (int cell in _wasteCells)
                 {
                     int cx = cell % w, cy = cell / w;
-                    if (!IsConvertingLeaf(cx, cy))
+                    if (!IsConvertingLeaf(cx, cy) || CellDistance(ant, cx, cy) > limit)
                         continue;
                     int key = cell + 1;
                     if (pass < 2 && _leafCareTargets.Contains(key) || pass < 1 && key == ant.LastBlock)
@@ -208,7 +231,11 @@ namespace Fabula.Incrementant.Colony
                 Leave(ant, ref _leafCare);
                 return;
             }
-            if (ant.EggId != 0 && (ant.Interacting || !IsConvertingLeaf(ant.TargetX, ant.TargetY)))
+            // No fundo do campo (ao lado de uma folha) com o alvo longe: o alvo é de outra sala, que o passo reto não alcança;
+            // troca por uma folha desta sala.
+            bool strandedTarget = ant.EggId != 0 && !ant.Interacting && _leafCareField.Get(ant.X, ant.Y) == 0 &&
+                                  CellDistance(ant, ant.TargetX, ant.TargetY) > LeafPickReach;
+            if (ant.EggId != 0 && (ant.Interacting || strandedTarget || !IsConvertingLeaf(ant.TargetX, ant.TargetY)))
             {
                 if (ant.Interacting)
                     ant.LastBlock = ant.EggId;
