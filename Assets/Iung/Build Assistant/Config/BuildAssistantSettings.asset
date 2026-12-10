@@ -668,8 +668,9 @@ MonoBehaviour:
       when there were corpses on the ground, most of them got stuck turning in place
       next to it
 
-      It now always rains when the weather is rolled: half of the
-      time light rain, half a storm
+      It now always rains when the weather is rolled, and storms come
+      from a bag: in every 4 rains exactly one is a storm, in a random
+      order, and the others are light rain
 
       The rain sound gets quieter when the camera
       is deep in the nest or zoomed out
@@ -1013,8 +1014,9 @@ MonoBehaviour:
         de cada ociosa procurar trabalho pelo mapa, o que acaba com os travamentos
         com milhares de formigas\nTodas as formigas voltam a subir no bicho-pau:
         antes, com corpos no ch\xE3o, a maioria ficava presa girando no lugar perto
-        dele\nAgora sempre chove quando o clima \xE9 sorteado: metade das vezes chuva
-        leve, metade tempestade\nO som da chuva fica mais baixo com a c\xE2mera no
+        dele\nAgora sempre chove quando o clima \xE9 sorteado, e as tempestades
+        saem de uma cesta: a cada 4 chuvas, exatamente uma \xE9 tempestade, em
+        ordem aleat\xF3ria, e as outras s\xE3o chuva leve\nO som da chuva fica mais baixo com a c\xE2mera no
         fundo do formigueiro ou com o zoom afastado\nDepois da chuva, as formigas
         n\xE3o buscam mais sozinhas a \xE1gua que empo\xE7a onde a serapilheira ou
         a grama foi colhida: como a outra \xE1gua da superf\xEDcie, ela precisa do
