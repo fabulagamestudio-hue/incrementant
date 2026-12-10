@@ -901,13 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: Autosave
     Removed: 
-    Modified: Continue loads the most recent save
+    Modified: "Continue loads the most recent save\nMusic fade-out\nStick insect health\nStick insect only with 100+ ants"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Salvamento autom\xE1tico"
       Removed: 
-      Modified: Continuar abre o save mais recente
+      Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida do bicho-pau\nBicho-pau s\xF3 com 100+ formigas"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
@@ -957,13 +957,13 @@ MonoBehaviour:
       ManualVersionSuffix: 
       Added: Autosave
       Removed: 
-      Modified: Continue loads the most recent save
+      Modified: "Continue loads the most recent save\nMusic fade-out\nStick insect health\nStick insect only with 100+ ants"
       KnownBugs: 
       ChangelogTranslations:
       - LanguageCode: pt-BR
         Added: "Salvamento autom\xE1tico"
         Removed: 
-        Modified: Continuar abre o save mais recente
+        Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida do bicho-pau\nBicho-pau s\xF3 com 100+ formigas"
         KnownBugs: 
       ScriptChangeReport:
         AddedScripts: []
