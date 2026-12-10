@@ -166,7 +166,7 @@ MonoBehaviour:
     ResizableWindow: 0
     VersioningMode: 0
     MajorVersion: 0
-    MinorVersion: 2
+    MinorVersion: 3
     PatchVersion: 0
     ManualVersionSuffix: 
     Added: 'Blocks being dug show a crack that grows with each bite of the ant
@@ -668,9 +668,9 @@ MonoBehaviour:
       when there were corpses on the ground, most of them got stuck turning in place
       next to it
 
-      It now always rains when the weather is rolled, and storms come
-      from a bag: in every 4 rains exactly one is a storm, in a random
-      order, and the others are light rain
+      It now always rains when the weather is rolled, and storms
+      come from a bag: in every 4 rains exactly one is a storm, in a random order,
+      and the others are light rain
 
       The rain sound gets quieter when the camera
       is deep in the nest or zoomed out
@@ -1014,10 +1014,10 @@ MonoBehaviour:
         de cada ociosa procurar trabalho pelo mapa, o que acaba com os travamentos
         com milhares de formigas\nTodas as formigas voltam a subir no bicho-pau:
         antes, com corpos no ch\xE3o, a maioria ficava presa girando no lugar perto
-        dele\nAgora sempre chove quando o clima \xE9 sorteado, e as tempestades
-        saem de uma cesta: a cada 4 chuvas, exatamente uma \xE9 tempestade, em
-        ordem aleat\xF3ria, e as outras s\xE3o chuva leve\nO som da chuva fica mais baixo com a c\xE2mera no
-        fundo do formigueiro ou com o zoom afastado\nDepois da chuva, as formigas
+        dele\nAgora sempre chove quando o clima \xE9 sorteado, e as tempestades saem
+        de uma cesta: a cada 4 chuvas, exatamente uma \xE9 tempestade, em ordem aleat\xF3ria,
+        e as outras s\xE3o chuva leve\nO som da chuva fica mais baixo com a c\xE2mera
+        no fundo do formigueiro ou com o zoom afastado\nDepois da chuva, as formigas
         n\xE3o buscam mais sozinhas a \xE1gua que empo\xE7a onde a serapilheira ou
         a grama foi colhida: como a outra \xE1gua da superf\xEDcie, ela precisa do
         pincel Coletar\nFerramentas, armas e armaduras vestidas pelas formigas agora
@@ -1037,92 +1037,132 @@ MonoBehaviour:
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
-      - Assets/Iung/Build Assistant/Editor/Menus/BuildAssistantMenu.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantActivePlatformService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantBuildProfileService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantBuildService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantChangelogService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantEditorAssetLoader.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantHistoryService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantPaths.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantPathUtility.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantPlayerSettingsService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantScriptChangeService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantSessionService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantSettingsService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantThumbnailDrawer.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantTmpVersionLabelEditor.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantValidationService.cs
-      - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantVersioningService.cs
-      - Assets/Iung/Build Assistant/Editor/Windows/BuildAssistantWindow.cs
-      - Assets/Iung/Build Assistant/Runtime/Config/BuildAssistantSettings.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantChangelogEntry.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantChangelogNotes.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantEnums.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantFolderNameComposition.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantHistoryEntry.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantProfileSession.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantReviewReport.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantScriptChangeReport.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantScriptSnapshot.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantSessionState.cs
-      - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantValidationIssue.cs
-      - Assets/Iung/Build Assistant/Runtime/UI/BuildAssistantTmpVersionLabel.cs
-      - Assets/Project/Art/Scenery/Source~/RefinedScenery/NormalizeScenery.cs
-      - Assets/Project/Scripts/Editor/AntFarm/AntFarmGameEditor.cs
-      - Assets/Project/Scripts/Editor/AntFarm/AntSpriteGenerator.cs
+      - Assets/Project/Scripts/Editor/AntFarm/SceneryKitImporter.cs
+      - Assets/Project/Scripts/Editor/Diagnostics/SimBenchmark.cs
+      - Assets/Project/Scripts/Editor/Setup/TwigKitSetup.cs
+      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Alerts.cs
+      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.SkillIcons.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/CrackArt.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/PixelArtFilters.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/StickInsectRig.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/StormAtmosphere.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/TwigKit.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/TwigKitBuilder.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/WorkshopView.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Alerts.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.AntCorpses.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Assist.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Corpses.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Fortify.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Hits.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Hospital.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.LeafCare.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.NutrientDepot.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.QueenRevival.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Reach.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Repair.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Routing.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.School.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.SoilRoom.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsectCarcass.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsectFight.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.WorkCall.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Workshop.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntCorpse.cs
+      - Assets/Project/Scripts/Runtime/Colony/ResourceRouting.cs
+      - Assets/Project/Scripts/Runtime/Colony/StickInsect.cs
+      - Assets/Project/Scripts/Runtime/Colony/StickInsectBody.cs
+      - Assets/Project/Scripts/Runtime/Colony/StickInsectCorpse.cs
+      - Assets/Project/Scripts/Runtime/Colony/WorkshopProduction.cs
+      - Assets/Project/Scripts/Runtime/Diagnostics/PerfCapture.cs
+      - Assets/Project/Scripts/Runtime/Tutorial/TutorialProgress.cs
+      - Assets/Project/Scripts/Runtime/UI/AlertsPanel.cs
+      - Assets/Project/Scripts/Runtime/UI/ColonyAlerts.cs
+      - Assets/Project/Scripts/Runtime/UI/ColonyPanel.Production.cs
+      - Assets/Project/Scripts/Runtime/UI/ColonyPanel.Routes.cs
+      - Assets/Project/Scripts/Runtime/UI/ColonyPanel.School.cs
+      - Assets/Project/Scripts/Runtime/UI/DiamondHitArea.cs
+      - Assets/Project/Scripts/Runtime/UI/TreeEdgeMarkers.cs
+      - Assets/Project/Scripts/Runtime/Upgrades/UpgradeRadialLayout.cs
+      - Assets/Project/Scripts/Runtime/World/Equipment.cs
+      - Assets/Project/Scripts/Runtime/World/LitterFall.cs
+      - Assets/Project/Scripts/Runtime/World/LooseOreFall.cs
+      - Assets/Project/Scripts/Runtime/World/NectarDrip.cs
+      - Assets/Project/Scripts/Runtime/World/OreVeins.cs
+      - Assets/Project/Scripts/Runtime/World/PixelGrid.Collect.cs
+      - Assets/Project/Scripts/Runtime/World/PixelGrid.Damage.cs
+      - Assets/Project/Scripts/Runtime/World/PixelGrid.Fortify.cs
+      - Assets/Project/Scripts/Runtime/World/PixelGrid.Repair.cs
+      - Assets/Project/Scripts/Runtime/World/SurfaceBiomes.cs
+      - Assets/Project/Scripts/Tests/EditMode/BiomeTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/BlockCrackTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/BuildLoadTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/CollectToolTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/ColonyAlertsTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/FingerBreakTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/FortifyTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/GameLaunchTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/HospitalTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/KitchenTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/LeafCareTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/LooseOreFallTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/LooseRockTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/NurseTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/NutrientDepotTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/OreTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/QueenRevivalTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/RepairTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/ResourceRoutingTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/RoomFinishTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/RoomTreeTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/SchoolTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/SkillEffectTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/SoilRoomTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/StickInsectCarcassTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/StickInsectFightTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/StickInsectStrikeTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/StickInsectTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/StorageStackTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/TutorialProgressTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/TutorialStartTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/TwigKitBuilderTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/UnreachableMarksTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/UpgradeRadialLayoutTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/WorkerCeilingTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/WorkshopUpgradeTests.cs
+      ModifiedScripts:
       - Assets/Project/Scripts/Editor/AntFarm/AntSpriteImporter.cs
-      - Assets/Project/Scripts/Editor/AntFarm/AphidSpriteImporter.cs
-      - Assets/Project/Scripts/Editor/AntFarm/SceneryArtExporter.cs
       - Assets/Project/Scripts/Editor/AntFarm/SceneryArtImporter.cs
       - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
       - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.Glossary.cs
-      - Assets/Project/Scripts/Editor/Localization/LocalizationSetup.cs
-      - Assets/Project/Scripts/Editor/Setup/AntFarmMapImporter.cs
-      - Assets/Project/Scripts/Editor/Setup/AntFarmMapTools.cs
       - Assets/Project/Scripts/Editor/Setup/AntFarmSceneSetup.cs
-      - Assets/Project/Scripts/Editor/Setup/PostProcessSetup.cs
-      - Assets/Project/Scripts/Editor/Setup/ValidateRefinedSceneryTemporary.cs
       - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.ColonyPanel.cs
       - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.cs
       - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Evolution.cs
-      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Glossary.cs
       - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
-      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Version.cs
-      - Assets/Project/Scripts/Editor/UI/GlossaryImageImporter.cs
-      - Assets/Project/Scripts/Editor/UI/SkillTreeSpriteImporter.cs
-      - Assets/Project/Scripts/Editor/UI/SplashDissolveSetup.cs
-      - Assets/Project/Scripts/Editor/UI/SplashSceneSetup.cs
-      - Assets/Project/Scripts/Editor/UI/UiCursorImporter.cs
-      - Assets/Project/Scripts/Editor/UI/UiFontImporter.cs
-      - Assets/Project/Scripts/Editor/UI/UiSpriteImporter.cs
       - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
       - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.Light.cs
       - Assets/Project/Scripts/Runtime/AntFarm/AntSwarmView.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/BroodView.cs
       - Assets/Project/Scripts/Runtime/AntFarm/CellTileArt.cs
       - Assets/Project/Scripts/Runtime/AntFarm/CultivationView.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/MapCamera.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/MatchTimer.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/MenuShowcase.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/PlantCellMask.cs
       - Assets/Project/Scripts/Runtime/AntFarm/PlantSprites.cs
       - Assets/Project/Scripts/Runtime/AntFarm/ProgressBarsView.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/SceneryArtSet.cs
       - Assets/Project/Scripts/Runtime/AntFarm/SceneryStamps.cs
       - Assets/Project/Scripts/Runtime/AntFarm/SimStatsOverlay.cs
       - Assets/Project/Scripts/Runtime/AntFarm/SurfaceSceneryPainter.cs
       - Assets/Project/Scripts/Runtime/AntFarm/SurfaceSceneryView.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/TerrainTileAtlas.cs
-      - Assets/Project/Scripts/Runtime/Audio/ButtonSfx.cs
       - Assets/Project/Scripts/Runtime/Audio/GameAudio.cs
       - Assets/Project/Scripts/Runtime/Audio/MusicPlayer.cs
       - Assets/Project/Scripts/Runtime/Audio/SceneMusic.cs
       - Assets/Project/Scripts/Runtime/Audio/SfxId.cs
       - Assets/Project/Scripts/Runtime/Audio/SfxSynth.cs
       - Assets/Project/Scripts/Runtime/Colony/Ant.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Audio.cs
       - Assets/Project/Scripts/Runtime/Colony/AntColony.Burial.cs
       - Assets/Project/Scripts/Runtime/Colony/AntColony.Care.cs
       - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
@@ -1141,61 +1181,33 @@ MonoBehaviour:
       - Assets/Project/Scripts/Runtime/Colony/ColonyWork.cs
       - Assets/Project/Scripts/Runtime/Colony/FlowField.cs
       - Assets/Project/Scripts/Runtime/Colony/PaintBudget.cs
-      - Assets/Project/Scripts/Runtime/Colony/PointIndex.cs
       - Assets/Project/Scripts/Runtime/Colony/QueenTree.cs
       - Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs
       - Assets/Project/Scripts/Runtime/Colony/Termite.cs
       - Assets/Project/Scripts/Runtime/Colony/WalkabilityMap.cs
       - Assets/Project/Scripts/Runtime/Diagnostics/SimProfiler.cs
       - Assets/Project/Scripts/Runtime/Glossary/GlossaryContent.cs
-      - Assets/Project/Scripts/Runtime/Glossary/GlossaryScreen.cs
-      - Assets/Project/Scripts/Runtime/Juice/ButtonJuice.cs
-      - Assets/Project/Scripts/Runtime/Juice/Easing.cs
       - Assets/Project/Scripts/Runtime/Juice/FloatingText.cs
-      - Assets/Project/Scripts/Runtime/Juice/FxAggregator.cs
-      - Assets/Project/Scripts/Runtime/Juice/FxId.cs
-      - Assets/Project/Scripts/Runtime/Juice/FxLimiter.cs
-      - Assets/Project/Scripts/Runtime/Juice/PanelAnimator.cs
-      - Assets/Project/Scripts/Runtime/Juice/Pulse.cs
-      - Assets/Project/Scripts/Runtime/Juice/Vfx.cs
-      - Assets/Project/Scripts/Runtime/Juice/WorldFx.cs
       - Assets/Project/Scripts/Runtime/Menu/GameLaunch.cs
       - Assets/Project/Scripts/Runtime/Menu/MainMenu.cs
-      - Assets/Project/Scripts/Runtime/Menu/SplashLogoDissolve.cs
-      - Assets/Project/Scripts/Runtime/Menu/SplashScreen.cs
-      - Assets/Project/Scripts/Runtime/Save/ColonyHistory.cs
       - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
-      - Assets/Project/Scripts/Runtime/Save/SaveStorage.cs
-      - Assets/Project/Scripts/Runtime/Settings/GameSettings.cs
       - Assets/Project/Scripts/Runtime/Settings/GameSettingsData.cs
-      - Assets/Project/Scripts/Runtime/Settings/PostProcessSettingsBinder.cs
       - Assets/Project/Scripts/Runtime/Texts/Loc.cs
       - Assets/Project/Scripts/Runtime/Tutorial/TutorialDirector.cs
       - Assets/Project/Scripts/Runtime/UI/AntFarmHud.cs
-      - Assets/Project/Scripts/Runtime/UI/BuildVersionOverlay.cs
       - Assets/Project/Scripts/Runtime/UI/CaveGraphic.cs
-      - Assets/Project/Scripts/Runtime/UI/ColonyMenuDrawer.cs
       - Assets/Project/Scripts/Runtime/UI/ColonyPanel.cs
-      - Assets/Project/Scripts/Runtime/UI/GameOverScreen.cs
-      - Assets/Project/Scripts/Runtime/UI/HiveTreeInfo.cs
       - Assets/Project/Scripts/Runtime/UI/HudTooltips.cs
       - Assets/Project/Scripts/Runtime/UI/HudTooltipTexts.cs
-      - Assets/Project/Scripts/Runtime/UI/PauseMenu.cs
       - Assets/Project/Scripts/Runtime/UI/RingGraphic.cs
       - Assets/Project/Scripts/Runtime/UI/SettingsScreen.cs
       - Assets/Project/Scripts/Runtime/UI/SkillNodeWidget.cs
       - Assets/Project/Scripts/Runtime/UI/SkillTreeScreen.cs
-      - Assets/Project/Scripts/Runtime/UI/TermiteMarkers.cs
       - Assets/Project/Scripts/Runtime/UI/TreeViewport.cs
-      - Assets/Project/Scripts/Runtime/UI/TunnelPathGraphic.cs
-      - Assets/Project/Scripts/Runtime/UI/VersionHistoryScreen.cs
       - Assets/Project/Scripts/Runtime/Upgrades/UpgradeBoard.cs
       - Assets/Project/Scripts/Runtime/Upgrades/UpgradeCatalog.cs
       - Assets/Project/Scripts/Runtime/Upgrades/UpgradeEffects.cs
-      - Assets/Project/Scripts/Runtime/Upgrades/UpgradeLayout.cs
-      - Assets/Project/Scripts/Runtime/Upgrades/UpgradeLevels.cs
       - Assets/Project/Scripts/Runtime/World/CellMaterial.cs
-      - Assets/Project/Scripts/Runtime/World/GranularSimulation.cs
       - Assets/Project/Scripts/Runtime/World/PixelGrid.cs
       - Assets/Project/Scripts/Runtime/World/PixelGrid.Storage.cs
       - Assets/Project/Scripts/Runtime/World/RainSimulation.cs
@@ -1203,28 +1215,17 @@ MonoBehaviour:
       - Assets/Project/Scripts/Runtime/World/TerrainMapCodec.cs
       - Assets/Project/Scripts/Runtime/World/VegetationSimulation.cs
       - Assets/Project/Scripts/Runtime/World/WaterSimulation.cs
-      - Assets/Project/Scripts/Tests/EditMode/AntFarmSimulationTests.cs
       - Assets/Project/Scripts/Tests/EditMode/BroodTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/BurialTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/CarryAndRockTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/ChunkedSimulationTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/ColonyWorkTests.cs
       - Assets/Project/Scripts/Tests/EditMode/CombatSpreadTests.cs
       - Assets/Project/Scripts/Tests/EditMode/CultivationTests.cs
       - Assets/Project/Scripts/Tests/EditMode/DewRoomTests.cs
       - Assets/Project/Scripts/Tests/EditMode/DigReservationTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/DownhillTieBreakTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/DropDisconnectedTests.cs
       - Assets/Project/Scripts/Tests/EditMode/FarmTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/FieldRefreshDeferralTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/FlowFieldIncrementalTests.cs
       - Assets/Project/Scripts/Tests/EditMode/GalleryTests.cs
       - Assets/Project/Scripts/Tests/EditMode/GameSettingsTests.cs
       - Assets/Project/Scripts/Tests/EditMode/GlowMushroomTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/JuiceTests.cs
       - Assets/Project/Scripts/Tests/EditMode/KnownIssuesScenarioTests.cs
       - Assets/Project/Scripts/Tests/EditMode/LocalizationTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/MapCameraZoomTests.cs
       - Assets/Project/Scripts/Tests/EditMode/NurseryCareTests.cs
       - Assets/Project/Scripts/Tests/EditMode/NutrientRoomCareTests.cs
       - Assets/Project/Scripts/Tests/EditMode/NutrientTests.cs
@@ -1234,40 +1235,31 @@ MonoBehaviour:
       - Assets/Project/Scripts/Tests/EditMode/QueenTreeTests.cs
       - Assets/Project/Scripts/Tests/EditMode/RaidTests.cs
       - Assets/Project/Scripts/Tests/EditMode/RainSimulationTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/RoleFallbackTests.cs
       - Assets/Project/Scripts/Tests/EditMode/RoomLiningTests.cs
       - Assets/Project/Scripts/Tests/EditMode/SaveLoadTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/SfxSynthTests.cs
       - Assets/Project/Scripts/Tests/EditMode/SpitterAndMiddenTests.cs
       - Assets/Project/Scripts/Tests/EditMode/StorageTests.cs
       - Assets/Project/Scripts/Tests/EditMode/SurfaceSceneryTests.cs
       - Assets/Project/Scripts/Tests/EditMode/TerrainRenderCacheTests.cs
       - Assets/Project/Scripts/Tests/EditMode/TerrainTileAtlasTests.cs
       - Assets/Project/Scripts/Tests/EditMode/UpgradeCatalogTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/WalkabilityMapTests.cs
       - Assets/Project/Scripts/Tests/EditMode/WasteModeTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/WaterReleaseTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/WaterSimulationTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/WorldExpansionTests.cs
-      - Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs
-      - Assets/TutorialInfo/Scripts/Readme.cs
-      ModifiedScripts: []
-      RemovedScripts: []
-      HasPreviousSnapshot: 0
+      RemovedScripts:
+      - Assets/Project/Scripts/Runtime/Upgrades/UpgradeLayout.cs
+      HasPreviousSnapshot: 1
       PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-      LastRefreshTime: 2026-10-22 17:57:08
+      LastRefreshTime: 2026-12-10 15:28:11
     FolderNameComposition:
     - Token: 0
       IsVisible: 1
     - Token: 2
       IsVisible: 1
-    PreviewBuildName: Incrementant.exe
-    PreviewBuildPath: H:\Fabula\Games\Incrementant\Build\Incrementant_v0.2.0\Incrementant.exe
-    ProgressTitle: Preparing
-    ProgressMessage: Applying Player Settings, collecting build scenes and comparing
-      script changes.
+    PreviewBuildName: 
+    PreviewBuildPath: 
+    ProgressTitle: Idle
+    ProgressMessage: 
     TechnicalLog: 
-    BuildStarted: 1
+    BuildStarted: 0
     LastBuildSucceeded: 0
   profileSessions:
   - ProfileId: platform_StandaloneWindows64
@@ -1292,211 +1284,1022 @@ MonoBehaviour:
       ResizableWindow: 0
       VersioningMode: 0
       MajorVersion: 0
-      MinorVersion: 2
+      MinorVersion: 3
       PatchVersion: 0
       ManualVersionSuffix: 
-      Added: 'Colony panel with statistics and settings
+      Added: 'Blocks being dug show a crack that grows with each bite of the ant
 
-        Storage rooms for
-        food, building material, water, sand and mushrooms
+        Nursery
+        upgrades: cheaper eggs for each ant class, more ants per anthill cell and
+        less space per ant
 
-        Aphid farm with
-        the new farmer ant: milked aphids give sand, leaves, water and sometimes
-        a glowing mushroom
+        Digger upgrades: faster block breaking, bigger
+        soil loads, rock breaking and a crusher that breaks rock faster
 
-        Termites can bite aphids into black aphids that
-        attack your ants
+        With
+        a waste room that has space, an ant carries a whole termite corpse there;
+        it takes up its size in the room and rots into four times the leaves
 
-        Upgrades bought with nutrients and the colony dependency
-        tree
+        Nurse
+        upgrades: more brood per nurse, faster care, a chance of an extra egg and
+        larvae that need fewer feedings
 
-        New ants: the spitter, a ranged warrior, and the waste keeper
+        Gardener upgrades: beds that yield
+        more, plants that stay in the bed, a chance of double dew water, and faster
+        beds and drops with gardeners
 
-        Guard
-        posts for soldiers during raids
+        Soldier upgrades: stronger bites,
+        more health, faster healing and a faster charge in battle
 
-        Waste area modes: turn leaves into
-        water, or dirt into sand and water
+        Spitter
+        upgrades: stronger acid, faster spitting, longer range and more health
 
-        Paint limit for each room type,
-        with area upgrades and a free-area bar
+        Soldier
+        and spitter lookouts painted on the surface: with the readiness upgrade,
+        on the attack warning they wait there, and spitters spit from it
 
-        Built rooms change their
-        look as the ants plaster them
+        Wounded
+        ants, the queen and termites show a health bar over their heads
 
-        Deeper lakes and underground water
-        pockets
+        Combat
+        shows the damage of each hit as a number: light on termites, red on ants
+        and gold on the killing blow
 
-        Spatial audio: sounds follow the camera position and zoom
+        Broken blocks now often yield nothing
+        (80% of the time at first); each block (dirt, loose soil, grass, sand, compost,
+        leaf litter, rock, copper, iron, gold) has its own upgrade line in the new
+        Blocks branch that brings it down to 20%
 
-        New
-        lighting: light comes in only from outside, tunnels are dim and have a textured
-        back wall
+        Rain puddles touching a
+        building on the surface now wear it down until it turns back into loose soil
+        and falls
 
-        The build version now shows in the bottom-right corner
-        of every screen
+        New Repair brush (TOOL menu): ants bring a grain of sand
+        to each damaged block inside the mark and make it whole again
 
-        Click the version to see every release so far and
-        its notes
+        Damaged
+        blocks, from ants digging or from water, show a health bar above them
 
-        A short interface tour opens every new game: it explains
-        the cards, menus and buttons, and you can click anything along the way
+        Test
+        cheat: F3 gives 500 nutrients (development builds only)
+
+        New music
+        for the main menu and for the game, with a smooth crossfade when switching
+        between them
+
+        Midden upgrades: tend more leaves at once, turn leaves
+        into nutrients faster, take termite bodies apart faster and carry more leaves,
+        water and soil, plus cheaper midden eggs
+
+        Farmer upgrades: faster
+        milking, faster walking and more glowing mushrooms per milking, plus cheaper
+        farmer eggs; the aphid farm can raise more aphids and breeds them faster
 
         The
-        Colony menu on the left tucks away until the mouse gets close
+        Finger now breaks blocks next to the anthill with a click: like a block broken
+        by an ant, it may yield nothing; otherwise it is left loose, and ants pick
+        it up before digging new blocks and use it before the storage room for building
+        and beds
 
-        New
-        glossary explaining every part of the game, with pictures, opened by the
-        ? button or the ESC menu'
-      Removed: Speed buttons (pause stays)
-      Modified: 'Dew drops every 4 s (was 8 s)
+        New Fortify brush (unlocked in Evolution): pick the material
+        in the FORTIFY menu (packed soil, stone or copper, iron or gold plates) and
+        paint the anthill walls the rain must not bring down; the ants pack that
+        material in, upgrading or downgrading the wall, the old material comes back
+        loose and the mark disappears once the job is done; packed soil takes three
+        times as long to soften and stone and bars never soften; digging the wall
+        gives the material back; the brush only marks soil walls the ants can reach,
+        next to an open tunnel; each fortified wall shows its material: packed soil
+        blocks, stone masonry or copper, iron or gold plates
 
-        Raids every 2 to 10 minutes,
-        with swarms of 20% to 50% of your ants
+        The colony
+        panel has a new ATTRIBUTES tab with the colony''s current numbers: the chance
+        of each block yielding something (stone included), nutrients per delivery
+        and per garden bed, speed and work time of each ant type, load per trip and
+        brood times
 
-        Ants without a job help as
-        workers
+        Hovering an unfinished room shows why it is working
+        at 25% (walls to plaster or an entrance too wide); with Show rooms on, hovering
+        shows the room under the mouse
 
-        Carriers take more of every item and fill the storage first
+        New School room (unlocked in Evolution,
+        Nursery level 2): in the SCHOOL tab of the colony panel, ask for how many
+        ants of one class should become another; the ants not doing their job go
+        first, nurses (and, more slowly, workers) teach them in the room, with no
+        refund; the School has its own upgrade column: bigger class, faster lessons,
+        nurses who teach more students at once and a memory that keeps a dismissed
+        student''s progress
+
+        New smelter and smith classes (unlocked in Evolution:
+        the smelter after the Smelter and Rock breaking, the smith after the Forge):
+        smelters keep the smelter supplied with ore and litter, and the forge only
+        works when the colony has a smith; in automatic mode the queen lays one of
+        each once the room is painted
+
+        Only furnaces smelt now: ants build
+        them spread out inside the smelter, standing over the back wall instead of
+        on its edges (one per 12 cells of room space) with 3 stones, 2 sand and 1
+        water; smelters (or workers, when the colony has no smelter) load each furnace
+        with litter and ore, and the bar waits in its mouth until an ant takes it
+        out; digging a furnace returns its materials
+
+        Only anvils forge now:
+        ants build them spread out inside the forge, standing over the back wall
+        instead of on its edges (one per 12 cells of room space) with 3 stones, 1
+        ore and 1 water, and the ore sets the anvil''s level (iron forges 15% faster,
+        gold 30%); the smith loads each anvil with 2 bars of the same metal, hammers
+        beside it until the equipment is done (the work stops while she is away)
+        and takes it to the storage room; without a smith nothing is forged; digging
+        an anvil returns its materials
+
+        Furnaces and anvils now show in the
+        smelter and forge, on the floor and on the walls: a furnace shows its litter,
+        its fire while smelting and the ore or bar in its mouth; an anvil shows its
+        metal, the bars on it, sparks while the smith hammers and the finished equipment;
+        a spot being built shows a dashed outline with the items still missing; lit
+        furnaces and anvils in use show a progress bar
+
+        Smelter and smith
+        upgrades: faster walking, faster furnaces and anvils, more ore per trip,
+        a chance to keep the leaf litter, longer-lasting equipment, a chance to get
+        the second bar back and cheaper eggs
+
+        New nutrient storage room (unlocked
+        in Evolution, next to the soil storage): ready nutrients are stored there
+        first and the ants take them from it to the queen; without it, when it is
+        full or stopped in the colony panel, nutrients go straight to the queen as
+        before
+
+        New kitchen room (unlocked in Evolution, at the aphid farm
+        level): ants build stations in it with 3 stones, 1 sand and 1 water, then
+        mix 1 sand, 1 water and 1 nutrient into a better nutrient worth 5 to the
+        queen, which goes back to the nutrient storage; workers and cooks do the
+        job; the kitchen is the first nutrient destination in the ROUTES tab; the
+        stations show as a stone stove with a clay pot that bubbles and steams while
+        an ant stirs it, the better nutrient glows with a slow pulse on the ground
+        and in the ants'' mouths, and the cook wears a chef''s hat
+
+        New cook
+        class (unlocked in Evolution after the Kitchen, with a cooking pot icon)
+        with its own Kitchen upgrade column: faster walking, faster cooking, a chance
+        for a pot to yield 2 better nutrients, a chance for a station to keep its
+        sand and water, and cheaper cook eggs
+
+        New waste area: sand and water
+        to loose soil. Ants bring sand and water, and each pair becomes loose soil
+
+        Midden
+        ants now work on termite corpses rotting in the waste room: each one stirring
+        a corpse makes it rot faster (up to two per corpse); they also stir the loose
+        termite remains in the waste room, and the Composting upgrade makes them
+        speed up the rotting even more
+
+        The ALERTS button in the Colony menu
+        now opens an alerts window with ENVIRONMENTS and ANTS tabs: it lists what
+        is stopped, unfinished or missing in each room and ant class (a furnace with
+        no leaf litter in reach, a forge with no smith, the kitchen turned off in
+        the routes, the queen paused...) and the button shows how many problems there
+        are
+
+        After the second termite attack is repelled, a giant stick insect
+        comes now and then to kill the queen, on its own clock, separate from termite
+        attacks (termites can attack while it is here), animated piece by piece:
+        it walks like a four-legged animal on all six legs, front claws included,
+        its body tilting with the ground, to a spot on the surface above the queen,
+        and never leaves until it dies or the queen does
+
+        From there the
+        stick insect digs a straight tunnel down to the queen, a wide hole its whole
+        body fits through, striking every 2 seconds and alternating its claws, and
+        crawls head first into it with its legs gripping the tunnel walls: every
+        strike kills what it hits (the queen too, ending the game) and breaks dirt,
+        rock and buildings open; fortified walls hold 1 to 5 strikes depending on
+        the material
+
+        Once the stick insect starts digging, every ant drops
+        its work, climbs up its legs (or onto its body inside the tunnel) and bites
+        it; your finger hurts it too, just like termites, and the new Strong finger
+        upgrades raise your click damage; spitters spit at it from the ground, and
+        ants standing on the claw that strikes die
+
+        When the stick insect
+        dies, it collapses and its whole body stays on the ground (or in its tunnel);
+        with room in the leaf litter storage or a smelter asking for fuel, the ants
+        take it apart piece by piece (antennae and feet first, the body last), each
+        one carrying off the piece it tore away as leaf litter, without marking;
+        otherwise it waits on the ground
+
+        A fallen ant leaves its body; an
+        idle worker carries it to the queen, who eats it and gets back half of what
+        that ant cost
+
+        New Hospital room, unlocked after the first termite
+        attack: ants killed in combat are laid in its beds instead of going to the
+        queen (with the beds full, they wait on the floor); workers and medics build
+        each bed with 3 stones, 1 sand and 1 of the queen''s nutrient, one bed at
+        a time, and until a bed is ready the fallen still go to the queen, and the
+        new Medic class gives them 3 doses of the queen''s nutrient until they come
+        back alive; the hospital has its own cream tiles with red crosses, beds with
+        a red blanket, and the medic wears a white cap with a red cross
+
+        Medic
+        upgrades: faster medics, faster healing in the hospital, a chance for each
+        dose to cost no nutrient, and cheaper medic eggs
+
+        When the queen
+        dies it is no longer instant game over: every attack ends (termites and the
+        stick insect flee, still biting on the way) and half the colony walks to
+        her body and sacrifices itself to bring her back; with fewer than 10 ants
+        it is game over
+
+        Equipment upgrades in the Forge: sharper tools,
+        faster rock breaking with a tool, keener weapons, lifesteal, armor plating
+        and mirror damage back to whoever bites an armored ant. Common workers with
+        a tool can now break rock
+
+        The Routes tab has its own list for the
+        better nutrient from the kitchen: you can send it to the queen even with
+        the common nutrient not going to her
+
+        The colony panel has a new
+        Production tab: choose which metal the smelter makes bars of and which equipment
+        and metal the forge makes, or leave it on automatic
+
+        The smelter
+        furnaces can now turn 1 plant piece into 5 soil or 1 soil into 5 stones:
+        pick it in the new Smelter: Convert row of the Production tab; the leaf litter
+        only lights the furnace and is not used up, only the plant or soil
 
         The
-        nutrient room fetches leaves and water from storage
+        forge can now turn 1 stone into 5 sand: pick Stone to sand in the new Forge:
+        Convert row of the Production tab; the smith breaks the stone on the anvil
+        and the sand goes to the sand storage
 
-        Ants walk over
-        blocks built outside
+        New queen upgrades for the
+        whole colony, from the Royal Chamber: every ant walks faster, breaks blocks
+        faster, takes less damage, deals more damage and has more health (+3% per
+        level, 5 levels each); health and defense also count for the queen
 
-        New look for the ants, queen, termites, brood,
-        aphids and pebbles
+        New
+        sounds for colony and world events that were silent: the queen receiving
+        nutrients, eating a body, ants putting on equipment, brood destroyed, enemies
+        fleeing, drops of dew, water, honeydew and nectar, room conversions, rotting
+        remains, falling leaves and ore, the first raindrops and thunder
 
-        Evolution nodes show only icons, and the bottom
-        bar fits in a single card with a Show rooms option
+        Storms
+        now darken the screen and turn the sky gray, with lightning flashes and thunder
+        every few seconds (the flash is softer with reduced effects and off when
+        effects are disabled)
 
-        Smoother raids
-        with many ants and termites'
+        The queen now has her own diagonal pose on
+        corners, slopes and diagonal tunnels
+
+        Water has its own art: a dark
+        outline on the surface, a light crest that ripples with foam and a blinking
+        sparkle, deeper water darker and still see-through; water in the water storage
+        sits in seed-husk cups that fill up with the stack; the carried drop was
+        redrawn, rain falls as thin drops that splash when they land, and water now
+        meets the soil edge with no gap
+
+        The Work tab of the colony panel
+        now scrolls and has its own row for each workplace: smelter, forge, kitchen,
+        hospital, fortifying, repair, leaves to nutrients, sand and water to soil
+        and tending remains, each with on/off and an ant limit
+
+        Work marks
+        that no ant can reach turn red; the "Highlight unreachable" option in the
+        settings turns this on or off
+
+        The Alerts window lists each region
+        of marks that no ant can reach, with a SHOW ME button that takes the camera
+        to it
+
+        Starting a new colony now asks whether you want to play the
+        tutorial or skip it'
+      Removed: 
+      Modified: 'Cutter ants now also pick up the leaf pieces that fall near them
+
+        The
+        evolution tree only shows upgrades whose requirements are already met
+
+        In
+        the Evolution upgrade details, the requirements now sit right below the description,
+        with no blank line in between
+
+        Diggers are now the soil specialists:
+        carriers and workers always carry one less soil than them
+
+        The evolution
+        tree is now radial: the royal chamber sits in the center, each anthill level
+        is a ring and each branch a slice, upgrades show only their icons, larger
+        and more spaced out, over a blurred background, upgrades you can buy float
+        and sway gently, the screen opens zoomed in on the upgrades you can buy and
+        the rest of the tree is reached by scrolling (drag, WASD or arrow keys, mouse
+        wheel or Q/E), by arrows on the edge pointing to buyable upgrades off screen,
+        by a clickable minimap or by [C] RECENTER, the links between upgrades are
+        always visible and the selected upgrade''s links pulse softly, completed
+        upgrades turn gold and multi-level upgrades fill up as levels are bought;
+        the selected upgrade no longer blocks clicks on the upgrades next to it
+
+        Termite
+        corpses are now kept in the save
+
+        Ants carry a piece of the termite''s
+        own sprite instead of a block, and the corpse loses that piece
+
+        Termites
+        now land near the anthill entrances, never inside the anthill
+
+        Gardeners
+        now prepare the nutrient room''s beds themselves instead of going off to
+        dig while beds wait for soil
+
+        Cutter ants now go back for marked
+        leaves anywhere on the map instead of switching to digging after delivering
+        a load
+
+        Nurses now start caring for one brood at a time, spend 5
+        s with each and fetch the queen''s eggs themselves
+
+        Larvae now eat
+        four times while growing, and an ant brings each nutrient from the queen;
+        eggs and pupae don''t eat
+
+        With the queen outside the anthill, the
+        brood stays in the nursery and stops growing, and the ant total no longer
+        drops to X/0
+
+        With a food storage room that still has free space,
+        cutter ants cut marked plants again instead of waiting for it to be half
+        empty
+
+        Nutrient beds now yield 2 nutrients when they sprout, up to
+        4 with the gardener upgrade
+
+        The dew room now drips only under its
+        leaves, not from the whole ceiling
+
+        The leaf-to-nutrient room now
+        needs ants working in it: middens tend it, and workers do until there is
+        a midden
+
+        Cut plants now go to the food storage first, then are shared
+        between the nutrient beds and the leaf-to-nutrient room so both stay equally
+        full
+
+        The old guard posts at the anthill entrances were replaced
+        by the painted lookouts
+
+        The Collect brush no longer marks the plant
+        row right above the ground, which ants never cut and which stayed marked
+        forever
+
+        The worker upgrades now branch out from two cheap chambers
+        (breaking and hauling), and the block upgrades from the Salvage chamber,
+        so the tree groups them in islands instead of a fan of lines around the center;
+        in every island, the upgrades on the same level now share one hole with a
+        single tunnel instead of separate lines
+
+        Plants being collected now
+        show the health bar too
+
+        Music now plays from time to time instead
+        of looping nonstop: each track plays once, then a quiet pause of 1 to 3 minutes,
+        and the next one is drawn among six more tribal jungle tracks
+
+        Ants
+        now carry their full load when taking blocks from the construction storage
+        to a build, the same load they carry when digging (with the load upgrades,
+        diggers one more than carriers and workers), instead of one block per trip
+
+        Water
+        painted with the Collect brush no longer leaves a faint tint behind after
+        the ants take it or it dries up
+
+        Termite corpses left with only their
+        leaves (no bed wanting them) are now taken to the waste room instead of staying
+        in the anthill forever
+
+        Ants heading to a bed, brood or room spot
+        no longer get stuck turning back and forth on the same spot at the start
+        of the way
+
+        In the evolution tree, the rooms you start with (the
+        queen room and leaves to nutrients) now sit inside the royal chamber in the
+        center instead of on the first ring, where they looked like something to
+        buy
+
+        The evolution tree branches are now colored by theme: amber
+        for the colony, greens and blue for water and plants, red for defense, clay
+        and stone for building, steel and ember for metal
+
+        In the evolution
+        tree, the tunnels and chambers of the upgrades you already own now light
+        up in their branch color, while the rest stays dark, so your path through
+        the tree stands out
+
+        Milking no longer yields fewer glowing mushrooms
+        when the farm is crowded
+
+        In automatic mode the queen now lays by
+        the anthill''s needs: nurses only to cover the nursery, gardeners for the
+        nutrient room, one farmer per aphid and one midden ant when there is a waste
+        area; every other egg is a worker. Carriers, cutters, diggers, soldiers and
+        spitters are laid only when chosen
+
+        Workers now split evenly between
+        the jobs waiting to be done instead of all piling onto the first one, and
+        stick to the job they picked instead of switching back and forth (for example
+        between digging and fortifying); ants with a class still do their own job
+        first
+
+        Walls marked with Fortify now get packed even with no soil
+        in storage: the ants bring the dug soil from the pile outside
+
+        The
+        dew room''s leaves now show as leaves, instead of a see-through hole showing
+        the background scenery
+
+        Broken rock is now carried as stone: it goes
+        to the construction storage room as stone, and when dumped outside it becomes
+        loose stone that piles up instead of turning into loose soil; builds and
+        beds still use only soil
+
+        With two leaf-to-nutrient rooms, ants no
+        longer get stuck going back and forth between them: each ant tends the leaves
+        of the room it is in
+
+        Ready nutrients in the anthill now look like
+        a round yellow ball, the same one ants carry, instead of a yellow square;
+        the NUTRIENTS card and the Nutrient chamber brush in the HUD use that ball
+        as their icon
+
+        Rooms only work at full speed once their walls are
+        fully plastered and every entrance is at most 5 cells wide (the queen''s
+        width plus 2); until then they produce at 25%, and storage rooms lose their
+        upgrade capacity bonus
+
+        The queen is smaller, and when idle she only
+        walks where her whole body fits instead of poking through the walls
+
+        Queen
+        nutrients are now carried several at a time: an ant picks up the ready nutrients
+        around it in one trip (2 for workers, 4 for carriers, more with the load
+        upgrades) instead of one per trip
+
+        Leaves left outside the dew room
+        after it is shrunk or erased now come loose and are carried away by the ants,
+        instead of staying stuck in place forever (older saves are fixed on load)
+
+        New
+        ants get pricier much more slowly as the colony grows: each egg now costs
+        about 0.16% more per adult ant (was 4%), so even the priciest class stays
+        around 1,000 nutrients with 3,000 ants
+
+        The sand storage room now
+        comes right after the soil storage room, on the first level of the evolution
+        tree, and buying it unlocks the room that turns soil into sand and water
+
+        Eggs
+        cost fewer nutrients for every ant class (about 30% less)
+
+        Termite
+        attacks are further apart: every 4 to 14 minutes (was 2 to 10)
+
+        Marking
+        a few blocks to dig no longer pulls the whole anthill: each block takes at
+        most the digger and 3 helpers, counting those still on the way
+
+        Stick
+        insect pieces now go only to the leaf litter store or the smelter; they are
+        no longer used as blocks in marked builds
+
+        Cooks now stir one stove
+        and cook up to two loaded stoves nearby at the same time, and fetch several
+        nutrients, sands and waters per trip, one for each stove that needs it; a
+        cook now reserves the stoves she will use, loads them all and only then starts
+        cooking them together
+
+        Carrier ants now bring sand, water and nutrients
+        to the kitchen stoves and to the sand and water to soil area, as many as
+        they can carry per trip; whatever is no longer needed goes back to its storage,
+        or is dropped on the spot if the storage is full
+
+        The stick insect
+        now has a third of its previous health
+
+        Big colonies run much smoother:
+        free digging and collecting jobs now call the nearest idle ant instead of
+        every idle ant searching the map, which removes the freezes with thousands
+        of ants
+
+        All ants climb the stick insect again: before, when there
+        were corpses on the ground, most of them got stuck turning in place next
+        to it
+
+        It now always rains when the weather is rolled, and storms
+        come from a bag: in every 4 rains exactly one is a storm, in a random order,
+        and the others are light rain
+
+        The rain sound gets quieter when the
+        camera is deep in the nest or zoomed out
+
+        After rain, ants no longer
+        fetch on their own the water that pools where leaf litter or grass was harvested:
+        like other surface water, it needs the Collect brush
+
+        Tools, weapons
+        and armor worn by the ants are now kept in the save, and the forge and equipment
+        storage rooms load back with the right walls
+
+        A line of ants fetching
+        dead termites no longer turns back and forth every time a hospital bed frees
+        up; the bodies waiting on the hospital floor are taken to the freed bed by
+        one ant at a time
+
+        Marking a lake with Collect now covers the whole
+        lake, including the edges the rain fills later, so the ants fetch its water
+        again; erasing any part of the lake clears the whole mark
+
+        Rain and
+        standing water now also wear down what the ants dump outside the nest: loose
+        stone turns into dirt, dirt into sand, and the sand washes away; the generated
+        terrain is not affected
+
+        Ants now fetch marked water at the bottom
+        of a lake, walking along the lake bed under the water
+
+        No more frame
+        drops on big maps with work marks: checking which marks the ants can reach
+        is now much lighter'
       KnownBugs: 
       ChangelogTranslations:
       - LanguageCode: pt-BR
-        Added: "Painel da col\xF4nia com estat\xEDsticas e configura\xE7\xF5es\nDep\xF3sitos
-          de alimentos, material de constru\xE7\xE3o, \xE1gua, areia e cogumelos\nFazenda
-          de pulg\xF5es com a nova formiga fazendeira: pulg\xF5es ordenhados d\xE3o
-          areia, folhas, \xE1gua e \xE0s vezes um cogumelo luminoso\nCupins podem
-          morder pulg\xF5es e transform\xE1-los em pulg\xF5es pretos que atacam as
-          formigas\nMelhorias compradas com nutrientes e o formigueiro de depend\xEAncias\nNovas
-          formigas: a cuspideira, guerreira de ataque a dist\xE2ncia, e a lixeira\nPostos
-          de guarda para as soldadas durante os ataques\nModos da \xE1rea de res\xEDduos:
-          folhas viram \xE1gua, ou terra vira areia e \xE1gua\nLimite de pintura
-          por tipo de sala, com melhorias de \xE1rea e barra de \xE1rea livre\nSalas
-          constru\xEDdas mudam de visual enquanto as formigas as rebocam\nLagos mais
-          fundos e bols\xF5es de \xE1gua no subterr\xE2neo\n\xC1udio espacial: os
-          sons acompanham a posi\xE7\xE3o e o zoom da c\xE2mera\nNova ilumina\xE7\xE3o:
-          a luz s\xF3 entra pelo lado de fora, os t\xFAneis ficam na penumbra e t\xEAm
-          parede de fundo com textura\nA vers\xE3o da build aparece no canto inferior
-          direito de todas as telas\nClique na vers\xE3o para ver todas as vers\xF5es
-          at\xE9 agora e as notas de cada uma\nUm tour curto da interface abre todo
-          jogo novo: explica os cart\xF5es, os menus e os bot\xF5es, e voc\xEA pode
-          clicar em tudo durante ele\nO menu Col\xF4nia, \xE0 esquerda, fica recolhido
-          at\xE9 o mouse chegar perto\nNovo gloss\xE1rio com a explica\xE7\xE3o de
-          cada parte do jogo, com imagens, aberto pelo bot\xE3o ? ou pelo menu do
-          ESC"
-        Removed: "Bot\xF5es de velocidade (a pausa continua)"
-        Modified: "Gota de orvalho a cada 4 s (era 8 s)\nAtaques a cada 2 a 10 minutos,
-          com enxames de 20% a 50% das formigas\nFormigas sem trabalho ajudam como
-          oper\xE1rias\nCarregadoras levam mais de todos os itens e enchem o estoque
-          primeiro\nA sala de nutrientes busca folhas e \xE1gua nos dep\xF3sitos\nAs
-          formigas andam sobre os blocos constru\xEDdos do lado de fora\nNova apar\xEAncia
-          das formigas, rainha, cupins, crias, pulg\xF5es e pedrinhas\nOs n\xF3s
-          da Evolu\xE7\xE3o mostram s\xF3 \xEDcones, e a barra inferior cabe num
-          cart\xE3o s\xF3, com a op\xE7\xE3o Mostrar ambientes\nAtaques mais leves
-          com muitas formigas e cupins"
+        Added: "Blocos sendo cavados mostram uma rachadura que cresce a cada mordida
+          da formiga\nMelhorias do ber\xE7\xE1rio: ovo mais barato de cada classe,
+          mais formigas por c\xE9lula do formigueiro e menos espa\xE7o por formiga\nMelhorias
+          da escavadora: quebra de bloco mais r\xE1pida, mais terra por viagem, quebra
+          de rocha e um britador que quebra rocha mais r\xE1pido\nCom uma sala de
+          res\xEDduos com espa\xE7o, uma formiga leva o corpo inteiro do cupim para
+          l\xE1; ele ocupa o tamanho dele na sala e se decomp\xF5e em quatro vezes
+          mais folhas\nMelhorias da cuidadora: mais crias por cuidadora, cuidado
+          mais r\xE1pido, chance de ovo extra e larvas que pedem menos mamadas\nMelhorias
+          da jardineira: canteiros que rendem mais, plantas que ficam no canteiro,
+          chance de \xE1gua em dobro no orvalho e canteiros e gotas mais r\xE1pidos
+          com jardineiras\nMelhorias do soldado: mordida mais forte, mais vida, cura
+          mais cedo e investida mais r\xE1pida na batalha\nMelhorias da cuspideira:
+          \xE1cido mais forte, cuspe mais r\xE1pido, alcance maior e mais vida\nVigias
+          do soldado e da cuspideira pintadas na superf\xEDcie: com a prontid\xE3o,
+          no aviso de ataque elas esperam l\xE1, e a cuspideira cospe de l\xE1\nFormigas,
+          rainha e cupins feridos mostram uma barra de vida sobre a cabe\xE7a\nO
+          combate mostra o dano de cada golpe em n\xFAmero: claro nos cupins, vermelho
+          nas formigas e dourado no golpe que mata\nBlocos quebrados agora muitas
+          vezes n\xE3o rendem nada (80% das vezes no come\xE7o); cada bloco (terra,
+          terra solta, grama, areia, terra adubada, serapilheira, rocha, cobre, ferro,
+          ouro) tem sua linha de melhorias no novo ramo Blocos, que leva a chance
+          a 20%\nPo\xE7as da chuva encostadas numa constru\xE7\xE3o da superf\xEDcie
+          agora a desgastam at\xE9 ela voltar a ser terra solta e cair\nNovo pincel
+          Reparar (menu FERRAMENTA): as formigas levam um gr\xE3o de areia a cada
+          bloco danificado dentro da marca e ele volta inteiro\nBlocos danificados,
+          pelas formigas cavando ou pela \xE1gua, mostram uma barra de vida acima
+          deles\nCheat de teste: F3 d\xE1 500 nutrientes (s\xF3 em builds de desenvolvimento)\nM\xFAsicas
+          novas no menu principal e no jogo, com transi\xE7\xE3o suave ao trocar
+          entre eles\nMelhorias da lixeira: cuida de mais folhas ao mesmo tempo,
+          transforma folhas em nutrientes mais r\xE1pido, desmancha corpos de cupim
+          mais r\xE1pido e leva mais folha, \xE1gua e terra, al\xE9m de ovo de lixeira
+          mais barato\nMelhorias da fazendeira: ordenha e anda mais r\xE1pido e tira
+          mais cogumelos luminosos por ordenha, al\xE9m de ovo de fazendeira mais
+          barato; a fazenda de pulg\xF5es cria mais pulg\xF5es e mais depressa\nO
+          Dedo agora quebra com um clique os blocos encostados no formigueiro: como
+          o bloco quebrado pela formiga, ele pode n\xE3o render nada; se render,
+          fica solto, e as formigas o recolhem antes de cavar outro e o usam antes
+          do dep\xF3sito nas obras e canteiros\nNovo pincel Fortificar (liberado
+          em Evolu\xE7\xE3o): escolha o material no menu FORTIFICAR (terra batida,
+          pedra ou placas de cobre, ferro ou ouro) e pinte as paredes do formigueiro
+          que a chuva n\xE3o pode derrubar; as formigas encaixam esse material, melhorando
+          ou piorando a parede, o material anterior volta solto e a marca some quando
+          o servi\xE7o termina; a terra batida leva o triplo do tempo para amolecer
+          e pedra e barra n\xE3o amolecem; cavar a parede devolve o material; o pincel
+          s\xF3 marca paredes de terra que as formigas alcan\xE7am, encostadas num
+          t\xFAnel aberto; cada parede fortificada mostra o material: blocos de terra
+          batida, alvenaria de pedra ou placas de cobre, ferro ou ouro\nO painel
+          da col\xF4nia tem a aba nova ATRIBUTOS com os n\xFAmeros de agora da col\xF4nia:
+          a chance de cada bloco render (pedra inclusive), nutrientes por entrega
+          e por canteiro, velocidade e tempo de trabalho de cada tipo de formiga,
+          carga por viagem e tempos das crias\nPassar o mouse numa sala incompleta
+          mostra por que ela trabalha a 25% (paredes a rebocar ou entrada larga demais);
+          com Mostrar ambientes ligado, a dica mostra o ambiente sob o mouse\nNova
+          sala Escola (liberada na Evolu\xE7\xE3o, Ber\xE7\xE1rio n\xEDvel 2): na
+          aba ESCOLA do painel da col\xF4nia, escolha numa lista a classe de origem
+          e a de destino e pe\xE7a quantas formigas devem trocar; as que n\xE3o est\xE3o
+          fazendo a fun\xE7\xE3o v\xE3o primeiro, as cuidadoras (e, mais devagar,
+          as oper\xE1rias) ensinam na sala, sem reembolso; a Escola tem uma coluna
+          pr\xF3pria de melhorias: turma maior, aula mais r\xE1pida, cuidadoras que
+          ensinam mais alunas ao mesmo tempo e uma mem\xF3ria que guarda o progresso
+          da aluna dispensada\nNovas classes fundidora e ferreira (liberadas na Evolu\xE7\xE3o:
+          a fundidora depois da Fundi\xE7\xE3o e da Quebra de rocha, a ferreira depois
+          da Forja): as fundidoras abastecem a fundi\xE7\xE3o com min\xE9rio e serapilheira,
+          e a forja s\xF3 trabalha quando a col\xF4nia tem uma ferreira; no modo
+          autom\xE1tico a rainha p\xF5e uma de cada quando a sala est\xE1 pintada\nAgora
+          s\xF3 os fornos fundem: as formigas os constroem espalhados pelo v\xE3o
+          da fundi\xE7\xE3o, sobre a parede de fundo, e n\xE3o mais nas bordas (um
+          a cada 12 c\xE9lulas de v\xE3o) com 3 pedras, 2 areias e 1 \xE1gua; as
+          fundidoras (ou as oper\xE1rias, sem fundidora na col\xF4nia) carregam cada
+          forno com serapilheira e min\xE9rio, e a barra espera na boca at\xE9 uma
+          formiga tir\xE1-la; cavar um forno devolve o material\nAgora s\xF3 as bigornas
+          forjam: as formigas as constroem espalhadas pelo v\xE3o da forja, sobre
+          a parede de fundo, e n\xE3o mais nas bordas (uma a cada 12 c\xE9lulas de
+          v\xE3o) com 3 pedras, 1 min\xE9rio e 1 \xE1gua, e o min\xE9rio define o
+          n\xEDvel da bigorna (ferro forja 15% mais r\xE1pido, ouro 30%); a ferreira
+          carrega cada bigorna com 2 barras do mesmo metal, martela ao lado dela
+          at\xE9 o equipamento ficar pronto (o trabalho para enquanto ela est\xE1
+          longe) e o leva ao armaz\xE9m; sem ferreira, nada \xE9 forjado; cavar uma
+          bigorna devolve o material\nFornos e bigornas agora aparecem na fundi\xE7\xE3o
+          e na forja, no piso e nas paredes: o forno mostra a serapilheira, o fogo
+          enquanto funde e o min\xE9rio ou a barra na boca; a bigorna mostra o metal
+          dela, as barras em cima, fa\xEDscas enquanto a ferreira martela e o equipamento
+          pronto; o lugar em obra mostra um contorno tracejado com os itens que faltam;
+          fornos acesos e bigornas em uso mostram uma barra de progresso\nMelhorias
+          da fundidora e da ferreira: andam mais r\xE1pido, fornos e bigornas mais
+          r\xE1pidos, mais min\xE9rio por viagem, chance de guardar a serapilheira,
+          equipamento que dura mais, chance de devolver a segunda barra e ovo mais
+          barato\nNovo dep\xF3sito de nutrientes (liberado na Evolu\xE7\xE3o, ao
+          lado do dep\xF3sito de terra): os nutrientes prontos s\xE3o guardados nele
+          primeiro e as formigas os levam de l\xE1 \xE0 rainha; sem ele, cheio ou
+          parado no painel da col\xF4nia, os nutrientes v\xE3o direto \xE0 rainha,
+          como antes\nNova sala Cozinha (liberada na Evolu\xE7\xE3o, no n\xEDvel
+          da fazenda de pulg\xF5es): as formigas constroem esta\xE7\xF5es nela com
+          3 pedras, 1 areia e 1 \xE1gua e misturam 1 areia, 1 \xE1gua e 1 nutriente
+          num nutriente melhor, que vale 5 na rainha e volta ao dep\xF3sito de nutrientes;
+          as oper\xE1rias e as cozinheiras fazem o trabalho; a cozinha \xE9 o primeiro
+          destino do nutriente na aba DESTINOS; as esta\xE7\xF5es aparecem como um
+          fogareiro de pedra com panela de barro que borbulha e solta vapor enquanto
+          uma formiga mexe, o nutriente melhor brilha num pulso lento no ch\xE3o
+          e na boca das formigas, e a cozinheira usa chap\xE9u de cozinheiro\nNova
+          classe cozinheira (liberada na Evolu\xE7\xE3o depois da Cozinha, com \xEDcone
+          de panela) com uma coluna pr\xF3pria de melhorias, Cozinha: anda mais r\xE1pido,
+          cozinha mais r\xE1pido, chance de a panela render 2 nutrientes melhores,
+          chance de a esta\xE7\xE3o guardar a areia e a \xE1gua e ovo de cozinheira
+          mais barato\nAs lixeiras agora trabalham nos corpos de cupim se decompondo
+          na \xE1rea de res\xEDduos: cada uma mexendo num corpo faz ele se decompor
+          mais r\xE1pido (at\xE9 duas por corpo); elas tamb\xE9m mexem nos restos
+          de cupim soltos na \xE1rea de res\xEDduos, e a melhoria Compostagem faz
+          elas acelerarem ainda mais a decomposi\xE7\xE3o\nO bot\xE3o AVISOS do menu
+          Col\xF4nia agora abre a janela de avisos, com as abas AMBIENTES e FORMIGAS:
+          ela lista o que est\xE1 parado, incompleto ou faltando em cada sala e classe
+          de formiga (forno sem serapilheira ao alcance, forja sem ferreira, cozinha
+          desligada nos destinos, rainha pausada...) e o bot\xE3o mostra quantos
+          problemas h\xE1\nDepois do segundo ataque de cupins repelido, um bicho-pau
+          gigante passa a vir de tempos em tempos para matar a rainha, com rel\xF3gio
+          pr\xF3prio, separado dos ataques de cupins (os cupins podem atacar enquanto
+          ele est\xE1 no mapa), animado pe\xE7a por pe\xE7a: ele anda como um quadr\xFApede
+          com as seis patas, as garras da frente tamb\xE9m, com o corpo inclinando
+          conforme o ch\xE3o, at\xE9 um ponto da superf\xEDcie acima da rainha, e
+          s\xF3 vai embora morto ou com a rainha morta\nDali o bicho-pau cava um
+          t\xFAnel reto at\xE9 a rainha, um buraco largo onde o corpo inteiro cabe,
+          golpeando de 2 em 2 segundos e alternando as garras, e desce por ele de
+          cabe\xE7a, com as patas apoiadas nas paredes do t\xFAnel: cada golpe mata
+          o que atinge (a rainha tamb\xE9m, e o jogo acaba) e abre terra, rocha e
+          constru\xE7\xF5es; paredes fortificadas aguentam de 1 a 5 golpes, conforme
+          o material\nQuando o bicho-pau come\xE7a a cavar, todas as formigas largam
+          o trabalho, sobem pelas patas (ou pelo corpo, dentro do t\xFAnel) e o mordem;
+          o dedo tamb\xE9m o fere, como aos cupins, e as novas melhorias Dedo forte
+          aumentam o dano do clique; as cuspideiras cospem do ch\xE3o, e quem estiver
+          na garra que golpeia morre\nQuando o bicho-pau morre, ele desaba e o corpo
+          fica inteiro no ch\xE3o (ou no t\xFAnel); com vaga no dep\xF3sito de serapilheira
+          ou uma fundi\xE7\xE3o pedindo combust\xEDvel, as formigas o desmontam pe\xE7a
+          por pe\xE7a (antenas e p\xE9s primeiro, o corpo por \xFAltimo), cada uma
+          levando a pe\xE7a que arrancou como serapilheira, sem precisar marcar;
+          sen\xE3o, ele espera no ch\xE3o\nA formiga que morre deixa o corpo; uma
+          oper\xE1ria ociosa o leva \xE0 rainha, que o come e recupera metade do
+          que aquela formiga custou\nNovo ambiente Hospital, liberado depois do primeiro
+          ataque de cupim: as formigas mortas em combate s\xE3o deitadas nas camas
+          em vez de ir para a rainha (com as camas cheias, esperam no ch\xE3o); as
+          oper\xE1rias e as m\xE9dicas constroem cada cama com 3 pedras, 1 areia
+          e 1 nutriente da rainha, uma cama por vez, e enquanto n\xE3o h\xE1 cama
+          pronta os corpos continuam indo para a rainha, e a nova classe M\xE9dica
+          d\xE1 a elas 3 doses do nutriente da rainha at\xE9 voltarem vivas; o hospital
+          tem azulejos creme com cruzes vermelhas, camas de coberta vermelha, e a
+          m\xE9dica usa touca branca com uma cruz vermelha\nMelhorias da m\xE9dica:
+          m\xE9dicas mais r\xE1pidas, cura mais r\xE1pida no hospital, chance de
+          a dose n\xE3o gastar nutriente e ovo de m\xE9dica mais barato\nA morte
+          da rainha n\xE3o \xE9 mais game over na hora: todo ataque acaba (cupins
+          e bicho-pau fogem, ainda mordendo no caminho) e metade da col\xF4nia vai
+          at\xE9 o corpo dela e se sacrifica para traz\xEA-la de volta; com menos
+          de 10 formigas \xE9 game over\nMelhorias de equipamento na Forja: ferramenta
+          afiada, quebra de rocha mais r\xE1pida com ferramenta, gume da arma, roubo
+          de vida, blindagem e dano espelho em quem morde a formiga de armadura.
+          Oper\xE1rias comuns com ferramenta agora quebram rocha\nA aba Destinos
+          tem uma lista pr\xF3pria para o nutriente melhor da cozinha: d\xE1 para
+          mand\xE1-lo \xE0 rainha mesmo com o nutriente comum sem ir a ela\nO painel
+          da col\xF4nia tem a aba Produ\xE7\xE3o: escolha de que metal a fundi\xE7\xE3o
+          faz barras e que equipamento e metal a forja faz, ou deixe no autom\xE1tico\nOs
+          fornos da fundi\xE7\xE3o agora transformam 1 peda\xE7o de planta em 5 terras
+          ou 1 terra em 5 pedras: escolha na nova linha Fundi\xE7\xE3o: Converter
+          da aba Produ\xE7\xE3o; a serapilheira s\xF3 acende o forno e n\xE3o \xE9
+          gasta, s\xF3 a planta ou a terra\nA forja agora transforma 1 pedra em 5
+          areias: escolha Pedra em areia na nova linha Forja: Converter da aba Produ\xE7\xE3o;
+          a ferreira quebra a pedra na bigorna e a areia vai ao dep\xF3sito de areia\nNovas
+          melhorias da rainha para a col\xF4nia inteira, saindo da C\xE2mara real:
+          todas as formigas andam mais r\xE1pido, quebram blocos mais r\xE1pido,
+          recebem menos dano, causam mais dano e t\xEAm mais vida (+3% por n\xEDvel,
+          5 n\xEDveis cada); vida e defesa valem tamb\xE9m para a rainha\nSons novos
+          para eventos da col\xF4nia e do mundo que eram mudos: a rainha recebendo
+          nutrientes, comendo um corpo, formigas vestindo equipamento, cria destru\xEDda,
+          inimigos fugindo, gotas de orvalho, \xE1gua, melada e n\xE9ctar, convers\xF5es
+          das salas, restos apodrecendo, queda de folhas e de min\xE9rio, as primeiras
+          gotas da chuva e o trov\xE3o\nA tempestade agora escurece a tela e deixa
+          o c\xE9u cinza, com raios de clar\xE3o e trov\xE3o a cada poucos segundos
+          (o clar\xE3o \xE9 mais fraco com efeitos reduzidos e some com os efeitos
+          desligados)\nA rainha agora tem pose pr\xF3pria na diagonal, em quinas,
+          rampas e t\xFAneis diagonais\nA \xE1gua ganhou arte pr\xF3pria: contorno
+          escuro na superf\xEDcie, crista clara que ondula com espuma e brilho piscando,
+          \xE1gua funda mais escura e ainda transl\xFAcida; a \xE1gua do dep\xF3sito
+          de \xE1gua fica em cuias de casca de semente que enchem com a pilha; a
+          gota carregada foi redesenhada, a chuva cai em pingos finos que respingam
+          ao chegar e a \xE1gua encosta na borda da terra sem v\xE3o\nA aba Trabalho
+          do painel da col\xF4nia agora rola e tem uma linha para cada ambiente:
+          fundi\xE7\xE3o, forja, cozinha, hospital, fortifica\xE7\xE3o, reparo, folhas
+          em nutrientes, areia e \xE1gua em terra e cuidar dos restos, cada uma com
+          liga/desliga e limite de formigas\nMarcas de trabalho que nenhuma formiga
+          alcan\xE7a ficam vermelhas; a op\xE7\xE3o \"Destacar inalcan\xE7\xE1veis\"
+          nas configura\xE7\xF5es liga e desliga\nA janela de Avisos lista cada regi\xE3o
+          de marcas que nenhuma formiga alcan\xE7a, com o bot\xE3o VER PROBLEMA,
+          que leva a c\xE2mera at\xE9 ela\nAo iniciar uma nova col\xF4nia, o jogo
+          pergunta se voc\xEA quer jogar o tutorial ou pul\xE1-lo"
+        Removed: 
+        Modified: "As cortadeiras agora tamb\xE9m recolhem os peda\xE7os de folha
+          que caem perto delas\nA \xE1rvore de evolu\xE7\xE3o s\xF3 mostra as melhorias
+          cujos requisitos j\xE1 foram cumpridos\nNo detalhe das melhorias da Evolu\xE7\xE3o,
+          os requisitos ficam logo abaixo da descri\xE7\xE3o, sem linha em branco
+          no meio\nA escavadora agora \xE9 a especialista em terra: carregadoras
+          e oper\xE1rias levam sempre 1 de terra a menos que ela\nA \xE1rvore de
+          evolu\xE7\xE3o agora \xE9 radial: a c\xE2mara real fica no centro, cada
+          n\xEDvel do formigueiro \xE9 um anel e cada ramo uma fatia, as melhorias
+          mostram s\xF3 o \xEDcone, maior e mais espa\xE7ado, sobre um fundo desfocado,
+          as que d\xE1 para comprar flutuam e balan\xE7am de leve, a tela abre de
+          perto nas melhorias que d\xE1 para comprar e o resto da \xE1rvore se alcan\xE7a
+          rolando (arrastando, WASD ou setas, roda do mouse ou Q/E), pelas setas
+          na borda que apontam as melhorias compr\xE1veis fora da tela, por um minimapa
+          clic\xE1vel ou por [C] CENTRALIZAR, as linhas entre as melhorias ficam
+          sempre \xE0 vista e as da melhoria selecionada pulsam de leve, as melhorias
+          completas ficam douradas e as de v\xE1rios n\xEDveis se preenchem conforme
+          os n\xEDveis s\xE3o comprados; a melhoria selecionada n\xE3o bloqueia mais
+          o clique nas vizinhas\nOs corpos dos cupins agora ficam no save\nAs formigas
+          levam um peda\xE7o do pr\xF3prio desenho do cupim em vez de um bloco, e
+          o corpo perde esse peda\xE7o\nOs cupins agora pousam perto das entradas
+          do formigueiro, nunca dentro dele\nAs jardineiras agora montam os canteiros
+          da sala de nutrientes em vez de irem cavar enquanto os canteiros esperam
+          terra\nAs cortadeiras agora voltam \xE0s folhas marcadas em qualquer ponto
+          do mapa em vez de irem cavar depois de entregar a carga\nAs cuidadoras
+          agora come\xE7am cuidando de uma cria por vez, ficam 5 s com cada uma e
+          buscam elas mesmas os ovos da rainha\nAs larvas agora comem quatro vezes
+          enquanto crescem, e uma formiga traz cada nutriente da rainha; ovo e pupa
+          n\xE3o comem\nCom a rainha fora do formigueiro, as crias continuam no ber\xE7\xE1rio
+          e param de crescer, e o total de formigas n\xE3o cai mais para X/0\nCom
+          o dep\xF3sito de alimentos ainda com vaga, as cortadeiras voltam a cortar
+          as plantas marcadas em vez de esperar ele ficar pela metade\nOs canteiros
+          de nutrientes agora rendem 2 nutrientes ao brotar, at\xE9 4 com a melhoria
+          da jardineira\nA sala de orvalho agora s\xF3 pinga embaixo das folhas,
+          n\xE3o do teto inteiro\nA sala de folhas em nutrientes agora precisa de
+          formigas trabalhando nela: as lixeiras cuidam dela, e as oper\xE1rias at\xE9
+          haver lixeira\nA planta cortada agora vai primeiro ao dep\xF3sito de alimentos
+          e depois \xE9 repartida entre os canteiros e a sala de folhas em nutrientes,
+          para os dois ficarem igualmente cheios\nOs antigos postos de guarda nas
+          entradas do formigueiro foram trocados pelas vigias pintadas\nO pincel
+          Coletar n\xE3o marca mais a linha da planta logo acima do ch\xE3o, que
+          as formigas nunca cortam e ficava marcada para sempre\nAs melhorias da
+          oper\xE1ria agora saem de duas c\xE2maras baratas (quebra e carga), e as
+          dos blocos da c\xE2mara Aproveitamento, ent\xE3o a \xE1rvore as agrupa
+          em ilhas em vez de um leque de linhas em volta do centro; em cada ilha,
+          as melhorias do mesmo n\xEDvel agora dividem um buraco com um t\xFAnel
+          s\xF3 em vez de linhas separadas\nAs plantas em coleta agora tamb\xE9m
+          mostram a barra de vida\nA m\xFAsica agora toca de vez em quando em vez
+          de repetir sem parar: cada faixa toca uma vez e depois vem uma pausa de
+          1 a 3 minutos, e a pr\xF3xima \xE9 sorteada entre mais seis faixas tribais
+          de selva\nAs formigas agora levam a carga cheia ao buscar blocos no dep\xF3sito
+          de constru\xE7\xE3o para uma obra, a mesma que levam ao cavar (com as melhorias
+          de carga, a escavadora 1 a mais que carregadoras e oper\xE1rias), em vez
+          de um bloco por viagem\nA \xE1gua pintada com o pincel Coletar n\xE3o deixa
+          mais um resto de tinta depois que as formigas a levam ou ela seca\nOs corpos
+          de cupim que s\xF3 tinham folhas (sem canteiro pedindo) agora v\xE3o para
+          a \xE1rea de res\xEDduos em vez de ficarem para sempre no formigueiro\nAs
+          formigas indo a um canteiro, a uma cria ou a um ponto de sala n\xE3o ficam
+          mais girando no mesmo lugar no come\xE7o do caminho\nNa \xE1rvore de evolu\xE7\xE3o,
+          as salas que j\xE1 come\xE7am liberadas (sala da rainha e folhas em nutrientes)
+          agora ficam dentro da c\xE2mara real, no centro, em vez de no primeiro
+          anel, onde pareciam uma compra a fazer\nOs ramos da \xE1rvore de evolu\xE7\xE3o
+          agora t\xEAm cor por tema: \xE2mbar na col\xF4nia, verdes e azul em \xE1gua
+          e plantas, vermelho na defesa, barro e pedra na constru\xE7\xE3o, a\xE7o
+          e brasa no metal\nNa \xE1rvore de evolu\xE7\xE3o, os t\xFAneis e c\xE2maras
+          das melhorias que voc\xEA j\xE1 tem agora acendem na cor do ramo, e o resto
+          fica escuro, destacando o caminho j\xE1 escavado\nA ordenha n\xE3o rende
+          mais menos cogumelos luminosos quando a fazenda est\xE1 cheia\nNo modo
+          autom\xE1tico a rainha agora p\xF5e pela necessidade do formigueiro: cuidadoras
+          s\xF3 at\xE9 cobrir o ber\xE7\xE1rio, jardineiras para a sala de nutrientes,
+          uma fazendeira por pulg\xE3o e uma lixeira quando h\xE1 \xE1rea de res\xEDduos;
+          os outros ovos s\xE3o de oper\xE1ria. Carregadora, cortadeira, escavadora,
+          soldado e cuspideira s\xF3 nascem quando escolhidas\nAs oper\xE1rias agora
+          se dividem por igual entre as tarefas esperando em vez de todas se amontoarem
+          na primeira, e seguem a tarefa escolhida em vez de ficar indo e voltando
+          entre duas (por exemplo, cavar e fortificar); as formigas com classe continuam
+          fazendo primeiro o trabalho delas\nAs paredes marcadas com Fortificar agora
+          s\xE3o fortificadas mesmo sem terra no dep\xF3sito: as formigas trazem
+          a terra cavada da pilha de fora\nAs folhas da sala de orvalho agora aparecem
+          como folhas, em vez de um buraco transparente que mostrava o cen\xE1rio
+          do fundo\nA pedra quebrada agora \xE9 levada como pedra: vai ao dep\xF3sito
+          de constru\xE7\xE3o como pedra e, despejada do lado de fora, vira pedra
+          solta que faz monte, em vez de virar terra solta; obras e canteiros continuam
+          usando s\xF3 terra\nCom duas salas de folhas em nutrientes, as formigas
+          n\xE3o ficam mais presas indo e voltando entre elas: cada formiga cuida
+          das folhas da sala onde est\xE1\nOs nutrientes prontos no formigueiro agora
+          s\xE3o uma bolinha amarela, a mesma que as formigas carregam, em vez de
+          um quadrado amarelo; o cart\xE3o NUTRIENTES e o pincel Sala de nutrientes
+          da HUD usam essa bolinha como \xEDcone\nAs salas s\xF3 trabalham no ritmo
+          normal com as paredes todas rebocadas e cada entrada com at\xE9 5 c\xE9lulas
+          (a largura da rainha mais 2); antes disso produzem a 25%, e os dep\xF3sitos
+          perdem o b\xF4nus de capacidade das melhorias\nA rainha ficou menor e,
+          parada, s\xF3 anda onde o corpo inteiro cabe, em vez de atravessar as paredes\nOs
+          nutrientes agora v\xE3o \xE0 rainha v\xE1rios de uma vez: a formiga recolhe
+          os prontos \xE0 volta dela numa viagem s\xF3 (2 a oper\xE1ria, 4 a carregadora,
+          mais com as melhorias de carga) em vez de um por viagem\nAs folhas que
+          ficam fora da sala de orvalho depois de ela ser diminu\xEDda ou apagada
+          agora se soltam e as formigas as levam, em vez de ficarem presas no lugar
+          para sempre (saves antigos s\xE3o corrigidos ao carregar)\nAs formigas
+          novas encarecem bem mais devagar conforme a col\xF4nia cresce: cada ovo
+          agora custa cerca de 0,16% a mais por formiga adulta (era 4%), e mesmo
+          a classe mais cara fica perto de 1.000 nutrientes com 3.000 formigas\nO
+          dep\xF3sito de areia agora vem logo depois do dep\xF3sito de terra, no
+          primeiro n\xEDvel da \xE1rvore de evolu\xE7\xE3o, e compr\xE1-lo libera
+          a sala que transforma terra em areia e \xE1gua\nOvos custam menos nutrientes
+          para todas as classes de formiga (cerca de 30% a menos)\nAtaques de cupins
+          mais espa\xE7ados: a cada 4 a 14 minutos (era 2 a 10)\nMarcar poucos blocos
+          para cavar n\xE3o puxa mais o formigueiro inteiro: cada bloco recebe no
+          m\xE1ximo quem cava e 3 ajudantes, contando as que ainda est\xE3o a caminho\nAs
+          pe\xE7as do bicho-pau agora v\xE3o s\xF3 ao dep\xF3sito de serapilheira
+          ou \xE0 fundi\xE7\xE3o; n\xE3o viram mais bloco nas obras marcadas\nA cozinheira
+          agora mexe uma esta\xE7\xE3o e cozinha junto at\xE9 duas esta\xE7\xF5es
+          carregadas perto dela, e busca v\xE1rios nutrientes, areias e \xE1guas
+          por viagem, um para cada esta\xE7\xE3o que pede; a cozinheira agora reserva
+          as esta\xE7\xF5es que vai usar, carrega todas e s\xF3 ent\xE3o come\xE7a
+          a cozinhar nelas juntas\nAs carregadoras agora levam areia, \xE1gua e nutriente
+          \xE0s esta\xE7\xF5es da cozinha e \xE0 \xE1rea de areia e \xE1gua em terra
+          fofa, quantos puderem carregar por viagem; o que n\xE3o for mais usado
+          volta ao dep\xF3sito, ou fica ali mesmo se o dep\xF3sito encheu\nO bicho-pau
+          agora tem um ter\xE7o da vida que tinha\nCol\xF4nias grandes ficaram bem
+          mais fluidas: o trabalho livre de cavar e coletar agora chama a formiga
+          ociosa mais perto, em vez de cada ociosa procurar trabalho pelo mapa, o
+          que acaba com os travamentos com milhares de formigas\nTodas as formigas
+          voltam a subir no bicho-pau: antes, com corpos no ch\xE3o, a maioria ficava
+          presa girando no lugar perto dele\nAgora sempre chove quando o clima \xE9
+          sorteado, e as tempestades saem de uma cesta: a cada 4 chuvas, exatamente
+          uma \xE9 tempestade, em ordem aleat\xF3ria, e as outras s\xE3o chuva leve\nO
+          som da chuva fica mais baixo com a c\xE2mera no fundo do formigueiro ou
+          com o zoom afastado\nDepois da chuva, as formigas n\xE3o buscam mais sozinhas
+          a \xE1gua que empo\xE7a onde a serapilheira ou a grama foi colhida: como
+          a outra \xE1gua da superf\xEDcie, ela precisa do pincel Coletar\nFerramentas,
+          armas e armaduras vestidas pelas formigas agora ficam no save, e a forja
+          e os armaz\xE9ns de equipamento voltam com o reboco certo\nA fila de formigas
+          buscando cupins mortos n\xE3o d\xE1 mais meia-volta a cada cama do hospital
+          que vaga; os corpos que esperam no ch\xE3o do hospital v\xE3o para a cama
+          livre, uma formiga por cama\nMarcar um lago com Coletar agora vale para
+          o lago inteiro, inclusive as beiradas que a chuva enche depois, e as formigas
+          voltam a buscar a \xE1gua dele; apagar qualquer parte do lago tira a marca
+          toda\nA chuva e a \xE1gua parada agora tamb\xE9m desgastam o que as formigas
+          despejam fora do formigueiro: a pedra solta vira terra, a terra vira areia
+          e a areia some; o terreno gerado n\xE3o \xE9 afetado\nAs formigas agora
+          buscam a \xE1gua marcada no fundo do lago, andando pelo fundo embaixo da
+          \xE1gua\nSem mais quedas de FPS em mapas grandes com marcas de trabalho:
+          a verifica\xE7\xE3o de quais marcas as formigas alcan\xE7am ficou bem mais
+          leve"
         KnownBugs: 
       ScriptChangeReport:
         AddedScripts:
-        - Assets/Iung/Build Assistant/Editor/Menus/BuildAssistantMenu.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantActivePlatformService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantBuildProfileService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantBuildService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantChangelogService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantEditorAssetLoader.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantHistoryService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantPaths.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantPathUtility.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantPlayerSettingsService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantScriptChangeService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantSessionService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantSettingsService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantThumbnailDrawer.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantTmpVersionLabelEditor.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantValidationService.cs
-        - Assets/Iung/Build Assistant/Editor/Services/BuildAssistantVersioningService.cs
-        - Assets/Iung/Build Assistant/Editor/Windows/BuildAssistantWindow.cs
-        - Assets/Iung/Build Assistant/Runtime/Config/BuildAssistantSettings.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantChangelogEntry.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantChangelogNotes.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantEnums.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantFolderNameComposition.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantHistoryEntry.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantProfileSession.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantReviewReport.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantScriptChangeReport.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantScriptSnapshot.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantSessionState.cs
-        - Assets/Iung/Build Assistant/Runtime/Models/BuildAssistantValidationIssue.cs
-        - Assets/Iung/Build Assistant/Runtime/UI/BuildAssistantTmpVersionLabel.cs
-        - Assets/Project/Art/Scenery/Source~/RefinedScenery/NormalizeScenery.cs
-        - Assets/Project/Scripts/Editor/AntFarm/AntFarmGameEditor.cs
-        - Assets/Project/Scripts/Editor/AntFarm/AntSpriteGenerator.cs
+        - Assets/Project/Scripts/Editor/AntFarm/SceneryKitImporter.cs
+        - Assets/Project/Scripts/Editor/Diagnostics/SimBenchmark.cs
+        - Assets/Project/Scripts/Editor/Setup/TwigKitSetup.cs
+        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Alerts.cs
+        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.SkillIcons.cs
+        - Assets/Project/Scripts/Runtime/AntFarm/CrackArt.cs
+        - Assets/Project/Scripts/Runtime/AntFarm/PixelArtFilters.cs
+        - Assets/Project/Scripts/Runtime/AntFarm/StickInsectRig.cs
+        - Assets/Project/Scripts/Runtime/AntFarm/StormAtmosphere.cs
+        - Assets/Project/Scripts/Runtime/AntFarm/TwigKit.cs
+        - Assets/Project/Scripts/Runtime/AntFarm/TwigKitBuilder.cs
+        - Assets/Project/Scripts/Runtime/AntFarm/WorkshopView.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Alerts.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.AntCorpses.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Assist.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Corpses.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Fortify.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Hits.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Hospital.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.LeafCare.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.NutrientDepot.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.QueenRevival.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Reach.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Repair.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Routing.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.School.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.SoilRoom.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsectCarcass.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsectFight.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.WorkCall.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Workshop.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntCorpse.cs
+        - Assets/Project/Scripts/Runtime/Colony/ResourceRouting.cs
+        - Assets/Project/Scripts/Runtime/Colony/StickInsect.cs
+        - Assets/Project/Scripts/Runtime/Colony/StickInsectBody.cs
+        - Assets/Project/Scripts/Runtime/Colony/StickInsectCorpse.cs
+        - Assets/Project/Scripts/Runtime/Colony/WorkshopProduction.cs
+        - Assets/Project/Scripts/Runtime/Diagnostics/PerfCapture.cs
+        - Assets/Project/Scripts/Runtime/Tutorial/TutorialProgress.cs
+        - Assets/Project/Scripts/Runtime/UI/AlertsPanel.cs
+        - Assets/Project/Scripts/Runtime/UI/ColonyAlerts.cs
+        - Assets/Project/Scripts/Runtime/UI/ColonyPanel.Production.cs
+        - Assets/Project/Scripts/Runtime/UI/ColonyPanel.Routes.cs
+        - Assets/Project/Scripts/Runtime/UI/ColonyPanel.School.cs
+        - Assets/Project/Scripts/Runtime/UI/DiamondHitArea.cs
+        - Assets/Project/Scripts/Runtime/UI/TreeEdgeMarkers.cs
+        - Assets/Project/Scripts/Runtime/Upgrades/UpgradeRadialLayout.cs
+        - Assets/Project/Scripts/Runtime/World/Equipment.cs
+        - Assets/Project/Scripts/Runtime/World/LitterFall.cs
+        - Assets/Project/Scripts/Runtime/World/LooseOreFall.cs
+        - Assets/Project/Scripts/Runtime/World/NectarDrip.cs
+        - Assets/Project/Scripts/Runtime/World/OreVeins.cs
+        - Assets/Project/Scripts/Runtime/World/PixelGrid.Collect.cs
+        - Assets/Project/Scripts/Runtime/World/PixelGrid.Damage.cs
+        - Assets/Project/Scripts/Runtime/World/PixelGrid.Fortify.cs
+        - Assets/Project/Scripts/Runtime/World/PixelGrid.Repair.cs
+        - Assets/Project/Scripts/Runtime/World/SurfaceBiomes.cs
+        - Assets/Project/Scripts/Tests/EditMode/BiomeTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/BlockCrackTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/BuildLoadTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/CollectToolTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/ColonyAlertsTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/FingerBreakTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/FortifyTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/GameLaunchTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/HospitalTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/KitchenTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/LeafCareTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/LooseOreFallTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/LooseRockTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/NurseTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/NutrientDepotTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/OreTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/QueenRevivalTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/RepairTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/ResourceRoutingTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/RoomFinishTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/RoomTreeTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/SchoolTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/SkillEffectTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/SoilRoomTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/StickInsectCarcassTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/StickInsectFightTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/StickInsectStrikeTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/StickInsectTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/StorageStackTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/TutorialProgressTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/TutorialStartTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/TwigKitBuilderTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/UnreachableMarksTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/UpgradeRadialLayoutTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/WorkerCeilingTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/WorkshopUpgradeTests.cs
+        ModifiedScripts:
         - Assets/Project/Scripts/Editor/AntFarm/AntSpriteImporter.cs
-        - Assets/Project/Scripts/Editor/AntFarm/AphidSpriteImporter.cs
-        - Assets/Project/Scripts/Editor/AntFarm/SceneryArtExporter.cs
         - Assets/Project/Scripts/Editor/AntFarm/SceneryArtImporter.cs
         - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
         - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.Glossary.cs
-        - Assets/Project/Scripts/Editor/Localization/LocalizationSetup.cs
-        - Assets/Project/Scripts/Editor/Setup/AntFarmMapImporter.cs
-        - Assets/Project/Scripts/Editor/Setup/AntFarmMapTools.cs
         - Assets/Project/Scripts/Editor/Setup/AntFarmSceneSetup.cs
-        - Assets/Project/Scripts/Editor/Setup/PostProcessSetup.cs
-        - Assets/Project/Scripts/Editor/Setup/ValidateRefinedSceneryTemporary.cs
         - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.ColonyPanel.cs
         - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.cs
         - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Evolution.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Glossary.cs
         - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Version.cs
-        - Assets/Project/Scripts/Editor/UI/GlossaryImageImporter.cs
-        - Assets/Project/Scripts/Editor/UI/SkillTreeSpriteImporter.cs
-        - Assets/Project/Scripts/Editor/UI/SplashDissolveSetup.cs
-        - Assets/Project/Scripts/Editor/UI/SplashSceneSetup.cs
-        - Assets/Project/Scripts/Editor/UI/UiCursorImporter.cs
-        - Assets/Project/Scripts/Editor/UI/UiFontImporter.cs
-        - Assets/Project/Scripts/Editor/UI/UiSpriteImporter.cs
         - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
         - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.Light.cs
         - Assets/Project/Scripts/Runtime/AntFarm/AntSwarmView.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/BroodView.cs
         - Assets/Project/Scripts/Runtime/AntFarm/CellTileArt.cs
         - Assets/Project/Scripts/Runtime/AntFarm/CultivationView.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/MapCamera.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/MatchTimer.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/MenuShowcase.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/PlantCellMask.cs
         - Assets/Project/Scripts/Runtime/AntFarm/PlantSprites.cs
         - Assets/Project/Scripts/Runtime/AntFarm/ProgressBarsView.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/SceneryArtSet.cs
         - Assets/Project/Scripts/Runtime/AntFarm/SceneryStamps.cs
         - Assets/Project/Scripts/Runtime/AntFarm/SimStatsOverlay.cs
         - Assets/Project/Scripts/Runtime/AntFarm/SurfaceSceneryPainter.cs
         - Assets/Project/Scripts/Runtime/AntFarm/SurfaceSceneryView.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/TerrainTileAtlas.cs
-        - Assets/Project/Scripts/Runtime/Audio/ButtonSfx.cs
         - Assets/Project/Scripts/Runtime/Audio/GameAudio.cs
         - Assets/Project/Scripts/Runtime/Audio/MusicPlayer.cs
         - Assets/Project/Scripts/Runtime/Audio/SceneMusic.cs
         - Assets/Project/Scripts/Runtime/Audio/SfxId.cs
         - Assets/Project/Scripts/Runtime/Audio/SfxSynth.cs
         - Assets/Project/Scripts/Runtime/Colony/Ant.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Audio.cs
         - Assets/Project/Scripts/Runtime/Colony/AntColony.Burial.cs
         - Assets/Project/Scripts/Runtime/Colony/AntColony.Care.cs
         - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
@@ -1515,61 +2318,33 @@ MonoBehaviour:
         - Assets/Project/Scripts/Runtime/Colony/ColonyWork.cs
         - Assets/Project/Scripts/Runtime/Colony/FlowField.cs
         - Assets/Project/Scripts/Runtime/Colony/PaintBudget.cs
-        - Assets/Project/Scripts/Runtime/Colony/PointIndex.cs
         - Assets/Project/Scripts/Runtime/Colony/QueenTree.cs
         - Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs
         - Assets/Project/Scripts/Runtime/Colony/Termite.cs
         - Assets/Project/Scripts/Runtime/Colony/WalkabilityMap.cs
         - Assets/Project/Scripts/Runtime/Diagnostics/SimProfiler.cs
         - Assets/Project/Scripts/Runtime/Glossary/GlossaryContent.cs
-        - Assets/Project/Scripts/Runtime/Glossary/GlossaryScreen.cs
-        - Assets/Project/Scripts/Runtime/Juice/ButtonJuice.cs
-        - Assets/Project/Scripts/Runtime/Juice/Easing.cs
         - Assets/Project/Scripts/Runtime/Juice/FloatingText.cs
-        - Assets/Project/Scripts/Runtime/Juice/FxAggregator.cs
-        - Assets/Project/Scripts/Runtime/Juice/FxId.cs
-        - Assets/Project/Scripts/Runtime/Juice/FxLimiter.cs
-        - Assets/Project/Scripts/Runtime/Juice/PanelAnimator.cs
-        - Assets/Project/Scripts/Runtime/Juice/Pulse.cs
-        - Assets/Project/Scripts/Runtime/Juice/Vfx.cs
-        - Assets/Project/Scripts/Runtime/Juice/WorldFx.cs
         - Assets/Project/Scripts/Runtime/Menu/GameLaunch.cs
         - Assets/Project/Scripts/Runtime/Menu/MainMenu.cs
-        - Assets/Project/Scripts/Runtime/Menu/SplashLogoDissolve.cs
-        - Assets/Project/Scripts/Runtime/Menu/SplashScreen.cs
-        - Assets/Project/Scripts/Runtime/Save/ColonyHistory.cs
         - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
-        - Assets/Project/Scripts/Runtime/Save/SaveStorage.cs
-        - Assets/Project/Scripts/Runtime/Settings/GameSettings.cs
         - Assets/Project/Scripts/Runtime/Settings/GameSettingsData.cs
-        - Assets/Project/Scripts/Runtime/Settings/PostProcessSettingsBinder.cs
         - Assets/Project/Scripts/Runtime/Texts/Loc.cs
         - Assets/Project/Scripts/Runtime/Tutorial/TutorialDirector.cs
         - Assets/Project/Scripts/Runtime/UI/AntFarmHud.cs
-        - Assets/Project/Scripts/Runtime/UI/BuildVersionOverlay.cs
         - Assets/Project/Scripts/Runtime/UI/CaveGraphic.cs
-        - Assets/Project/Scripts/Runtime/UI/ColonyMenuDrawer.cs
         - Assets/Project/Scripts/Runtime/UI/ColonyPanel.cs
-        - Assets/Project/Scripts/Runtime/UI/GameOverScreen.cs
-        - Assets/Project/Scripts/Runtime/UI/HiveTreeInfo.cs
         - Assets/Project/Scripts/Runtime/UI/HudTooltips.cs
         - Assets/Project/Scripts/Runtime/UI/HudTooltipTexts.cs
-        - Assets/Project/Scripts/Runtime/UI/PauseMenu.cs
         - Assets/Project/Scripts/Runtime/UI/RingGraphic.cs
         - Assets/Project/Scripts/Runtime/UI/SettingsScreen.cs
         - Assets/Project/Scripts/Runtime/UI/SkillNodeWidget.cs
         - Assets/Project/Scripts/Runtime/UI/SkillTreeScreen.cs
-        - Assets/Project/Scripts/Runtime/UI/TermiteMarkers.cs
         - Assets/Project/Scripts/Runtime/UI/TreeViewport.cs
-        - Assets/Project/Scripts/Runtime/UI/TunnelPathGraphic.cs
-        - Assets/Project/Scripts/Runtime/UI/VersionHistoryScreen.cs
         - Assets/Project/Scripts/Runtime/Upgrades/UpgradeBoard.cs
         - Assets/Project/Scripts/Runtime/Upgrades/UpgradeCatalog.cs
         - Assets/Project/Scripts/Runtime/Upgrades/UpgradeEffects.cs
-        - Assets/Project/Scripts/Runtime/Upgrades/UpgradeLayout.cs
-        - Assets/Project/Scripts/Runtime/Upgrades/UpgradeLevels.cs
         - Assets/Project/Scripts/Runtime/World/CellMaterial.cs
-        - Assets/Project/Scripts/Runtime/World/GranularSimulation.cs
         - Assets/Project/Scripts/Runtime/World/PixelGrid.cs
         - Assets/Project/Scripts/Runtime/World/PixelGrid.Storage.cs
         - Assets/Project/Scripts/Runtime/World/RainSimulation.cs
@@ -1577,28 +2352,17 @@ MonoBehaviour:
         - Assets/Project/Scripts/Runtime/World/TerrainMapCodec.cs
         - Assets/Project/Scripts/Runtime/World/VegetationSimulation.cs
         - Assets/Project/Scripts/Runtime/World/WaterSimulation.cs
-        - Assets/Project/Scripts/Tests/EditMode/AntFarmSimulationTests.cs
         - Assets/Project/Scripts/Tests/EditMode/BroodTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/BurialTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/CarryAndRockTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/ChunkedSimulationTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/ColonyWorkTests.cs
         - Assets/Project/Scripts/Tests/EditMode/CombatSpreadTests.cs
         - Assets/Project/Scripts/Tests/EditMode/CultivationTests.cs
         - Assets/Project/Scripts/Tests/EditMode/DewRoomTests.cs
         - Assets/Project/Scripts/Tests/EditMode/DigReservationTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/DownhillTieBreakTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/DropDisconnectedTests.cs
         - Assets/Project/Scripts/Tests/EditMode/FarmTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/FieldRefreshDeferralTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/FlowFieldIncrementalTests.cs
         - Assets/Project/Scripts/Tests/EditMode/GalleryTests.cs
         - Assets/Project/Scripts/Tests/EditMode/GameSettingsTests.cs
         - Assets/Project/Scripts/Tests/EditMode/GlowMushroomTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/JuiceTests.cs
         - Assets/Project/Scripts/Tests/EditMode/KnownIssuesScenarioTests.cs
         - Assets/Project/Scripts/Tests/EditMode/LocalizationTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/MapCameraZoomTests.cs
         - Assets/Project/Scripts/Tests/EditMode/NurseryCareTests.cs
         - Assets/Project/Scripts/Tests/EditMode/NutrientRoomCareTests.cs
         - Assets/Project/Scripts/Tests/EditMode/NutrientTests.cs
@@ -1608,28 +2372,20 @@ MonoBehaviour:
         - Assets/Project/Scripts/Tests/EditMode/QueenTreeTests.cs
         - Assets/Project/Scripts/Tests/EditMode/RaidTests.cs
         - Assets/Project/Scripts/Tests/EditMode/RainSimulationTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/RoleFallbackTests.cs
         - Assets/Project/Scripts/Tests/EditMode/RoomLiningTests.cs
         - Assets/Project/Scripts/Tests/EditMode/SaveLoadTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/SfxSynthTests.cs
         - Assets/Project/Scripts/Tests/EditMode/SpitterAndMiddenTests.cs
         - Assets/Project/Scripts/Tests/EditMode/StorageTests.cs
         - Assets/Project/Scripts/Tests/EditMode/SurfaceSceneryTests.cs
         - Assets/Project/Scripts/Tests/EditMode/TerrainRenderCacheTests.cs
         - Assets/Project/Scripts/Tests/EditMode/TerrainTileAtlasTests.cs
         - Assets/Project/Scripts/Tests/EditMode/UpgradeCatalogTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/WalkabilityMapTests.cs
         - Assets/Project/Scripts/Tests/EditMode/WasteModeTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/WaterReleaseTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/WaterSimulationTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/WorldExpansionTests.cs
-        - Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs
-        - Assets/TutorialInfo/Scripts/Readme.cs
-        ModifiedScripts: []
-        RemovedScripts: []
-        HasPreviousSnapshot: 0
+        RemovedScripts:
+        - Assets/Project/Scripts/Runtime/Upgrades/UpgradeLayout.cs
+        HasPreviousSnapshot: 1
         PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-        LastRefreshTime: 2026-10-22 17:49:30
+        LastRefreshTime: 2026-12-10 15:28:11
       FolderNameComposition:
       - Token: 0
         IsVisible: 1
