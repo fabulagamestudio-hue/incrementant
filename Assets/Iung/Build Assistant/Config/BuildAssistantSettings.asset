@@ -899,81 +899,27 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 2
     ManualVersionSuffix: 
-    Added: 'Apprentice mode
-
-      Free finger in Easy and Apprentice
-
-      Apprentice
-      sandbox buttons
-
-      Difficulty info button
-
-      Stone and ore region pulse'
-    Removed: Intended mode badge
-    Modified: 'Easy and Apprentice rooms always at full speed
-
-      Apprentice workshops
-      come already built
-
-      Apprentice starts with all upgrades
-
-      Instant
-      production and digging in Apprentice
-
-      Faster production in Easy'
+    Added: 
+    Removed: 
+    Modified: Tutorial flow changes
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Modo Aprendiz\nDedo livre no F\xE1cil e no Aprendiz\nBot\xF5es de sandbox
-        no Aprendiz\nBot\xE3o de informa\xE7\xE3o das dificuldades\nPulso da regi\xE3o
-        de pedra e min\xE9rio"
-      Removed: Selo de modo previsto
-      Modified: "Salas a 100% no F\xE1cil e no Aprendiz\nObras do Aprendiz j\xE1
-        constru\xEDdas\nAprendiz come\xE7a com todas as evolu\xE7\xF5es\nProdu\xE7\xE3o
-        e escava\xE7\xE3o instant\xE2neas no Aprendiz\nProdu\xE7\xE3o mais r\xE1pida
-        no F\xE1cil"
+      Added: 
+      Removed: 
+      Modified: "Mudan\xE7as no fluxo do tutorial"
       KnownBugs: 
     ScriptChangeReport:
-      AddedScripts:
-      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Sandbox.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Sandbox.cs
+      AddedScripts: []
       ModifiedScripts:
-      - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
-      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.cs
-      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
       - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Cultivation.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Dew.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Hospital.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
       - Assets/Project/Scripts/Runtime/Colony/AntColony.Lining.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.School.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Waste.cs
-      - Assets/Project/Scripts/Runtime/Colony/BroodCycle.cs
-      - Assets/Project/Scripts/Runtime/Colony/QueenTree.cs
-      - Assets/Project/Scripts/Runtime/Menu/GameDifficulty.cs
-      - Assets/Project/Scripts/Runtime/Menu/MainMenu.cs
-      - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
-      - Assets/Project/Scripts/Runtime/UI/AntFarmHud.cs
-      - Assets/Project/Scripts/Runtime/UI/HudTooltipTexts.cs
-      - Assets/Project/Scripts/Runtime/Upgrades/UpgradeBoard.cs
-      - Assets/Project/Scripts/Runtime/World/RainSimulation.cs
-      - Assets/Project/Scripts/Tests/EditMode/FarmTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/FingerBreakTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/GameLaunchTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/NutrientRoomCareTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/RoomFinishTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs
+      - Assets/Project/Scripts/Runtime/Tutorial/TutorialDirector.cs
+      - Assets/Project/Scripts/Tests/EditMode/TutorialProgressTests.cs
       RemovedScripts: []
       HasPreviousSnapshot: 1
       PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-      LastRefreshTime: 2026-12-11 16:27:03
+      LastRefreshTime: 2026-12-11 16:49:38
     FolderNameComposition:
     - Token: 0
       IsVisible: 1
@@ -1013,82 +959,27 @@ MonoBehaviour:
       MinorVersion: 3
       PatchVersion: 2
       ManualVersionSuffix: 
-      Added: 'Apprentice mode
-
-        Free finger in Easy and Apprentice
-
-        Apprentice
-        sandbox buttons
-
-        Difficulty info button
-
-        Stone and ore region
-        pulse'
-      Removed: Intended mode badge
-      Modified: 'Easy and Apprentice rooms always at full speed
-
-        Apprentice
-        workshops come already built
-
-        Apprentice starts with all upgrades
-
-        Instant
-        production and digging in Apprentice
-
-        Faster production in Easy'
+      Added: 
+      Removed: 
+      Modified: Tutorial flow changes
       KnownBugs: 
       ChangelogTranslations:
       - LanguageCode: pt-BR
-        Added: "Modo Aprendiz\nDedo livre no F\xE1cil e no Aprendiz\nBot\xF5es de
-          sandbox no Aprendiz\nBot\xE3o de informa\xE7\xE3o das dificuldades\nPulso
-          da regi\xE3o de pedra e min\xE9rio"
-        Removed: Selo de modo previsto
-        Modified: "Salas a 100% no F\xE1cil e no Aprendiz\nObras do Aprendiz j\xE1
-          constru\xEDdas\nAprendiz come\xE7a com todas as evolu\xE7\xF5es\nProdu\xE7\xE3o
-          e escava\xE7\xE3o instant\xE2neas no Aprendiz\nProdu\xE7\xE3o mais r\xE1pida
-          no F\xE1cil"
+        Added: 
+        Removed: 
+        Modified: "Mudan\xE7as no fluxo do tutorial"
         KnownBugs: 
       ScriptChangeReport:
-        AddedScripts:
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Sandbox.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Sandbox.cs
+        AddedScripts: []
         ModifiedScripts:
-        - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
         - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Cultivation.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Dew.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Hospital.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
         - Assets/Project/Scripts/Runtime/Colony/AntColony.Lining.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.School.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Waste.cs
-        - Assets/Project/Scripts/Runtime/Colony/BroodCycle.cs
-        - Assets/Project/Scripts/Runtime/Colony/QueenTree.cs
-        - Assets/Project/Scripts/Runtime/Menu/GameDifficulty.cs
-        - Assets/Project/Scripts/Runtime/Menu/MainMenu.cs
-        - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
-        - Assets/Project/Scripts/Runtime/UI/AntFarmHud.cs
-        - Assets/Project/Scripts/Runtime/UI/HudTooltipTexts.cs
-        - Assets/Project/Scripts/Runtime/Upgrades/UpgradeBoard.cs
-        - Assets/Project/Scripts/Runtime/World/RainSimulation.cs
-        - Assets/Project/Scripts/Tests/EditMode/FarmTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/FingerBreakTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/GameLaunchTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/NutrientRoomCareTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/RoomFinishTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs
+        - Assets/Project/Scripts/Runtime/Tutorial/TutorialDirector.cs
+        - Assets/Project/Scripts/Tests/EditMode/TutorialProgressTests.cs
         RemovedScripts: []
         HasPreviousSnapshot: 1
         PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-        LastRefreshTime: 2026-12-11 16:26:30
+        LastRefreshTime: 2026-12-11 16:49:32
       FolderNameComposition:
       - Token: 0
         IsVisible: 1
@@ -1103,10 +994,10 @@ MonoBehaviour:
       LastBuildSucceeded: 0
   runtimeBuildProfileId: platform_StandaloneWindows64
   runtimeVersionLabel: v0.3.2
-  runtimeVersionTimestamp: 2026-12-11 1627
+  runtimeVersionTimestamp: 2026-12-11 1649
   runtimeChangelog:
   - VersionLabel: v0.3.2
-    Timestamp: 2026-12-11 1627
+    Timestamp: 2026-12-11 1649
     MajorVersion: 0
     MinorVersion: 3
     PatchVersion: 2
@@ -1114,40 +1005,16 @@ MonoBehaviour:
     Profile: Development
     BuildProfileId: platform_StandaloneWindows64
     BuildProfileName: StandaloneWindows64
-    Added: 'Apprentice mode
-
-      Free finger in Easy and Apprentice
-
-      Apprentice
-      sandbox buttons
-
-      Difficulty info button
-
-      Stone and ore region pulse'
-    Removed: Intended mode badge
-    Modified: 'Easy and Apprentice rooms always at full speed
-
-      Apprentice workshops
-      come already built
-
-      Apprentice starts with all upgrades
-
-      Instant
-      production and digging in Apprentice
-
-      Faster production in Easy'
+    Added: 
+    Removed: 
+    Modified: Tutorial flow changes
     KnownBugs: 
     LanguageCode: en
     Translations:
     - LanguageCode: pt-BR
-      Added: "Modo Aprendiz\nDedo livre no F\xE1cil e no Aprendiz\nBot\xF5es de sandbox
-        no Aprendiz\nBot\xE3o de informa\xE7\xE3o das dificuldades\nPulso da regi\xE3o
-        de pedra e min\xE9rio"
-      Removed: Selo de modo previsto
-      Modified: "Salas a 100% no F\xE1cil e no Aprendiz\nObras do Aprendiz j\xE1
-        constru\xEDdas\nAprendiz come\xE7a com todas as evolu\xE7\xF5es\nProdu\xE7\xE3o
-        e escava\xE7\xE3o instant\xE2neas no Aprendiz\nProdu\xE7\xE3o mais r\xE1pida
-        no F\xE1cil"
+      Added: 
+      Removed: 
+      Modified: "Mudan\xE7as no fluxo do tutorial"
       KnownBugs: 
   - VersionLabel: v0.3.1
     Timestamp: 2026-12-11 0840
