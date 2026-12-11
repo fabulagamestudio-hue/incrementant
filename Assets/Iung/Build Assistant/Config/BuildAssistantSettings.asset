@@ -909,8 +909,7 @@ MonoBehaviour:
     - LanguageCode: pt-BR
       Added: "Modo Aprendiz"
       Removed: 
-      Modified: "Salas a 100% no Fácil e no Aprendiz
-Obras do Aprendiz já construídas"
+      Modified: "Salas a 100% no Fácil e no Aprendiz\nObras do Aprendiz já construídas"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
