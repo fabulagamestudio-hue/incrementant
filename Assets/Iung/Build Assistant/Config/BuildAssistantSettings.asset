@@ -899,17 +899,15 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 1
     ManualVersionSuffix: 
-    Added: Apprentice mode
+    Added: "Apprentice mode\nFree finger in Easy and Apprentice"
     Removed: 
-    Modified: 'Easy and Apprentice rooms always at full speed
-
-      Apprentice workshops come already built'
+    Modified: "Easy and Apprentice rooms always at full speed\nApprentice workshops come already built\nApprentice starts with all upgrades\nInstant production and digging in Apprentice\nFaster production in Easy"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Modo Aprendiz"
+      Added: "Modo Aprendiz\nDedo livre no Fácil e no Aprendiz"
       Removed: 
-      Modified: "Salas a 100% no Fácil e no Aprendiz\nObras do Aprendiz já construídas"
+      Modified: "Salas a 100% no Fácil e no Aprendiz\nObras do Aprendiz já construídas\nAprendiz começa com todas as evoluções\nProdução e escavação instantâneas no Aprendiz\nProdução mais rápida no Fácil"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
