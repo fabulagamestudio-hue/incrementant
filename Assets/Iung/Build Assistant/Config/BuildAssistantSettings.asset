@@ -899,13 +899,13 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 1
     ManualVersionSuffix: 
-    Added: Autosave
+    Added: "Autosave\nDifficulty selection"
     Removed: 
     Modified: "Continue loads the most recent save\nMusic fade-out\nStick insect health\nStick insect only with 100+ ants"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Salvamento autom\xE1tico"
+      Added: "Salvamento autom\xE1tico\nEscolha de dificuldade"
       Removed: 
       Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida do bicho-pau\nBicho-pau s\xF3 com 100+ formigas"
       KnownBugs: 
