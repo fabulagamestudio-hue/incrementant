@@ -899,13 +899,13 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 2
     ManualVersionSuffix: 
-    Added: "Apprentice mode\nFree finger in Easy and Apprentice\nApprentice sandbox buttons\nDifficulty info button"
+    Added: "Apprentice mode\nFree finger in Easy and Apprentice\nApprentice sandbox buttons\nDifficulty info button\nStone and ore region pulse"
     Removed: "Intended mode badge"
     Modified: "Easy and Apprentice rooms always at full speed\nApprentice workshops come already built\nApprentice starts with all upgrades\nInstant production and digging in Apprentice\nFaster production in Easy"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Modo Aprendiz\nDedo livre no Fácil e no Aprendiz\nBotões de sandbox no Aprendiz\nBotão de informação das dificuldades"
+      Added: "Modo Aprendiz\nDedo livre no Fácil e no Aprendiz\nBotões de sandbox no Aprendiz\nBotão de informação das dificuldades\nPulso da região de pedra e minério"
       Removed: "Selo de modo previsto"
       Modified: "Salas a 100% no Fácil e no Aprendiz\nObras do Aprendiz já construídas\nAprendiz começa com todas as evoluções\nProdução e escavação instantâneas no Aprendiz\nProdução mais rápida no Fácil"
       KnownBugs: 
