@@ -897,16 +897,16 @@ MonoBehaviour:
     VersioningMode: 0
     MajorVersion: 0
     MinorVersion: 3
-    PatchVersion: 1
+    PatchVersion: 2
     ManualVersionSuffix: 
-    Added: "Apprentice mode\nFree finger in Easy and Apprentice\nApprentice sandbox buttons"
-    Removed: 
+    Added: "Apprentice mode\nFree finger in Easy and Apprentice\nApprentice sandbox buttons\nDifficulty info button"
+    Removed: "Intended mode badge"
     Modified: "Easy and Apprentice rooms always at full speed\nApprentice workshops come already built\nApprentice starts with all upgrades\nInstant production and digging in Apprentice\nFaster production in Easy"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Modo Aprendiz\nDedo livre no Fácil e no Aprendiz\nBotões de sandbox no Aprendiz"
-      Removed: 
+      Added: "Modo Aprendiz\nDedo livre no Fácil e no Aprendiz\nBotões de sandbox no Aprendiz\nBotão de informação das dificuldades"
+      Removed: "Selo de modo previsto"
       Modified: "Salas a 100% no Fácil e no Aprendiz\nObras do Aprendiz já construídas\nAprendiz começa com todas as evoluções\nProdução e escavação instantâneas no Aprendiz\nProdução mais rápida no Fácil"
       KnownBugs: 
     ScriptChangeReport:
