@@ -899,63 +899,23 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 1
     ManualVersionSuffix: 
-    Added: 'Autosave
-
-      Difficulty selection'
+    Added: Apprentice mode
     Removed: 
-    Modified: 'Continue loads the most recent save
-
-      Music fade-out
-
-      Stick
-      insect health
-
-      Stick insect only with 100+ ants
-
-      Easy and Hard
-      difficulty balance'
+    Modified: 
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Salvamento autom\xE1tico\nEscolha de dificuldade"
+      Added: "Modo Aprendiz"
       Removed: 
-      Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida
-        do bicho-pau\nBicho-pau s\xF3 com 100+ formigas\nBalanceamento do F\xE1cil
-        e do Dif\xEDcil"
+      Modified: 
       KnownBugs: 
     ScriptChangeReport:
-      AddedScripts:
-      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.AutoSave.cs
-      - Assets/Project/Scripts/Runtime/Menu/GameDifficulty.cs
-      ModifiedScripts:
-      - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
-      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
-      - Assets/Project/Scripts/Runtime/Audio/MusicPlayer.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Cultivation.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Raids.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Waste.cs
-      - Assets/Project/Scripts/Runtime/Colony/BroodCycle.cs
-      - Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs
-      - Assets/Project/Scripts/Runtime/Menu/GameLaunch.cs
-      - Assets/Project/Scripts/Runtime/Menu/MainMenu.cs
-      - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
-      - Assets/Project/Scripts/Runtime/Save/SaveStorage.cs
-      - Assets/Project/Scripts/Runtime/UI/PauseMenu.cs
-      - Assets/Project/Scripts/Tests/EditMode/GameLaunchTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/LeafCareTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/RaidTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs
+      AddedScripts: []
+      ModifiedScripts: []
       RemovedScripts: []
       HasPreviousSnapshot: 1
       PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-      LastRefreshTime: 2026-12-11 08:26:52
+      LastRefreshTime: 2026-12-11 08:40:16
     FolderNameComposition:
     - Token: 0
       IsVisible: 1
@@ -1066,10 +1026,10 @@ MonoBehaviour:
       LastBuildSucceeded: 0
   runtimeBuildProfileId: platform_StandaloneWindows64
   runtimeVersionLabel: v0.3.1
-  runtimeVersionTimestamp: 2026-12-11 0826
+  runtimeVersionTimestamp: 2026-12-11 0840
   runtimeChangelog:
   - VersionLabel: v0.3.1
-    Timestamp: 2026-12-11 0826
+    Timestamp: 2026-12-11 0840
     MajorVersion: 0
     MinorVersion: 3
     PatchVersion: 1
