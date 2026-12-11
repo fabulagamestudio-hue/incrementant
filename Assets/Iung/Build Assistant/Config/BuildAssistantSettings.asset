@@ -883,7 +883,7 @@ MonoBehaviour:
     Profile: 0
     OutputFolder: H:/Fabula/Games/Incrementant/Build
     AutoVersionIfTargetExists: 1
-    OverwriteExistingBuild: 1
+    OverwriteExistingBuild: 0
     CompanyName: Fabula
     ProductName: Incrementant
     ExecutableName: Incrementant
@@ -899,30 +899,70 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 1
     ManualVersionSuffix: 
-    Added: "Autosave\nDifficulty selection"
+    Added: 'Autosave
+
+      Difficulty selection'
     Removed: 
-    Modified: "Continue loads the most recent save\nMusic fade-out\nStick insect health\nStick insect only with 100+ ants\nEasy and Hard difficulty balance"
+    Modified: 'Continue loads the most recent save
+
+      Music fade-out
+
+      Stick
+      insect health
+
+      Stick insect only with 100+ ants
+
+      Easy and Hard
+      difficulty balance'
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Salvamento autom\xE1tico\nEscolha de dificuldade"
       Removed: 
-      Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida do bicho-pau\nBicho-pau s\xF3 com 100+ formigas\nBalanceamento do F\xE1cil e do Dif\xEDcil"
+      Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida
+        do bicho-pau\nBicho-pau s\xF3 com 100+ formigas\nBalanceamento do F\xE1cil
+        e do Dif\xEDcil"
       KnownBugs: 
     ScriptChangeReport:
-      AddedScripts: []
-      ModifiedScripts: []
+      AddedScripts:
+      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.AutoSave.cs
+      - Assets/Project/Scripts/Runtime/Menu/GameDifficulty.cs
+      ModifiedScripts:
+      - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
+      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
+      - Assets/Project/Scripts/Runtime/Audio/MusicPlayer.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Cultivation.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Raids.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Waste.cs
+      - Assets/Project/Scripts/Runtime/Colony/BroodCycle.cs
+      - Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs
+      - Assets/Project/Scripts/Runtime/Menu/GameLaunch.cs
+      - Assets/Project/Scripts/Runtime/Menu/MainMenu.cs
+      - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
+      - Assets/Project/Scripts/Runtime/Save/SaveStorage.cs
+      - Assets/Project/Scripts/Runtime/UI/PauseMenu.cs
+      - Assets/Project/Scripts/Tests/EditMode/GameLaunchTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/LeafCareTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/RaidTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs
       RemovedScripts: []
       HasPreviousSnapshot: 1
       PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-      LastRefreshTime: 2026-12-10 16:35:22
+      LastRefreshTime: 2026-12-11 08:26:52
     FolderNameComposition:
     - Token: 0
       IsVisible: 1
     - Token: 2
       IsVisible: 1
     PreviewBuildName: Incrementant.exe
-    PreviewBuildPath: H:\Fabula\Games\Incrementant\Build\Incrementant_v0.3.0\Incrementant.exe
+    PreviewBuildPath: H:\Fabula\Games\Incrementant\Build\Incrementant_v0.3.1\Incrementant.exe
     ProgressTitle: Preparing
     ProgressMessage: Applying Player Settings, collecting build scenes and comparing
       script changes.
@@ -955,23 +995,63 @@ MonoBehaviour:
       MinorVersion: 3
       PatchVersion: 1
       ManualVersionSuffix: 
-      Added: "Autosave\nDifficulty selection"
+      Added: 'Autosave
+
+        Difficulty selection'
       Removed: 
-      Modified: "Continue loads the most recent save\nMusic fade-out\nStick insect health\nStick insect only with 100+ ants\nEasy and Hard difficulty balance"
+      Modified: 'Continue loads the most recent save
+
+        Music fade-out
+
+        Stick
+        insect health
+
+        Stick insect only with 100+ ants
+
+        Easy and
+        Hard difficulty balance'
       KnownBugs: 
       ChangelogTranslations:
       - LanguageCode: pt-BR
         Added: "Salvamento autom\xE1tico\nEscolha de dificuldade"
         Removed: 
-        Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida do bicho-pau\nBicho-pau s\xF3 com 100+ formigas\nBalanceamento do F\xE1cil e do Dif\xEDcil"
+        Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida
+          do bicho-pau\nBicho-pau s\xF3 com 100+ formigas\nBalanceamento do F\xE1cil
+          e do Dif\xEDcil"
         KnownBugs: 
       ScriptChangeReport:
-        AddedScripts: []
-        ModifiedScripts: []
+        AddedScripts:
+        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.AutoSave.cs
+        - Assets/Project/Scripts/Runtime/Menu/GameDifficulty.cs
+        ModifiedScripts:
+        - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
+        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
+        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
+        - Assets/Project/Scripts/Runtime/Audio/MusicPlayer.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Cultivation.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Raids.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Waste.cs
+        - Assets/Project/Scripts/Runtime/Colony/BroodCycle.cs
+        - Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs
+        - Assets/Project/Scripts/Runtime/Menu/GameLaunch.cs
+        - Assets/Project/Scripts/Runtime/Menu/MainMenu.cs
+        - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
+        - Assets/Project/Scripts/Runtime/Save/SaveStorage.cs
+        - Assets/Project/Scripts/Runtime/UI/PauseMenu.cs
+        - Assets/Project/Scripts/Tests/EditMode/GameLaunchTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/LeafCareTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/RaidTests.cs
+        - Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs
         RemovedScripts: []
         HasPreviousSnapshot: 1
         PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-        LastRefreshTime: 2026-12-10 16:34:39
+        LastRefreshTime: 2026-12-11 08:25:51
       FolderNameComposition:
       - Token: 0
         IsVisible: 1
@@ -985,9 +1065,43 @@ MonoBehaviour:
       BuildStarted: 0
       LastBuildSucceeded: 0
   runtimeBuildProfileId: platform_StandaloneWindows64
-  runtimeVersionLabel: v0.3.0
-  runtimeVersionTimestamp: 2026-12-10 1635
+  runtimeVersionLabel: v0.3.1
+  runtimeVersionTimestamp: 2026-12-11 0826
   runtimeChangelog:
+  - VersionLabel: v0.3.1
+    Timestamp: 2026-12-11 0826
+    MajorVersion: 0
+    MinorVersion: 3
+    PatchVersion: 1
+    Suffix: 
+    Profile: Development
+    BuildProfileId: platform_StandaloneWindows64
+    BuildProfileName: StandaloneWindows64
+    Added: 'Autosave
+
+      Difficulty selection'
+    Removed: 
+    Modified: 'Continue loads the most recent save
+
+      Music fade-out
+
+      Stick
+      insect health
+
+      Stick insect only with 100+ ants
+
+      Easy and Hard
+      difficulty balance'
+    KnownBugs: 
+    LanguageCode: en
+    Translations:
+    - LanguageCode: pt-BR
+      Added: "Salvamento autom\xE1tico\nEscolha de dificuldade"
+      Removed: 
+      Modified: "Continuar abre o save mais recente\nFade out da m\xFAsica\nVida
+        do bicho-pau\nBicho-pau s\xF3 com 100+ formigas\nBalanceamento do F\xE1cil
+        e do Dif\xEDcil"
+      KnownBugs: 
   - VersionLabel: v0.3.0
     Timestamp: 2026-12-10 1635
     MajorVersion: 0
