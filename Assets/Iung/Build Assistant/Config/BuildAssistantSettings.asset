@@ -897,17 +897,17 @@ MonoBehaviour:
     VersioningMode: 0
     MajorVersion: 0
     MinorVersion: 3
-    PatchVersion: 2
+    PatchVersion: 4
     ManualVersionSuffix: 
     Added: "Pick up items job\nWork priority arrows"
     Removed: 
-    Modified: 
+    Modified: One ant per loose item
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Tarefa Pegar itens\nSetas de prioridade do trabalho"
       Removed: 
-      Modified: 
+      Modified: "Uma formiga por item solto"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
