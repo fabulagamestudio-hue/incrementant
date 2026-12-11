@@ -899,15 +899,15 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 2
     ManualVersionSuffix: 
-    Added: 
+    Added: Pick up items job
     Removed: 
-    Modified: Tutorial flow changes
+    Modified: 
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: 
+      Added: Tarefa Pegar itens
       Removed: 
-      Modified: "Mudan\xE7as no fluxo do tutorial"
+      Modified: 
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
