@@ -901,13 +901,16 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: Apprentice mode
     Removed: 
-    Modified: Easy and Apprentice rooms always at full speed
+    Modified: 'Easy and Apprentice rooms always at full speed
+
+      Apprentice workshops come already built'
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Modo Aprendiz"
       Removed: 
-      Modified: "Salas a 100% no Fácil e no Aprendiz"
+      Modified: "Salas a 100% no Fácil e no Aprendiz
+Obras do Aprendiz já construídas"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
