@@ -901,13 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: Apprentice mode
     Removed: 
-    Modified: 
+    Modified: Easy and Apprentice rooms always at full speed
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Modo Aprendiz"
       Removed: 
-      Modified: 
+      Modified: "Salas a 100% no Fácil e no Aprendiz"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
