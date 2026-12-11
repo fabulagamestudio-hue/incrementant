@@ -899,13 +899,13 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 2
     ManualVersionSuffix: 
-    Added: Pick up items job
+    Added: "Pick up items job\nWork priority arrows"
     Removed: 
     Modified: 
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: Tarefa Pegar itens
+      Added: "Tarefa Pegar itens\nSetas de prioridade do trabalho"
       Removed: 
       Modified: 
       KnownBugs: 
