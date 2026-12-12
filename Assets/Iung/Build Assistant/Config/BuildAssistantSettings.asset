@@ -901,13 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: "Pick up items job\nWork priority arrows\nNursery cribs\nSchool desks\nAphid farm stalls\nAphid farm work section"
     Removed: 
-    Modified: "One ant per loose item\nDew drops room status\nSeveral hospital beds built at once\nBuilding works use the loose pile outside\nCrib, desk and stall art"
+    Modified: "One ant per loose item\nDew drops room status\nSeveral hospital beds built at once\nBuilding works use the loose pile outside\nCrib, desk and stall art\nProgress bar art"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Tarefa Pegar itens\nSetas de prioridade do trabalho\nBer\xE7os do ber\xE7\xE1rio\nCarteiras da escola\nBaias da fazenda de pulg\xF5es\nSe\xE7\xE3o de trabalho Fazenda de pulg\xF5es"
       Removed: 
-      Modified: "Uma formiga por item solto\nStatus da sala Gotas de orvalho\nV\xE1rias camas do hospital em obra ao mesmo tempo\nObras usam o monte solto de fora\nArte dos ber\xE7os, carteiras e baias"
+      Modified: "Uma formiga por item solto\nStatus da sala Gotas de orvalho\nV\xE1rias camas do hospital em obra ao mesmo tempo\nObras usam o monte solto de fora\nArte dos ber\xE7os, carteiras e baias\nArte das barras de progresso"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
