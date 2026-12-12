@@ -18,8 +18,9 @@ namespace Fabula.Incrementant.AntFarm
         static readonly string[] StageLabels =
         {
             "Chuva", "Água", "Vegetação", "Granular", "Colônia (Tick)", "  preparo", "  campos (rebuild)", "    walkability",
-            "    sala da rainha", "    despejo", "    casa/colônia", "    berçário", "    nutrientes", "    escavação", "    jardim",
-            "    construção", "    cupins/resíduos", "  rainha", "  criação", "  formigas (UpdateAnt)", "  cupins/combate",
+            "    sala da rainha", "    despejo", "    casa/colônia", "    berçário", "    nutrientes", "      depósitos",
+            "      fazenda", "      oficinas/camas", "      lista nutrientes", "    escavação", "    jardim",
+            "    construção", "    cupins/resíduos", "    (só FlowField.Update)", "  rainha", "  criação", "  formigas (UpdateAnt)", "  cupins/combate",
           "Render terreno", "Render formigas",
             "Render crias", "Render cenário/plantas",
         };
@@ -40,6 +41,12 @@ namespace Fabula.Incrementant.AntFarm
         int _frames;
         GUIStyle _style;
         Texture2D _background;
+
+        /// <summary>Captura em arquivo (Shift+F11): o painel mostra o andamento enquanto ela roda.</summary>
+        public PerfCapture Capture { get; set; }
+
+        /// <summary>Último aviso da captura (onde foi gravada), mostrado quando ela não está rodando.</summary>
+        public string CaptureStatus { get; set; } = string.Empty;
 
         /// <summary>Frames em que o limite de ticks ou de tempo por frame foi atingido (a simulação não acompanhou o tempo real).</summary>
         public void NoteFrame(float unscaledDelta, bool tickLimitHit)
@@ -75,7 +82,14 @@ namespace Fabula.Incrementant.AntFarm
             t.Append($"{fps:0} fps · frame {_frameMs:0.0} ms · x{speed}{(paused ? " (pausado)" : string.Empty)}\n");
             t.Append($"Ticks/s {p.RatePerSecond(ProfileCounter.Ticks):0} (alvo {ticksPerSecond * speed:0}, máx {maxTicksPerFrame * speed}/frame ou {maxSimMs:0} ms)");
             t.Append($" · frames no limite: {_maxTickFrames}/{_frames}\n");
-            t.Append($"Campos refeitos/s: {p.RatePerSecond(ProfileCounter.FieldRebuilds):0.0}\n\n");
+            t.Append($"Campos refeitos/s: {p.RatePerSecond(ProfileCounter.FieldRebuilds):0.0}\n");
+            if (Capture != null && Capture.Running)
+                t.Append($"<color=#ffd060>Capturando: {Capture.Elapsed:0}/{PerfCapture.DurationSeconds:0} s (Shift+F11 encerra)</color>\n");
+            else if (!string.IsNullOrEmpty(CaptureStatus))
+                t.Append(CaptureStatus).Append('\n');
+            else
+                t.Append("Shift+F11: captura de 30 s em arquivo\n");
+            t.Append('\n');
 
             t.Append("<b>Etapa                       média    pico</b>\n");
             for (int i = 0; i < (int)ProfileStage.Count; i++)

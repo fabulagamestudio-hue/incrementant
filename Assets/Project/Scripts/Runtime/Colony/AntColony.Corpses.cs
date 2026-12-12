@@ -229,7 +229,8 @@ namespace Fabula.Incrementant.Colony
                 _raidDirty = true;
                 return false;
             }
-            t.DecayTimer -= deltaTime;
+            // REQ-110: área de resíduos incompleta, no corte. Cada lixeira mexendo no corpo soma o ritmo dela (2026-12-06).
+            t.DecayTimer -= deltaTime * RoomRate(t.X, t.Y) * CorpseTendRate(t);
             if (t.DecayTimer > 0f)
                 return false;
             if (t.Site.width > 0)
@@ -246,7 +247,26 @@ namespace Fabula.Incrementant.Colony
                 return false;
             }
             WholeCorpsesRotted++;
+            Emit(SfxId.Rot, t.X, t.Y);
             return true;
+        }
+
+        /// <summary>
+        /// Decomposição de um corpo inteiro deitado na área (0 a 1), para a barra (2026-12-12); negativo se ele não está
+        /// deitado. <paramref name="blocked"/>: já se decompôs e espera vaga para as folhas que faltam.
+        /// </summary>
+        public float CorpseDecayProgress(Termite t, out bool blocked)
+        {
+            blocked = false;
+            if (t.Alive || !t.Placed)
+                return -1f;
+            if (t.Site.width == 0)
+            {
+                blocked = t.PendingLeaves > 0;
+                return blocked ? 1f : -1f;
+            }
+            float total = RaidSettings.WasteDecaySeconds * Effects.WasteTime;
+            return total > 0f ? Mathf.Clamp01(1f - t.DecayTimer / total) : 1f;
         }
 
         void EmitCorpseLeaves(Termite t)
@@ -289,6 +309,296 @@ namespace Fabula.Incrementant.Colony
                 if (_grid.InBounds(x, y))
                     _corpseCells.Remove(_grid.ToIndex(x, y));
             }
+        }
+
+        // ---------------------------------------------------------------- lixeira no corpo deitado
+
+        // Pedido do desenvolvedor em 2026-12-06: a lixeira trabalha nos pontos de decomposição (o corpo inteiro deitado na
+        // área de resíduos) e acelera a decomposição. Sem lixeira o corpo se decompõe no ritmo de sempre.
+        readonly List<int> _corpseTendSources = new List<int>();
+        FlowField _corpseTendField;
+        bool _corpseTendIdle = true;
+
+        // Restos soltos (decisão do desenvolvedor em 2026-12-06): o resto de cupim guardado numa área de resíduos também é ponto
+        // de decomposição, com uma lixeira por resto (célula → lixeiras que o escolheram / que mexem nele neste passo).
+        const int RemainsTenders = 1;
+        readonly Dictionary<int, int> _remainsTenders = new Dictionary<int, int>();
+        readonly Dictionary<int, int> _remainsWorking = new Dictionary<int, int>();
+        // Restos soltos agora (recontados a cada passo) e os que o campo viu: quando diferem, o campo é refeito.
+        int _rottingRemains;
+        int _rottingRemainsField;
+
+        /// <summary>Corpo inteiro deitado numa área de resíduos que ainda não se decompôs.</summary>
+        static bool IsRotting(Termite t) => !t.Alive && t.Placed && t.Site.width > 0;
+
+        /// <summary>Resto de cupim guardado na célula de uma área de resíduos (se decompõe ali, em <see cref="TickWaste"/>).</summary>
+        bool IsRottingRemains(int x, int y) =>
+            _grid.IsWasteRoom(x, y) && _grid.GetStored(x, y) == StoredItems.Of(CellMaterial.TermiteRemains);
+
+        /// <summary>
+        /// Quanto cada lixeira mexendo soma ao ritmo: <see cref="RaidSettings.CorpseTendBoost"/>, +10% por nível da Compostagem
+        /// (WRT, a mesma melhoria que acelera a folha que ela cuida; decisão do desenvolvedor em 2026-12-06).
+        /// </summary>
+        float TendBoostPerMidden => RaidSettings.CorpseTendBoost * (1f + Effects.MiddenCareRateBonus);
+
+        /// <summary>Ritmo da decomposição do corpo: 1 + <see cref="TendBoostPerMidden"/> por lixeira mexendo nele.</summary>
+        float CorpseTendRate(Termite t) => 1f + TendBoostPerMidden * t.TendersWorking;
+
+        /// <summary>Ritmo da decomposição do resto solto na célula: 1 + <see cref="TendBoostPerMidden"/> por lixeira mexendo nele.</summary>
+        float RemainsTendRate(int cell) =>
+            _remainsWorking.Count > 0 && _remainsWorking.TryGetValue(cell, out int working) ? 1f + TendBoostPerMidden * working : 1f;
+
+        /// <summary>
+        /// Onde a lixeira fica para mexer no corpo: ao lado dele, na célula da base (0 = esquerda, 1 = direita). Sem chão
+        /// caminhável ali, a própria base do corpo (caminhável quando ele foi deitado).
+        /// </summary>
+        bool CorpseStand(Termite t, int side, out Vector2Int cell)
+        {
+            int y = t.Site.yMin;
+            cell = new Vector2Int(side == 0 ? t.Site.xMin - 1 : t.Site.xMax, y);
+            if (_grid.InBounds(cell.x, cell.y) && _walkability.IsWalkable(cell.x, cell.y))
+                return true;
+            cell = new Vector2Int(t.X, t.Y);
+            return _walkability.IsWalkable(cell.x, cell.y);
+        }
+
+        /// <summary>Campo até os lados dos corpos deitados (refeito com os campos das áreas de resíduos, em <see cref="BuildWasteField"/>).</summary>
+        void BuildCorpseTendField()
+        {
+            _corpseTendSources.Clear();
+            if (RaidSettings.CorpseTendBoost > 0f)
+            {
+                foreach (Termite t in _termites)
+                {
+                    if (!IsRotting(t))
+                        continue;
+                    for (int side = 0; side < 2; side++)
+                    {
+                        if (!CorpseStand(t, side, out Vector2Int cell))
+                            continue;
+                        int index = _grid.ToIndex(cell.x, cell.y);
+                        if (!_corpseTendSources.Contains(index))
+                            _corpseTendSources.Add(index);
+                    }
+                }
+                // Restos soltos: a célula dele (o item guardado não bloqueia a passagem) ou as de pé em volta.
+                int w = _grid.Width;
+                foreach (int cell in _wasteCells)
+                {
+                    int x = cell % w, y = cell / w;
+                    if (!IsRottingRemains(x, y))
+                        continue;
+                    if (_walkability.IsWalkable(x, y))
+                        _corpseTendSources.Add(cell);
+                    else
+                        AddStandCells(x, y, _corpseTendSources);
+                }
+            }
+            _rottingRemainsField = _rottingRemains;
+            if (_corpseTendSources.Count == 0)
+            {
+                if (!_corpseTendIdle)
+                {
+                    _corpseTendField.Invalidate();
+                    _corpseTendIdle = true;
+                }
+                return;
+            }
+            _corpseTendIdle = false;
+            _corpseTendField ??= new FlowField(_grid.Width, _grid.Height, _fieldScratch);
+            UpdateField(_corpseTendField, _corpseTendSources);
+            _corpseTendSources.Clear();
+        }
+
+        int CorpseTendDistance(int x, int y) => _corpseTendIdle ? FlowField.Unreachable : _corpseTendField.Get(x, y);
+
+        /// <summary>
+        /// Zera a contagem das lixeiras em cada corpo deitado e resto solto e reconta os restos soltos, pedindo o campo novo se
+        /// mudaram (no começo do passo, com <see cref="ResetCare"/>).
+        /// </summary>
+        void ResetCorpseTenders()
+        {
+            foreach (Termite t in _termites)
+            {
+                t.Tenders = 0;
+                t.TendersWorking = 0;
+            }
+            _remainsTenders.Clear();
+            _remainsWorking.Clear();
+            int count = 0;
+            if (RaidSettings.CorpseTendBoost > 0f)
+            {
+                int w = _grid.Width;
+                foreach (int cell in _wasteCells)
+                    count += IsRottingRemains(cell % w, cell / w) ? 1 : 0;
+            }
+            _rottingRemains = count;
+            if (count != _rottingRemainsField)
+                _raidDirty = true;
+        }
+
+        static void AddCount(Dictionary<int, int> counts, int cell) =>
+            counts[cell] = counts.TryGetValue(cell, out int n) ? n + 1 : 1;
+
+        /// <summary>Conta a lixeira que cuida de um corpo deitado ou de um resto solto (chamado por <see cref="CountCare"/>).</summary>
+        void CountCorpseTender(Ant ant)
+        {
+            if (ant.TendedRemains != 0)
+            {
+                int cell = ant.TendedRemains - 1;
+                if (!IsRottingRemains(cell % _grid.Width, cell / _grid.Width))
+                    return;
+                AddCount(_remainsTenders, cell);
+                if (ant.Interacting)
+                    AddCount(_remainsWorking, cell);
+                return;
+            }
+            Termite t = ant.TendedCorpse;
+            if (t == null || !IsRotting(t))
+                return;
+            t.Tenders++;
+            if (ant.Interacting)
+                t.TendersWorking++;
+        }
+
+        /// <summary>
+        /// Lixeira sem cupim para desmontar (vem antes dos itens soltos e das reposições): vai ao ponto de decomposição mais perto com vaga, o corpo deitado
+        /// (<see cref="RaidSettings.CorpseTenders"/> lados) ou o resto solto (<see cref="RemainsTenders"/>), e mexe nele,
+        /// acelerando a decomposição.
+        /// </summary>
+        bool TryStartCorpseCare(Ant ant)
+        {
+            if (ant.Role != AntRole.Midden || RaidSettings.CorpseTendBoost <= 0f || !SectionAllows(WorkSection.CorpseCare, ant) ||
+                CorpseTendDistance(ant.X, ant.Y) == FlowField.Unreachable)
+                return false;
+            Termite best = null;
+            int bestDistance = int.MaxValue;
+            foreach (Termite t in _termites)
+            {
+                if (!IsRotting(t) || t.Tenders >= RaidSettings.CorpseTenders)
+                    continue;
+                int d = CellDistance(ant, t.X, t.Y);
+                if (d < bestDistance)
+                {
+                    best = t;
+                    bestDistance = d;
+                }
+            }
+            int bestRemains = -1;
+            if (_rottingRemains > 0)
+            {
+                int w = _grid.Width;
+                foreach (int cell in _wasteCells)
+                {
+                    int x = cell % w, y = cell / w;
+                    if (!IsRottingRemains(x, y) || _remainsTenders.TryGetValue(cell, out int n) && n >= RemainsTenders)
+                        continue;
+                    int d = CellDistance(ant, x, y);
+                    if (d < bestDistance)
+                    {
+                        bestRemains = cell;
+                        bestDistance = d;
+                    }
+                }
+            }
+            if (best == null && bestRemains < 0)
+                return false;
+            ant.State = AntState.TendingCorpse;
+            ant.Interacting = false;
+            if (bestRemains >= 0)
+            {
+                ant.TendedCorpse = null;
+                ant.TendedRemains = bestRemains + 1;
+                ant.EggId = 0;
+                AddCount(_remainsTenders, bestRemains);
+            }
+            else
+            {
+                ant.TendedCorpse = best;
+                ant.TendedRemains = 0;
+                ant.EggId = best.Tenders % 2 + 1; // a segunda fica do outro lado
+                best.Tenders++;
+            }
+            UpdateTendingCorpse(ant);
+            return true;
+        }
+
+        void LeaveCorpseCare(Ant ant, bool hold)
+        {
+            ant.State = AntState.Idle;
+            ant.TendedCorpse = null;
+            ant.TendedRemains = 0;
+            ant.EggId = 0;
+            ant.Interacting = false;
+            if (hold)
+                Hold(ant);
+        }
+
+        /// <summary>
+        /// Vai ao lado do corpo e mexe nele por uma pausa de cuidado; depois volta ociosa (sem espera) para que os resíduos
+        /// a levar, que vêm antes na ordem da lixeira, a tirem dali, e, sem eles, volta ao corpo no mesmo passo.
+        /// </summary>
+        void UpdateTendingCorpse(Ant ant)
+        {
+            if (ant.TendedRemains != 0)
+            {
+                UpdateTendingRemains(ant);
+                return;
+            }
+            Termite t = ant.TendedCorpse;
+            if (t == null || !IsRotting(t) || CorpseTendDistance(ant.X, ant.Y) == FlowField.Unreachable)
+            {
+                LeaveCorpseCare(ant, hold: true);
+                return;
+            }
+            if (ant.Interacting)
+            {
+                LeaveCorpseCare(ant, hold: false);
+                return;
+            }
+            if (!CorpseStand(t, ant.EggId == 2 ? 1 : 0, out Vector2Int cell) && !CorpseStand(t, ant.EggId == 2 ? 0 : 1, out cell))
+            {
+                LeaveCorpseCare(ant, hold: true);
+                return;
+            }
+            ant.TargetX = cell.x;
+            ant.TargetY = cell.y;
+            if (!NearCell(ant, cell))
+            {
+                WalkToCell(ant, cell, _corpseTendField);
+                return;
+            }
+            ant.Interacting = true;
+            ant.FacingX = t.X > ant.X ? 1 : t.X < ant.X ? -1 : ant.FacingX;
+            ant.Cooldown = CarePause(ant);
+        }
+
+        /// <summary>Como <see cref="UpdateTendingCorpse"/>, no resto solto: vai até a célula dele e mexe por uma pausa de cuidado.</summary>
+        void UpdateTendingRemains(Ant ant)
+        {
+            int w = _grid.Width;
+            var cell = new Vector2Int((ant.TendedRemains - 1) % w, (ant.TendedRemains - 1) / w);
+            if (!IsRottingRemains(cell.x, cell.y) || CorpseTendDistance(ant.X, ant.Y) == FlowField.Unreachable)
+            {
+                LeaveCorpseCare(ant, hold: true);
+                return;
+            }
+            if (ant.Interacting)
+            {
+                LeaveCorpseCare(ant, hold: false);
+                return;
+            }
+            ant.TargetX = cell.x;
+            ant.TargetY = cell.y;
+            if (!NearCell(ant, cell))
+            {
+                WalkToCell(ant, cell, _corpseTendField);
+                return;
+            }
+            ant.Interacting = true;
+            if (cell.x != ant.X)
+                ant.FacingX = cell.x > ant.X ? 1 : -1;
+            ant.Cooldown = CarePause(ant);
         }
 
         // ---------------------------------------------------------------- save

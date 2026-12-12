@@ -181,14 +181,15 @@ def queen_phase(group, f):
     return dx * QUEEN_STEP, lift * QUEEN_STEP
 
 
-def side_queen(base, f):
+def side_queen_parts(base, f):
+    """Corpo sem patas e as patas como segmentos ((a, b), ...) de 2 texels; queen_diagonal.py gira os dois."""
     # Abaixo do tórax só há patas: tira os tocos fixos das antigas (a cabeça, à direita de x 43, fica).
     b = shifted(base, 0, 0, lambda x, y: False)
     for (x, y) in list(pixels(b, lambda x, y: (y >= 22 and x >= 31) or (y == 21 and x >= 39))):
         b.putpixel((x, y), CLEAR)
     up = 1 if f in BOB_FRAMES else 0
     b = shifted(b, 0, -up, lambda x, y: True)
-    legs = Image.new("RGBA", b.size, CLEAR)
+    segments = []
     hip_y = 21 - up
     # (quadril x, pé x, tripé), só as três de perto, como nos quadros antigos: com as de longe, o tórax curto da
     # rainha virava um feixe de patas.
@@ -196,28 +197,43 @@ def side_queen(base, f):
         dx, lift = queen_phase(g, f)
         fx, fy = foot + dx, 31 - lift
         kx, ky = hx + round((fx - hx) * 0.4), hip_y + 3
-        thick_line(legs, (hx, hip_y), (kx, ky), 2)
-        thick_line(legs, (kx, ky), (fx, fy), 2)
+        segments += [((hx, hip_y), (kx, ky)), ((kx, ky), (fx, fy))]
+    return b, segments
+
+
+def side_queen(base, f):
+    b, segments = side_queen_parts(base, f)
+    legs = Image.new("RGBA", b.size, CLEAR)
+    for a, c in segments:
+        thick_line(legs, a, c, 2)
     legs.alpha_composite(b)
     return legs
 
 
-def top_queen(base, f):
+def top_queen_parts(base, f):
+    """Corpo sem patas (com as antenas no balanço do quadro) e as patas como segmentos de 2 texels."""
     b = base.copy()
     # Patas antigas: tudo do tórax para fora (x 31–40, acima de 10 e abaixo de 19).
     for (x, y) in list(pixels(b, lambda x, y: 31 <= x <= 40 and (y <= 10 or y >= 20))):
         b.putpixel((x, y), CLEAR)
     # Pontas das antenas (x >= 50, à frente da cabeça) recuam 1 texel e voltam.
     b = shifted(b, ANTENNA_SWAY[f], 0, lambda x, y: x >= 50 and (y <= 9 or y >= 21))
-    legs = Image.new("RGBA", b.size, CLEAR)
+    segments = []
     # (quadril x, joelho dx, pé dx); lado de cima (y 11) e de baixo (y 18), espelhados.
     for side_i, (hip_y, sgn) in enumerate(((11, -1), (18, 1))):
         for li, (hx, kdx, fdx) in enumerate(((33, -3, -6), (37, 0, -1), (41, 3, 6))):
             dx, lift = queen_phase((li % 2) ^ side_i, f)
             fx, fy = hx + fdx + dx, hip_y + sgn * (8 - lift)
             kx, ky = hx + kdx + (1 if dx > 0 else 0), hip_y + sgn * 5
-            thick_line(legs, (hx, hip_y), (kx, ky), 2)
-            thick_line(legs, (kx, ky), (fx, fy), 2)
+            segments += [((hx, hip_y), (kx, ky)), ((kx, ky), (fx, fy))]
+    return b, segments
+
+
+def top_queen(base, f):
+    b, segments = top_queen_parts(base, f)
+    legs = Image.new("RGBA", b.size, CLEAR)
+    for a, c in segments:
+        thick_line(legs, a, c, 2)
     legs.alpha_composite(b)
     return legs
 

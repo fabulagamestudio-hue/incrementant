@@ -40,6 +40,9 @@ namespace Fabula.Incrementant.World
         /// <summary>Gotas que as flores soltaram desde o começo do mapa (não vai para o save).</summary>
         public int Dropped { get; private set; }
 
+        /// <summary>Uma gota pousou na célula (para som; sem ouvinte não custa).</summary>
+        public event Action<int, int> Dripped;
+
         public void Step(PixelGrid grid, VegetationSimulation vegetation, float deltaTime)
         {
             float period = _settings.SecondsPerDrop;
@@ -72,7 +75,10 @@ namespace Fabula.Incrementant.World
                     continue;
                 int x = root + offset;
                 if (TryGroundCell(grid, x, out int y) && grid.SetStored(x, y, StoredItems.Nectar))
+                {
+                    Dripped?.Invoke(x, y);
                     return true;
+                }
             }
             return false;
         }

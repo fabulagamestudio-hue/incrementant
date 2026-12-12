@@ -52,6 +52,9 @@ namespace Fabula.Incrementant.AntFarm
         }
 
         LayerView _sky;
+        float _skyStorm;
+        float _skyStormBrightness = 1f;
+        Color32[] _skyStormPixels;
         LayerView _far;
         LayerView _mid;
         LayerView _near;
@@ -80,7 +83,9 @@ namespace Fabula.Incrementant.AntFarm
             SceneryLayers layers = SurfaceSceneryPainter.Paint(grid, layout, _settings, seed, _skyTop, _skyBottom, skyBaseY, _library, isLakeColumn, skyAbove);
             // A arte de perto vira fundo onde a formiga anda (navegação); o resto continua só visual.
             SurfaceSceneryPainter.ApplyBackdrop(grid, layers);
-            Apply(ref _sky, "ScenerySky", _skySortingOrder, layers.Sky, SpriteDrawMode.Simple);
+            Apply(ref _sky, "ScenerySky", _skySortingOrder, layers.Sky, SpriteDrawMode.Simple, keepReadable: true);
+            if (_skyStorm > 0f)
+                PaintSkyStorm();
             Apply(ref _far, "SceneryFar", _farSortingOrder, layers.Far, SpriteDrawMode.Tiled);
             Apply(ref _mid, "SceneryMid", _midSortingOrder, layers.Mid, SpriteDrawMode.Tiled);
             Apply(ref _near, "SceneryNear", _nearSortingOrder, layers.Near, SpriteDrawMode.Simple, _cellMaterial);
@@ -220,9 +225,42 @@ namespace Fabula.Incrementant.AntFarm
             view.Renderer.transform.position = new Vector3(Mathf.Round(left * ppc) / ppc, Mathf.Round(bottom * ppc) / ppc, _mapOrigin.z);
         }
 
+        /// <summary>
+        /// Céu da tempestade (REQ-170): cada pixel do céu vai para o cinza da própria luminância (vezes
+        /// <paramref name="grayBrightness"/>) na proporção <paramref name="amount"/> (0 = azul de sempre). Chamado por
+        /// <see cref="StormAtmosphere"/> só quando o nível muda; vale também para o céu de um mapa novo.
+        /// </summary>
+        public void SetSkyStorm(float amount, float grayBrightness)
+        {
+            _skyStorm = Mathf.Clamp01(amount);
+            _skyStormBrightness = grayBrightness;
+            PaintSkyStorm();
+        }
+
+        void PaintSkyStorm()
+        {
+            if (_sky == null || _sky.Texture == null || _sky.Layer == null)
+                return;
+            Color32[] source = _sky.Layer.Pixels;
+            if (_skyStormPixels == null || _skyStormPixels.Length != source.Length)
+                _skyStormPixels = new Color32[source.Length];
+            for (int i = 0; i < source.Length; i++)
+            {
+                Color32 c = source[i];
+                float lum = (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) * _skyStormBrightness;
+                // Cinza levemente frio, como nuvem de chuva.
+                var gray = new Color32((byte)Mathf.Clamp(lum * 0.95f, 0f, 255f), (byte)Mathf.Clamp(lum * 0.98f, 0f, 255f),
+                                       (byte)Mathf.Clamp(lum * 1.04f, 0f, 255f), c.a);
+                _skyStormPixels[i] = Color32.Lerp(c, gray, _skyStorm);
+            }
+            _sky.Texture.SetPixels32(_skyStormPixels);
+            _sky.Texture.Apply(false, false);
+        }
+
         /// <param name="material">Material da camada (null = o padrão de sprite).</param>
+        /// <param name="keepReadable">Mantém a cópia da textura na CPU para repintar (o céu da tempestade).</param>
         void Apply(ref LayerView view, string layerName, int sortingOrder, SceneryLayer layer, SpriteDrawMode drawMode,
-                   Material material = null)
+                   Material material = null, bool keepReadable = false)
         {
             if (view == null)
             {
@@ -242,7 +280,7 @@ namespace Fabula.Incrementant.AntFarm
                 wrapMode = layer.WrapX ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
             };
             view.Texture.SetPixels32(layer.Pixels);
-            view.Texture.Apply(false, true);
+            view.Texture.Apply(false, !keepReadable);
             view.Sprite = Sprite.Create(view.Texture, new Rect(0, 0, layer.Width, layer.Height), Vector2.zero,
                                         layer.PixelsPerCell, 0, SpriteMeshType.FullRect);
             view.Sprite.name = layerName;

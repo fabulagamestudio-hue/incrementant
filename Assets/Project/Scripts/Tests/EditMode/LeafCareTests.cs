@@ -79,6 +79,19 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void Easy_OneLeafBecomesTwoNutrients()
+        {
+            // REQ-185: no Fácil, cada folha rende 2 nutrientes (o segundo num lado livre).
+            var (colony, grid) = MakeColony(1, AntRole.Worker);
+            colony.Difficulty = Fabula.Incrementant.Menu.GameDifficulty.Easy;
+            int before = grid.NutrientCount;
+            for (float t = 0f; t < 150f && colony.LeavesToNutrients < 1; t += Dt)
+                colony.Tick(Dt);
+            Assert.AreEqual(1, colony.LeavesToNutrients);
+            Assert.AreEqual(before + 2, grid.NutrientCount, "A folha virou 2 nutrientes.");
+        }
+
+        [Test]
         public void TheMidden_TendsTheRoomAsHerOwnWork_AndIsFaster()
         {
             float Seconds(AntRole role)
@@ -95,17 +108,17 @@ namespace Fabula.Incrementant.Tests
             Run(midden, 10f);
             Assert.AreEqual(1, Tending(midden, AntRole.Midden), "A lixeira cuida da sala como trabalho dela, não emprestada como comum.");
             Assert.IsFalse(midden.Ants[0].ActingAsWorker);
-            Assert.AreEqual(6, AntColony.LeafCareCapacity(AntRole.Midden));
-            Assert.AreEqual(4, AntColony.LeafCareCapacity(AntRole.Worker));
+            Assert.AreEqual(6, midden.LeafCareCapacity(AntRole.Midden));
+            Assert.AreEqual(4, midden.LeafCareCapacity(AntRole.Worker));
             float worker = Seconds(AntRole.Worker), lixeira = Seconds(AntRole.Midden);
             Assert.Less(lixeira, worker, $"três folhas: comum {worker:0.0} s, lixeira {lixeira:0.0} s");
         }
 
         [Test]
-        public void WithTheWasteSectionOff_NobodyTendsTheRoom()
+        public void WithTheLeafRoomSectionOff_NobodyTendsTheRoom()
         {
             var (colony, _) = MakeColony(3, AntRole.Worker);
-            colony.Work.SetEnabled(WorkSection.WasteRoom, false);
+            colony.Work.SetEnabled(WorkSection.LeafRoom, false);
             Run(colony, 60f);
             Assert.AreEqual(0, Tending(colony, AntRole.Worker));
             Assert.AreEqual(0, colony.LeavesToNutrients);

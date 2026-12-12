@@ -9,12 +9,12 @@ Fonte: `Increment_Ant_Game_Design_Completo_Revisado.docx`, seção 20. Consolida
 | Habilidade e requisito | Custo em N | Base e resultado proposto |
 | --- | --- | --- |
 | D0  Depósito inicial<br>Exige C0 concluído | 80 | 6 UM/B no cultivo<br>Após compra: 20 UM/B no depósito |
-| D1  Pilhas organizadas<br>Exige D0 | 150 | 20 UM/B<br>Após compra: 30 UM/B (+50%) |
+| D1  Pilhas altas<br>Exige D0 | 150 | 20 UM/B<br>Após compra: 30 UM/B (+50%) |
 | D2  Espaço para cargas grandes<br>Exige D1 | 260 | Cargas soltas de até 4 UM<br>Após compra: Guarda peças inteiras de até 8 UM |
 
 D0 Depósito inicial. Reserva de folhas e frutos. Formigas guardam folhas e frutos crus. Comuns e especialistas podem fazer retiradas simultâneas desde o início.
 
-D1 Pilhas organizadas. Montes compactos. Transforma o estoque espalhado em montes reconhecíveis e aumenta a densidade sem aumentar a área pintada.
+D1 Pilhas altas. Montes compactos. Transforma o estoque espalhado em montes reconhecíveis e aumenta a densidade sem aumentar a área pintada.
 
 D2 Espaço para cargas grandes. Grandes peças consumidas em porções. Peças maiores ficam inteiras no chão e operárias retiram porções. A estrutura autoriza armazenar cargas, não concede transporte cooperativo às classes.
 
@@ -30,7 +30,7 @@ O depósito aumenta a autonomia do cultivo durante pausas de coleta e eventos. I
 
 O depósito guarda matéria prima crua para quando a coleta diminui. O preparo do cultivo transforma material em porções para a etapa seguinte. O depósito não processa automaticamente folhas em nutrientes, e não impede a deterioração por apenas existir.
 
-Pilhas organizadas aumenta densidade; espaço para cargas grandes muda a forma de armazenar uma peça inteira. Uma carregadora pode conseguir mover uma peça antes de o depósito conseguir guardá-la inteira: nesse caso, a peça pode ser dividida no destino conforme a proposta descrita.
+Pilhas altas aumenta densidade; espaço para cargas grandes muda a forma de armazenar uma peça inteira. Uma carregadora pode conseguir mover uma peça antes de o depósito conseguir guardá-la inteira: nesse caso, a peça pode ser dividida no destino conforme a proposta descrita.
 
 A interação de dividir uma peça em porções precisa ser legível, para D2 ser reconhecido como organização e autonomia de estoque. Inverno permanece fora do escopo atual; a reserva serve aos períodos de interrupção que já existem no jogo.
 

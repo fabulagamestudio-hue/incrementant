@@ -331,9 +331,10 @@ namespace Fabula.Incrementant.World
 
         /// <summary>
         /// Grava o relevo de todas as colunas, restringe a área ativa à inicial, gera essa área e cava o ninho.
-        /// A grade precisa ter o tamanho do mundo.
+        /// A grade precisa ter o tamanho do mundo. Com <paramref name="carveNest"/> falso (começo do tutorial, REQ-182) o
+        /// solo fica inteiro: sem poço, câmara nem montes de terra, e o ninho é a célula logo acima da superfície da entrada.
         /// </summary>
-        public TerrainLayout Begin(PixelGrid grid)
+        public TerrainLayout Begin(PixelGrid grid, bool carveNest = true)
         {
             if (grid.Width != WorldWidth || grid.Height != WorldHeight)
                 throw new ArgumentException($"A grade ({grid.Width}x{grid.Height}) precisa ter o tamanho do mundo ({WorldWidth}x{WorldHeight}).", nameof(grid));
@@ -347,8 +348,14 @@ namespace Fabula.Incrementant.World
             grid.SetActive(StartArea);
             Fill(grid, StartArea);
 
-            Vector2Int nest = CarveStarterNest(grid);
-            PileEntranceMounds(grid);
+            Vector2Int nest;
+            if (carveNest)
+            {
+                nest = CarveStarterNest(grid);
+                PileEntranceMounds(grid);
+            }
+            else
+                nest = new Vector2Int(_entranceX, _surface[_entranceX] + 1);
             int dumpMin = Mathf.Clamp(_entranceX + _settings.DumpOffset.x, StartArea.xMin + 2, StartArea.xMax - 3);
             int dumpMax = Mathf.Clamp(_entranceX + _settings.DumpOffset.y, dumpMin, StartArea.xMax - 3);
             return new TerrainLayout(_entranceX, nest, dumpMin, dumpMax);
@@ -419,7 +426,7 @@ namespace Fabula.Incrementant.World
             // Fundo de laguinho: areia compactada, que não absorve a água (WaterSimulation.IsPorous). A cobertura do chão é a
             // do bioma: grama no gramado, folhas secas na Serapilheira, terra adubada no Canteiro de flores.
             SurfaceBiome biome = Biomes.At(x);
-            CellMaterial material = depth >= 2 ? CellMaterial.Dirt
+            CellMaterial material = depth >= GroundCoverDepth ? CellMaterial.Dirt
                 : _lakeLevel[x] >= 0 ? CellMaterial.PackedSand
                 : GroundCover(biome);
             // Sob o Areal, areia até a profundidade do deserto (o deserto subterrâneo do Terraria).
@@ -440,6 +447,12 @@ namespace Fabula.Incrementant.World
             shade = TerrainMapCodec.ShadeAt(x, y, surface);
             return pocket == PocketShell ? CellMaterial.Rock : material;
         }
+
+        /// <summary>
+        /// Linhas da cobertura do bioma (<see cref="GroundCover"/>) do solo original para baixo: o buraco que a colheita
+        /// dela deixa é chão da superfície, não formigueiro (ver <c>AntColony.IsCollectableWater</c>).
+        /// </summary>
+        public const int GroundCoverDepth = 2;
 
         /// <summary>O que cobre o chão do bioma na linha da superfície (a grama do gramado volta a crescer, ver <see cref="VegetationSimulation"/>).</summary>
         internal static CellMaterial GroundCover(SurfaceBiome biome)
@@ -525,7 +538,10 @@ namespace Fabula.Incrementant.World
                 }
 
                 for (int y = surface + 1; y <= top && y < WorldHeight; y++)
+                {
                     grid.Set(x, y, CellMaterial.Spoil, TerrainMapCodec.ShadeAt(x, y, surface));
+                    grid.SetRuin(x, y, true); // conta como resto despejado: a água o desgasta (REQ-177)
+                }
                 previousTop = top;
             }
         }

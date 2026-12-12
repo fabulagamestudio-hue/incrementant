@@ -23,6 +23,7 @@ namespace Fabula.Incrementant.Tests
                 BlockBuildOnRooms = false,
                 Bloom = false,
                 ShowRooms = false,
+                ShowUnreachable = false,
             };
 
             GameSettingsData read = GameSettingsData.FromJson(data.ToJson());
@@ -40,6 +41,7 @@ namespace Fabula.Incrementant.Tests
             Assert.IsFalse(read.BlockBuildOnRooms);
             Assert.IsFalse(read.Bloom);
             Assert.IsFalse(read.ShowRooms);
+            Assert.IsFalse(read.ShowUnreachable);
         }
 
         [Test]
@@ -61,6 +63,13 @@ namespace Fabula.Incrementant.Tests
         {
             Assert.IsTrue(new GameSettingsData().ShowRooms);
             Assert.IsTrue(GameSettingsData.FromJson("{\"MasterVolume\": 0.5}").ShowRooms);
+        }
+
+        [Test]
+        public void ShowUnreachableIsOnByDefaultAndForOldFiles()
+        {
+            Assert.IsTrue(new GameSettingsData().ShowUnreachable);
+            Assert.IsTrue(GameSettingsData.FromJson("{\"MasterVolume\": 0.5}").ShowUnreachable);
         }
 
         [Test]

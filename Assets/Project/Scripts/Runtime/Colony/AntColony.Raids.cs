@@ -32,6 +32,8 @@ namespace Fabula.Incrementant.Colony
         // Criados só no primeiro uso: cada campo custa memória do tamanho da grade.
         FlowField _raidField;
         FlowField _combatField;
+        // Até o bicho-pau enquanto há cupim no chão (o campo do combate aponta para os cupins): quem não caça cupim vai a ele.
+        FlowField _stickInsectField;
         System.Random _raidRng;
         float _raidTimer;
         bool _forcedRaid;
@@ -85,7 +87,10 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Como a rainha trata os cupins ao alcance (vai para o save).</summary>
         public QueenStance QueenStance { get; set; }
 
-        /// <summary>Os cupins mataram a rainha: a simulação para (não vai para o save).</summary>
+        /// <summary>
+        /// A rainha morreu sem formigas bastantes para o sacrifício que a traz de volta (<c>AntColony.QueenRevival</c>), ou elas
+        /// acabaram no meio dele: a simulação para (não vai para o save).
+        /// </summary>
         public bool GameOver { get; private set; }
 
         float _queenBiteTimer;
@@ -202,7 +207,8 @@ namespace Fabula.Incrementant.Colony
         System.Random RaidRng => _raidRng ??= new System.Random(_seed ^ 0x5EED7E);
 
         float RollRaidInterval() =>
-            Mathf.Lerp(RaidSettings.MinIntervalSeconds, RaidSettings.MaxIntervalSeconds, (float)RaidRng.NextDouble());
+            Mathf.Lerp(RaidSettings.MinIntervalSeconds, RaidSettings.MaxIntervalSeconds, (float)RaidRng.NextDouble())
+            * Menu.GameDifficultyScales.ThreatInterval(Difficulty);
 
         // ---------------------------------------------------------------- relógio e chegada
 
@@ -213,6 +219,7 @@ namespace Fabula.Incrementant.Colony
                 DrownTermites();
 
             // Cupim não ataca na chuva forte: o alerta e a chegada esperam o tempo abrir (ataque forçado pelo F4 não espera).
+            // O bicho-pau tem relógio próprio (TickStickInsectClock) e não liga para a chuva.
             bool stormHold = Raining && !_forcedRaid;
 
             if (RaidsEnabled && !RaidsUnlocked && _ants.Count >= RaidSettings.MinAnts)
@@ -230,7 +237,10 @@ namespace Fabula.Incrementant.Colony
             switch (RaidState)
             {
                 case RaidState.Calm:
-                    if (!RaidsEnabled || !RaidsUnlocked || belowMinimum)
+                    // O bicho-pau atravessando não segura mais os cupins (pedido do desenvolvedor em 2026-12-06: a travessia
+                    // é longa e travava os ataques); cada um tem o seu relógio.
+                    // Com a rainha morta (à espera do sacrifício), o relógio para: nenhum ataque novo até ela voltar.
+                    if (!RaidsEnabled || !RaidsUnlocked || belowMinimum || QueenDown)
                         break;
                     _raidTimer -= deltaTime / Mathf.Max(1f, GameSpeed);
                     if (_raidTimer <= 0f && !stormHold)
@@ -425,6 +435,7 @@ namespace Fabula.Incrementant.Colony
                 case AntState.Hauling:
                 case AntState.BringingSoil:
                 case AntState.CarryingCorpse:
+                case AntState.CarryingAntCorpse:
                     return true;
                 default:
                     return false;
@@ -457,7 +468,9 @@ namespace Fabula.Incrementant.Colony
         {
             BeginRaid();
             // Sorteio entre o mínimo (20%) e o teto, que cresce a cada ataque até 50% (KI-036, 2026-10-20).
-            float share = Mathf.Lerp(RaidSettings.TermitesPerAnt, TermiteCap, (float)RaidRng.NextDouble());
+            // Dificuldade (REQ-185): Fácil traz metade dos cupins, Difícil o dobro.
+            float share = Mathf.Lerp(RaidSettings.TermitesPerAnt, TermiteCap, (float)RaidRng.NextDouble())
+                * Menu.GameDifficultyScales.TermiteCount(Difficulty);
             LastRaidShare = share;
             int count = Mathf.Max(1, Mathf.CeilToInt(_ants.Count * share));
             for (int i = 0; i < count; i++)
@@ -568,6 +581,7 @@ namespace Fabula.Incrementant.Colony
                         // O pulgão preto não vai embora: fica até as formigas o matarem.
                         if (!_termites[i].Alive || _termites[i].Aphid)
                             continue;
+                        Emit(SfxId.Escape, _termites[i].X, _termites[i].Y);
                         _termites.RemoveAt(i);
                         TermitesEscaped++;
                     }
@@ -645,6 +659,7 @@ namespace Fabula.Incrementant.Colony
                             _termites.RemoveAt(i);
                             TermitesEscaped++;
                             _raidDirty = true;
+                            Emit(SfxId.Escape, t.X, t.Y);
                         }
                         break;
                     case TermitePhase.Dead:
@@ -702,7 +717,7 @@ namespace Fabula.Incrementant.Colony
         void UpdateQueenCombat(float deltaTime)
         {
             _queenBiteTimer -= deltaTime;
-            if (_groundTermites == 0 || _queenBiteTimer > 0f)
+            if (_groundTermites == 0 || _queenBiteTimer > 0f || QueenDown)
                 return;
             bool provoked = SimulationTime - Queen.LastHitTime <= RaidSettings.AttackSeconds + 0.05f;
             if (QueenStance == QueenStance.Defensive && !provoked)
@@ -734,7 +749,7 @@ namespace Fabula.Incrementant.Colony
             Termite t = TermiteInReach(x, y, RaidSettings.FingerReach);
             if (t == null)
                 return false;
-            HitTermite(t, RaidSettings.FingerDamage);
+            HitTermite(t, FingerDamage);
             return true;
         }
 
@@ -758,7 +773,7 @@ namespace Fabula.Incrementant.Colony
 
             // Formiga ao alcance: para e morde (a autodefesa das formigas faz o mesmo do outro lado).
             Ant victim = AntInReach(body.X, body.Y);
-            if (victim == null && Mathf.Max(Mathf.Abs(Queen.X - body.X), Mathf.Abs(Queen.Y - body.Y)) <= RaidSettings.AttackReach)
+            if (victim == null && QueenInBiteReach(body.X, body.Y))
                 victim = Queen;
             if (victim != null)
             {
@@ -773,7 +788,7 @@ namespace Fabula.Incrementant.Colony
                 if (t.AttackTimer <= 0f)
                 {
                     t.AttackTimer = RaidSettings.AttackSeconds;
-                    WoundAnt(victim, RaidSettings.TermiteDamage);
+                    WoundAnt(victim, RaidSettings.TermiteDamage, t);
                 }
                 return false;
             }
@@ -858,9 +873,11 @@ namespace Fabula.Incrementant.Colony
         }
 
         /// <summary>O cupim morto cai se ficar sem apoio (não se agarra como as vivas).</summary>
-        void UpdateCorpse(Termite t)
+        void UpdateCorpse(Termite t) => SettleBody(t.Body);
+
+        /// <summary>Corpo parado (de cupim ou de formiga): sai de dentro do sólido e cai até ficar num ponto de apoio.</summary>
+        void SettleBody(Ant body)
         {
-            Ant body = t.Body;
             if (_grid.IsSolid(body.X, body.Y) && !AntNavigation.IsWalkable(_grid, body.X, body.Y))
                 PushOutOfSolid(body);
             if (!AntNavigation.IsWalkable(_grid, body.X, body.Y) && !_grid.IsSolid(body.X, body.Y - 1) && _grid.InBounds(body.X, body.Y - 1))
@@ -953,26 +970,25 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Formigas que passaram da vida do papel morrem (o que levavam se perde, o ovo volta ao chão).</summary>
         void RemoveCasualties()
         {
-            if (Queen.Wounds >= RaidSettings.QueenHealth * Effects.QueenHealthFactor && !GameOver)
-            {
-                GameOver = true;
-                Emit(SfxId.GameOver);
-            }
+            if (Queen.Wounds >= QueenMaxHealth)
+                KillQueen();
             for (int i = _ants.Count - 1; i >= 0; i--)
             {
                 Ant ant = _ants[i];
                 if (ant.Wounds < MaxHealthOf(ant.Role))
                     continue;
-                RemoveAnt(i);
+                KillAnt(i);
                 AntsKilledInCombat++;
                 Emit(SfxId.AntDie, ant.X, ant.Y);
             }
         }
 
-        float DamageOf(AntRole role) => Tree.Damage(role) * (role == AntRole.Soldier ? Effects.SoldierDamageFactor : 1f);
+        /// <summary>Mordida da classe: árvore, linha do soldado (SDN) e o ataque global da rainha (RAT, REQ-152).</summary>
+        float DamageOf(AntRole role) =>
+            Tree.Damage(role) * (role == AntRole.Soldier ? Effects.SoldierDamageFactor : 1f) * Effects.GlobalDamageFactor;
 
         float MaxHealthOf(AntRole role) =>
-            Tree.MaxHealth(role) * Effects.VitalityFactor *
+            Tree.MaxHealth(role) * Effects.VitalityFactor * Effects.GlobalHealthFactor * // REQ-152: RVD
             (role == AntRole.Soldier ? Effects.SoldierHealthFactor : role == AntRole.Spitter ? Effects.SpitterHealthFactor : 1f);
 
         /// <summary>Recupera 1 ponto de vida por segundo depois de um tempo sem levar mordida (design 27).</summary>
@@ -980,7 +996,8 @@ namespace Fabula.Incrementant.Colony
         {
             float delay = RaidSettings.HealDelaySeconds;
             float soldierDelay = delay * Effects.SoldierHealTime;
-            if (Queen.Wounds > 0f && SimulationTime - Queen.LastHitTime >= delay)
+            // Morta, a rainha não se cura sozinha: só o sacrifício a traz de volta (AntColony.QueenRevival).
+            if (Queen.Wounds > 0f && !QueenDown && SimulationTime - Queen.LastHitTime >= delay)
                 Queen.Wounds = Mathf.Max(0f, Queen.Wounds - deltaTime);
             foreach (Ant ant in _ants)
             {
@@ -994,21 +1011,30 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         public float HealthFraction(Ant ant)
         {
+            // Morta, a barra da rainha mostra o sacrifício: enche a cada formiga que chega ao corpo dela.
+            if (QueenDown && ReferenceEquals(ant, Queen))
+                return QueenRevivalProgress;
             if (ant.Wounds <= 0f)
                 return 1f;
-            float max = ReferenceEquals(ant, Queen) ? RaidSettings.QueenHealth * Effects.QueenHealthFactor : MaxHealthOf(ant.Role);
+            float max = ReferenceEquals(ant, Queen) ? QueenMaxHealth : MaxHealthOf(ant.Role);
             return max > 0f ? Mathf.Clamp01(1f - ant.Wounds / max) : 1f;
         }
 
-        /// <summary>Mordida de cupim ou de pulgão preto numa formiga (ou na rainha): a armadura desconta; som, partícula e número.</summary>
-        void WoundAnt(Ant victim, float damage)
+        /// <summary>
+        /// Mordida de cupim ou de pulgão preto numa formiga (ou na rainha): a armadura desconta; som, partícula e número. Com
+        /// armadura, quem mordeu leva de volta a parte do dano da linha EES (dano espelho, 2026-12-07).
+        /// </summary>
+        void WoundAnt(Ant victim, float damage, Termite attacker)
         {
-            float taken = damage * ArmorFactor(victim);
+            bool armored = victim.Armor != CellMaterial.Empty;
+            float taken = damage * ArmorFactor(victim) * Effects.GlobalTakenFactor; // REQ-152: RDF, a rainha também
             victim.Wounds += taken;
             victim.LastHitTime = SimulationTime;
             Emit(SfxId.AntHurt, victim.X, victim.Y);
             EmitFx(FxId.AntHurt, victim.X, victim.Y);
             EmitDamage(victim.X, victim.Y, taken, toAnt: true, killed: false);
+            if (armored && attacker != null && attacker.Health > 0f && Effects.ArmorMirror > 0f)
+                HitTermite(attacker, taken * Effects.ArmorMirror);
         }
 
         void HitTermite(Termite t, float damage)
@@ -1148,6 +1174,7 @@ namespace Fabula.Incrementant.Colony
                         BroodDestroyed++;
                         _nurseryDirty = true;
                         done = true;
+                        Emit(SfxId.BroodLost, x, y);
                     }
                     break;
                 case RaidObjective.Farms:
@@ -1552,12 +1579,13 @@ namespace Fabula.Incrementant.Colony
             BuildWasteField();
             // Antes da saída sem cupins: no aviso ainda não há cupim, e a prontidão já leva as guerreiras aos postos.
             BuildPostFields();
-            if (_termites.Count == 0)
+            if (_termites.Count == 0 && !_stickInsectEngaged && StickCorpse == null && _antCorpses.Count == 0)
             {
                 if (!_raidFieldsIdle)
                 {
                     _raidField?.Invalidate();
                     _combatField?.Invalidate();
+                    _stickInsectField?.Invalidate();
                     _raidFieldsIdle = true;
                 }
                 _corpsePieces = 0;
@@ -1582,6 +1610,20 @@ namespace Fabula.Incrementant.Colony
             CollectCombatSources();
             UpdateField(_combatField, _raidSources);
             _raidSources.Clear();
+
+            // Cupim no chão e bicho-pau no cerco ao mesmo tempo: as não caçadoras precisam de um caminho até ele.
+            if (_groundTermites > 0 && _stickInsectEngaged)
+            {
+                _raidSourceSeen.Clear();
+                CollectStickInsectSources();
+                _stickInsectField ??= new FlowField(_grid.Width, _grid.Height, _fieldScratch);
+                UpdateField(_stickInsectField, _raidSources);
+                _raidSources.Clear();
+            }
+            else
+            {
+                _stickInsectField?.Invalidate();
+            }
         }
 
         /// <summary>Origens do campo dos cupins para o objetivo atual; <c>false</c> se o objetivo não tem mais alvo.</summary>
@@ -1724,12 +1766,24 @@ namespace Fabula.Incrementant.Colony
             }
         }
 
-        /// <summary>Cupins no chão (as células em volta de cada um); sem nenhum, os corpos que ainda têm parte para tirar.</summary>
+        /// <summary>
+        /// Cupins no chão (as células em volta de cada um); sem nenhum, o bicho-pau na luta ou, sem ele, os corpos que ainda têm
+        /// parte para tirar.
+        /// </summary>
         void CollectCombatSources()
         {
             _raidSources.Clear();
             _raidSourceSeen.Clear();
             _corpsePieces = 0;
+            // Bicho-pau na área e nenhum cupim no chão: o campo aponta só para ele (REQ-132). Com os corpos (de cupim ou de
+            // formiga) também nas origens, quem luta descia até um corpo, tomava a origem por "chegou ao bicho-pau", dava um
+            // passo rumo a ele e voltava: vai e vem sem fim (save do desenvolvedor, 2026-12-08). Todas lutam, então ninguém
+            // retiraria os corpos agora; eles voltam às origens quando a luta acaba.
+            if (_groundTermites == 0 && _stickInsectEngaged)
+            {
+                CollectStickInsectSources();
+                return;
+            }
             foreach (Termite t in _termites)
             {
                 if (_groundTermites > 0)
@@ -1751,6 +1805,12 @@ namespace Fabula.Incrementant.Colony
                 AddRaidSource(t.X, t.Y);
                 AddRaidStand(t.X, t.Y);
             }
+            // Corpos de formiga (REQ-141): sem cupim no chão, também são alvo de quem retira corpos.
+            if (_groundTermites == 0)
+                CollectAntCorpseSources();
+            // Sem a luta com o bicho-pau, o corpo de um que morreu (REQ-138).
+            if (_groundTermites == 0 && StickCorpse != null)
+                CollectStickCorpseSources();
         }
 
         void AddRaidStand(int x, int y)
@@ -1776,6 +1836,17 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         void InterruptForCombat(Ant ant)
         {
+            DropTask(ant);
+            ant.State = AntState.Fighting;
+            ant.Cooldown = 0f;
+        }
+
+        /// <summary>
+        /// Larga o que a formiga fazia (para lutar ou para o sacrifício da rainha): ovo e cria na boca voltam ao chão, o
+        /// nutriente fica onde ela está, a faixa de despejo e o corpo carregado ficam livres. Não troca o estado.
+        /// </summary>
+        void DropTask(Ant ant)
+        {
             switch (ant.State)
             {
                 case AntState.FetchingEgg:
@@ -1785,10 +1856,16 @@ namespace Fabula.Incrementant.Colony
                     _nurseryDirty = true;
                     break;
                 case AntState.FeedingBrood:
+                case AntState.Treating:
+                case AntState.TendingBed: // o nutriente da obra da cama volta à rainha
                     ReturnFood(ant);
                     break;
                 case AntState.Delivering:
-                    DropNutrientNear(ant.X, ant.Y);
+                    ant.NutrientLoad = Mathf.Max(1, ant.NutrientLoad);
+                    DropNutrientLoad(ant);
+                    break;
+                case AntState.TendingStove:
+                    DropNutrientLoad(ant); // o nutriente buscado para a cozinha (REQ-117); 0 se não havia
                     break;
             }
             ReleaseDumpSide(ant);
@@ -1797,20 +1874,19 @@ namespace Fabula.Incrementant.Colony
             ant.Interacting = false;
             ant.ReturningSoil = false;
             ant.Biting = false;
+            ant.BedTransfer = false;
             ant.CombatTarget = null;
             ant.OnGuard = false;
             ant.GuardReleased = false;
-            ant.State = AntState.Fighting;
-            ant.Cooldown = 0f;
         }
 
-        void DropNutrientNear(int x, int y)
+        void DropNutrientNear(int x, int y, bool rich = false)
         {
             for (int k = -1; k < 8; k++)
             {
                 int nx = k < 0 ? x : x + AntNavigation.Dx[k];
                 int ny = k < 0 ? y : y + AntNavigation.Dy[k];
-                if (_grid.SetNutrient(nx, ny, true))
+                if (_grid.PutNutrient(nx, ny, rich))
                     return;
             }
         }
@@ -1836,6 +1912,13 @@ namespace Fabula.Incrementant.Colony
                 return;
             if (_groundTermites == 0)
             {
+                // Bicho-pau na área (REQ-132): todas vão a ele, como com o cupim dentro do ninho.
+                if (_stickInsectEngaged)
+                {
+                    ant.OnGuard = false;
+                    FightStickInsect(ant);
+                    return;
+                }
                 ant.State = AntState.Idle;
                 ant.OnGuard = false;
                 ant.GuardReleased = false;
@@ -1860,7 +1943,11 @@ namespace Fabula.Incrementant.Colony
                 ant.DigY = target.Y;
                 if (target.X != ant.X)
                     ant.FacingX = target.X > ant.X ? 1 : -1;
-                HitTermite(target, DamageOf(ant.Role) * WeaponFactor(ant) * RaidSettings.AttackSeconds);
+                bool armed = ant.Weapon != CellMaterial.Empty;
+                float dealt = DamageOf(ant.Role) * WeaponFactor(ant) * RaidSettings.AttackSeconds;
+                HitTermite(target, dealt);
+                if (armed)
+                    StealLife(ant, dealt);
                 ant.Cooldown = RaidSettings.AttackSeconds;
                 return;
             }
@@ -1868,6 +1955,13 @@ namespace Fabula.Incrementant.Colony
             // Fora a defesa de quem foi mordido, só as guerreiras caçam cupim na superfície; com invasor dentro, todas caçam.
             if (!hunter)
             {
+                // Bicho-pau no cerco ao mesmo tempo: quem não caça cupim vai a ele. Voltar a ociosa aqui fazia a formiga ser
+                // puxada de novo para a luta no passo seguinte, sem nunca agir (relato do desenvolvedor em 2026-12-09).
+                if (_stickInsectEngaged)
+                {
+                    FightStickInsect(ant);
+                    return;
+                }
                 ant.State = AntState.Idle;
                 return;
             }
@@ -1970,7 +2064,10 @@ namespace Fabula.Incrementant.Colony
             if (target.X != ant.X)
                 ant.FacingX = target.X > ant.X ? 1 : -1;
             float distance = Mathf.Sqrt((target.X - ant.X) * (target.X - ant.X) + (target.Y - ant.Y) * (target.Y - ant.Y));
-            _spits.Add(new SpitShot(ant.X, ant.Y, target, distance / RaidSettings.SpitSpeed, WeaponFactor(ant) * Effects.SpitDamageFactor));
+            Ant shooter = ant.Weapon != CellMaterial.Empty ? ant : null;
+            _spits.Add(new SpitShot(ant.X, ant.Y, target, distance / RaidSettings.SpitSpeed,
+                                     WeaponFactor(ant) * Effects.SpitDamageFactor * Effects.GlobalDamageFactor)
+                       { ArmedShooter = shooter });
             ant.Cooldown = RaidSettings.SpitSeconds * Effects.SpitTimeFactor;
             return true;
         }
@@ -2033,8 +2130,14 @@ namespace Fabula.Incrementant.Colony
                 if (spit.Elapsed < spit.Duration)
                     continue;
                 _spits.RemoveAt(i);
-                if (spit.Target.OnGround)
-                    HitTermite(spit.Target, RaidSettings.SpitDamage * spit.DamageFactor);
+                float dealt = RaidSettings.SpitDamage * spit.DamageFactor;
+                if (spit.Target == null)
+                    HitStickInsect(dealt, new Vector2(spit.ToX, spit.ToY));
+                else if (spit.Target.OnGround)
+                    HitTermite(spit.Target, dealt);
+                else
+                    continue;
+                StealLife(spit.ArmedShooter, dealt);
             }
         }
 
@@ -2111,13 +2214,18 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Ociosa que retira corpos: se há parte de corpo sem ninguém indo tirá-la, vai desmembrar o mais perto.</summary>
         bool TryStartDismember(Ant ant)
         {
-            if (!AntRoles.ClearsCorpses(ant.TaskRole) || !SectionAllows(WorkSection.Waste, ant) ||
-                _groundTermites > 0 || _corpsePieces <= _dismemberers || _combatField == null)
+            if (!AntRoles.ClearsCorpses(ant.TaskRole) || !SectionAllows(WorkSection.Waste, ant) || _groundTermites > 0)
+                return false;
+            // Cama vaga e corpo no chão do hospital: a passagem até a cama vem antes, por um caminho próprio (KI-099).
+            if (TryStartBedTransfer(ant))
+                return true;
+            if (_corpsePieces <= _dismemberers || _combatField == null)
                 return false;
             if (_combatField.Get(ant.X, ant.Y) == FlowField.Unreachable)
                 return false;
             ant.State = AntState.Dismembering;
             ant.Biting = false;
+            ant.BedTransfer = false;
             _dismemberers++;
             UpdateDismembering(ant);
             return true;
@@ -2126,10 +2234,21 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Vai até o corpo, trabalha nele <see cref="RaidSettings.DismemberSeconds"/> e sai com uma folha ou um resto na boca.</summary>
         void UpdateDismembering(Ant ant)
         {
+            if (ant.BedTransfer)
+            {
+                UpdateBedTransfer(ant);
+                return;
+            }
+            // Corpo de formiga encostado (REQ-141) vem antes: ela o leva inteiro à rainha.
+            AntCorpse fallen = _antCorpses.Count > 0 ? AntCorpseNear(ant.X, ant.Y) : null;
             Termite corpse = CorpseNear(ant.X, ant.Y);
+            // Sem cupim morto encostado, o corpo do bicho-pau (REQ-138): a mordida arranca uma peça dele.
+            bool stick = corpse == null && StickCorpseNear(ant.X, ant.Y);
             if (ant.Biting)
             {
                 ant.Biting = false;
+                if (fallen != null && TryTakeAntCorpse(fallen, ant))
+                    return;
                 // Corpo inteiro e área de resíduos com lugar: leva o corpo todo (rende mais lá, pedido de 2026-10-26).
                 if (corpse != null && TryTakeWholeCorpse(corpse, ant))
                     return;
@@ -2140,7 +2259,34 @@ namespace Fabula.Incrementant.Colony
                         StartDelivery(ant);
                     return;
                 }
+                if (stick && TakeStickCorpsePiece(ant))
+                {
+                    StartDelivery(ant);
+                    return;
+                }
                 ant.State = AntState.Idle;
+                return;
+            }
+            if (fallen != null)
+            {
+                ant.Biting = true;
+                ant.DigX = fallen.X;
+                ant.DigY = fallen.Y;
+                if (fallen.X != ant.X)
+                    ant.FacingX = fallen.X > ant.X ? 1 : -1;
+                ant.Cooldown = RaidSettings.DismemberSeconds;
+                return;
+            }
+            if (stick)
+            {
+                ant.Biting = true;
+                StickCorpseColumns(out int first, out int last);
+                float center = (first + last + 1) * 0.5f;
+                if (Mathf.Abs(center - ant.X) >= 1f)
+                    ant.FacingX = center > ant.X ? 1 : -1;
+                ant.DigX = ant.X + ant.FacingX;
+                ant.DigY = ant.Y;
+                ant.Cooldown = RaidSettings.DismemberSeconds * (ant.Role == AntRole.Midden ? Effects.MiddenDismemberTime : 1f);
                 return;
             }
             if (corpse != null)
@@ -2150,7 +2296,8 @@ namespace Fabula.Incrementant.Colony
                 ant.DigY = corpse.Y;
                 if (corpse.X != ant.X)
                     ant.FacingX = corpse.X > ant.X ? 1 : -1;
-                ant.Cooldown = RaidSettings.DismemberSeconds;
+                // A lixeira desmancha mais depressa com a WDS (REQ-102).
+                ant.Cooldown = RaidSettings.DismemberSeconds * (ant.Role == AntRole.Midden ? Effects.MiddenDismemberTime : 1f);
                 return;
             }
             int d = _combatField != null && _corpsePieces > 0 ? _combatField.Get(ant.X, ant.Y) : FlowField.Unreachable;

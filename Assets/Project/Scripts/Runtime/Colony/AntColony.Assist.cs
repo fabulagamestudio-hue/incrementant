@@ -23,12 +23,26 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Ajudantes por bloco, além da dona (as oito células em volta não cabem mais que isso sem formigas empilhadas).</summary>
         const int AssistMax = 3;
 
-        bool IsAssistable(Ant owner, int cell)
+        bool IsAssistable(Ant owner, int cell, int alreadyCounted = 0)
         {
             if (owner.State != AntState.Digging || owner.AssistOf != null || owner.HitCell != cell || owner.Cooldown <= AssistMinRemaining)
                 return false;
             _assistHelpers.TryGetValue(owner, out int helpers);
-            return helpers < AssistMax;
+            return helpers - alreadyCounted < AssistMax;
+        }
+
+        /// <summary>
+        /// A formiga ociosa indo a um bloco que outra já está soltando conta como ajudante dela desde a reserva, não só ao
+        /// chegar (relato do desenvolvedor em 2026-12-07: 3 blocos marcados puxavam o formigueiro inteiro, porque quem ainda
+        /// andava até o mutirão não ocupava vaga e o bloco seguia aceitando ajuda).
+        /// </summary>
+        void CountAssistOnTheWay(Ant ant)
+        {
+            if (!_settings.AssistDig || !_digOwners.TryGetValue(ant.SeekTarget, out Ant owner) || ReferenceEquals(owner, ant) ||
+                owner.State != AntState.Digging || owner.AssistOf != null || owner.HitCell != ant.SeekTarget)
+                return;
+            _assistHelpers.TryGetValue(owner, out int helpers);
+            _assistHelpers[owner] = helpers + 1;
         }
 
         /// <summary>O bloco está sendo solto por uma dona que ainda aceita ajuda (os campos de escavação apontam para ele).</summary>
@@ -38,7 +52,10 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Entra no mutirão do bloco da célula, se houver dona que aceite ajuda. <c>false</c> = o bloco é livre (ou não aceita).</summary>
         bool JoinAssist(Ant ant, int cell)
         {
-            if (!_settings.AssistDig || !_digOwners.TryGetValue(cell, out Ant owner) || ReferenceEquals(owner, ant) || !IsAssistable(owner, cell))
+            // Quem chega ao bloco que reservou já ocupa uma vaga dele desde o caminho (CountAssistOnTheWay).
+            int counted = ant.SeekTarget == cell && !ant.SeekRock ? 1 : 0;
+            if (!_settings.AssistDig || !_digOwners.TryGetValue(cell, out Ant owner) || ReferenceEquals(owner, ant) ||
+                !IsAssistable(owner, cell, counted))
                 return false;
             ant.ClearSeek();
             ant.AssistOf = owner;
@@ -49,8 +66,11 @@ namespace Fabula.Incrementant.Colony
                 ant.FacingX = ant.DigX > ant.X ? 1 : -1;
             ant.State = AntState.Digging;
             ant.Cooldown = owner.Cooldown;
-            _assistHelpers.TryGetValue(owner, out int helpers);
-            _assistHelpers[owner] = helpers + 1;
+            if (counted == 0)
+            {
+                _assistHelpers.TryGetValue(owner, out int helpers);
+                _assistHelpers[owner] = helpers + 1;
+            }
             return true;
         }
 

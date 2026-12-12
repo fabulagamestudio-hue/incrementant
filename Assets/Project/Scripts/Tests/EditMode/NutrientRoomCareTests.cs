@@ -1,4 +1,5 @@
 using Fabula.Incrementant.Colony;
+using Fabula.Incrementant.Menu;
 using Fabula.Incrementant.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -58,6 +59,18 @@ namespace Fabula.Incrementant.Tests
             Run(colony, 60f);
             Assert.AreEqual(3, grid.GrowingBedCount, "Sem formiga na sala, nada brota.");
             Assert.AreEqual(20f, grid.GetBedGrow(30, 1), 1e-3f);
+        }
+
+        [Test]
+        public void Apprentice_TheBedGrowsAtOnce_EvenWithoutAnAntInTheRoom()
+        {
+            var (grid, layout) = MakeWorld(3, 20f);
+            var colony = new AntColony(grid, new ColonySettings(), layout, seed: 2) { Difficulty = GameDifficulty.Apprentice };
+            foreach (Ant ant in colony.Ants)
+                ant.Role = AntRole.Digger; // ninguém cuida do cultivo
+            Run(colony, 0.2f);
+            Assert.AreEqual(0, grid.GrowingBedCount, "Aprendiz: produção instantânea, sem esperar formiga na sala.");
+            Assert.Greater(colony.GrownNutrients, 0);
         }
 
         [Test]

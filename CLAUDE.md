@@ -65,19 +65,6 @@ Assets/Project/
 - Considere `.asmdef` quando houver uma fronteira útil entre runtime, editor e testes; não crie assemblies vazios ou excessivamente fragmentados.
 - Documentação de código: mapa (`README.md`/`AI_GUIDE.md` por pasta, só "onde está"), guia de sistema (`<Sistema>Guide.md`, "como funciona") e `Assets/Project/Scripts/KnownIssues.md` (bugs e dívidas). Mudança de arquivo/classe/API atualiza o mapa; mudança de comportamento atualiza o guia.
 
-## Padrões de código C#
-
-- Siga as convenções usuais do C#: `PascalCase` para tipos e membros públicos, `camelCase` para parâmetros e variáveis locais e `_camelCase` para campos privados.
-- Prefira campos privados com `[SerializeField]` a campos públicos usados apenas pelo Inspector.
-- Mantenha componentes focados e dependências explícitas. Prefira composição a hierarquias profundas de herança.
-- Separe configuração durável de estado de execução. Use `ScriptableObject` quando houver dados compartilhados ou conteúdo de design que realmente se beneficie disso.
-- Cache referências usadas com frequência. Evite `Find*`, alocações e consultas globais em `Update`, `FixedUpdate` ou outros caminhos quentes.
-- Use `Update` para leitura de input e lógica por frame; use `FixedUpdate` para interação consistente com física.
-- Faça inscrição e desinscrição de eventos de forma simétrica, normalmente em `OnEnable` e `OnDisable`.
-- Valide referências obrigatórias cedo e produza mensagens de erro que indiquem o objeto e a correção esperada.
-- Evite singletons globais como escolha padrão. Quando um serviço global for necessário, deixe explícitos seu ciclo de vida e sua forma de inicialização.
-- Comente decisões e restrições não óbvias; não narre linha por linha o que o código já expressa.
-
 ## Unity, cenas e assets serializados
 
 - Não edite `Library`, `Temp`, `Logs`, `obj`, `UserSettings` nem arquivos de projeto gerados (`*.csproj`, `*.slnx`). Eles não são fonte do projeto.
@@ -148,7 +135,3 @@ Uma tarefa está concluída quando:
 - Fazer commit, push ou qualquer ação externa sem pedido explícito.
 
 Nesses casos, determine primeiro o alvo exato, escolha a alternativa reversível sempre que possível e peça confirmação quando o pedido original não autorizar claramente o impacto.
-
-## Produção
-
-`Production/` (raiz, fora de `Assets`) guarda o acompanhamento de produção (estado, pendências, solicitações), lido pelo Fábula Production Hub. Atualize-a após tarefas que mudem o estado de um item, seguindo a skill `fabula-production-docs`. Não é guia técnico nem registro de bugs (bugs ficam em `Assets/Project/Scripts/KnownIssues.md`).

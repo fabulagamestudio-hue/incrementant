@@ -28,6 +28,8 @@ namespace Fabula.Incrementant.EditorTools.Setup
         const string AntsName = "Ants";
         const string BroodName = "Brood";
         const string CultivationName = "Cultivation";
+        const string WorkshopName = "Workshop";
+        const string WorkshopSheetPath = "Assets/Project/Art/Workshop/WorkshopStructures.png";
         const string SceneryName = "Scenery";
         const int DefaultSeed = 1234;
 
@@ -91,6 +93,10 @@ namespace Fabula.Incrementant.EditorTools.Setup
             CultivationView cultivationView =
                 GetOrAdd<CultivationView>(FindOrCreateChild(root.transform, CultivationName, ref cultivationCreated).gameObject);
 
+            bool workshopCreated = false;
+            WorkshopView workshopView = GetOrAdd<WorkshopView>(FindOrCreateChild(root.transform, WorkshopName, ref workshopCreated).gameObject);
+            AssignWorkshopArt(workshopView);
+
             bool sceneryCreated = false;
             SurfaceSceneryView scenery = GetOrAdd<SurfaceSceneryView>(FindOrCreateChild(root.transform, SceneryName, ref sceneryCreated).gameObject);
             AssignSceneryArt(scenery);
@@ -106,10 +112,14 @@ namespace Fabula.Incrementant.EditorTools.Setup
             serialized.FindProperty("_antsView").objectReferenceValue = antsView;
             serialized.FindProperty("_broodView").objectReferenceValue = broodView;
             serialized.FindProperty("_cultivationView").objectReferenceValue = cultivationView;
+            serialized.FindProperty("_workshopView").objectReferenceValue = workshopView;
             serialized.FindProperty("_scenery").objectReferenceValue = scenery;
             serialized.FindProperty("_nestMarker").objectReferenceValue = nest;
             serialized.FindProperty("_dumpStartMarker").objectReferenceValue = dumpStart;
             serialized.FindProperty("_dumpEndMarker").objectReferenceValue = dumpEnd;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            ProgressBarArtSetup.Assign(game); // barras de progresso do mundo (REQ-201)
+            serialized.Update();
 
             // O mapa existente nunca é sobrescrito aqui; só é gerado se ainda não houver um.
             var map = serialized.FindProperty("_map").objectReferenceValue as Texture2D;
@@ -166,13 +176,28 @@ namespace Fabula.Incrementant.EditorTools.Setup
             SerializedProperty overhang = serialized.FindProperty("_grassOverhang");
             if (overhang.objectReferenceValue == null)
                 overhang.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(GrassOverhangPath);
+            // Arte da água (REQ-173): superfície animada, corpo fundo e respingo; vazio no campo = cor chapada.
+            SerializedProperty water = serialized.FindProperty("_waterArt");
+            if (water.objectReferenceValue == null)
+                water.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(WaterArtPath);
             SetSprites(serialized.FindProperty("_oreItemSprites"), LoadOreItems());
             SetSprites(serialized.FindProperty("_equipItemSprites"), LoadEquipItems());
+            serialized.FindProperty("_nutrientItemSprite").objectReferenceValue = LoadNutrientItem();
+            serialized.FindProperty("_richNutrientItemSprite").objectReferenceValue = LoadRichNutrientItem();
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>Bolinha do nutriente (a mesma da boca da formiga), usada também no nutriente pronto do formigueiro.</summary>
+        static Sprite LoadNutrientItem() =>
+            AssetDatabase.LoadAssetAtPath<Sprite>($"{AntSpriteImporter.AntsFolder}{AntSpriteImporter.ItemPrefix}Nutrient.png");
+
+        /// <summary>Nutriente melhor da cozinha (REQ-118), no chão e na boca.</summary>
+        static Sprite LoadRichNutrientItem() =>
+            AssetDatabase.LoadAssetAtPath<Sprite>($"{AntSpriteImporter.AntsFolder}{AntSpriteImporter.ItemPrefix}RichNutrient.png");
+
         const string TileAtlasPath = "Assets/Project/Art/Terrain/TerrainAtlas.png";
         const string GrassOverhangPath = "Assets/Project/Art/Terrain/GrassOverhang.png";
+        const string WaterArtPath = "Assets/Project/Art/Terrain/WaterArt.png";
 
         static void EnsureInBuildSettings()
         {
@@ -203,8 +228,8 @@ namespace Fabula.Incrementant.EditorTools.Setup
         /// <summary>Quadros próprios da rainha (Art/Ants/Rainha, etapa 8 do documento 40) e os itens carregados (etapa 9).</summary>
         static void AssignQueenArt(SerializedObject antsView)
         {
-            antsView.FindProperty("_nutrientSprite").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<Sprite>($"{AntSpriteImporter.AntsFolder}{AntSpriteImporter.ItemPrefix}Nutrient.png");
+            antsView.FindProperty("_nutrientSprite").objectReferenceValue = LoadNutrientItem();
+            antsView.FindProperty("_richNutrientSprite").objectReferenceValue = LoadRichNutrientItem();
             antsView.FindProperty("_waterSprite").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<Sprite>($"{AntSpriteImporter.AntsFolder}{AntSpriteImporter.ItemPrefix}Water.png");
             SetSprites(antsView.FindProperty("_oreSprites"), LoadOreItems());
@@ -214,6 +239,10 @@ namespace Fabula.Incrementant.EditorTools.Setup
             AssignRoleEquip(antsView.FindProperty("_roleEquip"));
             SetSprites(antsView.FindProperty("_queenWalkFrames"), LoadFrames(AntSpriteImporter.QueenFolder, "Ant_Walk_"));
             SetSprites(antsView.FindProperty("_queenTopFrames"), LoadFrames(AntSpriteImporter.QueenFolder, AntSpriteImporter.TopViewPrefix));
+            SetSprites(antsView.FindProperty("_queenWalkDiagFrames"),
+                LoadFrames(AntSpriteImporter.QueenFolder, "Ant_Walk" + AntSpriteImporter.DiagonalTag));
+            SetSprites(antsView.FindProperty("_queenTopDiagFrames"),
+                LoadFrames(AntSpriteImporter.QueenFolder, "Ant_Top" + AntSpriteImporter.DiagonalTag));
         }
 
         /// <summary>Camadas do equipamento vestido (Art/Ants/Equipamento): ferramenta, arma e armadura, cada uma em cobre, ferro e ouro.</summary>
@@ -258,6 +287,19 @@ namespace Fabula.Incrementant.EditorTools.Setup
             // Pulgões da fazenda (e o pulgão preto, tingido): Art/Aphids, importados pelo AphidSpriteImporter.
             SetSprites(antsView.FindProperty("_aphidWalk"), LoadFrames(AphidSpriteImporter.Folder, "Aphid_Walk_"));
             SetSprites(antsView.FindProperty("_aphidTop"), LoadFrames(AphidSpriteImporter.Folder, "Aphid_Top_"));
+            // Peças do bicho-pau (REQ-131): campo X de StickInsectArt ← Art/Ants/BichoPau/StickInsect_X.png.
+            SerializedProperty stickInsect = antsView.FindProperty("_stickInsectArt");
+            SerializedProperty part = stickInsect.Copy();
+            SerializedProperty end = stickInsect.GetEndProperty();
+            for (bool enter = true; part.NextVisible(enter) && !SerializedProperty.EqualContents(part, end); enter = false)
+            {
+                if (part.propertyType != SerializedPropertyType.ObjectReference)
+                    continue;
+                string path = $"{AntSpriteImporter.StickInsectFolder}StickInsect_{part.name}.png";
+                part.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (part.objectReferenceValue == null)
+                    Debug.LogWarning($"[AntFarmSceneSetup] Peça do bicho-pau não encontrada: {path} (rode Source~/stick_insect_parts.py).");
+            }
         }
 
         /// <summary>Papel → pasta de arte em Art/Ants (a rainha fica de fora: tem os quadros dela, ver AssignQueenArt).</summary>
@@ -273,6 +315,10 @@ namespace Fabula.Incrementant.EditorTools.Setup
             (AntRole.Spitter, "Cuspideira"),
             (AntRole.Midden, "Lixeira"),
             (AntRole.Farmer, "Fazendeira"),
+            (AntRole.Smelter, "Fundidora"),
+            (AntRole.Smith, "Ferreira"),
+            (AntRole.Cook, "Cozinheira"),
+            (AntRole.Medic, "Medica"),
         };
 
         /// <summary>Atualiza só a arte por papel do AntSwarmView na cena já pronta, sem refazer o resto (HUD, mapa, cenário).</summary>
@@ -300,6 +346,8 @@ namespace Fabula.Incrementant.EditorTools.Setup
                 var farmSerialized = new SerializedObject(farmView);
                 SetSprites(farmSerialized.FindProperty("_oreItemSprites"), LoadOreItems());
                 SetSprites(farmSerialized.FindProperty("_equipItemSprites"), LoadEquipItems());
+                farmSerialized.FindProperty("_nutrientItemSprite").objectReferenceValue = LoadNutrientItem();
+                farmSerialized.FindProperty("_richNutrientItemSprite").objectReferenceValue = LoadRichNutrientItem();
                 farmSerialized.ApplyModifiedPropertiesWithoutUndo();
             }
             EditorSceneManager.MarkSceneDirty(scene);
@@ -374,6 +422,16 @@ namespace Fabula.Incrementant.EditorTools.Setup
                 any |= lifts[i] != 0;
             }
             return any ? lifts : new int[0];
+        }
+
+        /// <summary>Folha dos fornos e das bigornas (Art/Workshop) e os sprites de item da boca (os mesmos da formiga).</summary>
+        public static void AssignWorkshopArt(WorkshopView workshopView)
+        {
+            var serialized = new SerializedObject(workshopView);
+            serialized.FindProperty("_sheet").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(WorkshopSheetPath);
+            SetSprites(serialized.FindProperty("_oreSprites"), LoadOreItems());
+            SetSprites(serialized.FindProperty("_equipSprites"), LoadEquipItems());
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Liga os quadros de ovo, larva e pupa (PNGs em Art/Ants, desenhados à mão: nunca são gerados nem sobrescritos).</summary>

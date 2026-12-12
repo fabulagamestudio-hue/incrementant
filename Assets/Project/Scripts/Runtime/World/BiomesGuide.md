@@ -47,8 +47,9 @@ Fixa, escavável (0,25 s), amolece com a água como a grama. Família de junçã
 ### Insumo da Serapilheira e depósito
 
 - `StorageKind.Litter` (7) e `StoredItems.Litter`. `AntColony.StartDelivery`: serapilheira na mão vai ao depósito de serapilheira (`TryStartStock`); sem ele, ou cheio, segue o caminho da terra (`IsBlockItem` aceita, `ToDumped` → `Spoil`). Com o depósito pintado, `FitsLoad` não mistura serapilheira e terra na mesma carga.
+- **Quem marca:** a ferramenta **Coletar** (`AntFarmGame.PaintCollect`), desde 2026-12-05 (pedido do desenvolvedor); o **Cavar** passa por cima da serapilheira sem marcar, salvo a que virou parede rebocada de sala (`GetLining` != 0), que ele marca como parede (relato do desenvolvedor em 2026-12-09: sem isso a parede não tinha como ser aberta). A marca é a comum (`SetMarked`), então a célula continua sendo cavada pelas escavadoras como antes e vira o item de serapilheira. Marcas de Cavar de saves antigos continuam valendo.
 - Item solto de serapilheira (depósito apagado) volta ao depósito dela ou vai como terra, pelo caminho dos itens soltos.
-- Pincel `BrushMode.LitterStore` (índice 15), `PaintRoom.LitterStore` (limite de área dos depósitos), cor `_litterStoreColor` no `AntFarmView`. Livre desde o início, como os outros depósitos; não tem nó no catálogo de melhorias (um nó a mais desequilibrava o desenho da árvore, `UpgradeCatalogTests`).
+- Pincel `BrushMode.LitterStore` (índice 15), `PaintRoom.LitterStore` (limite de área dos depósitos), cor `_litterStoreColor` no `AntFarmView`. Liberado pela câmara **DL** da Evolução (`UpgradeCatalog`: coluna Depósito, nível 3, 45 N, exige DA); sem ela o pincel fica bloqueado (`AntFarmGame.IsBrushUnlocked`).
 - O insumo ainda **não tem uso**: só se acumula. O uso nas melhorias e nas salas (documento 44, "Em aberto") é a próxima etapa.
 
 ### Folhas que voltam (`LitterFall`)

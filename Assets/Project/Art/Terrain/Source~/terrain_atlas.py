@@ -12,8 +12,8 @@ from PIL import Image, ImageDraw
 
 N = 128
 CELL = 16  # texels por célula: os blocos de sala alinham as juntas a esta grade
-ROOM_STYLES = ['Queen', 'Nutrient', 'Nursery', 'Waste', 'Dew', 'Farm', 'Store', 'Smelter', 'Forge', 'Armory', 'Wardrobe']  # ordem de RoomStyle
-ROWS = 37 + 2 * len(ROOM_STYLES)  # 36 materiais + parede de fundo + bloco e fundo por sala
+ROOM_STYLES = ['Queen', 'Nutrient', 'Nursery', 'Waste', 'Dew', 'Farm', 'Store', 'Smelter', 'Forge', 'Armory', 'Wardrobe', 'School', 'Hospital']  # ordem de RoomStyle
+ROWS = 38 + 2 * len(ROOM_STYLES)  # 37 materiais + parede de fundo + bloco e fundo por sala
 
 
 def load_palette(path):
@@ -707,19 +707,129 @@ def wardrobe_back(seed):
     return np.where((yy % 32 == 16) & (xx % 4 == 0), 1, out)
 
 
+# Escola (REQ-112, etapa 4 do documento 50): desenhada na grade de 8 texels por célula do experimento 8x8 e ampliada 2x
+# aqui, para halve_pixel_art.py devolver exatamente o desenho (traços de giz de 1 texel no 8x8).
+CHALK_MOTIFS = [
+    ['x..x..x', '.xxxxx.', 'x..x..x'],  # formiga
+    ['...x.', 'xxxxx', '...x.'],  # seta
+    ['x.x.x', 'xxxxx', 'x.x.x'],  # contagem riscada
+    ['xx.xxx.xx'],  # linha de "texto"
+    ['.x.', 'xxx', '.x.'],  # nutriente (cruz)
+]
+
+
+def up2(a):
+    """Amplia um desenho da grade de 8 texels por célula para a de 16 (cada texel vira 2 x 2)."""
+    return np.kron(a, np.ones((2, 2), a.dtype))
+
+
+def school_block(seed):
+    """Escola: lajotas de barro escuro polido, uma por célula, junta escura, bisel claro no alto/esquerda e um brilho
+    diagonal de polimento."""
+    m, c = N // 2, CELL // 2
+    yy, xx = np.mgrid[0:m, 0:m]
+    ix, iy = xx % c, yy % c
+    uid = (yy // c) * (m // c) + xx // c
+    out = np.array([3, 4, 4])[rng(seed).integers(0, 3, uid.max() + 1)[uid]]
+    out = np.where((ix == c - 1) | (iy == c - 1), 2, out)
+    out = np.where(((ix == 1) | (iy == 1)) & (ix < c - 1) & (iy < c - 1), 5, out)
+    out = np.where((ix + iy == 5) & (ix >= 2) & (iy >= 2), 9, out)  # brilho do polimento
+    return up2(np.where((ix == 0) | (iy == 0), 1, out))
+
+
+def school_back(seed):
+    """Escola: uma lousa verde-escura de 4 x 1 células com moldura de madeira, giz (formigas, setas, contagens) e calha,
+    e duas carteiras embaixo, repetidas a cada 4 x 2 células sobre a parede calma."""
+    out = calm_back(seed)
+    m = N // 2
+    pw, ph = 32, 16  # período no 8x8: 4 x 2 células
+    yy, xx = np.mgrid[0:m, 0:m]
+    lx, ly = xx % pw, yy % ph
+    art = np.full((m, m), -1)
+    board = (lx >= 3) & (lx <= 28) & (ly >= 2) & (ly <= 10)
+    inner = (lx >= 4) & (lx <= 27) & (ly >= 3) & (ly <= 9)
+    art = np.where(board, np.where((lx == 28) | (ly == 10), 9, 10), art)  # moldura: luz no alto/esquerda
+    slate = np.where(specks(seed + 1, 0.1)[:m, :m], 21, 22)
+    art = np.where(inner, slate, art)
+    art = np.where((ly == 11) & (lx >= 2) & (lx <= 29), 4, art)  # calha do giz
+    art = np.where((ly == 12) & (lx >= 2) & (lx <= 29), 1, art)  # sombra da calha
+    # Carteiras: tampo de madeira com borda clara e dois pés escuros.
+    for x0 in (7, 19):
+        top = (lx >= x0) & (lx <= x0 + 6)
+        art = np.where(top & (ly == 13), 10, art)
+        art = np.where(top & (ly == 14), 9, art)
+        art = np.where(((lx == x0 + 1) | (lx == x0 + 5)) & (ly == 15), 1, art)
+    r = rng(seed + 2)
+    for by in range(0, m, ph):
+        for bx in range(0, m, pw):
+            art[by + 11, bx + 4 + 2 * r.integers(0, 10)] = 16  # toco de giz na calha
+            x = bx + 5
+            for k in r.permutation(len(CHALK_MOTIFS))[:3]:
+                motif = CHALK_MOTIFS[k]
+                h, w = len(motif), len(motif[0])
+                if x + w > bx + 27:
+                    break
+                y = by + 3 + r.integers(0, 8 - h)
+                tone = 15 if r.random() < 0.7 else 14
+                for j, line in enumerate(motif):
+                    for i, ch in enumerate(line):
+                        if ch == 'x':
+                            art[y + j, x + i] = tone
+                x += w + 1 + r.integers(0, 2)
+    art = up2(art)
+    return np.where(art >= 0, art, out)
+
+
+def hospital_block(seed):
+    """Hospital (REQ-145): azulejo creme vitrificado, quatro por célula, rejunte claro, brilho no canto de cima/esquerda e,
+    em alguns, um friso vermelho. Desenhado na grade de 8 texels e ampliado 2x, como a Escola."""
+    m, c = N // 2, CELL // 4
+    yy, xx = np.mgrid[0:m, 0:m]
+    ix, iy = xx % c, yy % c
+    uid = (yy // c) * (m // c) + xx // c
+    out = np.array([15, 15, 14])[rng(seed).integers(0, 3, uid.max() + 1)[uid]]
+    out = np.where((ix == 1) & (iy == 1), 16, out)                     # brilho do vidrado
+    out = np.where((ix == c - 1) | (iy == c - 1), 19, out)             # rejunte
+    stripe = (yy % (2 * CELL // 2) == 0) & (iy == 0) & (ix < c - 1)     # friso vermelho a cada duas células
+    out = np.where(stripe, 33, out)
+    return up2(np.where(((ix == 0) | (iy == 0)) & ~stripe & (ix < c - 1) & (iy < c - 1), 16, out))
+
+
+def hospital_back(seed):
+    """Hospital: parede calma com a barra de azulejo creme embaixo de cada duas células, a faixa vermelha em cima dela e
+    uma cruz vermelha em placa clara a cada 4 x 2 células."""
+    out = calm_back(seed)
+    m = N // 2
+    pw, ph = 32, 16  # período no 8x8: 4 x 2 células
+    yy, xx = np.mgrid[0:m, 0:m]
+    lx, ly = xx % pw, yy % ph
+    art = np.full((m, m), -1)
+    art = np.where(ly >= 13, np.where(lx % 4 == 3, 14, 15), art)       # barra de azulejo (lambri)
+    art = np.where(ly == 15, 14, art)
+    art = np.where(ly == 12, 33, art)                                  # faixa vermelha
+    art = np.where(ly == 11, 1, art)                                   # sombra sobre a faixa
+    plate = (lx >= 13) & (lx <= 19) & (ly >= 2) & (ly <= 8)
+    art = np.where(plate, np.where((lx == 13) | (ly == 2), 16, np.where((lx == 19) | (ly == 8), 14, 15)), art)
+    cross = ((lx == 16) & (ly >= 3) & (ly <= 7)) | ((ly == 5) & (lx >= 14) & (lx <= 18))
+    art = np.where(cross, 33, art)
+    art = up2(art)
+    return np.where(art >= 0, art, out)
+
+
 ROOM_TILES = {
     'Queen': (queen_block, queen_back), 'Nutrient': (nutrient_block, nutrient_back),
     'Nursery': (nursery_block, nursery_back), 'Waste': (waste_block, waste_back), 'Dew': (dew_block, dew_back),
     'Farm': (farm_block, farm_back), 'Store': (store_block, store_back),
     'Smelter': (smelter_block, smelter_back), 'Forge': (forge_block, forge_back),
     'Armory': (armory_block, armory_back), 'Wardrobe': (wardrobe_block, wardrobe_back),
+    'School': (school_block, school_back), 'Hospital': (hospital_block, hospital_back),
 }
 
 ORDER = ['Empty', 'Dirt', 'Grass', 'Sand', 'Rock', 'Spoil', 'Bedrock', 'PackedSpoil', 'PackedSand', 'Mud',
          'PlantGrass', 'PlantLeaf', 'FallenGrass', 'FallenLeaf', 'Rubble', 'Refuse', 'TermiteRemains',
          'GlowMushroom', 'Litter', 'Compost', 'Nectar', 'CopperOre', 'IronOre', 'GoldOre',
          'CopperBar', 'IronBar', 'GoldBar', 'CopperTool', 'IronTool', 'GoldTool', 'CopperWeapon', 'IronWeapon', 'GoldWeapon',
-         'CopperArmor', 'IronArmor', 'GoldArmor', 'Background'] + [s + part for s in ROOM_STYLES for part in ('Block', 'Back')]
+         'CopperArmor', 'IronArmor', 'GoldArmor', 'LooseRock', 'Background'] + [s + part for s in ROOM_STYLES for part in ('Block', 'Back')]
 
 
 def build():
@@ -753,6 +863,9 @@ def build():
     for k, kind in enumerate(('Bar', 'Tool', 'Weapon', 'Armor')):
         for m, metal in enumerate(('Copper', 'Iron', 'Gold')):
             t[metal + kind] = metal_good(1810 + 10 * (3 * k + m), metal, kind)
+    # Pedra solta (despejo da pedra quebrada, 2026-12-04): pedras miúdas soltas com fresta escura. No PNG de 8x8 texels por
+    # célula a linha foi gerada com N = 64 e inserida depois de GoldArmor com stones(3600, 10, ...); aqui, a 128 texels, o mesmo desenho pede 20 por lado.
+    t['LooseRock'] = stones(3600, 20, 1, [18, 19, 19, 18], 20, 17, gap_width=1.0)
     for k, style in enumerate(ROOM_STYLES):
         block, back = ROOM_TILES[style]
         t[style + 'Block'] = block(1900 + 200 * k)
@@ -782,7 +895,7 @@ def preview(pal, tiles, path):
 
 ROOM_NAMES = {'Queen': 'Rainha', 'Nutrient': 'Cultivo', 'Nursery': 'Berçário', 'Waste': 'Resíduos', 'Dew': 'Orvalho',
               'Farm': 'Fazenda', 'Store': 'Depósito', 'Smelter': 'Fundição', 'Forge': 'Forja', 'Armory': 'Armas',
-              'Wardrobe': 'Armaduras'}
+              'Wardrobe': 'Armaduras', 'School': 'Escola', 'Hospital': 'Hospital'}
 
 # Maquete da sala: 12 x 8 células. '.' = vão da sala, 'B' = terra em contato com o vão (rebocada quando a sala é
 # construída: piso, teto, lados, quinas e o torrão dentro da área pintada), 't' = túnel que chega à sala, '#' = terra.

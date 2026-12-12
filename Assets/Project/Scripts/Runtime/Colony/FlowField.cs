@@ -93,7 +93,7 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Bloco acima do solo original em cuja face a formiga anda, como na parede de trás do formigueiro (pedido do
-        /// desenvolvedor em 2026-10-19): a obra, a terra e a areia que elas despejaram (soltas, compactadas pela chuva ou
+        /// desenvolvedor em 2026-10-19): a obra, a terra, a areia e a pedra solta que elas despejaram (soltas, compactadas pela chuva ou
         /// amolecidas pela água). Acima do solo original não há terreno natural, então esse material só pode ter vindo
         /// das formigas. A planta solta (folha e grama caídas) também: ela escorre por cima do monte e, se fosse parede,
         /// prendia embaixo dela quem estava dentro do monte, sem vazio acima para soltar o grão (relato de 2026-10-19).
@@ -106,7 +106,8 @@ namespace Fabula.Incrementant.Colony
                 return true;
             CellMaterial material = grid.Get(x, y);
             return material == CellMaterial.Spoil || material == CellMaterial.PackedSpoil || material == CellMaterial.Mud ||
-                   material == CellMaterial.Sand || material == CellMaterial.PackedSand || CellMaterials.IsPlantDebris(material);
+                   material == CellMaterial.Sand || material == CellMaterial.PackedSand || material == CellMaterial.LooseRock ||
+                   CellMaterials.IsPlantDebris(material);
         }
 
         /// <summary>

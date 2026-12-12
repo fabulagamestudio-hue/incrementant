@@ -40,22 +40,26 @@ namespace Fabula.Incrementant.Audio
         {
             var r = new Rule[(int)SfxId.Count];
             r[(int)SfxId.UiClick] = new Rule(0.5f, 0.03f, 0.03f);
-            r[(int)SfxId.UiConfirm] = new Rule(0.55f, 0.1f);
+            // Blips curtos e afinados parecidos com a "moeda" do nutriente (UiConfirm, Buy, EggLaid, AntBorn, Equip,
+            // SweetDrip e os dois NutrientGain) levam variação de tom de 6% a 10% para não soarem como o mesmo clipe.
+            r[(int)SfxId.UiConfirm] = new Rule(0.55f, 0.1f, 0.06f);
             r[(int)SfxId.UiDeny] = new Rule(0.5f, 0.15f);
             r[(int)SfxId.UiTick] = new Rule(0.35f, 0.08f, 0.05f);
             // O pincel toca a cada célula nova do arrasto: intervalo e variação de tom maiores para não metralhar.
             r[(int)SfxId.Mark] = new Rule(0.3f, 0.09f, 0.08f);
             r[(int)SfxId.Unmark] = new Rule(0.3f, 0.09f, 0.08f);
-            r[(int)SfxId.Buy] = new Rule(0.6f, 0.2f);
+            r[(int)SfxId.Buy] = new Rule(0.6f, 0.2f, 0.06f);
             // Sons que a colônia dispara muitas vezes por segundo: volume baixo, intervalo mínimo e variação de tom.
-            r[(int)SfxId.Dig] = new Rule(0.22f, 0.07f, 0.15f);
-            r[(int)SfxId.Drop] = new Rule(0.25f, 0.08f, 0.12f);
-            r[(int)SfxId.Build] = new Rule(0.35f, 0.08f, 0.1f);
+            // Quebrar (BlockHit + Dig) e colocar (Build, Drop) blocos tiveram a variação ampliada em 2026-12-10: são baques
+            // graves e ruidosos, e a faixa antiga quase não se ouvia.
+            r[(int)SfxId.Dig] = new Rule(0.22f, 0.07f, 0.2f);
+            r[(int)SfxId.Drop] = new Rule(0.25f, 0.08f, 0.16f);
+            r[(int)SfxId.Build] = new Rule(0.35f, 0.08f, 0.16f);
             // Golpe no bloco: até dez por segundo por formiga, então é o mais baixo e espaçado dos sons da colônia.
-            r[(int)SfxId.BlockHit] = new Rule(0.16f, 0.07f, 0.08f);
+            r[(int)SfxId.BlockHit] = new Rule(0.16f, 0.07f, 0.15f);
             r[(int)SfxId.Plant] = new Rule(0.3f, 0.08f, 0.1f);
-            r[(int)SfxId.EggLaid] = new Rule(0.5f, 0.1f, 0.04f);
-            r[(int)SfxId.AntBorn] = new Rule(0.5f, 0.1f, 0.04f);
+            r[(int)SfxId.EggLaid] = new Rule(0.5f, 0.1f, 0.08f);
+            r[(int)SfxId.AntBorn] = new Rule(0.5f, 0.1f, 0.08f);
             r[(int)SfxId.AntDie] = new Rule(0.5f, 0.1f, 0.08f);
             r[(int)SfxId.RaidWarning] = new Rule(0.7f, 2f);
             r[(int)SfxId.RaidStart] = new Rule(0.8f, 2f);
@@ -67,6 +71,23 @@ namespace Fabula.Incrementant.Audio
             r[(int)SfxId.GameOver] = new Rule(0.8f, 2f);
             r[(int)SfxId.Rain] = new Rule(0.5f);
             r[(int)SfxId.EmergencyBell] = new Rule(0.65f, 1f);
+            // Recompensa mais frequente do jogo: baixa e espaçada (a 8x as entregas chegam em rajada). Volume reduzido
+            // de 0,3/0,38 em 2026-12-10 a pedido do desenvolvedor.
+            r[(int)SfxId.NutrientGain] = new Rule(0.18f, 0.12f, 0.1f);
+            r[(int)SfxId.NutrientGainRich] = new Rule(0.24f, 0.12f, 0.08f);
+            r[(int)SfxId.Munch] = new Rule(0.4f, 0.3f, 0.06f);
+            r[(int)SfxId.Equip] = new Rule(0.3f, 0.1f, 0.1f);
+            r[(int)SfxId.BroodLost] = new Rule(0.5f, 0.25f, 0.05f);
+            r[(int)SfxId.Escape] = new Rule(0.45f, 0.5f, 0.05f);
+            // Sons de fundo do mundo e das salas: baixos, com intervalo largo e tom variado para não metralhar.
+            r[(int)SfxId.Drip] = new Rule(0.2f, 0.15f, 0.15f);
+            r[(int)SfxId.SweetDrip] = new Rule(0.22f, 0.2f, 0.1f);
+            r[(int)SfxId.Bubble] = new Rule(0.2f, 0.2f, 0.12f);
+            r[(int)SfxId.Rot] = new Rule(0.25f, 0.3f, 0.12f);
+            r[(int)SfxId.LeafFall] = new Rule(0.12f, 0.3f, 0.2f);
+            r[(int)SfxId.OreFall] = new Rule(0.25f, 0.12f, 0.15f);
+            r[(int)SfxId.RainStart] = new Rule(0.4f, 2f);
+            r[(int)SfxId.Thunder] = new Rule(0.7f, 3f, 0.08f);
             return r;
         }
 

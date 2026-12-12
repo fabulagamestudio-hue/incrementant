@@ -20,6 +20,7 @@ namespace Fabula.Incrementant.UI
     {
         const string InputTimestampFormat = "yyyy-MM-dd HHmm";
         const string HeadingColor = "#7A4A1E";
+        const int BodyChunkChars = 5000;
 
         [SerializeField] RectTransform _listContent;
         [SerializeField] ScrollRect _listScroll;
@@ -33,6 +34,7 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Button _close;
 
         readonly List<Button> _items = new List<Button>();
+        readonly List<Text> _extraBodies = new List<Text>();
         IReadOnlyList<BuildAssistantChangelogEntry> _entries;
         int _selected = -1;
         AntFarmGame _game;
@@ -168,13 +170,54 @@ namespace Fabula.Incrementant.UI
             _date.gameObject.SetActive(_selected >= 0);
             if (_selected < 0)
             {
-                _body.text = Loc.T("version.empty");
+                ShowBody(Loc.T("version.empty"));
                 return;
             }
             BuildAssistantChangelogEntry selected = _entries[_selected];
             _title.text = selected.VersionLabel;
             _date.text = FormatDate(selected.Timestamp);
-            _body.text = BuildNotes(selected.GetNotes(Loc.Code));
+            ShowBody(BuildNotes(selected.GetNotes(Loc.Code)));
+        }
+
+        /// <summary>
+        /// Divide as notas em blocos de até <see cref="BodyChunkChars"/> caracteres, sempre no fim de uma linha: um Text do
+        /// uGUI acima de 65 mil vértices (~16 mil letras) não desenha nada. O primeiro bloco usa <see cref="_body"/>; os
+        /// demais são cópias dele logo abaixo, na mesma coluna da rolagem, reaproveitadas entre as versões.
+        /// </summary>
+        void ShowBody(string notes)
+        {
+            var chunks = new List<string>();
+            var chunk = new StringBuilder();
+            foreach (string line in notes.Split('\n'))
+            {
+                if (chunk.Length > 0 && chunk.Length + line.Length + 1 > BodyChunkChars)
+                {
+                    chunks.Add(chunk.ToString().TrimEnd('\n'));
+                    chunk.Clear();
+                }
+                chunk.Append(line).Append('\n');
+            }
+            if (chunk.Length > 0)
+                chunks.Add(chunk.ToString().TrimEnd('\n'));
+
+            _body.text = chunks.Count > 0 ? chunks[0] : "";
+            for (int i = 1; i < chunks.Count; i++)
+            {
+                if (_extraBodies.Count < i)
+                {
+                    Text extra = Instantiate(_body, _body.transform.parent);
+                    extra.name = _body.name + i;
+                    extra.transform.SetSiblingIndex(_body.transform.GetSiblingIndex() + i);
+                    _extraBodies.Add(extra);
+                }
+                _extraBodies[i - 1].text = chunks[i];
+                _extraBodies[i - 1].gameObject.SetActive(true);
+            }
+            for (int i = chunks.Count - 1; i < _extraBodies.Count; i++)
+            {
+                if (i >= 0)
+                    _extraBodies[i].gameObject.SetActive(false);
+            }
         }
 
         /// <summary>Notas em seções (novidades, ajustes, removido, bugs conhecidos), uma linha por item; seção vazia some.</summary>

@@ -37,6 +37,8 @@ namespace Fabula.Incrementant.World
             if (_repairMarked[i] == marked)
                 return false;
             _repairMarked[i] = marked;
+            if (marked)
+                NoteWorkMark(i);
             RepairMarkedCount += marked ? 1 : -1;
             RepairVersion++;
             DirtyRender(i);

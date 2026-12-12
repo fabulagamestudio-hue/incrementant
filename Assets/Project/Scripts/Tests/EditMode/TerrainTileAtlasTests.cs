@@ -59,8 +59,9 @@ namespace Fabula.Incrementant.Tests
                 Assert.AreEqual(block + 1, back);
                 Assert.IsTrue(seen.Add(block) && seen.Add(back), $"estilo {(RoomStyle)style}");
             }
-            Assert.AreEqual(CellTileArt.SoilGlowRow - 1, CellTileArt.RoomBackRow(RoomStyle.Wardrobe), "A última família vem logo antes da linha do cogumelo de terra.");
-            Assert.AreEqual(CellTileArt.RowCount - 1, CellTileArt.SoilGlowRow, "O cogumelo de terra fecha o atlas.");
+            Assert.AreEqual(CellTileArt.SoilGlowRow - 1, CellTileArt.RoomBackRow(RoomStyle.Hospital), "A última família vem logo antes da linha do cogumelo de terra.");
+            Assert.AreEqual(CellTileArt.SoilGlowRow + 1, CellTileArt.FortifyRow(World.Fortification.Earth), "A parede fortificada vem depois do cogumelo de terra.");
+            Assert.AreEqual(CellTileArt.RowCount - 1, CellTileArt.FortifyRow(World.Fortification.MaxValue), "A placa de ouro fecha o atlas.");
             Assert.AreEqual(CellTileArt.SoilGlowRow - CellTileArt.MaterialCount, seen.Count);
         }
 
@@ -109,7 +110,8 @@ namespace Fabula.Incrementant.Tests
             {
                 for (int row = 0; row < CellTileArt.RowCount; row++)
                 {
-                    if (row == (int)World.CellMaterial.Rock || row == (int)World.CellMaterial.Bedrock)
+                    if (row == (int)World.CellMaterial.Rock || row == (int)World.CellMaterial.Bedrock ||
+                        row == (int)World.CellMaterial.LooseRock)
                         continue; // pedras: o contorno escuro entre elas puxa a média para baixo, como antes
                     Color32 mean = atlas.Mean(row), reference = references[row];
                     Assert.LessOrEqual(Mathf.Abs(mean.r - reference.r), 12, $"linha {row}");

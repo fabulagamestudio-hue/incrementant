@@ -100,7 +100,7 @@ Na implementação, descer um nó de nível muda o teste `UpgradeCatalogTests` q
 
 Criar formigas é a outra metade do loop e precisa de uma escada própria, também em passos pequenos.
 
-- Custo do ovo da operária = **6 × 1,04^(adultas − 6)**: 6 N com 6 adultas, ~10 N com 20, ~34 N com 50, ~240 N com 100 (hoje: 18 N fixo).
+- Custo do ovo da operária = **4 × 1,00158^(adultas − 6)**: 4 N com 6 adultas, ~5 N com 100, ~9 com 500, ~19 com 1000, ~93 com 2000, ~450 com 3000. A ferreira, a classe mais cara (×2,22), chega a ~1000 N com 3000 adultas, meta pedida pelo desenvolvedor em 2026-12-09. Histórico: taxa 1,04, baixada para 1,02 em 2026-12-05 e para 1,00158 em 2026-12-09; base 6, baixada para 4 em 2026-12-06.
 - As outras classes mantêm a proporção atual (`AntRoles.FoodCost` ÷ 18): a carregadora custa 1,33× a operária, o soldado 1,9×.
 - Q+2 e N3 continuam baixando esse custo.
 

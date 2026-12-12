@@ -43,6 +43,46 @@ namespace Fabula.Incrementant.Colony
         OreDepot = 15,
         /// <summary>Levar entulho, restos de cupim e terra à área de resíduos (inclui buscar a terra na pilha de fora).</summary>
         WasteRoom = 16,
+        /// <summary>Levar ao depósito de nutrientes o nutriente pronto de fora dele (REQ-115).</summary>
+        NutrientDepot = 17,
+
+        // Ambientes que eram da seção Construção (pedido do desenvolvedor em 2026-12-10): cada um com interruptor e limite
+        // próprios. Só a obra (levar material ao lugar em obra) conta aqui; carregar e operar seguem com a especialista.
+
+        /// <summary>Obra dos fornos da fundição.</summary>
+        Furnace = 18,
+        /// <summary>Obra das bigornas da forja.</summary>
+        Anvil = 19,
+        /// <summary>Obra das estações da cozinha.</summary>
+        Kitchen = 20,
+        /// <summary>Obra das camas do hospital.</summary>
+        Hospital = 21,
+        /// <summary>Levar material às paredes marcadas pelo pincel Fortificar.</summary>
+        Fortify = 22,
+        /// <summary>Levar areia aos blocos marcados pelo pincel Reparar.</summary>
+        Repair = 23,
+
+        // Pontos de trabalho das áreas de resíduos (pedido do desenvolvedor em 2026-12-10), que eram da sala de resíduos.
+        // Levar resíduo, terra e corpo às áreas segue na WasteRoom (aba Depósitos).
+
+        /// <summary>Sala de folhas em nutrientes: levar folha a ela (da mão ou do depósito) e cuidar das folhas.</summary>
+        LeafRoom = 24,
+        /// <summary>Área de areia e água em terra fofa: levar a areia e a água a ela.</summary>
+        SoilRoom = 25,
+        /// <summary>A lixeira mexendo nos corpos e restos das áreas, acelerando a decomposição.</summary>
+        CorpseCare = 26,
+
+        /// <summary>
+        /// Ir buscar um item solto no chão (bloco quebrado, pedra, planta, água) para levá-lo ao destino dele (pedido do
+        /// desenvolvedor em 2026-12-11; antes contava na Coleta). Com o item na mão, a seção passa a ser a do destino.
+        /// </summary>
+        PickItems = 27,
+
+        /// <summary>
+        /// Fazenda de pulgões (REQ-196, etapa 3; pedido do desenvolvedor em 2026-12-12): construir as baias, encher os cochos e
+        /// ordenhar. Parada, a fazendeira faz o trabalho da comum e os pulgões só pingam água.
+        /// </summary>
+        Farm = 28,
     }
 
     /// <summary>
@@ -65,6 +105,10 @@ namespace Fabula.Incrementant.Colony
         Spitter = 8,
         Midden = 9,
         Farmer = 10,
+        Smelter = 11,
+        Smith = 12,
+        Cook = 13,
+        Medic = 14,
     }
 
     public static class QueenJobs
@@ -107,16 +151,21 @@ namespace Fabula.Incrementant.Colony
             WorkSection.Nursery, WorkSection.Garden, WorkSection.Dew, WorkSection.Waste,
             WorkSection.FoodDepot, WorkSection.BlockDepot, WorkSection.WaterDepot, WorkSection.SandDepot,
             WorkSection.MushroomDepot, WorkSection.LitterDepot, WorkSection.NectarDepot, WorkSection.OreDepot,
-            WorkSection.WasteRoom,
+            WorkSection.WasteRoom, WorkSection.NutrientDepot,
+            WorkSection.Furnace, WorkSection.Anvil, WorkSection.Kitchen, WorkSection.Hospital,
+            WorkSection.Fortify, WorkSection.Repair, WorkSection.LeafRoom, WorkSection.SoilRoom, WorkSection.CorpseCare,
+            WorkSection.PickItems, WorkSection.Farm,
         };
 
         public static int Count => All.Length;
 
-        /// <summary>Aba Trabalho do painel: as seções de produção e cuidado.</summary>
+        /// <summary>Aba Trabalho do painel (lista com rolagem): as seções de produção, cuidado e a obra de cada ambiente.</summary>
         public static readonly WorkSection[] Jobs =
         {
-            WorkSection.Dig, WorkSection.Build, WorkSection.Harvest, WorkSection.QueenFeed,
-            WorkSection.Nursery, WorkSection.Garden, WorkSection.Dew, WorkSection.Waste,
+            WorkSection.Dig, WorkSection.Build, WorkSection.Fortify, WorkSection.Repair, WorkSection.PickItems,
+            WorkSection.Harvest, WorkSection.QueenFeed, WorkSection.Nursery, WorkSection.Garden, WorkSection.Dew, WorkSection.Waste,
+            WorkSection.Furnace, WorkSection.Anvil, WorkSection.Kitchen, WorkSection.Hospital, WorkSection.Farm,
+            WorkSection.LeafRoom, WorkSection.SoilRoom, WorkSection.CorpseCare,
         };
 
         /// <summary>Aba Depósitos do painel: um depósito por linha e a sala de resíduos.</summary>
@@ -124,7 +173,7 @@ namespace Fabula.Incrementant.Colony
         {
             WorkSection.FoodDepot, WorkSection.BlockDepot, WorkSection.WaterDepot, WorkSection.SandDepot,
             WorkSection.MushroomDepot, WorkSection.LitterDepot, WorkSection.NectarDepot, WorkSection.OreDepot,
-            WorkSection.WasteRoom,
+            WorkSection.NutrientDepot, WorkSection.WasteRoom,
         };
 
         /// <summary>Seção de quem leva itens ao depósito do tipo; <c>false</c> para os tipos sem seção (oficinas, armazéns).</summary>
@@ -140,6 +189,7 @@ namespace Fabula.Incrementant.Colony
                 case StorageKind.Litter: section = WorkSection.LitterDepot; return true;
                 case StorageKind.Nectar: section = WorkSection.NectarDepot; return true;
                 case StorageKind.Ore: section = WorkSection.OreDepot; return true;
+                case StorageKind.Nutrients: section = WorkSection.NutrientDepot; return true;
                 default: section = default; return false;
             }
         }
@@ -157,19 +207,42 @@ namespace Fabula.Incrementant.Colony
                 case WorkSection.LitterDepot: return StorageKind.Litter;
                 case WorkSection.NectarDepot: return StorageKind.Nectar;
                 case WorkSection.OreDepot: return StorageKind.Ore;
+                case WorkSection.NutrientDepot: return StorageKind.Nutrients;
                 default: return StorageKind.None;
             }
         }
 
+        /// <summary>
+        /// Prioridade padrão da aba Trabalho (REQ-193): a ordem fixa que a operária comum seguia antes das setas (reparo,
+        /// fortificação, obra, ambientes, cuidado, salas, rainha, itens soltos, escavação, coleta e orvalho).
+        /// </summary>
+        public static readonly WorkSection[] DefaultJobOrder =
+        {
+            WorkSection.Repair, WorkSection.Fortify, WorkSection.Build, WorkSection.Furnace, WorkSection.Anvil, WorkSection.Kitchen,
+            WorkSection.Hospital, WorkSection.Farm, WorkSection.Nursery, WorkSection.Garden, WorkSection.LeafRoom, WorkSection.SoilRoom, WorkSection.Waste,
+            WorkSection.CorpseCare, WorkSection.QueenFeed, WorkSection.PickItems, WorkSection.Dig, WorkSection.Harvest, WorkSection.Dew,
+        };
+
         readonly bool[] _enabled = new bool[All.Length];
         readonly int[] _limits = new int[All.Length];
+        readonly WorkSection[] _jobOrder = new WorkSection[DefaultJobOrder.Length];
+        readonly WorkSection[] _depotOrder = new WorkSection[Depots.Length];
 
         /// <summary>Sobe a cada mudança (o painel só redesenha quando muda).</summary>
         public int Version { get; private set; }
 
+        /// <summary>
+        /// Prioridade da aba Trabalho, de cima para baixo (REQ-193): a formiga livre fica na primeira seção ligada, com vaga e
+        /// com trabalho que ainda não tem todas as formigas de que precisa. Não altere o array; use <see cref="Move"/>.
+        /// </summary>
+        public WorkSection[] JobOrder => _jobOrder;
+
+        /// <summary>Prioridade da aba Depósitos (REQ-193): sem trabalho na fila do Trabalho, a formiga abastece nesta ordem.</summary>
+        public WorkSection[] DepotOrder => _depotOrder;
+
         public WorkPolicy() => Reset();
 
-        /// <summary>Tudo ativo e sem limite (o padrão de uma colônia nova).</summary>
+        /// <summary>Tudo ativo, sem limite e na prioridade padrão (o padrão de uma colônia nova).</summary>
         public void Reset()
         {
             for (int i = 0; i < _enabled.Length; i++)
@@ -177,7 +250,65 @@ namespace Fabula.Incrementant.Colony
                 _enabled[i] = true;
                 _limits[i] = Unlimited;
             }
+            Array.Copy(DefaultJobOrder, _jobOrder, _jobOrder.Length);
+            Array.Copy(Depots, _depotOrder, _depotOrder.Length);
             Version++;
+        }
+
+        /// <summary>Posição da seção na prioridade da aba dela (0 = topo); -1 se não está em nenhuma das duas.</summary>
+        public int PriorityOf(WorkSection section)
+        {
+            int i = Array.IndexOf(_jobOrder, section);
+            return i >= 0 ? i : Array.IndexOf(_depotOrder, section);
+        }
+
+        /// <summary>Sobe (<paramref name="delta"/> = -1) ou desce (+1) a seção na prioridade da aba dela. <c>false</c> = já na ponta.</summary>
+        public bool Move(WorkSection section, int delta)
+        {
+            WorkSection[] order = Array.IndexOf(_jobOrder, section) >= 0 ? _jobOrder : _depotOrder;
+            int from = Array.IndexOf(order, section);
+            int to = from + Math.Sign(delta);
+            if (from < 0 || delta == 0 || to < 0 || to >= order.Length)
+                return false;
+            order[from] = order[to];
+            order[to] = section;
+            Version++;
+            return true;
+        }
+
+        /// <summary>Prioridades para o save: o valor de cada seção, de cima para baixo.</summary>
+        public void CopyOrderTo(byte[] jobs, byte[] depots)
+        {
+            for (int i = 0; i < _jobOrder.Length; i++)
+                jobs[i] = (byte)_jobOrder[i];
+            for (int i = 0; i < _depotOrder.Length; i++)
+                depots[i] = (byte)_depotOrder[i];
+        }
+
+        /// <summary>
+        /// Restaura as prioridades do save. Valor desconhecido, repetido ou de outra aba é ignorado; seções que o save não tem
+        /// (saves antigos, seção nova) entram no fim, na ordem padrão.
+        /// </summary>
+        public void RestoreOrder(byte[] jobs, byte[] depots)
+        {
+            RestoreOrder(_jobOrder, DefaultJobOrder, jobs);
+            RestoreOrder(_depotOrder, Depots, depots);
+            Version++;
+        }
+
+        static void RestoreOrder(WorkSection[] order, WorkSection[] defaults, byte[] saved)
+        {
+            int n = 0;
+            if (saved != null)
+                foreach (byte value in saved)
+                {
+                    var section = (WorkSection)value;
+                    if (n < order.Length && Array.IndexOf(defaults, section) >= 0 && Array.IndexOf(order, section, 0, n) < 0)
+                        order[n++] = section;
+                }
+            foreach (WorkSection section in defaults)
+                if (Array.IndexOf(order, section, 0, n) < 0)
+                    order[n++] = section;
         }
 
         /// <summary>Só as seções dadas voltam a ativas e sem limite (o botão de cada aba do painel).</summary>

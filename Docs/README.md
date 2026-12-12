@@ -78,6 +78,10 @@ Os textos preservam a distinção original entre regras definidas, propostas de 
 | 47 | [Ritmo das evoluções: formigas e nutrientes](01_Design/47_Ritmo_das_evolucoes_formigas_e_nutrientes.md) | Documento do projeto de 2026-10-24 (REQ-077); proposta, regras de começo decididas pelo desenvolvedor, números assumidos pelo agente |
 | 48 | [Árvore desenhada: túneis interligados](01_Design/48_Arvore_desenhada_tuneis_interligados.md) | Documento do projeto de 2026-10-24 (REQ-078); direção do desenvolvedor (gerar e redesenhar), estrutura técnica assumida pelo agente |
 | 49 | [Árvore experimental: grupos e habilidades novas](01_Design/49_Arvore_experimental_grupos_e_habilidades_novas.md) | Documento do projeto de 2026-10-25 (REQ-079), branch `experimento/arvore-habilidades`; direção do desenvolvedor, catálogo e números assumidos pelo agente |
+| 50 | [Escola: troca de classe das formigas](01_Design/50_Escola_troca_de_classe.md) | Documento do projeto de 2026-12-05 (REQ-112); direção do desenvolvedor (escola das cuidadoras, sem reembolso), desenho técnico e números assumidos pelo agente |
+| 51 | [Fundidora, ferreira, fornos e bigornas](01_Design/51_Fundidora_ferreira_fornos_e_bigornas.md) | Proposta do projeto de 2026-12-05 (REQ-114); direção do desenvolvedor (classes novas e estruturas construídas pelo espaço, inclusive nas paredes), desenho técnico e números assumidos pelo agente |
+| 52 | [Bicho-pau, o chefe que atravessa o mapa](01_Design/52_Bicho_pau_chefe_que_atravessa_o_mapa.md) | Proposta do projeto de 2026-12-06 (REQ-127); regras do desenvolvedor, vida e números propostos pelo agente |
+| 53 | [Postos de trabalho no berçário, na escola e na fazenda](01_Design/53_Postos_de_trabalho_bercario_escola_e_fazenda.md) | Proposta do projeto de 2026-12-11 (REQ-195); salas e função (posto de trabalho) escolhidas pelo desenvolvedor, materiais, capacidades e opções da fazenda propostos pelo agente |
 
 ### 02_World_Art_UI/ — Mundo, arte, interface e áudio
 
@@ -90,6 +94,8 @@ Os textos preservam a distinção original entre regras definidas, propostas de 
 | 35 | [Áudio atmosfera e juice](02_World_Art_UI/35_Audio_atmosfera_e_juice.md) | Documento revisado de 2026-10-17; estado das definições preservado conforme a fonte |
 | 40 | [Direção de arte unificada e terreno iluminado](02_World_Art_UI/40_Direcao_de_arte_unificada_e_terreno_iluminado.md) | Documento do projeto de 2026-10-21; plano em etapas, regras aprovadas; prancha da paleta mestra em [41_Paleta_mestra.png](02_World_Art_UI/41_Paleta_mestra.png) e prévia do atlas do terreno em [42_Atlas_do_terreno.png](02_World_Art_UI/42_Atlas_do_terreno.png); maquete das salas construídas em [43_Salas_construidas.png](02_World_Art_UI/43_Salas_construidas.png) |
 | 44 | [Biomas da superfície e postos avançados](02_World_Art_UI/44_Biomas_da_superficie_e_postos_avancados.md) | Documento do projeto de 2026-10-23 (REQ-070); direção decidida pelo desenvolvedor, biomas, insumos e lista de arte propostos pelo agente, a aprovar |
+| 54 | [Checklist: interface sem cara de IA](02_World_Art_UI/54_Checklist_de_interface_sem_cara_de_IA.md) | Documento do projeto de 2026-12-12 (REQ-208); sinais adaptados da página "Signs of AI writing" da Wikipedia, regra de controles óbvios aprovada pelo desenvolvedor (REQ-207), exemplos inventados |
+| 55 | [Auditoria: interface sem cara de IA](02_World_Art_UI/55_Auditoria_interface_sem_cara_de_IA.md) | Relatório do projeto de 2026-12-12 (REQ-209); 53 ocorrências do checklist 54 com chave, texto atual, proposta pt-BR/en e risco, a aprovar pelo desenvolvedor antes do REQ-210 |
 
 ### 03_Production/ — Planejamento da demonstração
 

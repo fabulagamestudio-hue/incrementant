@@ -107,28 +107,28 @@ Câmara central: **câmara real** (P0 Postura e T0 Túnel comum, iniciais). Oito
 | P0 | Postura | Centro | — | Sala da rainha | Inicial (seção 17) |
 | T0 | Túnel comum | Centro | — | Túneis genéricos | Inicial (seção 17) |
 | C0 | Cultivo inicial | A1 | P0 | Sala de nutrientes (canteiros) | Seção 18; hoje é pincel livre → nó inicial |
-| C1 | Canteiros organizados | A1 | C0 | Seção 18 | Seção 18 |
+| C1 | Canteiros em fila | A1 | C0 | Seção 18 | Seção 18 |
 | C2 | Área de preparo | A2 | C1 | Seção 18 | Seção 18 |
-| C3 | Cultivo produtivo | A2 | C1 | Seção 18 | Seção 18 |
-| C4 | Cultivo integrado | A3 | C2 e C3 | Seção 18 | Seção 18 |
+| C3 | Planta rendosa | A2 | C1 | Seção 18 | Seção 18 |
+| C4 | Reserva nos canteiros | A3 | C2 e C3 | Seção 18 | Seção 18 |
 | **C5** | Jardim da rainha | A4 | C4 e J+1 Nv 10 | Nutriente pronto a até 12 células da rainha conta direto no saldo, sem transporte | Novo |
 | B0 | Berçário inicial | A1 | C0 | Seção 19 | Seção 19 |
 | B1 | Leitos de criação | A2 | B0 | Seção 19 | Seção 19 |
 | B2 | Área de maturação | A2 | B0 | Seção 19 | Seção 19 |
-| B3 | Berçário organizado | A3 | B1 e B2 | Seção 19 | Seção 19 |
+| B3 | Berçário apertado | A3 | B1 e B2 | Seção 19 | Seção 19 |
 | **B4** | Ninhada gêmea | A4 | B3, Q2 e B+1 Nv 5 | 10% dos ovos viram duas larvas (paga uma cria; exige vaga para as duas) | Novo |
 | D0 | Depósito de alimentos | A1 | C0 | Seção 20 | Seção 20; hoje é pincel livre → ver migração |
 | **D3** | Depósito de construção | A1 | T0 | Pincel do depósito de construção | Existe no jogo como pincel livre → ver migração |
 | **D4** | Depósito de água | A1 | T0 | Pincel do depósito de água | Existe no jogo como pincel livre → ver migração |
-| D1 | Pilhas organizadas | A2 | D0 | Seção 20 | Seção 20 |
+| D1 | Pilhas altas | A2 | D0 | Seção 20 | Seção 20 |
 | D2 | Cargas grandes | A3 | D1 e L1 | Seção 20 (o L1 cruzado é novo: sem carga maior, guardar peça grande não tem uso) | Seção 20 + requisito novo |
-| **D5** | Logística integrada | A4 | D2, D3, D4 e L2 | Formigas ociosas levam itens entre depósitos do mesmo tipo para o mais perto de quem consome | Novo |
+| **D5** | Depósito vizinho | A4 | D2, D3, D4 e L2 | Formigas ociosas levam itens entre depósitos do mesmo tipo para o mais perto de quem consome | Novo |
 | R0 | Área de resíduos | A1 | C0 | Seção 21; hoje é pincel livre → nó inicial | Seção 21 |
 | R1 | Decomposição acelerada | A2 | R0 | Seção 21 | Seção 21 |
 | **G0** | Sala Gotas de orvalho | A1 | T0 | Pincel da sala de orvalho | Existe no jogo como pincel livre → nó inicial |
 | **G1** | Folhas coletoras | A2 | G0 e C1 | Cada gota vale 2 células de água | Novo |
 | **G2** | Neblina do amanhecer | A3 | G+1 Nv 10 e J+2 Nv 5 | As gotas também caem nos canteiros vizinhos da sala (rega sem transporte) | Novo |
-| **T1** | Despejo organizado | A1 | T0 | Aberturas de despejo 4 → 6 | Novo |
+| **T1** | Mais saídas | A1 | T0 | Aberturas de despejo 4 → 6 | Novo |
 | **T2** | Rotas batidas | A3 | T+1 Nv 5 e O2 | Túneis com muito tráfego viram trilha: +10% de velocidade dentro do formigueiro | Novo |
 | **X0** | Trilha de forrageio | A1 | T0 | +10% de velocidade fora do formigueiro | Novo |
 | **X1** | Jardim cultivado | A3 | X+1 Nv 10 e J1 | Plantas cortadas perto da entrada rebrotam no mesmo lugar | Novo |

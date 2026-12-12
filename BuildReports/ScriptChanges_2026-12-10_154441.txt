@@ -1,0 +1,14 @@
+﻿Timestamp: 2026-12-10 15:44:41
+Product: Incrementant
+Build Profile: StandaloneWindows64
+Version: v0.3.0
+Added: 0 | Modified: 1 | Removed: 0
+
+Added Scripts:
+- None
+
+Modified Scripts:
+- Assets/Project/Scripts/Runtime/UI/VersionHistoryScreen.cs
+
+Removed Scripts:
+- None

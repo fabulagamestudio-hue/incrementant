@@ -12,6 +12,17 @@ python -I "Assets/Project/Art/Ants/Source~/gait_frames.py" [Pasta ...] --sheet <
 
 Depois, **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins** (liga os 6 quadros e mede o balanço para o equipamento; ver `AntFarmGuide.md`, "Animação"). As antenas do gerador só podem andar para os lados: a medida do balanço usa a linha opaca mais alta. Escolhida pelo desenvolvedor na operária a partir de prancha e GIF (passo amplo, com balanço) e levada aos outros papéis no mesmo dia. **`bake-refined.ps1` regrava os quadros 0–3 antigos** (sem `-Only`, de todos os papéis) e deixa os 4–5 novos: um ciclo misturado. Depois dele, apague `Source~/Gait/<Pasta>_*_Body.png` do papel refeito e rode `gait_frames.py <Pasta>`.
 
+## Rainha na diagonal — 2026-12-09 (REQ-172)
+
+`Rainha/Ant_Walk_Diag_0..5` e `Ant_Top_Diag_0..5`: os quadros da rainha já girados 45° no sentido anti-horário, em canvas 64 × 64 com o pivô do quadro reto no centro (o `AntSpriteImporter` centra os arquivos com `_Diag_`; 16 PPU como os outros da rainha). O corpo de cada quadro, sem as patas, é girado por RotSprite (Scale2x três vezes, vizinho mais próximo), só com as cores dele, e ganha o contorno refeito; as patas de 2 texels são redesenhadas por baixo a partir dos mesmos segmentos de `gait_frames.py` (`side_queen_parts`, `top_queen_parts`). Gerar de novo depois de mexer na rainha:
+
+```powershell
+python -I "Assets/Project/Art/Ants/Source~/gait_frames.py" Rainha
+python -I "Assets/Project/Art/Ants/Source~/queen_diagonal.py" [--sheet prancha.png]
+```
+
+Depois, **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins** (campos **Queen Walk Diag Frames** e **Queen Top Diag Frames**). [Prancha](../../../../Docs/02_World_Art_UI/Rainha_diagonal_2026-12-09.png). Uso no jogo: `AntFarmGuide.md`, "Patas da rainha". Aprovado pelo desenvolvedor em 2026-12-09.
+
 ## Equipamento das formigas — 2026-10-23 (REQ-071)
 
 Camadas 24×16 (mesmo canvas, PPU e pivô do papel) para desenhar **por cima** do sprite da formiga: `Equipamento/<Ferro|Cobre|Ouro>/<Ferramenta|Arma|Armadura>/Ant_Walk_0.png` (lateral) e `Ant_Top_0.png` (superior). Uma camada por vista, porque o corpo não muda entre os quatro quadros (só as patas, que ficam por baixo). Ferramenta é a ponteira nas mandíbulas (escavadora e comum), arma é a lâmina nas costas e armadura é capacete e placa no tórax (soldado e cuspideira). Metal por troca de rampa (ferro em aço cinza-azulado para não sumir no corpo vermelho). Gerar de novo: `python Source~/equip_layers.py [--sheet prancha.png]`. [Prancha](../../../../Docs/02_World_Art_UI/Formigas_equipadas_2026-10-23.png). Ligadas no `AntSwarmView` (**Equip Walk** e **Equip Top**, 9 sprites cada) por **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins**.
@@ -60,7 +71,7 @@ O grupo `brood` do gerador procedural descrito abaixo sobrescreve este refinamen
 
 `Egg_Idle_0–1`, `Larva_Idle_0–1` e `Pupa_Idle_0–1` foram redesenhados em **48 × 32** (as mesmas 3 × 2 células do 18 × 12 a 6 px), apoiados na linha de baixo, na paleta mestra com contorno 0: ovo nos cremes (14, 15, 16), larva em gomos curvados com a cabeça em 6 e a boca escura, pupa em casulo (6, 7, 15) com as duas faixas escuras (8). Mesmos caminhos e GUIDs; `AntSpriteImporter` importa a 16 PPU (os de 18 × 12 continuariam a 6).
 
-Itens novos que a formiga leva na boca, 16 × 16 (1 célula), pivô no centro: `Item_Nutrient.png` (grão amarelo: 12, 13, 28) e `Item_Water.png` (gota: 29, 30, 31). Ligados em `AntSwarmView` → **Nutrient Sprite** / **Water Sprite**; vazios, volta o quadrado na cor do Inspector. O ovo na boca já usa a arte da cria.
+Itens novos que a formiga leva na boca, 16 × 16 (1 célula), pivô no centro: `Item_Nutrient.png` (grão amarelo: 12, 13, 28) e `Item_Water.png` (gota: 29, 30, 31; redesenhada em 2026-12-09 com o REQ-173, 8 × 8 com contorno fechado e brilho 46, gerada por `Art/Terrain/Source~/water_art.py`). Ligados em `AntSwarmView` → **Nutrient Sprite** / **Water Sprite**; vazios, volta o quadrado na cor do Inspector. O ovo na boca já usa a arte da cria.
 
 Minério solto (REQ-071, 2026-10-23): `Item_CopperOre.png`, `Item_IronOre.png` e `Item_GoldOre.png`, 8 × 8 desenhados direto nessa escala (a redução de um 16 × 16 apagava as pepitas): torrão de pedra (17, 18, 19) com pepitas do metal (cobre 8, 11, 12; ferro 44, 45, 46 (aço claro, como no atlas; era 32, 33, 34 em 2026-10-23); ouro 7, 13, 16). Gerador: `ore_item` em `Source~/ant_sprites.py` (grupo `brood`). O mesmo sprite vai na boca (`AntSwarmView` → **Ore Sprites**) e no chão ou no depósito (`AntFarmView` → **Ore Item Sprites**).
 
@@ -75,6 +86,30 @@ O gerador agora grava só os grupos pedidos (`workers`, `queen`, `termite`, `aph
 ## Inimigos
 
 - [InimigaAlada/](InimigaAlada/README.md): cupins refinados em 2026-10-21 (REQ-050), 16 sprites em 64×64 a 16 PPU — voo, pouso com perda de asas, caminhada lateral e vista superior. Fontes e exportador em `Source~/TermiteRefined/` e `Source~/bake-termite-refined.ps1`; mesmos caminhos, GUIDs e pivôs. Usados pelos cupins dos ataques desde 2026-10-18 (REQ-029).
+
+### Bicho-pau em peças — 2026-12-06 (REQ-131, ART-042)
+
+`BichoPau/StickInsect_<Peça>.png`: as 16 peças do [concept](../../../../Docs/02_World_Art_UI/BichoPau_conceito_2026-12-06.png) mais as 5 das patas do lado de lá (`...Far`, um tom mais escuras), 21 PNGs na grade de 8 texels por célula, só com a paleta mestra. Cada peça está deitada e virada para a direita, com o giro no primeiro texel da linha do meio (altura ímpar: o exportador completa com linhas vazias embaixo; a cabeça perde a coluna de trás, coberta pelo pescoço). O `AntSpriteImporter` importa a 8 PPU com esse pivô. Gerar de novo (usa os desenhos de `stick_insect_concept.py`):
+
+```powershell
+python -I "Assets/Project/Art/Source~/stick_insect_parts.py" Assets/Project/Art/Palette/MasterPalette.hex Assets/Project/Art/Ants/BichoPau
+```
+
+Depois, **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins**. O esqueleto e as poses estão no [RaidGuide](../../Scripts/Runtime/Colony/RaidGuide.md), "Bicho-pau". Visto em Play Mode pelo agente em 2026-12-06; aprovação visual do desenvolvedor pendente.
+
+## Médica (REQ-145, 2026-12-07)
+
+`Medica/` (`Ant_Walk_0..5`, `Ant_Top_0..5`): a operária na rampa creme de avental (19, 14, 16) com a touca branca (46) e a cruz vermelha (33), posta por `role_recolor.py` (`NURSE_ROWS`) como o chapéu da cozinheira: de lado, no alto da cabeça; de cima, sobre a nuca. Ligada por **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins** (`AntRole.Medic` → `Medica` em `AntFarmSceneSetup.RoleArtFolders`); a cor do papel no HUD (`AntSwarmView.RoleColor`) é o creme 14. [Prancha](../../../../Docs/02_World_Art_UI/Medica_2026-12-07.png) (fundidora, ferreira, cozinheira e médica). Aprovação visual pendente.
+
+## Cozinheira e nutriente melhor (REQ-118, 2026-12-06)
+
+`Cozinheira/` (`Ant_Walk_0..5`, `Ant_Top_0..5`): a operária na rampa pão tostado (tabela da etapa 8) com chapéu de cozinheiro (pano 16, dobra 15, contorno 0) posto por `role_recolor.py` (`HAT_ROWS`), que segue o balanço de cada quadro pelo canto do corpo; de lado, no alto da cabeça puxado para trás, com as antenas na frente; de cima, copa redonda sobre a nuca. [Prancha](../../../../Docs/02_World_Art_UI/Cozinheira_2026-12-06.png) (fundidora, ferreira e cozinheira).
+
+`Item_RichNutrient.png` (8 × 8): o nutriente melhor da cozinha, maior e mais quente que o comum (12, 13, 28, miolo 16, borda tostada 34). O brilho pulsante vem do shader do terreno e do `AntSwarmView`, não do PNG (ver o `KitchenGuide`, "Arte"). Gerar de novo: `python -I Source~/rich_nutrient.py ../Palette/MasterPalette.hex Item_RichNutrient.png` (a partir de `Art/Ants`).
+
+## Fundidora e ferreira (REQ-114, 2026-12-05)
+
+`Fundidora/` e `Ferreira/` (`Ant_Walk_0..5`, `Ant_Top_0..5`) são os quadros da operária só com a rampa trocada (tabela da etapa 8), sem traço próprio de silhueta. Gerar de novo depois de mudar a operária: `python -I Source~/role_recolor.py [--sheet prancha.png]`. Ligadas no `AntSwarmView` por **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins**. Aprovação visual pendente.
 
 ## Etapa 8 — formigas em 16 px (2026-10-21, REQ-047)
 
@@ -92,6 +127,10 @@ Os quadros adultos da raiz e das pastas `Operaria/`, `Soldado/`, `Coletora/`, `E
 | `Cuspideira/` | `638929` `B3CF51` `E2EA7A` | 25, 27, 28 |
 | `Lixeira/` | `9A9AA8` `E8E8EE` `FFFFFF` (branca, 2026-10-23; antes `504D55` `7D7676` `BBB29F`) | 44–46 |
 | `Fazendeira/` | `0A2A9E` `0144F7` `5C8CFF` (azul vivo, 2026-10-23; antes `7B4F2E` `9E6534` `C5833E`) | 47–49 |
+| `Fundidora/` | `7B4F2E` `C5833E` `DEB06D` (ferrugem/brasa, REQ-114, 2026-12-05) | 10, 12, 8 |
+| `Ferreira/` | `504D55` `9A9AA8` `E8E8EE` (ferro cinza-azulado, REQ-114, 2026-12-05) | 18, 45, 46 |
+| `Cozinheira/` | `623E23` `785A40` `B9986D` (pão tostado, com chapéu de cozinheiro, REQ-118, 2026-12-06) | 3, 4, 6 |
+| `Medica/` | `A59685` `CFB691` `F5EDD9` (creme de avental, com touca branca e cruz vermelha, REQ-145, 2026-12-07) | 19, 14, 16 |
 
 Gerador: `Source~/ant_sprites.py` (pasta ignorada pela Unity). Desenha por formas (elipses do gáster, pecíolo, tórax e cabeça; linhas das patas, antenas e mandíbulas), com ciclo de tripé em 4 quadros. Para refazer:
 

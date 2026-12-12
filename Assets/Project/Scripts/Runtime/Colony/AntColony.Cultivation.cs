@@ -86,15 +86,21 @@ namespace Fabula.Incrementant.Colony
                 else
                     _soilCarriers++;
             }
-            else if ((ant.State == AntState.FetchingWater || ant.State == AntState.CarryingWater) && ant.StoreTarget == StorageKind.None)
+            else if ((ant.State == AntState.FetchingWater || ant.State == AntState.CarryingWater) && ant.StoreTarget == StorageKind.None &&
+                     !ant.StallWaterJob)
                 _waterCarriers += ant.State == AntState.CarryingWater ? Mathf.Max(1, ant.WaterLoad) : 1;
         }
 
         void AdvanceBeds(float deltaTime)
         {
             ConfigureBeds();
-            GrownNutrients += _grid.AdvanceBedGrowth(deltaTime, GardenCureRate() / Effects.BedTime);
+            // Aprendiz: o canteiro regado brota no passo seguinte, mesmo sem jardineira na sala.
+            float rate = InstantProduction ? InstantStep : GardenCureRate() / Effects.BedTime;
+            GrownNutrients += _grid.AdvanceBedGrowth(deltaTime, rate, UnfinishedRoomRate);
         }
+
+        /// <summary>Nutrientes que cada canteiro brota: ColonySettings + JNR, de 1 a 4.</summary>
+        public int BedNutrientYield => Mathf.Clamp((_settings.BedNutrients + Effects.BedYieldBonus) * YieldScale, 1, 4);
 
         /// <summary>
         /// Rendimento do canteiro (pedido do desenvolvedor em 2026-10-26): <see cref="ColonySettings.BedNutrients"/> (2) mais a
@@ -102,7 +108,7 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         void ConfigureBeds()
         {
-            _grid.BedYield = Mathf.Clamp(_settings.BedNutrients + Effects.BedYieldBonus, 1, 4);
+            _grid.BedYield = BedNutrientYield;
             _grid.BedKeepPlantChance = Effects.BedKeepPlantChance;
             _grid.BedRandom = _rng;
         }
@@ -210,7 +216,9 @@ namespace Fabula.Incrementant.Colony
                 _sources.AddRange(_dewStoreSources);
             }
             UpdateField(_storeField, _sources);
-            UpdateField(_nutrientField, _buildSources);
+            // REQ-115: com o depósito de nutrientes recebendo, a rainha só recebe os guardados; os de fora vão para ele.
+            SplitNutrientSources(_buildSources);
+            UpdateField(_nutrientField, _queenNutrientSources);
             UpdateField(_curingField, _curingSources);
             UpdateField(_waterBedField, _waterBedSources);
             UpdateField(_bedSpotField, _bedSpotCells);
@@ -219,7 +227,7 @@ namespace Fabula.Incrementant.Colony
             BuildWaterField(waterClaimsChanged);
 
             _nutrientsReachQueen = false;
-            foreach (int i in _buildSources)
+            foreach (int i in _queenNutrientSources)
                 _nutrientsReachQueen |= _homeField.Get(i % w, i / w) != FlowField.Unreachable;
             // _buildSources é da construção: devolve vazio (BuildConstructionFields o refaz quando precisa).
             _buildSources.Clear();
@@ -302,7 +310,8 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Campo até a água do mapa (laguinhos, poças da chuva, água nos túneis): as células caminháveis e secas ao lado
-        /// dela. Só é montado com canteiro esperando água. A água que escorre só pede outra varredura depois de
+        /// dela. Ao lado da água marcada com Coletar vale também a célula caminhável com água: a formiga anda pelo fundo do
+        /// lago e pega a água marcada de dentro dela (pedido do desenvolvedor em 2026-12-10, REQ-178). Só é montado com canteiro esperando água. A água que escorre só pede outra varredura depois de
         /// <see cref="ColonySettings.WaterFieldRefreshSeconds"/>: na chuva forte ela muda a cada passo, e refazer as origens
         /// em toda rodada custava a maior parte da rodada. Entre varreduras o campo segue as mudanças de caminhabilidade com
         /// as origens de antes (sem as que viraram parede). Reserva nova também não varre o mapa: só saem as origens que ficaram
@@ -361,7 +370,8 @@ namespace Fabula.Incrementant.Colony
                     for (int k = 0; k < 8; k++)
                     {
                         int nx = x + AntNavigation.Dx[k], ny = y + AntNavigation.Dy[k];
-                        if (!_grid.InBounds(nx, ny) || _grid.HasWater(nx, ny) || !_walkability.IsWalkableAt(ny * w + nx))
+                        if (!_grid.InBounds(nx, ny) || !_walkability.IsWalkableAt(ny * w + nx) ||
+                            _grid.HasWater(nx, ny) && !_grid.IsCollectWater(x, y))
                             continue;
                         if (_waterSeen.Add(ny * w + nx))
                             sources.Add(ny * w + nx);
@@ -414,18 +424,20 @@ namespace Fabula.Incrementant.Colony
         void BuildSoilPileField()
         {
             _builtWastePileWanted = WastePileWanted;
-            if (_bedSpotCells.Count == 0 && _dewSoilSpots == 0 && !_builtWastePileWanted &&
+            if (_bedSpotCells.Count == 0 && _dewSoilSpots == 0 && !_builtWastePileWanted && !_cribSoilWanted &&
                 !(BlockDepot && (BuildWorkCount > 0 || _storeFree[(int)StorageKind.Blocks] > 0)))
             {
                 // Parado, o campo deixa de acompanhar as mudanças de caminhabilidade: refaz do zero quando voltar.
                 _soilPileField.Invalidate();
                 _builtSoilPileVersion = -1;
+                _pileSpots = 0;
                 return;
             }
             if (_builtSoilPileVersion == _grid.StructureVersion)
                 return;
             _builtSoilPileVersion = _grid.StructureVersion;
             _waterSources.Clear();
+            _pileSpots = 0;
             RectInt area = _grid.Active;
             int w = _grid.Width;
             for (int x = area.xMin; x < area.xMax; x++)
@@ -434,16 +446,39 @@ namespace Fabula.Incrementant.Colony
                 {
                     if (!IsSoilPileCell(x, y))
                         continue;
+                    bool exposed = false;
                     for (int k = 0; k < 8; k++)
                     {
                         int nx = x + AntNavigation.Dx[k], ny = y + AntNavigation.Dy[k];
-                        if (_walkability.IsWalkable(nx, ny))
-                            _waterSources.Add(ny * w + nx);
+                        if (!_walkability.IsWalkable(nx, ny))
+                            continue;
+                        _waterSources.Add(ny * w + nx);
+                        exposed = true;
                     }
+                    if (exposed)
+                        _pileSpots++;
                 }
             }
             UpdateField(_soilPileField, _waterSources);
             _waterSources.Clear();
+        }
+
+        // Blocos de terra da pilha de fora com um lado livre (da última montagem do campo) e as formigas indo ou pegando terra
+        // dela neste passo, de qualquer trabalho (canteiro, teto da sala de orvalho, depósito de construção, área de resíduos).
+        int _pileSpots;
+        int _pileFetchers;
+
+        /// <summary>
+        /// A pilha de fora ainda tem bloco para mais uma formiga: uma por bloco exposto. Sem isso, as vagas do depósito de
+        /// construção (centenas) chamavam todas as ociosas para um único bloco despejado na superfície (relato do
+        /// desenvolvedor em 2026-12-08: 76 formigas saíram atrás de 1 bloco).
+        /// </summary>
+        bool PileHasRoom => _pileFetchers < _pileSpots;
+
+        void CountPileFetcher(Ant ant)
+        {
+            if (ant.State == AntState.FetchingSoil || ant.State == AntState.GatheringSoil)
+                _pileFetchers++;
         }
 
         /// <summary>Terra fofa solta de fora que dá para levar a um canteiro: terra despejada ou lama (a areia não vira canteiro).</summary>
@@ -461,15 +496,37 @@ namespace Fabula.Incrementant.Colony
         /// Bloco de água que as formigas podem buscar: o de dentro do formigueiro (no solo original ou abaixo, como a sala
         /// Gotas de Orvalho e as poças dos túneis) sempre; o da superfície (laguinhos, poças da chuva) só com a marca da
         /// ferramenta Coletar. As formigas não coletam recursos da superfície sozinhas (pedido do desenvolvedor em 2026-10-25).
+        /// A poça no buraco que a colheita da cobertura do bioma deixa (serapilheira, grama) também é da superfície, mesmo
+        /// no solo original ou abaixo (<see cref="IsSurfacePitWater"/>). A marca vale só para a célula pintada
+        /// (<see cref="PixelGrid.IsCollectWater"/>); a água do lago que escorre para ela depois também é buscada.
         /// </summary>
         bool IsCollectableWater(int x, int y) =>
-            _grid.HasWater(x, y) && (y <= _grid.GetSurfaceY(x) || _grid.IsCollectMarked(x, y));
+            _grid.HasWater(x, y) && (_grid.IsCollectWater(x, y) || y <= _grid.GetSurfaceY(x) && !IsSurfacePitWater(x, y));
+
+        /// <summary>
+        /// Água dentro da cobertura do bioma (as <see cref="TerrainGenerator.GroundCoverDepth"/> linhas de cima do solo
+        /// original) e a céu aberto até a linha do solo: a poça que a chuva deixa no buraco da serapilheira ou da grama
+        /// colhida. Relato do desenvolvedor em 2026-12-09: depois da chuva, as formigas iam buscar sozinhas a água da
+        /// região de serapilheira coletada. Mais fundo, ou com teto, é água do formigueiro.
+        /// </summary>
+        bool IsSurfacePitWater(int x, int y)
+        {
+            int surface = _grid.GetSurfaceY(x);
+            if (y <= surface - TerrainGenerator.GroundCoverDepth)
+                return false;
+            for (int k = y + 1; k <= surface; k++)
+            {
+                if (_grid.IsSolid(x, k))
+                    return false;
+            }
+            return true;
+        }
 
         /// <summary>
         /// Alguém precisa da água do mapa: com depósito de água, ele tem vaga (os canteiros pegam de lá); sem ele, há
         /// canteiro esperando água.
         /// </summary>
-        bool MapWaterWanted => WaterDepot ? _storeFree[(int)StorageKind.Water] > 0 : _bedsAwaitingWater > 0;
+        bool MapWaterWanted => WaterDepot ? _storeFree[(int)StorageKind.Water] > 0 || _stallMapWater : _bedsAwaitingWater > 0 || _stallMapWater;
 
         /// <summary>
         /// As reservas mudaram, ou a água mudou há mais de <see cref="ColonySettings.WaterFieldRefreshSeconds"/>, e há canteiro
@@ -548,6 +605,7 @@ namespace Fabula.Incrementant.Colony
                 return false;
             ReleaseDumpSide(ant);
             ant.DewJob = toDew;
+            ant.CribJob = false;
             ant.State = AntState.BringingSoil;
             if (toDew)
                 _dewCarriers++;
@@ -641,6 +699,16 @@ namespace Fabula.Incrementant.Colony
         bool TryStartSoilFetch(Ant ant, bool dewOnly = false)
         {
             ant.WasteDirtJob = false;
+            ant.CribJob = false;
+            // O bloco solto (o do dedo) vem antes do depósito e da pilha de fora (pedido do desenvolvedor em 2026-12-03).
+            ChooseSoilRoom(ant, dewOnly, out bool looseBed, out bool looseDew);
+            if (looseBed || looseDew)
+            {
+                ant.DewJob = looseDew;
+                if (TryStartTake(ant, StoreUse.Soil, looseBlock: true))
+                    return true;
+                ant.DewJob = false;
+            }
             // Com depósito de construção, a terra fofa sai dele, não da pilha de fora.
             if (BlockDepot)
             {
@@ -653,13 +721,14 @@ namespace Fabula.Incrementant.Colony
                 ant.DewJob = false;
                 return false;
             }
-            if (_builtSoilPileVersion < 0 || _soilPileField.Get(ant.X, ant.Y) == FlowField.Unreachable)
+            if (_builtSoilPileVersion < 0 || !PileHasRoom || _soilPileField.Get(ant.X, ant.Y) == FlowField.Unreachable)
                 return false;
             ChooseSoilRoom(ant, dewOnly, out bool toBed, out bool toDew);
             if (!toBed && !toDew)
                 return false;
             ant.DewJob = toDew;
             ant.State = AntState.FetchingSoil;
+            _pileFetchers++;
             if (toDew)
                 _dewCarriers++;
             else
@@ -671,7 +740,8 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Desce o campo da pilha de fora e, encostada nela, começa a pegar um pixel de terra fofa.</summary>
         void UpdateFetchingSoil(Ant ant)
         {
-            bool wanted = ant.WasteDirtJob ? _wasteSpots[DirtMode] > 0
+            bool wanted = ant.CribJob ? _cribSoilWanted
+                : ant.WasteDirtJob ? _wasteSpots[DirtMode] > 0
                 : ant.StoreTarget == StorageKind.Blocks ? BlockDepot
                 : ant.DewJob ? _dewSoilSpots > 0 : _bedSpotCells.Count > 0;
             int d = wanted && _builtSoilPileVersion >= 0 ? _soilPileField.Get(ant.X, ant.Y) : FlowField.Unreachable;
@@ -721,6 +791,14 @@ namespace Fabula.Incrementant.Colony
             ant.PickUp(_grid.Get(ant.DigX, ant.DigY), _grid.GetShade(ant.DigX, ant.DigY), _grid.ToIndex(ant.DigX, ant.DigY));
             _grid.Set(ant.DigX, ant.DigY, CellMaterial.Empty, 0);
             SoilFromPile++;
+            // Terra para o berço em obra: leva para lá; sem berço pedindo terra, entrega como terra.
+            if (ant.CribJob)
+            {
+                ant.CribJob = false;
+                if (!TryStartCribSoil(ant, fromPile: true))
+                    StartDelivery(ant);
+                return;
+            }
             // Terra para a área de resíduos (modo terra → água): leva para lá; sem lugar ou caminho, entrega como terra.
             if (ant.WasteDirtJob)
             {
@@ -740,7 +818,7 @@ namespace Fabula.Incrementant.Colony
             ant.DewJob = false;
             ant.State = AntState.Carrying;
             // Com depósito de construção, a terra que sobrou volta para ele.
-            if (!(BlockDepot && IsBlockItem(ant.Carried) && TryStartStock(ant, StorageKind.Blocks)))
+            if (!(BlockDepotRouted && IsBlockDepotItem(ant.Carried) && TryStartStock(ant, StorageKind.Blocks)))
                 AssignDumpSide(ant);
         }
 
@@ -758,6 +836,10 @@ namespace Fabula.Incrementant.Colony
                     return;
                 ant.GardenSupply = false; // nenhum canteiro esperando planta: segue o caminho de sempre
             }
+            // Planta colhida com o berço em obra pedindo folha e nenhuma guardada: a folha vai para ele.
+            if (TryStartCribLeaf(ant))
+                return;
+
             // Planta colhida (não a do depósito, que já tem destino): vai ao ambiente menos cheio entre os canteiros e a sala
             // de folhas em nutrientes (pedido do desenvolvedor em 2026-10-26).
             if (!ant.FromStore && PlantGoesToLeafRoom && TryStartLeafRoom(ant))
@@ -862,6 +944,7 @@ namespace Fabula.Incrementant.Colony
                 return false;
             if (_waterField.Get(ant.X, ant.Y) == FlowField.Unreachable || _waterBedField.Get(ant.X, ant.Y) == FlowField.Unreachable)
                 return false;
+            ant.StallWaterJob = false;
             ant.State = AntState.FetchingWater;
             _waterCarriers++;
             ant.ClearSeek();
@@ -1128,6 +1211,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Volta a ficar ociosa largando a reserva da água.</summary>
         void EndWaterTrip(Ant ant)
         {
+            ant.StallWaterJob = false;
             ant.ClearSeek();
             ant.State = AntState.Idle;
         }
@@ -1138,7 +1222,7 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         void UpdateFetchingWater(Ant ant)
         {
-            if (ant.StoreTarget == StorageKind.Water ? !WaterDepot : _bedsAwaitingWater == 0)
+            if (ant.StallWaterJob ? !_stallMapWater : ant.StoreTarget == StorageKind.Water ? !WaterDepot : _bedsAwaitingWater == 0)
             {
                 ant.StoreTarget = StorageKind.None;
                 EndWaterTrip(ant);
@@ -1197,12 +1281,19 @@ namespace Fabula.Incrementant.Colony
                 return false;
             _grid.SetWater(x, y, false);
             WaterCollected++;
+            Emit(SfxId.Drip, x, y);
             if (x != ant.X)
                 ant.FacingX = x > ant.X ? 1 : -1;
             ant.State = AntState.CarryingWater;
             ant.WaterLoad = 1;
             ant.Cooldown = _settings.DropSeconds;
             ant.ClearSeek();
+            // Água do mapa para a obra de uma baia (REQ-196, etapa 3): um bloco, na boca, direto para a baia.
+            if (ant.StallWaterJob)
+            {
+                TakeStallWater(ant);
+                return true;
+            }
             if (WaterCapacity(ant) > 1)
                 TakeMoreWater(ant);
             // Indo encher o depósito de água: UpdateStocking leva a água para lá; senão reserva o canteiro.
@@ -1211,9 +1302,13 @@ namespace Fabula.Incrementant.Colony
             return true;
         }
 
-        /// <summary>Blocos de água que a formiga leva por viagem: a carregadora e a operária pelas linhas de carga de água (REQ-080); as demais, 1.</summary>
+        /// <summary>
+        /// Blocos de água que a formiga leva por viagem: a carregadora e a operária pelas linhas de carga de água (REQ-080), a
+        /// lixeira pela WCR (REQ-102); as demais, 1.
+        /// </summary>
         int WaterCapacity(Ant ant) =>
-            ant.Role == AntRole.Carrier ? CarrierWaterLoad : ant.Role == AntRole.Worker ? WorkerWaterLoad : 1;
+            ant.Role == AntRole.Carrier ? CarrierWaterLoad : ant.Role == AntRole.Worker ? WorkerWaterLoad
+            : ant.Role == AntRole.Midden ? MiddenWaterLoad : 1;
 
         /// <summary>
         /// Quem leva mais de 1 (carregadora; operária com a linha de água) tira mais blocos de água do mapa encostados nela (a até 2 células, sem os reservados por outra), até a
@@ -1317,7 +1412,7 @@ namespace Fabula.Incrementant.Colony
         {
             if (Mathf.Abs(x - ant.X) > 1 || Mathf.Abs(y - ant.Y) > 1 || _grid.GetBedStage(x, y) != BedStage.Planted)
                 return false;
-            _grid.SetBed(x, y, BedStage.Growing, _settings.NutrientCureSeconds);
+            _grid.SetBed(x, y, BedStage.Growing, NutrientCureSeconds);
             _bedsAwaitingWater = Mathf.Max(0, _bedsAwaitingWater - 1);
             if (x != ant.X)
                 ant.FacingX = x > ant.X ? 1 : -1;

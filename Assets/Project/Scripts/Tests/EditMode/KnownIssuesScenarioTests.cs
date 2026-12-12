@@ -105,7 +105,7 @@ namespace Fabula.Incrementant.Tests
         public void KI050_ReadyDewRoom_KeepsItsWaterBelowTheCap_AndStopsDripping()
         {
             PixelGrid grid = MakeReadyDewWorld();
-            var colony = new AntColony(grid, new ColonySettings(), SmallLayout, seed: 4) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), SmallLayout, seed: 4) { RaidsEnabled = false };
             var granular = new GranularSimulation();
             var water = new WaterSimulation(new WaterSettings(), grid, 4);
             int dropsAt120 = -1, roomMax = 0;

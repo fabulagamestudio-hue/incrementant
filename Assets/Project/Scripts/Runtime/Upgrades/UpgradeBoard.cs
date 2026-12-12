@@ -88,16 +88,23 @@ namespace Fabula.Incrementant.Upgrades
             def.Kind == UpgradeKind.Gallery && HasSystem(def) && (!def.Capped || Level(def) < def.Cap);
 
         /// <summary>Nível do formigueiro aberto pela profundidade (documento 46, "Níveis").</summary>
-        public bool TierOpen(int tier) => Depth >= UpgradeCatalog.DepthToOpenTier(tier);
+        public bool TierOpen(int tier) => Unrestricted || Depth >= UpgradeCatalog.DepthToOpenTier(tier);
+
+        /// <summary>Modo sem restrições da árvore (Aprendiz): todo nível, condição e requisito conta como atendido.</summary>
+        bool Unrestricted => _tree != null && _tree.Unrestricted;
 
         public bool Meets(UpgradeRequirement requirement)
         {
+            if (Unrestricted)
+                return true;
             UpgradeDef target = UpgradeCatalog.Get(requirement.Id);
             return requirement.Level > 0 ? Level(target) >= requirement.Level : Owns(target);
         }
 
         public bool ConditionMet(UpgradeCondition condition)
         {
+            if (Unrestricted)
+                return true;
             switch (condition)
             {
                 case UpgradeCondition.FirstRaid: return RaidsSurvived >= 1;

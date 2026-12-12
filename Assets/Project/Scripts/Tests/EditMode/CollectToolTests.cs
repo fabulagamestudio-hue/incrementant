@@ -110,6 +110,87 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(grid.IsCollectMarked(70, 21), "A marca é do lugar: fica depois que a água sai.");
         }
 
+        /// <summary>
+        /// Pedido do desenvolvedor em 2026-12-10: a água marcada no fundo do lago, com água em volta, é pega pela formiga que
+        /// anda pelo fundo (antes só da beirada seca, e a marca ficava parada). A água sem marca do lago não é tirada.
+        /// </summary>
+        [Test]
+        public void MarkedWaterAtTheLakeBottom_IsCollectedFromUnderwater()
+        {
+            PixelGrid grid = MakeWorld();
+            PaintDepot(grid, StorageKind.Water, 40);
+            // Depressão acima do solo original (x 60..75, fundo em y = 15) cheia de água até y = 20.
+            for (int x = 60; x <= 75; x++)
+            {
+                grid.SetSurfaceY(x, 14);
+                for (int y = 15; y <= 20; y++)
+                {
+                    grid.Set(x, y, CellMaterial.Empty);
+                    Assert.IsTrue(grid.SetWater(x, y, true));
+                }
+            }
+            Assert.IsTrue(grid.SetCollectMarked(68, 15, true));
+            RoomLiningTests.LineAllRooms(grid);
+            AntColony colony = MakeColony(grid);
+            int water = grid.WaterCount;
+
+            Assert.IsTrue(TickUntil(colony, () => CountStored(grid, StorageKind.Water) == 1, 180f),
+                          "A água marcada no fundo vai ao depósito.");
+            Assert.IsFalse(grid.HasWater(68, 15));
+            Assert.AreEqual(water - 1, grid.WaterCount, "Só a célula marcada sai do lago.");
+        }
+
+        /// <summary>
+        /// Pedido de 2026-12-10 (desfez a marca do lago inteiro do KI-100): só a célula pintada vale. A água sem marca do
+        /// mesmo lago fica de fora, e apagar uma célula tira só a marca dela.
+        /// </summary>
+        [Test]
+        public void CollectMark_OnlyTheMarkedWaterCellCounts()
+        {
+            PixelGrid grid = MakeWorld();
+            for (int x = 64; x <= 77; x++)
+                Assert.IsTrue(grid.SetWater(x, 21, true));
+            Assert.IsTrue(grid.SetCollectMarked(70, 21, true));
+            Assert.IsTrue(grid.SetCollectMarked(71, 21, true));
+
+            Assert.IsTrue(grid.IsCollectWater(70, 21));
+            Assert.IsFalse(grid.IsCollectWater(64, 21), "A água sem marca do mesmo lago fica de fora.");
+            Assert.IsFalse(grid.IsCollectWater(69, 21), "Nem a vizinha da marcada.");
+
+            Assert.IsTrue(grid.SetCollectMarked(70, 21, false));
+            Assert.IsFalse(grid.IsCollectWater(70, 21));
+            Assert.IsTrue(grid.IsCollectWater(71, 21), "Apagar uma célula não tira a marca da outra.");
+        }
+
+        /// <summary>
+        /// Relato de 2026-12-09: a colheita da serapilheira deixa um buraco na cobertura do bioma, no solo original ou abaixo;
+        /// a chuva o enche e as formigas iam buscar essa água sozinhas. Ela é da superfície: só com a marca.
+        /// </summary>
+        [Test]
+        public void RainPuddle_InTheHarvestedGroundCover_IsOnlyCollectedWithTheCollectMark()
+        {
+            PixelGrid grid = MakeWorld();
+            PaintDepot(grid, StorageKind.Water, 40);
+            int bottom = 20 - TerrainGenerator.GroundCoverDepth + 1;
+            for (int x = 70; x <= 73; x++)
+            for (int y = bottom; y <= 20; y++)
+            {
+                grid.Set(x, y, CellMaterial.Empty);
+                Assert.IsTrue(grid.SetWater(x, y, true));
+            }
+            RoomLiningTests.LineAllRooms(grid);
+            AntColony colony = MakeColony(grid);
+
+            TickUntil(colony, () => false, 60f);
+            Assert.AreEqual(0, CountStored(grid, StorageKind.Water), "Sem a marca, a poça na cobertura colhida fica.");
+
+            for (int x = 70; x <= 73; x++)
+            for (int y = bottom; y <= 20; y++)
+                Assert.IsTrue(grid.SetCollectMarked(x, y, true));
+            Assert.IsTrue(TickUntil(colony, () => CountStored(grid, StorageKind.Water) > 0, 180f),
+                          "Marcada com Coletar, a água vai ao depósito.");
+        }
+
         [Test]
         public void UndergroundWater_IsStillCollectedOnItsOwn()
         {

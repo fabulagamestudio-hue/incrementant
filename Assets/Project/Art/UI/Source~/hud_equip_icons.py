@@ -2,7 +2,9 @@
 luz no canto superior esquerdo, alpha 0/255.
 
 Cada forma é um polígono em coordenadas de 40x40; o brilho e a sombra saem do deslocamento da própria máscara (bisel).
-Uso: python hud_equip_icons.py [--sheet caminho.png]   (grava Art/UI/Sprites/icons/<nome>.png)
+Também a panela da cozinheira (REQ-119), gravada como icons/cook.png, e a cama do hospital e a touca da médica (REQ-145),
+icons/hospital.png e icons/medic.png.
+Uso: python hud_equip_icons.py [--sheet caminho.png]   (grava Art/UI/Sprites/icons/equip_<nome>.png, cook, hospital e medic)
 """
 import math, os, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -107,7 +109,54 @@ def wardrobe():
     i.shape([(13, 19), (27, 19), (27, 23), (13, 23)], DARK, 0)
     return i
 
+STEAM = (rgb("a5a2a8"), rgb("d8d6dc"), rgb("ffffff"))
+
+def cook():
+    """Cozinheira (REQ-119): panela no fogo com concha e vapor; ícone dos nós da coluna Cozinha na tela Evolução."""
+    i = Icon()
+    for x in (12, 20):                                               # vapor ondulado
+        i.shape(line((x - 1.5, 3), (x + 1.5, 8), 2.2), STEAM, 0)
+        i.shape(line((x + 1.5, 8), (x - 1, 13), 2.2), STEAM, 0)
+    i.shape(line((32, 5), (25, 18), 3), WOOD)                        # cabo da concha
+    i.shape([(9, 19), (31, 19), (31, 28), (28, 33), (12, 33), (9, 28)], COPPER)   # corpo da panela
+    i.shape([(6, 16), (34, 16), (34, 20), (6, 20)], COPPER)           # borda
+    i.shape([(3, 20), (8, 20), (8, 24), (3, 24)], DARK, 0)            # alças
+    i.shape([(32, 20), (37, 20), (37, 24), (32, 24)], DARK, 0)
+    i.shape([(13, 37), (16, 32), (19, 35), (21, 31), (24, 35), (27, 32), (28, 37)], FIRE)   # fogo embaixo
+    return i
+
+CLOTH = (rgb("a59685"), rgb("e4d2ae"), rgb("fffaf0"))
+RED = (rgb("5c1408"), rgb("b8302a"), rgb("e86048"))
+
+def cross(i, cx, cy, arm, w):
+    """Cruz vermelha centrada em (cx, cy): braços de meia-largura w e alcance arm."""
+    i.shape([(cx - w, cy - arm), (cx + w, cy - arm), (cx + w, cy - w), (cx + arm, cy - w), (cx + arm, cy + w), (cx + w, cy + w),
+             (cx + w, cy + arm), (cx - w, cy + arm), (cx - w, cy + w), (cx - arm, cy + w), (cx - arm, cy - w), (cx - w, cy - w)], RED)
+
+def hospital():
+    """Hospital (REQ-145): cama de lado (cabeceira e pé de madeira, colchão claro, travesseiro, coberta vermelha) com a cruz
+    em cima; ícone do pincel Hospital."""
+    i = Icon()
+    cross(i, 20, 9, 7, 2.6)
+    i.shape([(4, 18), (8, 18), (8, 37), (4, 37)], WOOD)                # cabeceira
+    i.shape([(32, 24), (36, 24), (36, 37), (32, 37)], WOOD)            # pé
+    i.shape([(8, 26), (32, 26), (32, 32), (8, 32)], CLOTH)             # colchão
+    i.shape([(9, 21), (16, 21), (16, 26), (9, 26)], CLOTH)             # travesseiro
+    i.shape([(17, 23), (32, 23), (32, 29), (17, 29)], RED)             # coberta
+    i.shape([(8, 32), (32, 32), (32, 34), (8, 34)], WOOD, 0)           # estrado
+    return i
+
+def medic():
+    """Médica (REQ-145): a touca branca com a cruz vermelha; ícone dos nós da coluna Hospital na tela Evolução."""
+    i = Icon()
+    i.shape([(6, 30), (6, 20), (10, 12), (20, 8), (30, 12), (34, 20), (34, 30), (28, 33), (12, 33)], CLOTH)
+    i.shape([(4, 30), (36, 30), (36, 35), (4, 35)], CLOTH)             # aba
+    cross(i, 20, 20, 7.5, 2.8)
+    return i
+
 ICONS = {"ore": ore, "smelter": smelter, "forge": forge, "armory": armory, "wardrobe": wardrobe}
+# Ícones fora da forja e dos armazéns: gravados sem o prefixo "equip_".
+PLAIN = {"cook": cook, "hospital": hospital, "medic": medic}
 
 def main():
     made = {}
@@ -115,6 +164,10 @@ def main():
         im = f().done()
         made[name] = im
         im.save(OUT + "equip_" + name + ".png")
+    for name, f in PLAIN.items():
+        im = f().done()
+        made[name] = im
+        im.save(OUT + name + ".png")
     if "--sheet" in sys.argv:
         names = ["shovel", "crate", "mushroom"]
         S = 6
@@ -129,4 +182,5 @@ def main():
             x += N * S + 10
         sheet.save(sys.argv[sys.argv.index("--sheet") + 1])
 
-main()
+if __name__ == "__main__":
+    main()

@@ -154,6 +154,8 @@ namespace Fabula.Incrementant.Tests
                 ant.Wounds = 1000f;
             colony.Tick(Dt);
             Assert.AreEqual(0, colony.Ants.Count);
+            // Os corpos delas (REQ-141) viriam antes do cupim: fora, o teste é só do corpo de cupim.
+            colony.RestoreAntCorpses(null);
             Ant midden = colony.SpawnAt(AntRole.Midden, 40, 2);
             Termite corpse = colony.SpawnTermite(30, 1);
             corpse.Phase = TermitePhase.Dead;

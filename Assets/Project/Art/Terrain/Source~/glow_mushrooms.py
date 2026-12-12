@@ -14,7 +14,7 @@ from PIL import Image
 TILE = 64
 CELL = 8
 GLOW_ROW = 17
-OLD_ROWS = 59  # linhas do atlas antes da linha do cogumelo de terra
+OLD_ROWS = 62  # linhas do atlas antes da linha do cogumelo de terra (com a pedra solta, 2026-12-04, e a Escola, 2026-12-05)
 BG = 1
 
 # Legenda do desenho: índices da paleta mestra.

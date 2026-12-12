@@ -69,14 +69,14 @@ O Terraria pequeno tem 4200 colunas, e o nosso mundo tem 1920. As larguras abaix
 
 ### Quem equipa (suposição)
 
-| Item | Quem usa | Efeito (cobre / ferro / ouro) | Durabilidade |
-|---|---|---|---|
-| Ferramenta | Escavadora e operária comum | Tempo de cavar ×0,8 / ×0,65 / ×0,5 | 200 / 400 / 800 células cavadas |
-| Arma | Soldado e cuspideira | Dano ×1,3 / ×1,6 / ×2,0 | 40 / 80 / 160 golpes |
-| Armadura | Soldado e cuspideira | Dano recebido ×0,8 / ×0,65 / ×0,5 | 30 / 60 / 120 golpes recebidos |
+| Item | Quem usa | Efeito (cobre / ferro / ouro) |
+|---|---|---|
+| Ferramenta | Escavadora e operária comum | Tempo de cavar ×0,8 / ×0,65 / ×0,5 |
+| Arma | Soldado e cuspideira | Dano ×1,3 / ×1,6 / ×2,0 |
+| Armadura | Soldado e cuspideira | Dano recebido ×0,8 / ×0,65 / ×0,5 |
 
 - **Equipar:** a formiga sem o item do papel dela, e ociosa, busca no armazém o melhor que houver e o leva consigo. Cada formiga carrega no máximo um item de cada tipo.
-- **Desgaste:** quando o item gasta, ele **volta à forja** como sucata. A formiga solta 1 barra do metal no chão, e essa barra é levada à forja.
+- **Sem durabilidade** (decisão do desenvolvedor em 2026-12-08): ferramentas, armas e armaduras não gastam. O item fica com a formiga até ela morrer. Antes, gastava com o uso (200/400/800 células, 40/80/160 golpes, 30/60/120 golpes recebidos) e voltava à forja como 1 barra.
 - **Formiga que morre:** deixa o equipamento no chão, como item solto.
 
 ### Fundição × serapilheira
@@ -84,6 +84,8 @@ O Terraria pequeno tem 4200 colunas, e o nosso mundo tem 1920. As larguras abaix
 A fundição é o primeiro uso da serapilheira. A decisão de 2026-10-23 adiava o uso do insumo, e esta cadeia o resolve em parte. Nas melhorias, a serapilheira continua sem uso.
 
 ## Implementação
+
+> **Proposta de mudança (2026-12-05, REQ-114):** fundidora, ferreira, fornos e bigornas construídos na sala, no [documento 51](51_Fundidora_ferreira_fornos_e_bigornas.md). Enquanto não for implementada, vale o que está abaixo.
 
 Em 2026-10-23 foram implementadas as três etapas, com os números deste documento e uma mudança: a transformação é automática. Como funciona: [WorkshopGuide.md](../../Assets/Project/Scripts/Runtime/Colony/WorkshopGuide.md) e [BiomesGuide.md](../../Assets/Project/Scripts/Runtime/World/BiomesGuide.md). Arte provisória.
 

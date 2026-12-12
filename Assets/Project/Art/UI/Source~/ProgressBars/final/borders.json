@@ -1,0 +1,206 @@
+{
+  "world_track.png": {
+    "border": [
+      7,
+      5,
+      7,
+      5
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "world_fill_gold.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "world_fill_magenta.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "world_fill_teal.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "world_fill_gray.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "world_hp_track.png": {
+    "border": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "world_hp_fill_green.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "world_hp_fill_yellow.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "world_hp_fill_red.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "hud_track.png": {
+    "border": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "hud_fill_green.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "hud_fill_amber.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "hud_fill_gold.png": {
+    "border": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "pivot": [
+      0,
+      0.5
+    ]
+  },
+  "world_sprout.png": {
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pivot": [
+      0,
+      1
+    ]
+  },
+  "world_drop_fill.png": {
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "world_drop_fill_gray.png": {
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "world_drop_frame.png": {
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  }
+}

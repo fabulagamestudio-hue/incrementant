@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Fabula.Incrementant.World;
 
 namespace Fabula.Incrementant.Colony
@@ -86,7 +86,93 @@ namespace Fabula.Incrementant.Colony
         /// 2026-10-26). Valor novo: não renumerar; não vai para o save (volta carregando a areia, rumo ao depósito ou ao despejo).
         /// </summary>
         Repairing,
+        /// <summary>
+        /// Levando terra, pedra ou barra a uma parede dentro da marca do pincel Fortificar (REQ-104, 2026-12-03). Valor novo:
+        /// não renumerar; não vai para o save (volta carregando o material, rumo ao depósito ou ao despejo).
+        /// </summary>
+        Fortifying,
+        /// <summary>
+        /// Aluna da Escola (REQ-112): vai até a sala e anda por ela, sem trabalhar, até a aula terminar e ela trocar de classe
+        /// (<see cref="Ant.SchoolTarget"/>). Valor novo: não renumerar; volta ociosa do save (a matrícula vai à parte).
+        /// </summary>
+        Studying,
+        /// <summary>
+        /// Cuidando de uma aluna da Escola (<see cref="Ant.EggId"/> = <see cref="Ant.SchoolId"/> dela), como a cria no berçário
+        /// (REQ-112). Valor novo: não renumerar; não vai para o save.
+        /// </summary>
+        Teaching,
+        /// <summary>
+        /// Levando um item (<see cref="Ant.FarmItem"/>) ao forno reservado (<see cref="Ant.TargetX"/>, <see cref="Ant.TargetY"/> =
+        /// a boca), para a obra ou a carga, ou indo tirar a barra pronta (<see cref="Ant.FarmItem"/> vazio; REQ-114, etapa 3).
+        /// Valor novo: não renumerar; não vai para o save (volta carregando o que tinha na mão).
+        /// </summary>
+        TendingFurnace,
+        /// <summary>
+        /// Levando um item (<see cref="Ant.FarmItem"/>) à bigorna reservada (<see cref="Ant.TargetX"/>, <see cref="Ant.TargetY"/> =
+        /// a boca), para a obra ou a carga, ou indo tirar o equipamento pronto (<see cref="Ant.FarmItem"/> vazio; REQ-114,
+        /// etapa 4). Valor novo: não renumerar; não vai para o save (volta carregando o que tinha na mão).
+        /// </summary>
+        TendingAnvil,
+        /// <summary>
+        /// Ferreira forjando ao lado da bigorna (<see cref="Ant.TargetX"/>, <see cref="Ant.TargetY"/> = a boca), com
+        /// <see cref="Ant.Interacting"/> enquanto martela (REQ-114, etapa 4). Valor novo: não renumerar; volta ociosa do save.
+        /// </summary>
+        Forging,
+        /// <summary>
+        /// Levando um item (<see cref="Ant.FarmItem"/>) à estação da cozinha reservada (<see cref="Ant.TargetX"/>,
+        /// <see cref="Ant.TargetY"/> = a boca), para a obra ou a carga; com <c>AntColony.StoveNutrient</c>, busca o nutriente
+        /// (na boca, <see cref="Ant.NutrientLoad"/>) antes (REQ-117). Valor novo: não renumerar; não vai para o save.
+        /// </summary>
+        TendingStove,
+        /// <summary>
+        /// Cozinhando ao lado da estação carregada (<see cref="Ant.TargetX"/>, <see cref="Ant.TargetY"/> = a boca), com
+        /// <see cref="Ant.Interacting"/> enquanto mexe a panela (REQ-117). Valor novo: não renumerar; volta ociosa do save.
+        /// </summary>
+        Cooking,
+        /// <summary>
+        /// Lixeira mexendo no corpo inteiro deitado numa área de resíduos (<see cref="Ant.TendedCorpse"/>; <see cref="Ant.EggId"/>
+        /// = lado, 1 esquerdo e 2 direito) ou num resto de cupim solto guardado nela (<see cref="Ant.TendedRemains"/>), o que
+        /// acelera a decomposição (pedido do desenvolvedor em 2026-12-06). Valor novo:
+        /// não renumerar; não vai para o save (volta ociosa).
+        /// </summary>
+        TendingCorpse,
+        /// <summary>
+        /// Levando o corpo de uma formiga morta (<see cref="Ant.CarriedAntCorpse"/>) à rainha, que o come (REQ-141). Valor
+        /// novo: não renumerar; não vai para o save (volta ociosa, o corpo no chão).
+        /// </summary>
+        CarryingAntCorpse,
+        /// <summary>
+        /// Médica levando uma dose de nutriente da rainha (<see cref="Ant.HoldsFood"/>) à formiga deitada na cama do hospital
+        /// (<see cref="Ant.TargetX"/>/<see cref="Ant.TargetY"/> = boca da cama), REQ-142. Valor novo: não renumerar; não vai
+        /// para o save (volta ociosa, a dose volta à rainha).
+        /// </summary>
+        Treating,
+        /// <summary>
+        /// Levando um item da obra (<see cref="Ant.FarmItem"/>: pedra, areia ou <c>AntColony.BedNutrient</c>) à cama do hospital
+        /// reservada (<see cref="Ant.TargetX"/>/<see cref="Ant.TargetY"/> = a boca); o nutriente sai do saldo da rainha e vai na
+        /// boca (<see cref="Ant.HoldsFood"/>). Valor novo: não renumerar; não vai para o save (o nutriente se perde, como a dose).
+        /// </summary>
+        TendingBed,
+        /// <summary>
+        /// Levando um item da obra (<see cref="Ant.FarmItem"/>: folha ou terra fofa) ao berço do berçário reservado
+        /// (<see cref="Ant.TargetX"/>/<see cref="Ant.TargetY"/> = a boca), REQ-196. Valor novo: não renumerar; não vai para o save
+        /// (o item na mão segue como carga comum).
+        /// </summary>
+        TendingCrib,
+        /// <summary>
+        /// Levando um item da obra (<see cref="Ant.FarmItem"/>: pedra ou serapilheira) à carteira da Escola reservada
+        /// (<see cref="Ant.TargetX"/>/<see cref="Ant.TargetY"/> = a boca), REQ-196 etapa 2. Valor novo: não renumerar; não vai para
+        /// o save (o item na mão segue como carga comum).
+        /// </summary>
+        TendingDesk,
+        /// <summary>
+        /// Levando um item da obra (<see cref="Ant.FarmItem"/>: areia na mão ou água na boca) à baia da fazenda de pulgões
+        /// reservada (<see cref="Ant.TargetX"/>/<see cref="Ant.TargetY"/> = a boca), REQ-196 etapa 3. Valor novo: não renumerar;
+        /// não vai para o save (a areia na mão segue como carga comum; a água se perde).
+        /// </summary>
+        TendingStall,
     }
+
 
     /// <summary>
     /// Pedido que a formiga ociosa aceitou e ainda está indo atender, sem o bloco na mão (não vai para o save). Enquanto
@@ -99,6 +185,8 @@ namespace Fabula.Incrementant.Colony
         Cut,
         /// <summary>Indo à pilha de fora buscar terra para a obra.</summary>
         Build,
+        /// <summary>Indo à pilha de fora buscar terra para as paredes marcadas com Fortificar (REQ-106).</summary>
+        Fortify,
     }
 
     /// <summary>
@@ -107,7 +195,8 @@ namespace Fabula.Incrementant.Colony
     /// só ataca: libera-se depois do primeiro ataque de cupins (nó S0 da árvore da rainha). A cuspideira também luta, mas
     /// de longe (cospe ácido; nó K0); a lixeira cuida dos resíduos (corpos, itens soltos, terra da área; nó W0). As duas
     /// vieram do pedido do desenvolvedor de 2026-10-21. A fazendeira (nó Z0, pedido de 2026-10-22) enche os cochos dos
-    /// pulgões e os ordenha na fazenda.
+    /// pulgões e os ordenha na fazenda. A fundidora (nó U0) e a ferreira (nó H0) cuidam da fundição e da forja (REQ-114,
+    /// documento 51).
     /// </summary>
     public enum AntRole : byte
     {
@@ -121,6 +210,12 @@ namespace Fabula.Incrementant.Colony
         Spitter = 7,
         Midden = 8,
         Farmer = 9,
+        Smelter = 10,
+        Smith = 11,
+        /// <summary>Cozinheira (REQ-117): constrói e carrega as estações da cozinha e cozinha o nutriente melhor.</summary>
+        Cook = 12,
+        /// <summary>Médica (REQ-143): leva as mortas às camas do hospital e as trata com nutriente da rainha até voltarem.</summary>
+        Medic = 13,
     }
 
     /// <summary>Números por papel, vindos da seção 15 do design (velocidade e custo alimentar) e do que cada papel muda hoje no jogo.</summary>
@@ -129,8 +224,8 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Papéis que a rainha sabe criar, na ordem de exibição.</summary>
         public static readonly AntRole[] All =
             {
-                AntRole.Worker, AntRole.Carrier, AntRole.Cutter, AntRole.Digger, AntRole.Gardener, AntRole.Farmer, AntRole.Nurse,
-                AntRole.Midden, AntRole.Soldier, AntRole.Spitter,
+                AntRole.Worker, AntRole.Carrier, AntRole.Cutter, AntRole.Digger, AntRole.Gardener, AntRole.Farmer, AntRole.Cook,
+                AntRole.Nurse, AntRole.Medic, AntRole.Smelter, AntRole.Smith, AntRole.Midden, AntRole.Soldier, AntRole.Spitter,
             };
 
         const float BaseSpeed = 24f; // células/s da operária comum no design
@@ -144,8 +239,13 @@ namespace Fabula.Incrementant.Colony
                 case AntRole.Cutter: return 26f / BaseSpeed;
                 case AntRole.Gardener: return 22f / BaseSpeed;
                 case AntRole.Nurse:
+                case AntRole.Medic: // REQ-143 (suposição: como a cuidadora)
                 case AntRole.Midden: return 26f / BaseSpeed;
-                case AntRole.Farmer: return 22f / BaseSpeed;
+                // A ferreira ficaria em 20 (documento 51), mas a comum precisa continuar a mais lenta (teto 0,9 × 24).
+                case AntRole.Farmer:
+                case AntRole.Cook:
+                case AntRole.Smelter:
+                case AntRole.Smith: return 22f / BaseSpeed;
                 default: return 1f;
             }
         }
@@ -192,14 +292,15 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>Leva nutrientes prontos à rainha: a escavadora não (ela prioriza obras), nem as guerreiras e a lixeira.</summary>
         public static bool FetchesNutrients(AntRole role) =>
-            role != AntRole.Digger && role != AntRole.Nurse && !IsWarrior(role) && role != AntRole.Midden && role != AntRole.Farmer;
+            role != AntRole.Digger && role != AntRole.Nurse && !IsWarrior(role) && role != AntRole.Midden && role != AntRole.Farmer &&
+            role != AntRole.Smelter && role != AntRole.Smith && role != AntRole.Cook && role != AntRole.Medic;
 
         /// <summary>Cuida da fazenda de pulgões (enche os cochos e ordenha): só a fazendeira.</summary>
         public static bool Farms(AntRole role) => role == AntRole.Farmer;
 
         /// <summary>Desmembra corpos de cupim e leva as partes (design 08/21: comuns retiram corpos), além das guerreiras e da lixeira.</summary>
         public static bool ClearsCorpses(AntRole role) =>
-            role == AntRole.Worker || role == AntRole.Carrier || IsWarrior(role) || role == AntRole.Midden;
+            role == AntRole.Worker || role == AntRole.Carrier || IsWarrior(role) || role == AntRole.Midden || role == AntRole.Medic;
 
         /// <summary>Guerreiras: caçam os cupins da superfície, vão aos postos de guarda e, fora do ataque, só tiram corpos.</summary>
         public static bool IsWarrior(AntRole role) => role == AntRole.Soldier || role == AntRole.Spitter;
@@ -235,30 +336,16 @@ namespace Fabula.Incrementant.Colony
                 case AntRole.Cutter: return 24;
                 case AntRole.Digger: return 28;
                 case AntRole.Gardener:
-                case AntRole.Nurse: return 26;
+                case AntRole.Nurse:
+                case AntRole.Medic: return 26; // REQ-143 (suposição: como a cuidadora)
                 case AntRole.Soldier: return 34;
                 case AntRole.Spitter: return 30;
                 case AntRole.Midden: return 20;
                 case AntRole.Farmer: return 24;
+                case AntRole.Smelter: return 30; // REQ-114, documento 51 (suposição)
+                case AntRole.Smith: return 40;
+                case AntRole.Cook: return 26; // REQ-117 (suposição: como a jardineira)
                 default: return 18;
-            }
-        }
-
-        /// <summary>Parte desejada de cada papel entre os disponíveis, do design (comuns 20, carregadoras 20, cortadeiras 10, escavadoras 15, jardineiras 15).</summary>
-        public static float TargetWeight(AntRole role)
-        {
-            switch (role)
-            {
-                case AntRole.Cutter: return 10f;
-                case AntRole.Digger:
-                case AntRole.Gardener: return 15f;
-                case AntRole.Nurse:
-                case AntRole.Midden:
-                case AntRole.Soldier:
-                case AntRole.Spitter: return 10f;
-                // Poucas bastam: uma fazendeira por pulgão (a fazenda cria de 2 a 12).
-                case AntRole.Farmer: return 5f;
-                default: return 20f;
             }
         }
 
@@ -275,13 +362,18 @@ namespace Fabula.Incrementant.Colony
                 case AntRole.Spitter: return "Cuspideira";
                 case AntRole.Midden: return "Lixeira";
                 case AntRole.Farmer: return "Fazendeira";
+                case AntRole.Smelter: return "Fundidora";
+                case AntRole.Smith: return "Ferreira";
+                case AntRole.Cook: return "Cozinheira";
+                case AntRole.Medic: return "Médica";
                 default: return "Operária";
             }
         }
     }
 
     /// <summary>
-    /// Política da rainha para as próximas formigas: <see cref="Automatic"/> segue a parte configurada de jardineiras,
+    /// Política da rainha para as próximas formigas: <see cref="Automatic"/> segue a necessidade do formigueiro
+    /// (<c>AntColony.AutomaticNeed</c>),
     /// <see cref="Specific"/> cria sempre o papel escolhido e <see cref="Paused"/> não cria.
     /// </summary>
     public enum QueenMode : byte
@@ -318,6 +410,22 @@ namespace Fabula.Incrementant.Colony
         public int SecondFunction = -1;
         /// <summary>Papel cujas regras de tarefa a formiga segue agora. Velocidade, carga, vida e ritmos seguem sempre <see cref="Role"/>.</summary>
         public AntRole TaskRole => ActingAsWorker ? AntRole.Worker : Role;
+        /// <summary>
+        /// Escola (REQ-112): classe de destino (<see cref="AntRole"/> como int; -1 = não é aluna) e progresso da aula (0 a 1).
+        /// Chamada, a formiga termina o que tem nas mãos e vai à Escola. Vão para o save (versão 33).
+        /// </summary>
+        public int SchoolTarget = -1;
+        public float SchoolProgress;
+        /// <summary>Número da aluna nesta sessão (0 = não é aluna): o alvo de quem cuida dela. Não vai para o save.</summary>
+        public int SchoolId;
+        /// <summary>A aula já avançou neste passo pelo ritmo de quem a toca (só durante <c>AdvanceSchool</c>).</summary>
+        public bool SchoolBoosted;
+        /// <summary>
+        /// Memória (nó EME da árvore da Escola): classe de destino (-1 = nenhuma) e progresso que a aluna cancelada guardou; volta
+        /// se ela for chamada de novo para a mesma classe. Vão para o save (versão 34).
+        /// </summary>
+        public int SchoolMemoryTarget = -1;
+        public float SchoolMemory;
         public int X;
         public int Y;
         public int FacingX = 1;
@@ -366,8 +474,28 @@ namespace Fabula.Incrementant.Colony
         public int CorpsePiece = -1;
         public int CorpsePieces;
         public bool CorpsePieceAphid;
+        /// <summary>
+        /// Peça do corpo do bicho-pau na boca (REQ-138): o índice entre <see cref="StickPieces"/>, na ordem em que o corpo é
+        /// desmontado; -1 = nenhuma. Só visual, como <see cref="CorpsePiece"/>.
+        /// </summary>
+        public int StickPiece = -1;
+        public int StickPieces;
         /// <summary>Corpo inteiro na boca, em <see cref="AntState.CarryingCorpse"/>; null = nenhum. Não vai para o save.</summary>
         public Termite CarriedCorpse;
+        /// <summary>Corpo de formiga na boca, em <see cref="AntState.CarryingAntCorpse"/>; null = nenhum. Não vai para o save.</summary>
+        public AntCorpse CarriedAntCorpse;
+        /// <summary>
+        /// Em <see cref="AntState.Dismembering"/>: vai buscar um corpo no chão do hospital para a cama reservada em
+        /// <see cref="TargetX"/>/<see cref="TargetY"/>, sem o campo do combate (KI-099). Não vai para o save.
+        /// </summary>
+        public bool BedTransfer;
+        /// <summary>Corpo deitado de que a lixeira cuida, em <see cref="AntState.TendingCorpse"/>. Não vai para o save.</summary>
+        public Termite TendedCorpse;
+        /// <summary>
+        /// Resto de cupim solto de que a lixeira cuida, em <see cref="AntState.TendingCorpse"/>: índice da célula + 1 (0 = é um
+        /// corpo deitado, <see cref="TendedCorpse"/>). Não vai para o save.
+        /// </summary>
+        public int TendedRemains;
 
         // Pixels de baixo da pilha quando a formiga leva mais de um (o do topo está em Carried). O save guarda só o do topo.
         CellMaterial[] _below;
@@ -418,6 +546,7 @@ namespace Fabula.Incrementant.Colony
             CarriedShade = 0;
             CarriedFrom = -1;
             CorpsePiece = -1;
+            StickPiece = -1;
         }
 
         /// <summary>Esvazia a mão (a carga se perde).</summary>
@@ -428,6 +557,7 @@ namespace Fabula.Incrementant.Colony
             CarriedShade = 0;
             CarriedFrom = -1;
             CorpsePiece = -1;
+            StickPiece = -1;
         }
         /// <summary>Terra pegada para construir que está voltando ao despejo: não conta como entrega nova.</summary>
         public bool ReturningSoil;
@@ -449,10 +579,18 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Tempo de simulação antes do qual a busca de escavação não é refeita (a última chegou e não achou pixel livre). Não vai para o save.</summary>
         public float SeekRetryAt;
         /// <summary>
-        /// Tempo de simulação antes do qual a busca longa por trabalho livre (frente de escavação lotada, ver
-        /// <c>AntColony.TrySeekFreeWork</c>) não é refeita. Não vai para o save.
+        /// Tempo de simulação antes do qual a formiga não se oferece de novo para ser chamada a trabalho livre (esperou sem
+        /// ser chamada, ver <c>AntColony.WaitForWorkCall</c>). Não vai para o save.
         /// </summary>
         public float FreeWorkRetryAt;
+        /// <summary>
+        /// Esperando ser chamada por um alvo livre (REQ-161, <c>AntColony.CallIdleAnts</c>): 0 = não; 1 = qualquer alvo do
+        /// campo de escavação; 2 = só folha do chão. <see cref="WorkCallTick"/> é o passo em que se ofereceu e
+        /// <see cref="WorkCallSince"/>, desde quando espera. Não vão para o save.
+        /// </summary>
+        public byte WorkCall;
+        public int WorkCallTick;
+        public float WorkCallSince;
         /// <summary>
         /// Colhendo com a mão ainda não cheia e nada para pegar ou cortar agora: espera na planta até este tempo de simulação
         /// antes de entregar (0 = não está esperando). Não vai para o save.
@@ -468,10 +606,37 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         public int WaterVia = -1;
         /// <summary>
-        /// Célula+1 do alvo que a formiga já procura em linha reta em <c>AntColony.WalkToCell</c> (0 = segue o campo da sala).
-        /// Não vai para o save.
+        /// Célula+1 do alvo cujo caminho a formiga segue em <c>AntColony.WalkToCell</c> (0 = sem caminho; negativo = a busca
+        /// por esse alvo falhou e ela segue o campo da sala). Não vai para o save.
         /// </summary>
         public int DirectTo;
+
+        // Caminho de WalkToCell até DirectTo (índices de célula, sem a posição de partida). Não vai para o save.
+        int[] _walkPath;
+        int _walkLength;
+        int _walkStep;
+
+        /// <summary>Já percorreu o caminho de <see cref="DirectTo"/> (ou não tem um).</summary>
+        public bool WalkArrived => _walkStep >= _walkLength;
+        /// <summary>Próxima célula do caminho de <see cref="DirectTo"/> (válido só sem <see cref="WalkArrived"/>).</summary>
+        public int WalkNext => _walkPath[_walkStep];
+
+        public void AdvanceWalk() => _walkStep++;
+
+        public void ClearWalk()
+        {
+            _walkLength = 0;
+            _walkStep = 0;
+        }
+
+        public void AddWalkStep(int cell)
+        {
+            if (_walkPath == null)
+                _walkPath = new int[32];
+            else if (_walkLength == _walkPath.Length)
+                Array.Resize(ref _walkPath, _walkLength * 2);
+            _walkPath[_walkLength++] = cell;
+        }
 
         // Caminho até a célula de onde se pega o pixel reservado (índices de célula, sem a posição de partida).
         int[] _seekPath;
@@ -515,10 +680,9 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Dano levado de cupins (0 = inteira). Ao chegar na vida do papel, morre. Recupera fora de combate; não vai para o save.</summary>
         public float Wounds;
 
-        // Equipamento (documento 45): o item vestido de cada tipo (Empty = nenhum) e quantos usos ainda tem. Não vai para o save,
-        // como os ferimentos: ao carregar, a formiga volta sem nada e busca de novo no armazém.
+        // Equipamento (documento 45): o item vestido de cada tipo (Empty = nenhum). Não gasta (sem durabilidade desde
+        // 2026-12-08). Não vai para o save, como os ferimentos: ao carregar, a formiga volta sem nada e busca de novo no armazém.
         public CellMaterial Tool, Weapon, Armor;
-        public int ToolUses, WeaponUses, ArmorUses;
         /// <summary>Tempo simulado da última mordida recebida (a recuperação só começa um tempo depois).</summary>
         public float LastHitTime = float.NegativeInfinity;
         /// <summary>Está mordendo um cupim neste momento (só para o desenho: anima como quem trabalha, virada para DigX/DigY).</summary>
@@ -534,6 +698,29 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Velocidade fixa em células/s que substitui a do papel (corpo dos cupins); 0 = a do papel.</summary>
         public float SpeedOverride;
 
+        /// <summary>
+        /// Escolhida para o sacrifício que traz a rainha morta de volta (pedido do desenvolvedor em 2026-12-07): larga tudo e
+        /// vai até o corpo dela; lá morre sem deixar corpo. Não vai para o save (a colônia escolhe de novo ao carregar).
+        /// </summary>
+        public bool Sacrificing;
+        /// <summary>Chegou ao corpo da rainha (ou não tinha como chegar): a colônia a tira no fim do passo.</summary>
+        public bool SacrificeDone;
+
+        /// <summary>
+        /// Em cima do bicho-pau (REQ-132), em <see cref="AntState.Fighting"/>: anda pelo corpo e morde, fora da grade. X e Y
+        /// ficam na célula de onde ela subiu. Não vai para o save (volta no chão, ainda lutando).
+        /// </summary>
+        public bool OnStickInsect;
+        /// <summary>Parte do bicho-pau onde ela está e a posição nela (<see cref="StickInsectBody"/>). Não vai para o save.</summary>
+        public StickInsectPart BodyPart;
+        public float BodyT;
+        /// <summary>Lado para onde andou por último na parte: +1 rumo a <c>t</c> = 1, -1 rumo a 0. Só para o desenho.</summary>
+        public int BodyDir = 1;
+        /// <summary>Para onde ela anda no corpo, e as mordidas que ainda dá ao chegar lá. Não vai para o save.</summary>
+        public StickInsectPart BodyGoalPart;
+        public float BodyGoalT;
+        public int BodyBites;
+
         /// <summary>A terra fofa que a formiga leva (<see cref="AntState.BringingSoil"/>) é para a sala Gotas de Orvalho, não para um canteiro. Não vai para o save.</summary>
         public bool DewJob;
 
@@ -542,6 +729,31 @@ namespace Fabula.Incrementant.Colony
         /// é para a área de resíduos no modo terra → água (seção Sala de resíduos). Não vai para o save.
         /// </summary>
         public bool WasteDirtJob;
+
+        /// <summary>
+        /// A terra que a formiga busca na pilha de fora (<see cref="AntState.FetchingSoil"/>/<see cref="AntState.GatheringSoil"/>)
+        /// é para o berço em obra (seção Berçário). Não vai para o save.
+        /// </summary>
+        public bool CribJob;
+
+        /// <summary>
+        /// A água do mapa que a formiga busca (<see cref="AntState.FetchingWater"/>) é para a obra de uma baia da fazenda de
+        /// pulgões (REQ-196 etapa 3, seção Fazenda de pulgões). Não vai para o save.
+        /// </summary>
+        public bool StallWaterJob;
+
+        /// <summary>
+        /// Aluna sentada (ou indo) a uma carteira pronta da Escola: índice da boca da carteira + 1 (0 = nenhuma; REQ-196 etapa 2).
+        /// Não vai para o save: a aluna restaurada escolhe a carteira de novo.
+        /// </summary>
+        public int DeskMouth;
+
+        /// <summary>
+        /// Célula do monte de fora (índice da grade) que a formiga cava para levar a uma obra, em
+        /// <see cref="AntState.TakingStored"/> (-1 = nenhuma; pedido do desenvolvedor em 2026-12-12). Não vai para o save.
+        /// </summary>
+        public int PileDig = -1;
+
 
         /// <summary>Modo (<see cref="WasteMode"/>) da área de resíduos para onde a formiga leva a carga (<see cref="AntState.CarryingWaste"/>). Não vai para o save.</summary>
         public byte WasteTarget;
@@ -564,7 +776,9 @@ namespace Fabula.Incrementant.Colony
         public bool FromStore;
         /// <summary>
         /// Item (<see cref="StoredItems"/>) que a fazendeira busca ou leva ao cocho em <see cref="AntState.FeedingAphid"/>:
-        /// <see cref="StoredItems.Sand"/> ou <see cref="StoredItems.Water"/>. Não vai para o save.
+        /// <see cref="StoredItems.Sand"/> ou <see cref="StoredItems.Water"/>. Também o item que vai ao forno em
+        /// <see cref="AntState.TendingFurnace"/> (pedra, areia, água, serapilheira ou minério) e à bigorna em
+        /// <see cref="AntState.TendingAnvil"/> (pedra, minério, água ou barra). Não vai para o save.
         /// </summary>
         public byte FarmItem;
         /// <summary>
@@ -574,10 +788,47 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         public int WaterLoad;
         /// <summary>
+        /// Nutrientes na boca em <see cref="AntState.Delivering"/>, levados à rainha de uma vez (pedido do desenvolvedor em
+        /// 2026-12-05): até a carga de planta do papel. Não vai para o save (0 conta como 1).
+        /// </summary>
+        public int NutrientLoad;
+        /// <summary>
+        /// Quantos dos <see cref="NutrientLoad"/> são o nutriente melhor da cozinha (REQ-117): valem mais na rainha e voltam ao
+        /// chão como melhores. Não vai para o save (a carga volta como nutriente comum).
+        /// </summary>
+        public int RichLoad;
+        /// <summary>
+        /// Areias ou águas (<see cref="FarmItem"/>) que a formiga leva às estações da cozinha em <see cref="AntState.TendingStove"/>:
+        /// 1, ou mais na cozinheira (pedido do desenvolvedor em 2026-12-07). A areia vai na mão (a pilha), a água na boca. Não
+        /// vai para o save.
+        /// </summary>
+        public int StoveLoad;
+        /// <summary>
+        /// Estações que a cozinheira reservou para carregar todas antes de cozinhar (pedido do desenvolvedor em 2026-12-07):
+        /// ninguém mais leva item a elas até ela começar a mexer. Não vai para o save.
+        /// </summary>
+        internal readonly System.Collections.Generic.List<Stove> StoveGroup = new System.Collections.Generic.List<Stove>(3);
+        /// <summary>
         /// A planta do depósito foi buscada por quem trabalha na sala de nutrientes (<see cref="StoreUse.BedPlant"/>): vai só
         /// aos canteiros, não à folha da sala Gotas de Orvalho. Não vai para o save.
         /// </summary>
         public bool GardenSupply;
+        /// <summary>
+        /// Em <see cref="AntState.TakingStored"/> para a obra, um canteiro ou o depósito: vai a um bloco de terra ou pedra solto
+        /// (o que o dedo quebra) em vez do depósito ou da pilha de fora (pedido do desenvolvedor em 2026-12-03). Não vai para o save.
+        /// </summary>
+        public bool TakeLooseBlock;
+        /// <summary>
+        /// Em <see cref="AntState.TakingStored"/> com <see cref="StoreUse.Loose"/>: só itens soltos deste tipo de depósito (a
+        /// prioridade da aba Depósitos, REQ-193); <see cref="StorageKind.None"/> = o item solto mais perto, de qualquer tipo.
+        /// Não vai para o save (carregada, volta a qualquer tipo).
+        /// </summary>
+        public StorageKind LooseKind;
+        /// <summary>
+        /// Em <see cref="AntState.TakingStored"/> com <see cref="StoreUse.Loose"/>: célula do item solto que esta formiga
+        /// reservou (-1 = nenhum; segue o campo como antes). Uma formiga por item: as outras escolhem outro. Não vai para o save.
+        /// </summary>
+        public int LooseItem = -1;
 
         /// <summary>Presa na terra (KI-025): sem colisão, parada e fora de combate até abrir espaço ou ser resgatada. Não vai para o save (volta a ser detectada ao carregar).</summary>
         public bool Buried;

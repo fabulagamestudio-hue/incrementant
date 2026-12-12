@@ -1,4 +1,5 @@
 using Fabula.Incrementant.Texts;
+using Fabula.Incrementant.Audio;
 using Fabula.Incrementant.AntFarm;
 using Fabula.Incrementant.UI;
 using UnityEngine;
@@ -7,11 +8,12 @@ using UnityEngine.UI;
 namespace Fabula.Incrementant.Tutorial
 {
     /// <summary>
-    /// Tutorial de todo jogo novo: um tour da interface. Cada etapa destaca uma peça do HUD (cartões, menus, barra inferior) e
-    /// explica como lê-la e o que ela faz; o jogador avança com Próximo/Voltar ou pula, e pode clicar em tudo no meio do
-    /// caminho. O jogo fica pausado e sem ataques de cupins até o fim. Os pop-ups e botões vêm montados pelo setup do HUD
-    /// (<c>Incrementant/Setup/Montar HUD da partida</c>); as molduras de destaque são criadas aqui.
-    /// Regras e roteiro: <c>TutorialGuide.md</c>.
+    /// Tutorial guiado do Novo jogo (REQ-182): a colônia começa sem formigueiro e o jogador aprende fazendo, nesta ordem, o
+    /// Dedo, cavar, a sala de folhas em nutrientes, a coleta da grama, o primeiro nutriente, a sala de nutrientes rebocada,
+    /// o berçário e a sala da rainha com o primeiro ovo. Cada etapa só avança pela ação (<see cref="TutorialProgress"/>); o
+    /// pop-up lateral destaca o menu a usar e o botão "Ver objetivo" leva a câmera ao lugar da etapa. O jogo corre; só os
+    /// ataques de cupins ficam desligados até o fim. Os pop-ups e botões vêm montados pelo setup do HUD
+    /// (<c>Incrementant/Setup/Montar HUD da partida</c>); a moldura de destaque é criada aqui. Regras: <c>TutorialGuide.md</c>.
     /// </summary>
     public sealed class TutorialDirector : MonoBehaviour
     {
@@ -26,87 +28,87 @@ namespace Fabula.Incrementant.Tutorial
         [SerializeField] Button _modalButton;
         [SerializeField] Text _modalButtonLabel;
 
-        [Header("Pop-up lateral (ao lado da peça explicada)")]
+        [Header("Pop-up lateral (etapa atual)")]
         [SerializeField] GameObject _side;
         [SerializeField] RectTransform _sidePanel;
         [SerializeField] Text _sideTitle;
         [SerializeField] Text _sideText;
         [SerializeField] Text _sideCounter;
-        [SerializeField] Button _nextButton;
-        [SerializeField] Text _nextLabel;
-        [SerializeField] Button _backButton;
+        [SerializeField] Button _objectiveButton;
+        [SerializeField] Text _objectiveLabel;
 
         [Header("Botão fixo")]
         [SerializeField] Button _skipButton;
 
-        enum Anchor { Right, Ui }
-
-        /// <summary>Uma parada do tour: peça destacada (ou nenhuma), título e texto (chaves da tabela).</summary>
-        readonly struct Stop
+        /// <summary>
+        /// Uma etapa: o caminho de peças do HUD até a ferramenta (menu, submenu, botão), título e texto (chaves da tabela).
+        /// O destaque vai na peça mais funda que está visível: o menu fechado, depois o submenu, depois o botão da ferramenta.
+        /// </summary>
+        readonly struct Stage
         {
-            public readonly AntFarmHud.Spot? Spot;
+            public readonly AntFarmHud.Spot[] Path;
             public readonly string Title, Text;
 
-            public Stop(AntFarmHud.Spot? spot, string title, string text)
+            public Stage(string title, string text, params AntFarmHud.Spot[] path)
             {
-                Spot = spot;
+                Path = path;
                 Title = title;
                 Text = text;
             }
         }
 
-        // Ordem do tour: ler a tela de cima para baixo, depois os menus, a barra inferior e o que não tem botão.
-        static readonly Stop[] Stops =
+        // Um por TutorialStep, na mesma ordem (menos Done, que é a despedida).
+        static readonly Stage[] Stages =
         {
-            new Stop(null, "tutorial.tour.camera.title", "tutorial.tour.camera"),
-            new Stop(AntFarmHud.Spot.NutrientsCard, "tutorial.tour.nutrients.title", "tutorial.tour.nutrients"),
-            new Stop(AntFarmHud.Spot.AntsCard, "tutorial.tour.ants.title", "tutorial.tour.ants"),
-            new Stop(AntFarmHud.Spot.QueenCard, "tutorial.tour.queencard.title", "tutorial.tour.queencard"),
-            new Stop(AntFarmHud.Spot.PaintMenu, "tutorial.tour.tools.title", "tutorial.tour.tools"),
-            new Stop(AntFarmHud.Spot.EnvironmentMenu, "tutorial.tour.rooms.title", "tutorial.tour.rooms"),
-            new Stop(AntFarmHud.Spot.QueenMenu, "tutorial.tour.queen.title", "tutorial.tour.queen"),
-            new Stop(AntFarmHud.Spot.EvolutionMenu, "tutorial.tour.evolution.title", "tutorial.tour.evolution"),
-            new Stop(AntFarmHud.Spot.PauseButton, "tutorial.tour.pause.title", "tutorial.tour.pause"),
-            new Stop(AntFarmHud.Spot.ColonyButton, "tutorial.tour.colony.title", "tutorial.tour.colony"),
-            new Stop(AntFarmHud.Spot.RecallButton, "tutorial.tour.bell.title", "tutorial.tour.bell"),
-            new Stop(AntFarmHud.Spot.RoomsButton, "tutorial.tour.showrooms.title", "tutorial.tour.showrooms"),
-            new Stop(null, "tutorial.tour.threats.title", "tutorial.tour.threats"),
-            new Stop(AntFarmHud.Spot.GlossaryButton, "tutorial.tour.tips.title", "tutorial.tour.tips"),
+            new Stage("tutorial.finger.title", "tutorial.finger", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.FingerBrush),
+            new Stage("tutorial.profession.title", "tutorial.profession", AntFarmHud.Spot.QueenMenu,
+                      AntFarmHud.Spot.QueenJobSelector, AntFarmHud.Spot.QueenWorkerJob),
+            new Stage("tutorial.dig.title", "tutorial.dig", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.DigBrush),
+            new Stage("tutorial.leafroom.title", "tutorial.leafroom",
+                      AntFarmHud.Spot.EnvironmentMenu, AntFarmHud.Spot.WasteMenu, AntFarmHud.Spot.LeafNutrientBrush),
+            new Stage("tutorial.collect.title", "tutorial.collect", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.CollectBrush),
+            new Stage("tutorial.firstnutrient.title", "tutorial.firstnutrient", AntFarmHud.Spot.NutrientsCard),
+            new Stage("tutorial.queenroom.title", "tutorial.queenroom", AntFarmHud.Spot.EnvironmentMenu, AntFarmHud.Spot.QueenRoomBrush),
         };
 
-        const int Welcome = -1;
-        static int Farewell => Stops.Length;
-
-        const float CameraSeconds = 1.8f;
-        const float SideWidth = 600f, ModalWidth = 900f, PopupGap = 28f, ScreenMargin = 20f;
+        const float CameraSeconds = 1.8f, ObjectiveSeconds = 0.8f, RefreshSeconds = 0.25f;
+        const float SideWidth = 600f, ModalWidth = 900f, PopupGap = 28f, ScreenMargin = 20f, BottomBarClearance = 150f;
         // Borda direita da coluna do menu Colônia, em unidades do canvas a partir da esquerda (layout do setup do HUD).
         const float ColonyMenuRight = 300f;
         static readonly Color Gold = new Color(1f, 0.66f, 0.1f);
 
-        int _index;
+        bool _welcome;
         bool _begun;
         int _generation;
         bool _raidsWere;
+        bool _stormsWere;
+        bool _leafRoomReady;
+        bool _nutrientGiven;
+        const int FirstNutrientGift = 1;
         bool _inputLocked;
+        float _nextRefresh;
         string _lastSideText, _lastModalText;
+        TutorialProgress _progress;
 
         RectTransform _root;
         HighlightFrame _frame;
         readonly Vector3[] _corners = new Vector3[4];
 
-        /// <summary>O pop-up central está na tela: o ESC não abre o menu e o mundo fica travado.</summary>
-        public bool ModalOpen => _begun && (_index == Welcome || _index == Farewell);
+        bool Farewell => _progress != null && _progress.Finished;
 
-        /// <summary>A parada atual explica um botão do menu Colônia: o HUD mantém a coluna aberta (ela fica recuada fora disso).</summary>
+        /// <summary>O pop-up central está na tela: o ESC não abre o menu e o mundo fica travado.</summary>
+        public bool ModalOpen => _begun && (_welcome || Farewell);
+
+        /// <summary>A etapa atual pede um botão do menu Colônia: o HUD mantém a coluna aberta (ela fica recuada fora disso).</summary>
         public bool HoldsColonyMenu
         {
             get
             {
-                if (!_begun || ModalOpen || !Stops[_index].Spot.HasValue)
+                if (!_begun || ModalOpen)
                     return false;
-                AntFarmHud.Spot spot = Stops[_index].Spot.Value;
-                return spot == AntFarmHud.Spot.PaintMenu || spot == AntFarmHud.Spot.EnvironmentMenu ||
-                       spot == AntFarmHud.Spot.QueenMenu || spot == AntFarmHud.Spot.EvolutionMenu;
+                AntFarmHud.Spot[] path = Stages[(int)_progress.Step].Path;
+                AntFarmHud.Spot? spot = path.Length > 0 ? path[0] : (AntFarmHud.Spot?)null;
+                return spot == AntFarmHud.Spot.PaintMenu || spot == AntFarmHud.Spot.EnvironmentMenu;
             }
         }
 
@@ -116,8 +118,7 @@ namespace Fabula.Incrementant.Tutorial
         {
             if (_game == null || _hud == null || _modal == null || _modalPanel == null || _modalTitle == null || _modalText == null ||
                 _modalButton == null || _modalButtonLabel == null || _side == null || _sidePanel == null || _sideTitle == null ||
-                _sideText == null || _sideCounter == null || _nextButton == null || _nextLabel == null || _backButton == null ||
-                _skipButton == null)
+                _sideText == null || _sideCounter == null || _objectiveButton == null || _objectiveLabel == null || _skipButton == null)
             {
                 Debug.LogError($"{name}: TutorialDirector com referências faltando (rode Incrementant/Setup/Montar HUD da partida).", this);
                 enabled = false;
@@ -131,9 +132,8 @@ namespace Fabula.Incrementant.Tutorial
         {
             if (_modalButton == null)
                 return;
-            _modalButton.onClick.AddListener(Next);
-            _nextButton.onClick.AddListener(Next);
-            _backButton.onClick.AddListener(Back);
+            _modalButton.onClick.AddListener(CloseModal);
+            _objectiveButton.onClick.AddListener(ShowObjective);
             _skipButton.onClick.AddListener(Finish);
         }
 
@@ -141,33 +141,38 @@ namespace Fabula.Incrementant.Tutorial
         {
             if (_modalButton == null)
                 return;
-            _modalButton.onClick.RemoveListener(Next);
-            _nextButton.onClick.RemoveListener(Next);
-            _backButton.onClick.RemoveListener(Back);
+            _modalButton.onClick.RemoveListener(CloseModal);
+            _objectiveButton.onClick.RemoveListener(ShowObjective);
             _skipButton.onClick.RemoveListener(Finish);
         }
 
         void Start()
         {
-            // Todo jogo novo aberto pelo menu principal (Novo jogo) abre com o tutorial. Ficam sem: a vitrine do menu, a partida
-            // continuada de um save e a cena AntFarm aberta direto no Editor (pedido do desenvolvedor em 2026-10-23).
-            if (_game.Showcase || !_game.StartedFromMenu || _game.StartedFromSave || _game.Colony == null)
+            // Só roda quando o jogador escolheu Jogar tutorial no Novo jogo do menu principal (escolha pedida em 2026-12-10)
+            // e o mapa nasceu no começo do tutorial (sem formigueiro). Ficam sem: Pular tutorial, a vitrine do menu, a partida
+            // continuada de um save e a cena AntFarm aberta direto no Editor.
+            if (_game.Showcase || !_game.TutorialRequested || !_game.TutorialStart || _game.StartedFromSave || _game.Colony == null)
             {
                 enabled = false;
                 return;
             }
             _generation = _game.Generation;
             _frame = HighlightFrame.Create(_root, "Destaque");
-            // Sem ataque durante a explicação: o relógio dos cupins só volta a andar quando o tutorial termina.
+            _progress = new TutorialProgress(_game.Grid, _game.Colony, _game.Layout.Nest);
+            // Sem ataque durante o tutorial: o relógio dos cupins só volta a andar quando ele termina.
             _raidsWere = _game.Colony.RaidsEnabled;
             _game.Colony.RaidsEnabled = false;
-            // Pausa no começo; se o jogador despausar durante o tour (para testar a pausa, por exemplo), a escolha é dele.
+            // Sem chuva também (pedido do desenvolvedor em 2026-12-10): o sorteio das chuvas volta no fim.
+            _stormsWere = _game.AutomaticStorms;
+            _game.AutomaticStorms = false;
+            _game.ClearWeather();
+            // Pausado só nas boas-vindas; as etapas precisam das formigas trabalhando.
             _game.SetPaused(true);
-            // Abre pela vista mais ampla e desce até o abrigo da rainha; o pop-up fica na parte de cima da tela.
+            // Abre pela vista mais ampla e desce até a rainha, na superfície; o pop-up fica na parte de cima da tela.
             Vector2Int nest = _game.Layout.Nest;
-            _game.FrameCellsFromOverview(new Rect(nest.x - 20, nest.y - 10, 40, 22), CameraSeconds, 0.42f, new Vector2(0.5f, 0.3f));
+            _game.FrameCellsFromOverview(new Rect(nest.x - 20, nest.y - 12, 40, 22), CameraSeconds, 0.42f, new Vector2(0.5f, 0.3f));
             _begun = true;
-            _index = Welcome;
+            _welcome = true;
         }
 
         void HideAll()
@@ -177,18 +182,22 @@ namespace Fabula.Incrementant.Tutorial
             _skipButton.gameObject.SetActive(false);
         }
 
-        void Next()
+        void CloseModal()
         {
-            if (_index >= Farewell)
+            if (Farewell)
+            {
                 Finish();
-            else
-                _index++;
+                return;
+            }
+            _welcome = false;
+            _game.SetPaused(false);
+            _nextRefresh = 0f;
         }
 
-        void Back()
+        void ShowObjective()
         {
-            if (_index > 0)
-                _index--;
+            if (_begun && !ModalOpen)
+                _game.FocusCell(_progress.Objective(), ObjectiveSeconds);
         }
 
         void Finish()
@@ -196,7 +205,10 @@ namespace Fabula.Incrementant.Tutorial
             if (_begun)
             {
                 if (_game.Colony != null && _generation == _game.Generation)
+                {
                     _game.Colony.RaidsEnabled = _raidsWere;
+                    _game.AutomaticStorms = _stormsWere;
+                }
                 _game.SetPaused(false);
             }
             SetInputLocked(false);
@@ -222,9 +234,31 @@ namespace Fabula.Incrementant.Tutorial
                 return;
             if (_game.Colony == null || _generation != _game.Generation)
             {
-                // Mapa novo ou save carregado no meio do tour: o tutorial termina (só volta no próximo Novo jogo).
+                // Mapa novo ou save carregado no meio do tutorial: ele termina (só volta no próximo Novo jogo).
                 Finish();
                 return;
+            }
+
+            if (!_welcome && !Farewell && Time.unscaledTime >= _nextRefresh)
+            {
+                _nextRefresh = Time.unscaledTime + RefreshSeconds;
+                bool advanced = _progress.Refresh();
+                // Sem espera pelo primeiro nutriente (pedido do desenvolvedor em 2026-12-11): ao chegar à etapa, a rainha já o
+                // recebe e o tutorial segue na mesma rodada para a sala da rainha.
+                if (_progress.Step == TutorialStep.FirstNutrient && !_nutrientGiven)
+                {
+                    _nutrientGiven = true;
+                    _game.Colony.GiveQueenNutrients(FirstNutrientGift);
+                    advanced |= _progress.Refresh();
+                }
+                if (advanced)
+                    GameAudio.Play(SfxId.UiConfirm);
+                // A primeira sala de folhas já nasce pronta: paredes rebocadas na hora, produz a 100% (decisão de 2026-12-10).
+                if (!_leafRoomReady && _progress.TryGetLeafRoomCell(out Vector2Int leafCell))
+                {
+                    _game.Colony.MakeRoomReady(leafCell.x, leafCell.y);
+                    _leafRoomReady = true;
+                }
             }
 
             bool modal = ModalOpen;
@@ -233,7 +267,7 @@ namespace Fabula.Incrementant.Tutorial
                 _modal.SetActive(modal);
             if (_side.activeSelf == modal)
                 _side.SetActive(!modal);
-            bool skip = _index != Farewell; // na despedida, fechar já encerra o tutorial
+            bool skip = !Farewell; // na despedida, fechar já encerra o tutorial
             if (_skipButton.gameObject.activeSelf != skip)
                 _skipButton.gameObject.SetActive(skip);
 
@@ -242,21 +276,32 @@ namespace Fabula.Incrementant.Tutorial
                 ShowModal();
             else
             {
-                Stop stop = Stops[_index];
-                target = stop.Spot.HasValue ? _hud.SpotRect(stop.Spot.Value) : null;
+                Stage stage = Stages[(int)_progress.Step];
                 // A tela de evolução cobre o HUD: a moldura não aponta para um botão escondido debaixo dela.
-                if (target != null && (!target.gameObject.activeInHierarchy || _hud.TreeOpen))
-                    target = null;
-                ShowSide(stop, target);
+                if (!_hud.TreeOpen)
+                    target = DeepestVisible(stage.Path);
+                ShowSide(stage, stage.Path.Length > 0 ? _hud.SpotRect(stage.Path[0]) : null);
             }
             ShowHighlight(target);
+        }
+
+        /// <summary>A peça mais funda do caminho que está na tela (os botões dos submenus só aparecem com o menu aberto).</summary>
+        RectTransform DeepestVisible(AntFarmHud.Spot[] path)
+        {
+            for (int i = path.Length - 1; i >= 0; i--)
+            {
+                RectTransform rect = _hud.SpotRect(path[i]);
+                if (rect != null && rect.gameObject.activeInHierarchy)
+                    return rect;
+            }
+            return null;
         }
 
         // ---------------------------------------------------------------- apresentação
 
         void ShowModal()
         {
-            bool welcome = _index == Welcome;
+            bool welcome = _welcome;
             string text = Loc.T(welcome ? "tutorial.welcome" : "tutorial.farewell");
             _modalTitle.text = Loc.T(welcome ? "tutorial.title.welcome" : "tutorial.title.farewell");
             if (_lastModalText != text)
@@ -268,28 +313,35 @@ namespace Fabula.Incrementant.Tutorial
             // título (32 + folga), texto, botão (56 + folga) e margens.
             _modalPanel.sizeDelta = new Vector2(ModalWidth, 36f + 64f + TextHeight(_modalText, text) + 32f + 56f + 36f);
             _modalPanel.anchorMin = _modalPanel.anchorMax = _modalPanel.pivot = new Vector2(0.5f, 0.5f);
-            // Parte de cima da tela: a câmera enquadra o abrigo embaixo.
+            // Parte de cima da tela: a câmera enquadra a rainha embaixo.
             _modalPanel.anchoredPosition = new Vector2(0f, _root.rect.height * 0.5f - _modalPanel.sizeDelta.y * 0.5f - 90f);
         }
 
-        void ShowSide(Stop stop, RectTransform target)
+        /// <param name="anchor">Primeira peça do caminho (o menu): o pop-up fica no lugar dela, sem pular quando o submenu abre.</param>
+        void ShowSide(Stage stage, RectTransform anchor)
         {
-            string text = Loc.T(stop.Text);
-            _sideTitle.text = Loc.T(stop.Title);
+            string text = Loc.T(stage.Text);
+            string status = StatusText();
+            if (!string.IsNullOrEmpty(status))
+                text += "\n\n" + status;
+            _sideTitle.text = Loc.T(stage.Title);
             if (_lastSideText != text)
             {
                 _lastSideText = text;
                 _sideText.text = text;
             }
-            _sideCounter.text = $"{_index + 1}/{Stops.Length}";
-            _nextLabel.text = Loc.T("tutorial.next");
-            _backButton.interactable = _index > 0;
-            // título (24 + folga), texto, botões (48 + folga) e margens.
+            _sideCounter.text = $"{(int)_progress.Step + 1}/{Stages.Length}";
+            _objectiveLabel.text = Loc.T("tutorial.objective");
+            // título (24 + folga), texto, botão (48 + folga) e margens.
             float height = 28f + 40f + TextHeight(_sideText, text) + 24f + 48f + 28f;
             _sidePanel.sizeDelta = new Vector2(SideWidth, height);
             _sidePanel.anchorMin = _sidePanel.anchorMax = _sidePanel.pivot = new Vector2(0.5f, 0.5f);
-            _sidePanel.anchoredPosition = SidePosition(_sidePanel.sizeDelta, target);
+            _sidePanel.anchoredPosition = SidePosition(_sidePanel.sizeDelta, anchor);
         }
+
+        /// <summary>Linha de estado embaixo do texto: a contagem das etapas contadas (Dedo e Cavar).</summary>
+        string StatusText() =>
+            _progress.Goal > 0 ? Loc.T("tutorial.status.count", _progress.Done, _progress.Goal) : null;
 
         float TextHeight(Text text, string content)
         {
@@ -307,7 +359,11 @@ namespace Fabula.Incrementant.Tutorial
             Rect canvas = _root.rect;
             float x = canvas.xMax - ScreenMargin - size.x * 0.5f;
             float y = canvas.center.y;
-            if (target != null)
+            // Painel da colônia aberto: ele ocupa o meio da tela e o seletor da rainha fica embaixo à esquerda; o pop-up vai
+            // para baixo à direita, por cima das barras de limite e acima da barra inferior.
+            if (_hud.ColonyPanelOpen)
+                y = canvas.yMin + BottomBarClearance + size.y * 0.5f;
+            else if (target != null)
             {
                 Rect t = LocalRectOf(target);
                 if (t.center.y > canvas.yMax - 150f)

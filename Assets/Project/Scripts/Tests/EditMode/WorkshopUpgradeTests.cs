@@ -127,7 +127,6 @@ namespace Fabula.Incrementant.Tests
             UpgradeEffects effects = MakeColony().Effects;
             Assert.AreEqual(1f, effects.SmeltTime);
             Assert.AreEqual(1f, effects.ForgeTime);
-            Assert.AreEqual(1f, effects.EquipDurability);
             Assert.AreEqual(1f, effects.SharpToolTime);
             Assert.AreEqual(1f, effects.WeaponDamageBoost);
             Assert.AreEqual(1f, effects.ArmorTakenBoost);
@@ -141,7 +140,6 @@ namespace Fabula.Incrementant.Tests
             UpgradeEffects effects = colony.Effects;
             Assert.AreEqual(0.5f, effects.SmeltTime, 0.001f, "Fundição rápida: 5% por nível.");
             Assert.AreEqual(0.6f, effects.ForgeTime, 0.001f, "Forja rápida: 4% por nível.");
-            Assert.AreEqual(2f, effects.EquipDurability, 0.001f, "Têmpera: 10% por nível.");
             Assert.AreEqual(0.7f, effects.SharpToolTime, 0.001f, "Ferramentas afiadas: 3% por nível.");
             Assert.AreEqual(1.4f, effects.WeaponDamageBoost, 0.001f, "Armas balanceadas: 4% por nível.");
             Assert.AreEqual(0.8f, effects.ArmorTakenBoost, 0.001f, "Armadura reforçada: 2% por nível.");

@@ -16,6 +16,12 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Ninho (põe ovos) ou o trabalho de uma das classes (<see cref="QueenJobs"/>). Vai para o save (versão 16).</summary>
         public QueenJob QueenJob { get; set; }
 
+        /// <summary>
+        /// Modo em que a tela Evolução abre: a última escolha do jogador nesta partida (REQ-206); false = GRÁFICO, o modo da
+        /// primeira abertura de cada jogo. Vai para o save (versão 61).
+        /// </summary>
+        public bool TreeListMode { get; set; }
+
         /// <summary>Ritmo de produção (nutrientes, plantas, terra) por segundo de jogo.</summary>
         public ColonyRates Rates { get; } = new ColonyRates();
 
@@ -38,7 +44,7 @@ namespace Fabula.Incrementant.Colony
         {
             // Levando algo a um depósito ou à área de resíduos, a seção é o destino (pedido do desenvolvedor em 2026-10-24),
             // venha de onde vier: terra cavada, planta cortada, item solto, água do mapa ou terra da pilha de fora.
-            if (ant.StoreTarget != StorageKind.None && IsStockTrip(ant.State) &&
+            if (ant.StoreTarget != StorageKind.None && (IsStockTrip(ant.State) || IsNutrientStockTrip(ant)) &&
                 WorkPolicy.TryGetDepotSection(ant.StoreTarget, out WorkSection depot))
                 return (int)depot;
             if (ant.WasteDirtJob)
@@ -46,11 +52,15 @@ namespace Fabula.Incrementant.Colony
             switch (ant.State)
             {
                 case AntState.Dismembering:
+                case AntState.CarryingAntCorpse:
                     return (int)WorkSection.Waste;
                 case AntState.CarryingWaste:
                 case AntState.CarryingCorpse:
-                case AntState.TendingLeaves:
                     return (int)WorkSection.WasteRoom;
+                case AntState.TendingLeaves:
+                    return (int)WorkSection.LeafRoom;
+                case AntState.TendingCorpse:
+                    return (int)WorkSection.CorpseCare;
                 case AntState.Fetching:
                 case AntState.Delivering:
                     return (int)WorkSection.QueenFeed;
@@ -59,7 +69,15 @@ namespace Fabula.Incrementant.Colony
                 case AntState.Tending:
                 case AntState.MovingBrood:
                 case AntState.FeedingBrood:
+                case AntState.Teaching:
+                case AntState.TendingCrib:
+                case AntState.TendingDesk:
                     return (int)WorkSection.Nursery;
+                case AntState.FetchingWater when ant.StallWaterJob:
+                case AntState.TendingStall:
+                case AntState.FeedingAphid:
+                case AntState.TendingAphid:
+                    return (int)WorkSection.Farm;
                 case AntState.FetchingWater:
                 case AntState.CarryingWater:
                     // Encher o depósito de água é da seção do depósito (acima), não do Jardim: com o Jardim no limite, ninguém
@@ -68,23 +86,62 @@ namespace Fabula.Incrementant.Colony
                 case AntState.Gardening:
                     return (int)WorkSection.Garden;
                 case AntState.TakingStored:
+                    // Indo buscar um item solto no chão (pedido do desenvolvedor em 2026-12-11).
+                    if (ant.StoreUse == StoreUse.Loose)
+                        return (int)WorkSection.PickItems;
                     // Planta e água do depósito para os canteiros: trabalho de quem cuida da sala de nutrientes.
                     if (ant.StoreUse == StoreUse.LeafRoomPlant)
-                        return (int)WorkSection.WasteRoom;
+                        return (int)WorkSection.LeafRoom;
+                    if (ant.StoreUse == StoreUse.SoilRoom)
+                        return (int)WorkSection.SoilRoom;
                     if (ant.StoreUse == StoreUse.RepairSand)
-                        return (int)WorkSection.Build;
+                        return (int)WorkSection.Repair;
+                    if (ant.StoreUse == StoreUse.FortifyItem)
+                        return (int)WorkSection.Fortify;
+                    // Ambientes (2026-12-10): obra, carga e o abastecimento da fundição contam todos na seção do ambiente.
+                    if (ant.StoreUse == StoreUse.Furnace || ant.StoreUse == StoreUse.SmelterOre || ant.StoreUse == StoreUse.SmelterFuel)
+                        return (int)WorkSection.Furnace;
+                    if (ant.StoreUse == StoreUse.Anvil)
+                        return (int)WorkSection.Anvil;
+                    if (ant.StoreUse == StoreUse.Stove)
+                        return (int)WorkSection.Kitchen;
+                    if (ant.StoreUse == StoreUse.HospitalBed)
+                        return (int)WorkSection.Hospital;
+                    if (ant.StoreUse == StoreUse.NurseryCrib || ant.StoreUse == StoreUse.SchoolDesk)
+                        return (int)WorkSection.Nursery;
+                    if (ant.StoreUse == StoreUse.FarmStall || ant.StoreUse == StoreUse.FarmSand || ant.StoreUse == StoreUse.FarmWater)
+                        return (int)WorkSection.Farm;
                     return ant.StoreUse == StoreUse.BedPlant || ant.StoreUse == StoreUse.Water ? (int)WorkSection.Garden : -1;
                 case AntState.TendingDew:
                     return (int)WorkSection.Dew;
                 case AntState.BringingSoil:
                 case AntState.FetchingSoil:
                 case AntState.GatheringSoil:
-                    return (int)(ant.DewJob ? WorkSection.Dew : WorkSection.Garden);
+                    return (int)(ant.CribJob ? WorkSection.Nursery : ant.DewJob ? WorkSection.Dew : WorkSection.Garden);
+
                 case AntState.Gathering:
+                    // Terra da pilha de fora para as paredes marcadas (TryFortifyFromPile) é da fortificação.
+                    return (int)(ant.StoreUse == StoreUse.FortifyItem || ant.Errand == AntErrand.Fortify ? WorkSection.Fortify : WorkSection.Build);
                 case AntState.Hauling:
                 case AntState.Placing:
-                case AntState.Repairing:
                     return (int)WorkSection.Build;
+                case AntState.Repairing:
+                    return (int)WorkSection.Repair;
+                case AntState.Fortifying:
+                    return (int)WorkSection.Fortify;
+                // Ambientes (pedido do desenvolvedor em 2026-12-10): tudo o que se faz no lugar conta na seção dele, a obra,
+                // a carga e a operação (fundir, forjar, cozinhar, tratar).
+                case AntState.TendingFurnace:
+                    return (int)WorkSection.Furnace;
+                case AntState.TendingAnvil:
+                case AntState.Forging:
+                    return (int)WorkSection.Anvil;
+                case AntState.TendingStove:
+                case AntState.Cooking:
+                    return (int)WorkSection.Kitchen;
+                case AntState.TendingBed:
+                case AntState.Treating:
+                    return (int)WorkSection.Hospital;
                 case AntState.Carrying:
                     if (CellMaterials.IsPlant(ant.Carried))
                         return (int)(ant.GardenSupply ? WorkSection.Garden : WorkSection.Harvest);
@@ -96,6 +153,8 @@ namespace Fabula.Incrementant.Colony
                         return (int)WorkSection.Harvest;
                     if (ant.Errand == AntErrand.Build)
                         return (int)WorkSection.Build;
+                    if (ant.Errand == AntErrand.Fortify)
+                        return (int)WorkSection.Fortify;
                     if (ant.SeekTarget < 0)
                         return -1;
                     // Indo pegar um pixel reservado: pedaço de planta cortada é coleta; terra e rocha, escavação.
@@ -105,6 +164,10 @@ namespace Fabula.Incrementant.Colony
                     return -1;
             }
         }
+
+        /// <summary>Busca ou leva nutriente ao depósito de nutrientes (REQ-115).</summary>
+        static bool IsNutrientStockTrip(Ant ant) =>
+            ant.StoreTarget == StorageKind.Nutrients && (ant.State == AntState.Fetching || ant.State == AntState.Delivering);
 
         /// <summary>Estados em que <see cref="Ant.StoreTarget"/> é uma viagem para encher o depósito (ida à água ou à pilha, ou a volta carregada).</summary>
         static bool IsStockTrip(AntState state) =>
@@ -149,8 +212,18 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         public bool HasSectionRoom(WorkSection section)
         {
-            if (section == WorkSection.WasteRoom)
-                return _grid.WasteRoomCount > 0;
+            switch (section)
+            {
+                case WorkSection.WasteRoom: return _grid.WasteRoomCount > 0;
+                case WorkSection.Furnace: return _furnaces.Count > 0;
+                case WorkSection.Anvil: return _anvils.Count > 0;
+                case WorkSection.Kitchen: return _stoves.Count > 0;
+                case WorkSection.Hospital: return _beds.Count > 0;
+                case WorkSection.Farm: return _grid.FarmRoomCount > 0;
+                case WorkSection.LeafRoom: return _wasteRoomCells[LeafNutrientMode] > 0;
+                case WorkSection.SoilRoom: return _wasteRoomCells[SoilMode] > 0;
+                case WorkSection.CorpseCare: return _grid.WasteRoomCount > 0;
+            }
             StorageKind kind = WorkPolicy.DepotOf(section);
             return kind == StorageKind.None || HasDepot(kind);
         }
@@ -161,7 +234,6 @@ namespace Fabula.Incrementant.Colony
 
         // Formigas que cada seção poderia ocupar agora (a demanda dela), recontadas no começo do Tick.
         readonly int[] _sectionWanted = new int[WorkPolicy.Count];
-        readonly bool[] _sectionTried = new bool[WorkPolicy.Count];
         // Células de onde se cava alguma marca (origens do campo de escavação), da última rodada de campos.
         int _digSpots;
 
@@ -172,60 +244,129 @@ namespace Fabula.Incrementant.Colony
         /// Demanda de cada seção em formigas, com o que a colônia já conta: berçário (ovo esperando e blocos de cria),
         /// sala de nutrientes (canteiros esperando água, pontos de canteiro esperando terra e blocos que brotam), rainha (nutrientes prontos), escavação
         /// (pontos de onde cavar), obra (marcas), coleta (planta que os canteiros ou o depósito ainda pedem), gotas de orvalho
-        /// (pontos de terra e de folha e, pronta e ligada, os blocos de cuidado) e resíduos (partes de cupim no chão).
+        /// (pontos de terra e de folha e, pronta e ligada, os blocos de cuidado), resíduos (partes de cupim no chão) e a
+        /// sala de folhas em nutrientes (blocos de cuidado). A obra soma as paredes a fortificar e os blocos a reparar (REQ-106).
         /// </summary>
         void UpdateSectionWanted()
         {
-            _sectionWanted[(int)WorkSection.Nursery] = (_brood.HasEggToCarry ? 1 : 0) + Desired(_nursery.Blocks);
+            Array.Clear(_sectionWanted, 0, _sectionWanted.Length);
+            _sectionWanted[(int)WorkSection.Nursery] = (_brood.HasEggToCarry ? 1 : 0) + Desired(_nursery.Blocks) + Desired(_school.Blocks) +
+                                                       (CribWorkWaiting ? 1 : 0) + (DeskWorkWaiting ? 1 : 0);
             _sectionWanted[(int)WorkSection.Garden] = _bedsAwaitingWater + (FoodDepot ? _bedsAwaitingPlant : 0) + Desired(_garden.Blocks) +
                                                       (_bedSpotCells.Count > 0 ? WantedSoilCarriers : 0);
             _sectionWanted[(int)WorkSection.QueenFeed] = UnityEngine.Mathf.Min(_grid.NutrientCount, MaxFetchers);
             _sectionWanted[(int)WorkSection.Dig] = _grid.MarkedCount > 0 ? _digSpots : 0;
             _sectionWanted[(int)WorkSection.Build] = BuildWorkCount;
+            _sectionWanted[(int)WorkSection.Repair] = _repairSites;
+            _sectionWanted[(int)WorkSection.Fortify] = _fortifySites;
             _sectionWanted[(int)WorkSection.Harvest] = _harvestPaused ? 0 : UnityEngine.Mathf.Max(0, PlantSupplyDemand - _plantsInFlight - PlantsWaiting);
             _sectionWanted[(int)WorkSection.Dew] = _dewSoilSpots + _dewLeafSpots + (DewDripping ? DewBlockCount : 0);
             _sectionWanted[(int)WorkSection.Waste] = _corpsePieces;
+            _sectionWanted[(int)WorkSection.LeafRoom] = Desired(_leafCare.Blocks);
+            // Fazenda de pulgões: a fila só dá à comum a obra das baias; encher cochos e ordenhar é da fazendeira.
+            _sectionWanted[(int)WorkSection.Farm] = StallWorkCount;
+            // Itens soltos que ainda cabem no destino, contando os que já têm formiga a caminho.
+            _sectionWanted[(int)WorkSection.PickItems] = UnityEngine.Mathf.Max(0, LooseWanted + _looseTakers);
         }
 
         /// <summary>
-        /// Segunda função: com o papel sem trabalho, a formiga vai à seção mais desatendida (maior fração da demanda sem
-        /// formiga; empate, a de maior demanda) que ela consegue atender como operária. Quem aceita entra na contagem da
-        /// seção no mesmo passo (<see cref="UpdateAnt"/>), então as que decidem depois veem a falta menor. <c>false</c> = nenhuma
-        /// seção com falta tinha trabalho para ela; segue a ordem fixa da operária.
+        /// Seções da aba Trabalho sem demanda contada em <see cref="UpdateSectionWanted"/> (ambientes e cuidado dos corpos): a
+        /// fila as tenta sempre que estão ligadas e com vaga, e o TryStart* delas recusa quando não há o que fazer.
+        /// </summary>
+        static bool HasWantedCount(WorkSection section) =>
+            section != WorkSection.Furnace && section != WorkSection.Anvil && section != WorkSection.Kitchen &&
+            section != WorkSection.Hospital && section != WorkSection.CorpseCare;
+
+        /// <summary>
+        /// Fila do Trabalho (REQ-193, prioridade rígida; substitui a divisão por igual do REQ-106): a formiga livre percorre
+        /// <see cref="WorkPolicy.JobOrder"/> de cima para baixo e fica na primeira seção ligada, com vaga e com trabalho que
+        /// ainda não tem todas as formigas de que precisa. A seção de cima recebe todas as que pedir antes da de baixo receber
+        /// alguma. Quem aceita entra na contagem da seção no mesmo passo (<see cref="UpdateAnt"/>), então as que decidem
+        /// depois já a veem. <c>false</c> = nenhuma seção da fila tinha trabalho para ela.
         /// </summary>
         bool TrySecondFunction(Ant ant)
         {
-            Array.Clear(_sectionTried, 0, _sectionTried.Length);
-            for (int round = 0; round < WorkPolicy.Count; round++)
+            // A formiga ociosa que já segue um trabalho (pedido aceito, pixel reservado) está na contagem da seção dele. A
+            // comparação usa só as outras: contando-se, a seção dela parecia sempre uma formiga mais cheia e ela trocava de
+            // seção a cada passo (vai e vem entre cavar e fortificar, 2026-12-03).
+            int own = SectionIndex(ant);
+            foreach (WorkSection section in Work.JobOrder)
             {
-                int best = -1;
-                float bestShare = 0f;
-                for (int s = 0; s < WorkPolicy.Count; s++)
+                int s = (int)section;
+                int others = _sectionCounts[s] - (s == own ? 1 : 0);
+                if (!Work.IsEnabled(section) || !Work.HasRoom(section, others))
+                    continue;
+                if (HasWantedCount(section) && others >= _sectionWanted[s])
+                    continue;
+                Mark(30 + s);
+                if (TrySectionWork(ant, section))
                 {
-                    int wanted = _sectionWanted[s];
-                    if (_sectionTried[s] || wanted <= 0 || !Work.IsEnabled((WorkSection)s))
-                        continue;
-                    int missing = wanted - _sectionCounts[s];
-                    if (missing <= 0)
-                        continue;
-                    float share = missing / (float)wanted;
-                    if (best < 0 || share > bestShare || share == bestShare && wanted > _sectionWanted[best])
-                    {
-                        best = s;
-                        bestShare = share;
-                    }
-                }
-                if (best < 0)
-                    return false;
-                _sectionTried[best] = true;
-                _stepMark = 30 + best;
-                if (TrySectionWork(ant, (WorkSection)best))
-                {
-                    ant.SecondFunction = best;
+                    ant.SecondFunction = s;
                     return true;
                 }
             }
             return false;
+        }
+
+        /// <summary>
+        /// Fila dos Depósitos (REQ-193): a formiga abastece os depósitos na ordem de <see cref="WorkPolicy.DepotOrder"/>. Roda
+        /// no ponto de abastecer da ordem fixa (<see cref="TryTaskWork"/>, depois da obra) e no papel da carregadora
+        /// (<see cref="TryStockWork"/>). <c>false</c> = nenhum depósito tinha o que receber dela.
+        /// </summary>
+        bool TryDepotQueue(Ant ant)
+        {
+            foreach (WorkSection section in Work.DepotOrder)
+            {
+                if (!Work.IsEnabled(section))
+                    continue;
+                Mark(30 + (int)section);
+                if (TryDepotWork(ant, section))
+                {
+                    ant.SecondFunction = (int)section;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Abastece um depósito só: primeiro os itens soltos do tipo dele e depois a fonte de fora (água do mapa, terra da
+        /// pilha para o depósito de construção ou para a sala de resíduos, nutriente para o depósito de nutrientes). Cada
+        /// TryStart* confere papel, limite da seção e alcance.
+        /// </summary>
+        bool TryDepotWork(Ant ant, WorkSection section)
+        {
+            switch (section)
+            {
+                case WorkSection.WaterDepot:
+                    return TryStartLooseOf(ant, StorageKind.Water) || TryStartWaterStock(ant);
+                case WorkSection.BlockDepot:
+                    return TryStartLooseOf(ant, StorageKind.Blocks) || TryStartRestock(ant);
+                case WorkSection.WasteRoom:
+                    return TryStartWasteRestock(ant);
+                case WorkSection.NutrientDepot:
+                    return TryStartNutrientStock(ant);
+                default:
+                    StorageKind kind = WorkPolicy.DepotOf(section);
+                    return kind != StorageKind.None && TryStartLooseOf(ant, kind);
+            }
+        }
+
+        /// <summary>
+        /// Pegar itens na fila do Trabalho: os itens soltos na prioridade dos depósitos de destino e, por último, os que não
+        /// têm linha na aba Depósitos (forja, armazéns), o mais perto primeiro.
+        /// </summary>
+        bool TryPickItemsWork(Ant ant)
+        {
+            if (LooseWanted <= 0)
+                return false;
+            foreach (WorkSection section in Work.DepotOrder)
+            {
+                StorageKind kind = WorkPolicy.DepotOf(section);
+                if (kind != StorageKind.None && kind != StorageKind.Nutrients && Work.IsEnabled(section) && TryStartLooseOf(ant, kind))
+                    return true;
+            }
+            return TryStartLoose(ant);
         }
 
         /// <summary>Tenta o trabalho de uma seção só (cada TryStart* confere papel, limite da seção e alcance).</summary>
@@ -234,7 +375,10 @@ namespace Fabula.Incrementant.Colony
             switch (section)
             {
                 case WorkSection.Nursery:
-                    return AntRoles.CarriesEggs(ant.TaskRole) && TryStartEggFetch(ant) || TryStartCare(ant);
+                    return AntRoles.CarriesEggs(ant.TaskRole) && TryStartEggFetch(ant) ||
+                           (ant.TaskRole == AntRole.Worker || ant.TaskRole == AntRole.Nurse) && (TryStartCribWork(ant) || TryStartDeskWork(ant)) ||
+                           TryStartCare(ant);
+
                 case WorkSection.Garden:
                     return TryStartGardenSupply(ant) || AntRoles.CarriesWater(ant.TaskRole) && TryStartWaterFetch(ant) ||
                            TryStartSoilFetch(ant) || TryStartCare(ant);
@@ -243,12 +387,38 @@ namespace Fabula.Incrementant.Colony
                 case WorkSection.Dig:
                     return _grid.MarkedCount > 0 && SectionAllows(WorkSection.Dig, ant) &&
                            SeekWork(ant, _digField, rock: false, FlowField.Unreachable);
+                case WorkSection.Repair:
+                    return TryStartRepairWork(ant);
+                case WorkSection.Fortify:
+                    return TryStartFortifyWork(ant);
                 case WorkSection.Build:
                     return _hasSite && TryBuildWork(ant);
+                // Ambientes: como na ordem fixa, a comum (e quem age como ela) constrói, carrega e opera; os papéis próprios
+                // (fundidora, ferreira, cozinheira, médica) fazem o deles antes da fila.
+                case WorkSection.Furnace:
+                    return ant.TaskRole == AntRole.Worker &&
+                           (TryStartFurnaceWork(ant, load: !HasRole(AntRole.Smelter), build: true) || TryStartWorkshopSupply(ant));
+                case WorkSection.Anvil:
+                    return ant.TaskRole == AntRole.Worker && TryStartAnvilWork(ant, load: false, build: true);
+                case WorkSection.Kitchen:
+                    return ant.TaskRole == AntRole.Worker && TryCookWork(ant);
+                case WorkSection.Hospital:
+                    return ant.TaskRole == AntRole.Worker && TryStartBedWork(ant);
+                case WorkSection.Farm:
+                    return (ant.TaskRole == AntRole.Worker || AntRoles.Farms(ant.TaskRole)) && TryStartStallWork(ant);
+                case WorkSection.CorpseCare:
+                    return TryStartCorpseCare(ant);
+                case WorkSection.LeafRoom:
+                    return TryStartLeafRoomSupply(ant) || AntRoles.TendsLeaves(ant.TaskRole) && TryStartCare(ant);
+                case WorkSection.SoilRoom:
+                    return TryStartSoilRoomSupply(ant);
+                case WorkSection.PickItems:
+                    return TryPickItemsWork(ant);
                 case WorkSection.Harvest:
-                    return TryStartLoose(ant) || AntRoles.Harvests(ant.TaskRole) && TryCutWork(ant);
+                    return AntRoles.Harvests(ant.TaskRole) && TryCutWork(ant);
                 case WorkSection.Dew:
-                    return TryStartSoilFetch(ant, dewOnly: true) || TryStartDewCare(ant);
+                    // O cuidado da sala pronta não é da operária comum (só a jardineira, e quem empresta o papel, acelera as gotas).
+                    return TryStartSoilFetch(ant, dewOnly: true) || ant.Role != AntRole.Worker && TryStartDewCare(ant);
                 case WorkSection.Waste:
                     return TryStartDismember(ant);
                 default:
@@ -263,23 +433,43 @@ namespace Fabula.Incrementant.Colony
                 _sectionCounts[index]++;
         }
 
+        // Trecho da cascata da ociosa (benchmark): tempo desde a última marca, somado à marca que estava ativa.
+        long _markStart;
+        bool _measureMarks;
+        // Trecho mais caro do passo medido (para o registro de passos lentos).
+        long _worstSegment;
+        int _worstSegmentMark;
+
+        void NoteSegment(long elapsed)
+        {
+            Profiler.AddSegment(_stepMark, elapsed);
+            if (elapsed <= _worstSegment)
+                return;
+            _worstSegment = elapsed;
+            _worstSegmentMark = _stepMark;
+        }
+
+        /// <summary>Marca até onde a decisão da ociosa chegou; medindo, soma o trecho desde a marca anterior a ela.</summary>
+        void Mark(int mark)
+        {
+            if (_measureMarks)
+            {
+                long now = SimProfiler.Now();
+                NoteSegment(now - _markStart);
+                _markStart = now;
+            }
+            _stepMark = mark;
+        }
+
         /// <summary>Passo de uma formiga, mantendo a contagem por seção certa para as que decidem depois dela no mesmo passo.</summary>
         void UpdateAnt(Ant ant, float deltaTime)
         {
             int before = SectionIndex(ant);
-            int state = (int)ant.State;
-            long start = SimProfiler.Now();
             _stepMark = 0;
-            StepAnt(ant, deltaTime);
-            long elapsed = SimProfiler.Now() - start;
-            Profiler.AddState(state, start);
-            float stepMs = SimProfiler.ToMs(elapsed);
-            if (stepMs >= SlowStepLog.ThresholdMs)
-                SlowSteps.Add(new SlowStep
-                {
-                    Ms = stepMs, Before = state, After = (int)ant.State, Role = (int)ant.Role, Task = (int)ant.TaskRole,
-                    Second = ant.SecondFunction, Mark = _stepMark, X = ant.X, Y = ant.Y, SimTime = SimulationTime,
-                });
+            if (Profiler.PerAntDetail)
+                StepAntMeasured(ant, deltaTime);
+            else
+                StepAnt(ant, deltaTime);
             int after = SectionIndex(ant);
             if (before == after)
                 return;
@@ -287,6 +477,33 @@ namespace Fabula.Incrementant.Colony
                 _sectionCounts[before]--;
             if (after >= 0)
                 _sectionCounts[after]++;
+        }
+
+        /// <summary>Passo com medição (painel F11, benchmark): tempo por estado, por marca de decisão e os passos lentos.</summary>
+        void StepAntMeasured(Ant ant, float deltaTime)
+        {
+            int state = (int)ant.State;
+            long start = SimProfiler.Now();
+            _markStart = start;
+            _measureMarks = state == (int)AntState.Idle;
+            _worstSegment = 0;
+            _worstSegmentMark = -1;
+            StepAnt(ant, deltaTime);
+            long elapsed = SimProfiler.Now() - start;
+            if (_measureMarks)
+                NoteSegment(start + elapsed - _markStart);
+            _measureMarks = false;
+            Profiler.AddState(state, start);
+            if (state == (int)AntState.Idle)
+                Profiler.AddMark(_stepMark, elapsed);
+            float stepMs = SimProfiler.ToMs(elapsed);
+            if (stepMs >= SlowStepLog.ThresholdMs)
+                SlowSteps.Add(new SlowStep
+                {
+                    Ms = stepMs, Before = state, After = (int)ant.State, Role = (int)ant.Role, Task = (int)ant.TaskRole,
+                    Second = ant.SecondFunction, Mark = _stepMark, Segment = _worstSegmentMark,
+                    SegmentMs = SimProfiler.ToMs(_worstSegment), X = ant.X, Y = ant.Y, SimTime = SimulationTime,
+                });
         }
 
         /// <summary>
@@ -299,19 +516,25 @@ namespace Fabula.Incrementant.Colony
             WorkSection section;
             switch (ant.State)
             {
-                case AntState.Tending: section = WorkSection.Nursery; break;
+                case AntState.Tending:
+                case AntState.Teaching: section = WorkSection.Nursery; break;
                 case AntState.Gardening: section = WorkSection.Garden; break;
-                case AntState.TendingLeaves: section = WorkSection.WasteRoom; break;
+                case AntState.TendingLeaves: section = WorkSection.LeafRoom; break;
+                case AntState.TendingCorpse: section = WorkSection.CorpseCare; break;
                 case AntState.TendingDew: section = WorkSection.Dew; break;
                 default: return false;
             }
             // Ela própria já está na contagem: cabe se as outras (contagem - 1) ainda estão abaixo do limite.
             if (Work.IsEnabled(section) && (ant == Queen || Work.HasRoom(section, _sectionCounts[(int)section] - 1)))
                 return false;
-            if (section == WorkSection.Nursery)
+            if (ant.State == AntState.Teaching)
+                Leave(ant, ref _school);
+            else if (section == WorkSection.Nursery)
                 Leave(ant, ref _nursery);
             else if (section == WorkSection.Garden)
                 Leave(ant, ref _garden);
+            else if (ant.State == AntState.TendingCorpse)
+                LeaveCorpseCare(ant, hold: true);
             else
                 LeaveDewCare(ant);
             return true;
@@ -354,6 +577,7 @@ namespace Fabula.Incrementant.Colony
                 case AntState.Gardening: Leave(queen, ref _garden); break;
                 case AntState.TendingDew: LeaveDewCare(queen); break;
                 case AntState.TendingAphid: LeaveAphid(queen); break;
+                case AntState.Teaching: Leave(queen, ref _school); break;
                 // O berçário da rainha sozinha (sem adultas) segue no TickLoneQueenBrood.
                 case AntState.Tending:
                     if (_ants.Count > 0)
@@ -398,6 +622,8 @@ namespace Fabula.Incrementant.Colony
                 return ColonyPlace.WasteRoom;
             if (_grid.IsFarmRoom(x, y))
                 return ColonyPlace.FarmRoom;
+            if (_grid.IsSchoolRoom(x, y))
+                return ColonyPlace.School;
             return ColonyPlace.Tunnels;
         }
 
@@ -418,6 +644,7 @@ namespace Fabula.Incrementant.Colony
         DewRoom,
         WasteRoom,
         FarmRoom,
+        School,
     }
 
     /// <summary>Retrato das formigas adultas: por seção de trabalho, sem trabalho, lutando, por papel e por lugar.</summary>

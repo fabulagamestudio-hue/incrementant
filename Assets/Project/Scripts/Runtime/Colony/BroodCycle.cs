@@ -108,6 +108,17 @@ namespace Fabula.Incrementant.Colony
         public int? CareCapacity;
         /// <summary>Crias com que uma formiga interage agora; elas são cobertas primeiro e avançam no ritmo da formiga.</summary>
         public IReadOnlyList<BlockBoost> Boosts;
+        /// <summary>Ritmo da postura (REQ-110: sala da rainha incompleta = 25%); nulo = normal.</summary>
+        public float? LayRate;
+        /// <summary>Aprendiz: a cria no berçário avança de uma vez, sem esperar cobertura de enfermeira, e a postura não espera o intervalo.</summary>
+        public bool Instant;
+        /// <summary>Ritmo da cria pelo ponto do berçário onde ela está (REQ-110: sala incompleta = 25%); nulo = normal.</summary>
+        public Func<int, float> SlotRate;
+        /// <summary>
+        /// O berçário está de pé para a cria que já está nele crescer (REQ-196: sem berço não entra ovo novo, mas a cria de antes
+        /// termina o ciclo); nulo = <see cref="NurserySlots"/> &gt; 0.
+        /// </summary>
+        public bool? NurseryOpen;
     }
 
     /// <summary>
@@ -131,6 +142,9 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Multiplicam o tempo de larva e de pupa (galerias B+1 e câmaras B1, B2).</summary>
         public float LarvaTimeFactor { get; set; } = 1f;
         public float PupaTimeFactor { get; set; } = 1f;
+
+        /// <summary>Multiplica o tempo de ovo (dificuldade, REQ-185); larva, pupa e postura recebem a escala nos próprios fatores.</summary>
+        public float EggTimeFactor { get; set; } = 1f;
 
         /// <summary>
         /// Mamadas da larva (pedido do desenvolvedor em 2026-10-26): a primeira ao virar larva, a última no fim, antes de virar
@@ -208,7 +222,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Quanto da etapa atual da cria já passou (0 a 1), para a barra de progresso.</summary>
         public float StageProgress(in BroodRecord b)
         {
-            float total = b.Stage == BroodStage.Egg ? _settings.EggSeconds
+            float total = b.Stage == BroodStage.Egg ? _settings.EggSeconds * EggTimeFactor
                 : b.Stage == BroodStage.Larva ? LarvaSeconds
                 : _settings.PupaSeconds * PupaTimeFactor;
             return Mathf.Clamp01(1f - b.Remaining / Mathf.Max(0.01f, total));
@@ -259,18 +273,22 @@ namespace Fabula.Incrementant.Colony
         /// Avança a cria e a postura. As crias que nasceram neste passo vão para <paramref name="born"/> (com o ponto do
         /// berçário onde estavam, para a adulta nascer ali); devolve os nutrientes gastos com um ovo novo (0 se não pôs).
         /// </summary>
+        const float InstantStep = 1f / Menu.GameDifficultyScales.InstantTime;
+
         public int Tick(float deltaTime, in BroodContext c, List<BroodRecord> born)
         {
             int bornBefore = born.Count;
             if (!c.Frozen)
-                AdvanceBrood(deltaTime, c.NurserySlots > 0, born, c.CareCapacity, c.Boosts);
+                AdvanceBrood(c.Instant ? deltaTime * InstantStep : deltaTime, c.NurseryOpen ?? c.NurserySlots > 0, born,
+
+                             c.Instant ? null : c.CareCapacity, c.Boosts, c.SlotRate);
 
             // Quem nasceu neste passo já saiu da lista de crias, mas a colônia só o cria como adulto depois deste Tick:
             // conta como adulto aqui, senão a vaga seria liberada duas vezes e a capacidade estouraria em 1.
             BroodContext afterBirths = c;
             afterBirths.Adults += born.Count - bornBefore;
 
-            _layTimer = Mathf.Max(0f, _layTimer - deltaTime);
+            _layTimer = c.Instant ? 0f : Mathf.Max(0f, _layTimer - deltaTime * (c.LayRate ?? 1f));
             State = Evaluate(afterBirths);
             if (State != BreedingState.Available || _layTimer > 0f)
                 return 0;
@@ -300,7 +318,7 @@ namespace Fabula.Incrementant.Colony
                 }
                 _brood.Add(new BroodRecord
                 {
-                    Role = role, Stage = BroodStage.Egg, Remaining = _settings.EggSeconds,
+                    Role = role, Stage = BroodStage.Egg, Remaining = _settings.EggSeconds * EggTimeFactor,
                     Id = ++_lastId, Phase = EggPhase.Laid, LaidX = c.QueenX, LaidY = c.QueenY, Slot = -1,
                 });
                 spent += cost;
@@ -321,7 +339,7 @@ namespace Fabula.Incrementant.Colony
                 return 0;
             _brood.Add(new BroodRecord
             {
-                Role = c.Role, Stage = BroodStage.Egg, Remaining = _settings.EggSeconds,
+                Role = c.Role, Stage = BroodStage.Egg, Remaining = _settings.EggSeconds * EggTimeFactor,
                 Id = ++_lastId, Phase = EggPhase.Laid, LaidX = c.QueenX, LaidY = c.QueenY, Slot = -1,
             });
             return c.Cost;
@@ -502,7 +520,8 @@ namespace Fabula.Incrementant.Colony
         /// Larva e pupa só se desenvolvem com berçário acessível (a transferência espera; a cria não some nem atravessa o
         /// solo). Um ovo pronto espera a vaga para virar larva.
         /// </summary>
-        void AdvanceBrood(float deltaTime, bool nurseryOpen, List<BroodRecord> born, int? careCapacity, IReadOnlyList<BlockBoost> boosts)
+        void AdvanceBrood(float deltaTime, bool nurseryOpen, List<BroodRecord> born, int? careCapacity, IReadOnlyList<BlockBoost> boosts,
+            Func<int, float> slotRate)
         {
             // Quem avança e a que ritmo: as crias em interação primeiro (no ritmo da formiga), depois as demais já no
             // berçário, na ordem da lista, até a cobertura acabar. O percurso é do fim para o começo (a lista perde as
@@ -549,7 +568,9 @@ namespace Fabula.Incrementant.Colony
                     continue;
                 if (_rates[i] <= 0f || IsHungry(b))
                     continue; // ninguém atende esta cria agora, ou ela espera a mamada
-                b.Remaining -= deltaTime * _rates[i];
+                // A cria largada num ponto de sala incompleta avança no corte (REQ-110); a que está no colo, no ritmo normal.
+                float room = slotRate != null && b.Phase == EggPhase.Placed && b.Slot >= 0 ? slotRate(b.Slot) : 1f;
+                b.Remaining -= deltaTime * _rates[i] * room;
                 if (b.Stage == BroodStage.Larva && b.Feeds < Feedings)
                 {
                     // Para na próxima mamada: só segue depois de comer.

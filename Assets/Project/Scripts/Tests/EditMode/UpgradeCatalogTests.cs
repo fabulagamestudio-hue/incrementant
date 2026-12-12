@@ -237,21 +237,6 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
-        public void SideChambersHoldAtMostEightNodes()
-        {
-            var counts = new Dictionary<(UpgradeDomain, int), int>();
-            foreach (UpgradeDef def in UpgradeCatalog.All)
-            {
-                if (def.Domain == UpgradeDomain.Root)
-                    continue;
-                counts.TryGetValue((def.Domain, def.Tier), out int n);
-                counts[(def.Domain, def.Tier)] = n + 1;
-            }
-            foreach (KeyValuePair<(UpgradeDomain, int), int> pair in counts)
-                Assert.LessOrEqual(pair.Value, UpgradeCatalog.MaxNodesPerSideChamber, $"{pair.Key.Item1} nível {pair.Key.Item2}");
-        }
-
-        [Test]
         public void EveryDomainIsOneColumn()
         {
             var seen = new HashSet<UpgradeDomain>();
@@ -318,6 +303,36 @@ namespace Fabula.Incrementant.Tests
             UpgradeDef def = UpgradeCatalog.Get("O+2");
             Assert.LessOrEqual(UpgradeCatalog.LevelCost(def, 10), UpgradeCatalog.LevelCost(def, 1) * 3.6f);
             Assert.AreEqual(1.15f, UpgradeCatalog.LevelGrowth(GalleryType.Physical), 1e-6f);
+        }
+    }
+
+    /// <summary>Limite de nós por câmara lateral, fora de <see cref="UpgradeCatalogTests"/> (que está em [Ignore], KI-063).</summary>
+    public sealed class UpgradeChamberLimitTests
+    {
+        /// <summary>
+        /// Colunas fora do limite por decisão do desenvolvedor (2026-12-03, KI-079): Blocos (15 e 18 nós nos níveis 4 e 5) e
+        /// Operária (9 no nível 1). O limite vale para as colunas das classes. Minérios e Forja também, desde as habilidades da
+        /// fundidora e da ferreira (REQ-114, decisão do desenvolvedor em 2026-12-05): a ferreira só cabe no nível 5.
+        /// </summary>
+        static readonly HashSet<UpgradeDomain> Unlimited = new HashSet<UpgradeDomain>
+        {
+            UpgradeDomain.Root, UpgradeDomain.Blocks, UpgradeDomain.Common, UpgradeDomain.Ores, UpgradeDomain.Forge,
+        };
+
+        [Test]
+        public void SideChambersHoldAtMostEightNodes()
+        {
+            var counts = new Dictionary<(UpgradeDomain, int), int>();
+            foreach (UpgradeDef def in UpgradeCatalog.All)
+            {
+                // Linhas de área (REQ-124): uma por ambiente, na coluna da sala; ficam fora do limite (27 linhas não cabem).
+                if (Unlimited.Contains(def.Domain) || def.Id.StartsWith(UpgradeCatalog.AreaLinePrefix))
+                    continue;
+                counts.TryGetValue((def.Domain, def.Tier), out int n);
+                counts[(def.Domain, def.Tier)] = n + 1;
+            }
+            foreach (KeyValuePair<(UpgradeDomain, int), int> pair in counts)
+                Assert.LessOrEqual(pair.Value, UpgradeCatalog.MaxNodesPerSideChamber, $"{pair.Key.Item1} nível {pair.Key.Item2}");
         }
     }
 }

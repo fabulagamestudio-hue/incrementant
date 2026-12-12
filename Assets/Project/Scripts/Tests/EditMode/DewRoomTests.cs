@@ -143,7 +143,7 @@ namespace Fabula.Incrementant.Tests
         public void Columns_ShorterThanTheMinimumHeight_ReceiveNothing()
         {
             PixelGrid grid = MakeWorld(roomTop: 3);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             var granular = new GranularSimulation();
             for (int i = 0; i < 60 * 20; i++)
             {
@@ -180,7 +180,7 @@ namespace Fabula.Incrementant.Tests
             PixelGrid grid = MakeSharedWorld();
             // Salas já rebocadas: a construção vem antes das automatizações (decisão de 2026-10-22); o teste mede o que vem depois dela.
             RoomLiningTests.LineAllRooms(grid);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             var granular = new GranularSimulation();
             int dewWhenThirdBed = -1;
             for (int i = 0; i < 60 * 240 && dewWhenThirdBed < 0; i++)
@@ -211,7 +211,7 @@ namespace Fabula.Incrementant.Tests
             }
             grid.Set(50, 1, CellMaterial.Spoil);
             Assert.IsTrue(grid.SetBed(50, 1, BedStage.Soil));
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             for (int i = 0; i < 60; i++)
                 colony.Tick(Dt);
             Assert.AreEqual(1, colony.BedsAwaitingPlant, "O canteiro de terra pede planta.");
@@ -237,7 +237,7 @@ namespace Fabula.Incrementant.Tests
         public void Ants_CoverTheTopThirdWithSoil_ThenHangLeaves_ThenTheRoomDrips()
         {
             PixelGrid grid = MakeWorld();
-            var settings = new ColonySettings();
+            var settings = RoomFinishTests.WithoutRoomPenalty();
             // Salas já rebocadas: a construção vem antes das automatizações (decisão de 2026-10-22); o teste mede o que vem depois dela.
             RoomLiningTests.LineAllRooms(grid);
             var colony = new AntColony(grid, settings, Layout, seed: 4);
@@ -296,7 +296,7 @@ namespace Fabula.Incrementant.Tests
         public void SoilCarriers_ReserveOneSpotEach_AndWorkTheCeilingInParallel()
         {
             PixelGrid grid = MakeWorld(withPile: false);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4) { RaidsEnabled = false };
             for (int i = 0; i < 6; i++)
                 colony.SpawnAt(AntRole.Worker, 24 + i, 1);
             colony.Tick(Dt);
@@ -338,7 +338,7 @@ namespace Fabula.Incrementant.Tests
                 if ((x & 1) == 0)
                     grid.Set(x, RoomY1 - 3, CellMaterial.PlantLeaf);
             }
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             var granular = new GranularSimulation();
             var water = new WaterSimulation(new WaterSettings(), grid, 4);
             int elapsed = 0;
@@ -392,12 +392,60 @@ namespace Fabula.Incrementant.Tests
             }
         }
 
+        /// <summary>
+        /// Pedido de 2026-12-11 (o jogador não sabia quando a sala ia pingar nem o que a travava): a sala diz a etapa e quanto
+        /// falta para a gota; cheia, a gota fica pronta e cai assim que a água sai, sem esperar outro intervalo inteiro.
+        /// </summary>
+        [Test]
+        public void FullRoom_ReportsItIsFull_AndDripsAsSoonAsTheWaterIsTaken()
+        {
+            PixelGrid grid = MakeWorld(withPile: false);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
+            for (int i = 0; i < 10; i++)
+                colony.Tick(Dt);
+            Assert.AreEqual(DewRoomState.Soil, colony.DewState, "Sala pintada sem terra fofa: etapa 1.");
+            for (int x = RoomX0; x <= RoomX1; x++)
+            {
+                for (int y = RoomY1 - 2; y <= RoomY1; y++)
+                    grid.Set(x, y, CellMaterial.Spoil);
+                if ((x & 1) == 0)
+                    grid.Set(x, RoomY1 - 3, CellMaterial.PlantLeaf);
+            }
+            for (int i = 0; i < 60 * 10 && !colony.DewActive; i++)
+                colony.Tick(Dt);
+            Assert.AreEqual(DewRoomState.Dripping, colony.DewState, "Com as duas etapas feitas, a sala pinga.");
+            float left = colony.DewSecondsToDrop;
+            Assert.That(left, Is.GreaterThan(0f).And.LessThanOrEqualTo(24f), "A dica mostra quanto falta para a gota.");
+
+            for (int x = RoomX0; x <= RoomX1; x++)
+            for (int y = 1; y <= RoomY1 - 5; y++)
+            {
+                // Até 40% de baixo para cima, como a água que as gotas juntam: a célula logo abaixo da folha fica livre.
+                if (grid.IsDewRoom(x, y) && !grid.IsSolid(x, y))
+                    grid.SetWater(x, y, true);
+            }
+            int before = colony.DewDrops;
+            for (int i = 0; i < 60 * 25; i++)
+                colony.Tick(Dt);
+            Assert.AreEqual(before, colony.DewDrops, "Cheia, a sala não pinga.");
+            Assert.AreEqual(DewRoomState.Full, colony.DewState, "A sala avisa que está cheia.");
+            Assert.AreEqual(1f, colony.DewProgress, 1e-4f, "A barra fica cheia (cinza) enquanto espera.");
+
+            for (int x = RoomX0; x <= RoomX1; x++)
+            for (int y = 1; y <= RoomY1; y++)
+                grid.SetWater(x, y, false);
+            for (int i = 0; i < 60 * 1.2f; i++)
+                colony.Tick(Dt);
+            Assert.Greater(colony.DewDrops, before, "Saiu a água: a gota pronta cai em até 1 s, sem esperar outro intervalo.");
+            Assert.AreEqual(DewRoomState.Dripping, colony.DewState, "E a sala volta a pingar.");
+        }
+
         /// <summary>Relato de 2026-10-20 (save do jogador): com a seção desligada no painel, a sala pronta seguia pingando.</summary>
         [Test]
         public void ReadyRoom_StopsDripping_WhileItsSectionIsTurnedOff_AndResumesWhenTurnedBackOn()
         {
             PixelGrid grid = MakeReadyWorld();
-            var settings = new ColonySettings();
+            var settings = RoomFinishTests.WithoutRoomPenalty();
             var colony = new AntColony(grid, settings, Layout, seed: 4);
             colony.Work.SetEnabled(WorkSection.Dew, false);
             var granular = new GranularSimulation();
@@ -442,7 +490,7 @@ namespace Fabula.Incrementant.Tests
         internal static int DropsIn(float seconds, AntRole role, System.Action<AntColony> setup, out bool tended)
         {
             PixelGrid grid = MakeReadyWorld();
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             foreach (Ant ant in colony.Ants)
                 ant.Role = role;
             setup?.Invoke(colony);
@@ -483,7 +531,7 @@ namespace Fabula.Incrementant.Tests
             for (int x = 5; x <= 9; x++)
             for (int y = 1; y <= 3; y++)
                 Assert.IsTrue(grid.SetQueenRoom(x, y, true));
-            var settings = new ColonySettings();
+            var settings = RoomFinishTests.WithoutRoomPenalty();
             var colony = new AntColony(grid, settings, Layout, seed: 4);
             foreach (Ant ant in colony.Ants)
                 ant.Role = AntRole.Gardener;
@@ -509,7 +557,7 @@ namespace Fabula.Incrementant.Tests
         public void Gardeners_AlsoCoverTheTopWithSoil()
         {
             PixelGrid grid = MakeWorld();
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             foreach (Ant ant in colony.Ants)
                 ant.Role = AntRole.Gardener;
             var granular = new GranularSimulation();
@@ -530,7 +578,7 @@ namespace Fabula.Incrementant.Tests
         public void Snapshot_RoundTripsTheDewRoom()
         {
             PixelGrid grid = MakeWorld(withPile: false);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
             var rain = new RainSimulation(new RainSettings(), 3);
             var water = new WaterSimulation(new WaterSettings(), grid, 3);
             GameSnapshot saved = GameSnapshot.Capture(grid, colony, rain, water, 0, 3, 1.0);
@@ -570,7 +618,7 @@ namespace Fabula.Incrementant.Tests
                 if ((x & 1) == 0)
                     grid.Set(x, 5, CellMaterial.PlantLeaf);
             }
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             for (int i = 0; i < 60 * 5; i++)
                 colony.Tick(Dt);
             Assert.IsTrue(colony.DewActive, "A sala pronta solta gotas.");
@@ -599,7 +647,7 @@ namespace Fabula.Incrementant.Tests
             for (int x = RoomX0; x <= RoomX1; x++)
             for (int y = 5; y <= 7; y++)
                 grid.Set(x, y, CellMaterial.Spoil);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             for (int i = 0; i < 60 * 3; i++)
                 colony.Tick(Dt);
             for (int x = RoomX0; x <= RoomX1; x++)
@@ -612,6 +660,27 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(grid.IsMarked(RoomX0, 5) || grid.Get(RoomX0, 5) != CellMaterial.Spoil,
                 "A terra que sobrou abaixo da faixa é marcada para as formigas a recolherem.");
             Assert.IsFalse(colony.DewActive);
+        }
+
+        [Test]
+        public void ErasingTheRoomOverALeaf_ReleasesItForTheAnts_AndLoadingReleasesLeavesLeftOutside()
+        {
+            // Relato de 2026-12-05: a sala encolheu e 3 folhas ficaram acima dela, fora da pintura, sem ninguém recolher.
+            PixelGrid grid = MakeWorld(withPile: false);
+            grid.Set(RoomX0, 5, CellMaterial.PlantLeaf);
+            grid.SetDewRoom(RoomX0, 5, false);
+            Assert.AreEqual(CellMaterial.FallenLeaf, grid.Get(RoomX0, 5), "Apagada a sala, a folha vira pixel solto.");
+            Assert.IsTrue(grid.IsMarked(RoomX0, 5), "Marcado, para as formigas levarem.");
+
+            // Save antigo: a folha já estava fora da sala.
+            grid.Set(RoomX0 + 2, 4, CellMaterial.PlantLeaf);
+            grid.SetDewRoom(RoomX0 + 2, 6, false);
+            grid.Set(RoomX0 + 2, 6, CellMaterial.PlantLeaf);
+            grid.Set(RoomX0 + 4, Surface + 1, CellMaterial.PlantLeaf);
+            Assert.AreEqual(1, grid.ReleaseStrayDewLeaves(), "Só a folha do formigueiro fora da sala sai.");
+            Assert.AreEqual(CellMaterial.PlantLeaf, grid.Get(RoomX0 + 2, 4), "A folha dentro da sala fica.");
+            Assert.AreEqual(CellMaterial.FallenLeaf, grid.Get(RoomX0 + 2, 6));
+            Assert.AreEqual(CellMaterial.PlantLeaf, grid.Get(RoomX0 + 4, Surface + 1), "A planta da superfície fica.");
         }
 
         [Test]
@@ -634,7 +703,7 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(BedStage.Soil, grid.GetBedStage(45, 1), "Fora da sala o canteiro perde planta e água.");
             Assert.AreEqual(0, grid.GrowingBedCount);
 
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 4);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 4);
             int pending = 1;
             GiveLeaves(colony, ref pending);
             for (int i = 0; i < 60 * 10; i++)

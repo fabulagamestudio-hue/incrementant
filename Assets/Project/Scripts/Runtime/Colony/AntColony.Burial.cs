@@ -53,8 +53,19 @@ namespace Fabula.Incrementant.Colony
             ant.State = AntState.Idle;
             ant.Biting = false;
             ant.Cooldown = 0f;
-            ant.Buried = true;
+            SetBuried(ant, true);
             SnapVisual(ant);
+        }
+
+        // Formigas soterradas vivas: refeito no preparo do passo (RecountCensus) e mantido aqui entre um e outro.
+        int _buriedCount;
+
+        void SetBuried(Ant ant, bool buried)
+        {
+            if (ant.Buried == buried)
+                return;
+            ant.Buried = buried;
+            _buriedCount += buried ? 1 : -1;
         }
 
         /// <summary>Solta a ligação entre quem resgata e quem espera o resgate (qualquer um dos dois que saia).</summary>
@@ -81,6 +92,9 @@ namespace Fabula.Incrementant.Colony
         bool TryStartRescue(Ant ant)
         {
             if (ant.TaskRole != AntRole.Worker || !Tree.Owns(QueenNode.O3) || SimulationTime < _nextRescueSearch)
+                return false;
+            // Sem soterrada na colônia (contagem mantida em SetBuried), não varre as formigas (PerformanceGuide B2).
+            if (_buriedCount == 0)
                 return false;
             _buriedScratch.Clear();
             foreach (Ant other in _ants)
@@ -159,7 +173,7 @@ namespace Fabula.Incrementant.Colony
             if (ant.Biting)
             {
                 ant.Biting = false;
-                target.Buried = false;
+                SetBuried(target, false);
                 target.X = ant.X;
                 target.Y = ant.Y;
                 SnapVisual(target);

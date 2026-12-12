@@ -7,6 +7,8 @@ namespace Fabula.Incrementant.Colony
     public sealed class ColonySettings
     {
         [SerializeField, Min(0)] int _initialAnts = 6;
+        [Tooltip("Operárias com que a rainha começa no tutorial (REQ-182, decisão do desenvolvedor em 2026-12-10: 6, na superfície, sem túnel).")]
+        [SerializeField, Min(0)] int _tutorialAnts = 6;
         [SerializeField, Min(1)] int _maxAnts = 4000;
         [Tooltip("Células por segundo.")]
         [SerializeField, Min(0.1f)] float _antSpeed = 20f;
@@ -40,6 +42,8 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Range(0f, 1f)] float _queenRestChance = 0.15f;
         [Tooltip("Pausa máxima (s) quando a rainha para dentro da sala.")]
         [SerializeField, Min(0f)] float _queenRestSeconds = 1.5f;
+        [Tooltip("Espaço livre (células, comprimento x largura) que a rainha exige para andar ociosa: o corpo visível arredondado para cima (5 x 2,9 células com Queen Scale 1,6, Art/Ants/Rainha), sem folga. Na vertical vale girado. Sem lugar assim, ela fica parada.")]
+        [SerializeField] Vector2Int _queenClearance = new Vector2Int(5, 3);
         [Tooltip("Aberturas na superfície que ganham faixas de despejo (as mais perto da entrada). Cada uma custa dois campos de navegação.")]
         [SerializeField, Min(1)] int _maxDumpOpenings = 4;
         [Tooltip("Segundos que a escavadora com E2 leva para quebrar uma célula de rocha (design: 4 células/s; o protótipo escava cerca de 4x mais devagar que o design, então 1 s).")]
@@ -63,22 +67,28 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(0.1f)] float _larvaSeconds = 14f;
         [SerializeField, Min(0.1f)] float _pupaSeconds = 12f;
         [Tooltip("Custo do ovo da comum com até Egg Cost Free Adults adultas (REQ-077, documento 47). As outras classes mantêm a proporção do design (alimento por cria ÷ 18).")]
-        [SerializeField, Min(1f)] float _eggBaseCost = 6f;
-        [Tooltip("Quanto o ovo encarece por adulta acima de Egg Cost Free Adults (1,04 = 4% por formiga).")]
-        [SerializeField, Min(1f)] float _eggCostGrowth = 1.04f;
+        [SerializeField, Min(1f)] float _eggBaseCost = 4f;
+        [Tooltip("Quanto o ovo encarece por adulta acima de Egg Cost Free Adults (1,00158 = 0,158% por formiga: o ovo da ferreira, o mais caro, chega a ~1000 N com 3000 adultas).")]
+        [SerializeField, Min(1f)] float _eggCostGrowth = 1.00158f;
         [Tooltip("Adultas que não encarecem o ovo (as operárias iniciais).")]
         [SerializeField, Min(0)] int _eggCostFreeAdults = 6;
         [Tooltip("Nutrientes que a rainha preserva: só põe o ovo se sobrar isto (ou o custo de um ovo, se for menor) depois de pagar a cria.")]
         [SerializeField, Min(0)] int _minNutrientReserve = 30;
         [Tooltip("Células escavadas e acessíveis por vaga de adulta. O design usa 256 (um B), mas as formigas do protótipo " +
                  "ocupam 3x2 células; este valor é a escala do protótipo e precisa de ajuste de balanceamento.")]
-        [SerializeField, Min(1)] int _cellsPerAdultSlot = 72;
+        [SerializeField, Min(1)] int _cellsPerAdultSlot = 38;
         [Tooltip("Células de um B de canteiro da sala de nutrientes (escala do protótipo). Separado de Cells Per Adult Slot " +
                  "para que o ritmo de escavação das vagas não mude a cobertura dos canteiros.")]
         [SerializeField, Min(1)] int _cellsPerGardenBlock = 24;
         [Tooltip("Células de berçário (vazias e alcançáveis) por vaga de cria. O design dá 2 vagas por B de 256 células; " +
                  "mesma escala do protótipo de Cells Per Adult Slot.")]
         [SerializeField, Min(1)] int _cellsPerNurserySlot = 16;
+
+        [Header("Escola (REQ-112, documento 50)")]
+        [Tooltip("Células de Escola (vazias e alcançáveis) por vaga de aluna. Valor assumido: o do berçário.")]
+        [SerializeField, Min(1)] int _cellsPerSchoolSlot = 16;
+        [Tooltip("Segundos de aula, com cobertura, para uma formiga trocar de classe (igual para todas as classes). Valor assumido.")]
+        [SerializeField, Min(0.1f)] float _schoolSeconds = 24f;
 
         [Header("Sala Gotas de Orvalho")]
         [Tooltip("Segundos (de jogo) entre uma gota e a seguinte, com a sala pronta (terra fofa e folhas postas).")]
@@ -142,13 +152,25 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(1)] int _depotCells = 150;
         [Tooltip("Células de fazenda de pulgões, sem upgrades (A+3 soma por nível).")]
         [SerializeField, Min(1)] int _farmRoomCells = 120;
+        [Tooltip("Células de Escola (REQ-112), sem upgrades. Valor assumido: o do berçário.")]
+        [SerializeField, Min(1)] int _schoolRoomCells = 200;
         [Tooltip("Células de cada posto de vigia (soldado e cuspideira têm limites separados), pintadas na superfície. Valor assumido.")]
         [SerializeField, Min(1)] int _guardPostCells = 120;
-        [Tooltip("Salas não conectadas (sem lado em comum) de um mesmo ambiente, sem upgrades (T+3 soma por nível); todas dividem o limite de células dele.")]
-        [SerializeField, Min(1)] int _maxPaintRooms = 2;
+        [Tooltip("Salas não conectadas (sem lado em comum) de um mesmo ambiente, sem upgrades (cada etapa da linha Mais salas, TSL, soma +1); todas dividem o limite de células dele.")]
+        [SerializeField, Min(1)] int _maxPaintRooms = 1;
+        [Tooltip("Ritmo da produção de um ambiente que não está pronto (paredes sem reboco ou entrada larga demais): 0,25 = 25%. " +
+                 "Depósitos sem produção perdem, em vez disso, os bônus da árvore (capacidade D1/D+1). REQ-110, decisão de 2026-12-04.")]
+        [SerializeField, Range(0f, 1f)] float _unfinishedRoomRate = 0.25f;
+        [Tooltip("Células a mais que a largura da rainha (Queen Clearance, y) que uma entrada da sala pode ter (trecho seguido de " +
+                 "células vazias fora dela que encosta no vão). Entrada mais larga é buraco na parede: a sala não fica pronta. " +
+                 "Pedido do desenvolvedor em 2026-12-05: a porta é passagem da rainha, até 2 células além do tamanho dela.")]
+        [SerializeField, Min(0)] int _entranceMargin = 2;
 
         public bool StealDigReservations => _stealDigReservations;
         public int MaxPaintRooms => _maxPaintRooms;
+        public float UnfinishedRoomRate => _unfinishedRoomRate;
+        /// <summary>Maior largura de uma entrada de sala pronta: a largura da rainha + <c>_entranceMargin</c> (3 + 2 = 5 hoje).</summary>
+        public int MaxEntranceWidth => QueenClearance.y + _entranceMargin;
 
         /// <summary>Células que o pincel pode pintar do ambiente, sem upgrades.</summary>
         public int PaintCells(PaintRoom room)
@@ -161,15 +183,18 @@ namespace Fabula.Incrementant.Colony
                 case PaintRoom.Waste:
                 case PaintRoom.WasteLeaves:
                 case PaintRoom.WasteDirt:
-                case PaintRoom.WasteNutrient: return _wasteRoomCells; // o mesmo valor, mas cada modo gasta o próprio limite
+                case PaintRoom.WasteNutrient:
+                case PaintRoom.WasteSoil: return _wasteRoomCells; // o mesmo valor, mas cada modo gasta o próprio limite
                 case PaintRoom.Dew: return _dewRoomCells;
                 case PaintRoom.Farm: return _farmRoomCells;
+                case PaintRoom.School: return _schoolRoomCells;
                 case PaintRoom.SoldierPost:
                 case PaintRoom.SpitterPost: return _guardPostCells;
                 default: return _depotCells;
             }
         }
         public int InitialAnts => _initialAnts;
+        public int TutorialAnts => _tutorialAnts;
         public int MaxAnts => _maxAnts;
         public float AntSpeed => _antSpeed;
         public float IdleSpeedRate => _idleSpeedRate;
@@ -187,6 +212,8 @@ namespace Fabula.Incrementant.Colony
         public float WaterFieldRefreshSeconds => _waterFieldRefreshSeconds;
         public float QueenRestChance => _queenRestChance;
         public float QueenRestSeconds => _queenRestSeconds;
+        /// <summary>Espaço livre da rainha na sala: x = comprimento (no sentido do passo), y = largura. Mínimo 1x1.</summary>
+        public Vector2Int QueenClearance => Vector2Int.Max(_queenClearance, Vector2Int.one);
         public int MaxDumpOpenings => _maxDumpOpenings;
         public float RockBreakSeconds => _rockBreakSeconds;
         public float CarePauseSeconds => _carePauseSeconds;
@@ -206,6 +233,8 @@ namespace Fabula.Incrementant.Colony
         public int CellsPerAdultSlot => _cellsPerAdultSlot;
         public int CellsPerGardenBlock => _cellsPerGardenBlock;
         public int CellsPerNurserySlot => _cellsPerNurserySlot;
+        public int CellsPerSchoolSlot => _cellsPerSchoolSlot;
+        public float SchoolSeconds => _schoolSeconds;
         public float DewDropSeconds => _dewDropSeconds;
         public float DewSoilShare => _dewSoilShare;
         public int DewMinColumnHeight => _dewMinColumnHeight;

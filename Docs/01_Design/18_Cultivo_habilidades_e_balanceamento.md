@@ -9,20 +9,20 @@ Fonte: `Increment_Ant_Game_Design_Completo_Revisado.docx`, seção 18. Consolida
 | Habilidade e requisito | Custo em N | Base e resultado proposto |
 | --- | --- | --- |
 | C0  Cultivo inicial<br>Exige Inicial | 0 | Sem produção<br>Após compra: 0,25 UM/s por B; 3 N por UM de folha |
-| C1  Canteiros organizados<br>Exige C0 | 90 | 0,25 UM/s por B<br>Após compra: 0,325 UM/s por B (+30%) |
+| C1  Canteiros em fila<br>Exige C0 | 90 | 0,25 UM/s por B<br>Após compra: 0,325 UM/s por B (+30%) |
 | C2  Área de preparo<br>Exige C1 | 180 | Folhas diretas<br>Após compra: Prepara 2 UM em 2 s; reserva de 12 UM/B |
-| C3  Cultivo produtivo<br>Exige C1 | 200 | 3 N/UM folha; 6 N/UM fruto<br>Após compra: 3,6 N/UM folha; 7,2 N/UM fruto (+20%) |
-| C4  Cultivo integrado<br>Exige C2 e C3 | 400 | Distribuição básica alcançável<br>Após compra: Redistribui reserva preparada entre cultivos; alvo de 6 UM por B |
+| C3  Planta rendosa<br>Exige C1 | 200 | 3 N/UM folha; 6 N/UM fruto<br>Após compra: 3,6 N/UM folha; 7,2 N/UM fruto (+20%) |
+| C4  Reserva nos canteiros<br>Exige C2 e C3 | 400 | Distribuição básica alcançável<br>Após compra: Redistribui reserva preparada entre cultivos; alvo de 6 UM por B |
 
 C0 Cultivo inicial. Fungo cresce e recebe folhas. O pincel tem desbloqueio gratuito. A área pintada custa 16 N/B e deve ser escavada e instalada para funcionar.
 
-C1 Canteiros organizados. Canteiros definidos. A compra organiza o jardim em conjuntos reconhecíveis. Não basta apenas alterar o contador de produção.
+C1 Canteiros em fila. Canteiros definidos. A compra organiza o jardim em conjuntos reconhecíveis. Não basta apenas alterar o contador de produção.
 
 C2 Área de preparo. Trituração e pilhas de material preparado. Libera uma extensão pintável de preparo a 14 N/B. O cultivo continua aceitando folhas sem preparo. Material preparado se conserva por 240 s na proposta.
 
-C3 Cultivo produtivo. Mais estruturas nutritivas no fungo. O efeito é rendimento final: não aumentar simultaneamente a taxa como se fosse a mesma melhoria. Frutos mantêm o dobro das folhas.
+C3 Planta rendosa. Mais estruturas nutritivas no fungo. O efeito é rendimento final: não aumentar simultaneamente a taxa como se fosse a mesma melhoria. Frutos mantêm o dobro das folhas.
 
-C4 Cultivo integrado. Novas rotas entre preparo e cultivos. A integração busca matéria prima preparada entre áreas para abastecer cultivos com pouca reserva. A distribuição básica para um cultivo alcançável já funciona antes dessa compra.
+C4 Reserva nos canteiros. Novas rotas entre preparo e cultivos. A integração busca matéria prima preparada entre áreas para abastecer cultivos com pouca reserva. A distribuição básica para um cultivo alcançável já funciona antes dessa compra.
 
 ## Escolhas do ramo
 

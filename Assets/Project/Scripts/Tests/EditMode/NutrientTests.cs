@@ -215,7 +215,7 @@ namespace Fabula.Incrementant.Tests
             }
 
             // Save com a planta coberta: volta igual.
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
             var snapshot = GameSnapshot.Capture(grid, colony, new RainSimulation(new RainSettings(), 1),
                                                 new WaterSimulation(new WaterSettings(), grid, 1), 0, 1, 0);
             using var stream = new MemoryStream();
@@ -474,7 +474,7 @@ namespace Fabula.Incrementant.Tests
             var (grid, vegetation, plantX, shape) = MakeGarden();
             PrepareCultivation(grid);
             // A colheita passa por vários ciclos dos canteiros: o teste é dela, não do envelhecimento nem do afogamento.
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             int expected = HarvestableCells(shape);
             Assert.AreEqual(expected, grid.MarkedCount, "O jogador marcou a planta inteira com Coletar (menos a raiz).");
@@ -506,6 +506,31 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void Fetchers_TakeSeveralNutrientsPerTrip_AndTheQueenGetsThemAll()
+        {
+            PixelGrid grid = MakeWorld();
+            PaintNutrientRoom(grid, 30, 35, 1, 2);
+            for (int x = 30; x <= 35; x++)
+                Assert.IsTrue(grid.SetNutrient(x, 1, true));
+            int placed = grid.NutrientCount;
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
+            int before = colony.TotalNutrients;
+
+            int maxLoad = 0;
+            for (int i = 0; i < 60 * 300 && colony.TotalNutrients - before < placed; i++)
+            {
+                colony.Tick(Dt);
+                foreach (Ant ant in colony.Ants)
+                    if (ant.State == AntState.Delivering)
+                        maxLoad = Mathf.Max(maxLoad, ant.NutrientLoad);
+            }
+
+            Assert.GreaterOrEqual(maxLoad, 2, "A formiga leva mais de um nutriente por viagem (pedido de 2026-12-05).");
+            Assert.AreEqual(0, grid.NutrientCount, "A sala esvazia.");
+            Assert.AreEqual(placed, colony.TotalNutrients - before, "Cada nutriente da carga vale um para a rainha.");
+        }
+
+        [Test]
         public void LeafRoom_TakesTheCutPlant_AndTurnsEachLeafIntoOneNutrient()
         {
             var (grid, vegetation, plantX, shape) = MakeGarden();
@@ -516,7 +541,7 @@ namespace Fabula.Incrementant.Tests
                 grid.SetNutrientRoom(x, y, false);
                 grid.SetWasteRoom(x, y, true, (byte)WasteMode.LeavesToNutrient);
             }
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             int expected = HarvestableCells(shape);
             var granular = new GranularSimulation();
@@ -548,7 +573,7 @@ namespace Fabula.Incrementant.Tests
             for (int x = 0; x < grid.Width; x++)
                 grid.SetMarked(x, y, false);
             PrepareCultivation(grid);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             int before = PlantCells(grid, plantX, shape);
 
@@ -574,7 +599,7 @@ namespace Fabula.Incrementant.Tests
             PaintNutrientRoom(grid, 24, 47, 1, 3);
             PrepareCultivation(grid);
             var vegetation = new VegetationSimulation(new VegetationSettings(), seed: 11, Layout, grid.Width);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             const int x0 = 60, x1 = 63;
             for (int x = x0; x <= x1; x++)
@@ -614,7 +639,7 @@ namespace Fabula.Incrementant.Tests
         public void Gardeners_AndDiggers_NeverTouchPlants()
         {
             var (grid, vegetation, plantX, shape) = MakeGarden();
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             foreach (Ant ant in colony.Ants)
                 ant.Role = AntRole.Gardener;
@@ -655,7 +680,7 @@ namespace Fabula.Incrementant.Tests
             }
             Assert.GreaterOrEqual(candidates, 2, "A seed deveria ter mais de uma planta para comparar.");
 
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             colony.Tick(Dt);
             Assert.AreEqual(expected, colony.GardenTarget, "Mais perto da entrada primeiro; no empate, a maior (regra do AntFarmGuide).");
@@ -673,7 +698,7 @@ namespace Fabula.Incrementant.Tests
             Assert.IsFalse(vegetation.IsHarvestable(grid, plantX, out rows));
             Assert.AreEqual(1, rows);
 
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             colony.Tick(Dt);
             Assert.AreEqual(-1, colony.GardenTarget, "Planta que não cresceu o mínimo não é escolhida.");
@@ -749,7 +774,7 @@ namespace Fabula.Incrementant.Tests
             for (int y = 1; y <= 3; y++)
                 Assert.IsTrue(grid.SetQueenRoom(x, y, true));
             // A colheita leva até 30 min de jogo; o teste é da colheita, sem morte de formigas.
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5);
             colony.AttachVegetation(vegetation);
             int expected = HarvestableCells(shape);
 
@@ -769,7 +794,7 @@ namespace Fabula.Incrementant.Tests
         {
             var (grid, vegetation, plantX, shape) = MakeGarden();
             PrepareCultivation(grid);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             var granular = new GranularSimulation();
             int expected = HarvestableCells(shape);
@@ -805,7 +830,7 @@ namespace Fabula.Incrementant.Tests
             CollectToolTests.MarkPlantsToCollect(grid);
             PaintNutrientRoom(grid, 30, 35, 1, 3);
             AddBeds(grid, 31); // um canteiro e nenhuma água: plantado, ele fica esperando
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
             colony.AttachVegetation(vegetation);
 
             var granularSim = new GranularSimulation();
@@ -831,7 +856,7 @@ namespace Fabula.Incrementant.Tests
             // Todos já plantados e sem água no mapa: nenhum brota nem volta a esperar planta sozinho.
             foreach (int x in beds)
                 grid.SetBed(x, 1, BedStage.Planted);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5);
             colony.AttachVegetation(vegetation);
             // A cortadeira começa no pé da planta, onde esperaria se houvesse canteiro.
             Ant gardener = colony.Ants[0];
@@ -886,7 +911,7 @@ namespace Fabula.Incrementant.Tests
                 Assert.IsTrue(grid.SetStorageRoom(x, y, StorageKind.Food, true));
                 Assert.IsTrue(grid.SetStored(x, y, StoredItems.Of(CellMaterial.PlantLeaf)));
             }
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5);
             colony.AttachVegetation(vegetation);
             foreach (Ant ant in colony.Ants)
                 ant.Role = AntRole.Cutter;
@@ -925,7 +950,7 @@ namespace Fabula.Incrementant.Tests
         {
             var (grid, vegetation, _, _) = MakeGarden();
             AddBeds(grid, 24);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5);
             colony.AttachVegetation(vegetation);
             for (int i = 0; i < 7; i++)
                 colony.Spawn(AntRole.Worker);
@@ -964,7 +989,7 @@ namespace Fabula.Incrementant.Tests
                 Assert.IsTrue(grid.SetMarked(x, 6, true));
             }
             Assert.AreEqual(2, grid.PlantDebrisCount);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5);
             colony.AttachVegetation(vegetation);
 
             var granular = new GranularSimulation();
@@ -1003,14 +1028,16 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(settings.EggCostFreeAdults, colony.Ants.Count, "A partida começa com as adultas que não encarecem o ovo.");
             int start = colony.CostOf(AntRole.Worker);
             Assert.AreEqual(Mathf.RoundToInt(start * 34f / 18f), colony.CostOf(AntRole.Soldier), 1, "As classes seguem a proporção do design.");
-            Assert.AreEqual(10, Mathf.RoundToInt(settings.EggBaseCost * Mathf.Pow(settings.EggCostGrowth, 14)), "~10 N com 20 adultas.");
+            Assert.AreEqual(19, Mathf.RoundToInt(settings.EggBaseCost * Mathf.Pow(settings.EggCostGrowth, 994)), "~19 N com 1000 adultas.");
+            float smith3000 = settings.EggBaseCost * Mathf.Pow(settings.EggCostGrowth, 3000 - settings.EggCostFreeAdults) * 40f / 18f;
+            Assert.AreEqual(1000f, smith3000, 50f, "Ferreira, a classe mais cara: ~1000 N com 3000 adultas (2026-12-09).");
         }
 
         [Test]
         public void AntRoles_CostsAndWorkFollowTheDesign()
         {
             var colony = new AntColony(MakeWorld(), new ColonySettings(), Layout, seed: 1);
-            Assert.AreEqual(6, colony.CostOf(AntRole.Worker), "Comum: 6 N com as adultas iniciais (REQ-077).");
+            Assert.AreEqual(4, colony.CostOf(AntRole.Worker), "Comum: 4 N com as adultas iniciais (REQ-077, reduzido em 2026-12-06).");
             Assert.Greater(colony.CostOf(AntRole.Digger), colony.CostOf(AntRole.Carrier));
             Assert.Greater(colony.CostOf(AntRole.Carrier), colony.CostOf(AntRole.Worker));
             Assert.IsTrue(AntRoles.Harvests(AntRole.Worker) && AntRoles.Harvests(AntRole.Carrier) && AntRoles.Harvests(AntRole.Cutter));
@@ -1031,7 +1058,7 @@ namespace Fabula.Incrementant.Tests
             grid.SetNutrient(30, 2, true);
             AddBeds(grid, 32);
             grid.SetBed(32, 1, BedStage.Growing, 7.3f);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
             colony.RestoreNutrients(5, 12, 13);
 
             var rain = new RainSimulation(new RainSettings(), 3);
@@ -1046,7 +1073,7 @@ namespace Fabula.Incrementant.Tests
 
             PixelGrid grid2 = MakeWorld();
             loaded.ApplyTo(grid2);
-            var colony2 = new AntColony(grid2, new ColonySettings(), Layout, seed: 3);
+            var colony2 = new AntColony(grid2, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
             loaded.ApplyTo(colony2);
             var vegetation2 = new VegetationSimulation(new VegetationSettings(), 3, Layout, grid2.Width);
             loaded.ApplyTo(vegetation2);
@@ -1073,7 +1100,7 @@ namespace Fabula.Incrementant.Tests
         {
             var (grid, vegetation, plantX, shape) = MakeGarden();
             PrepareCultivation(grid);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             colony.Work.SetEnabled(WorkSection.Harvest, false);
             var granular = new GranularSimulation();
@@ -1100,7 +1127,7 @@ namespace Fabula.Incrementant.Tests
         {
             var (grid, vegetation, plantX, shape) = MakeGarden();
             PrepareCultivation(grid);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             // Limite 0: as formigas ficam fora da coleta (cortar e recolher pedaços); a rainha não segue limites e colhe.
             colony.Work.SetLimit(WorkSection.Harvest, 0);
@@ -1133,7 +1160,7 @@ namespace Fabula.Incrementant.Tests
         {
             var (grid, vegetation, _, _) = MakeGarden();
             PrepareCultivation(grid);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 7);
             colony.AttachVegetation(vegetation);
             colony.Work.SetEnabled(WorkSection.Harvest, false);
             colony.Work.SetEnabled(WorkSection.Dig, false);

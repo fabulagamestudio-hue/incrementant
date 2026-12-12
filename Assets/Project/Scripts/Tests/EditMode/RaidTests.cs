@@ -1,6 +1,7 @@
 using System.IO;
 using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.Save;
+using Fabula.Incrementant.Upgrades;
 using Fabula.Incrementant.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -66,7 +67,7 @@ namespace Fabula.Incrementant.Tests
                     Assert.IsTrue(grid.SetQueenRoom(x, y, true));
                 }
             }
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3) { RaidsEnabled = raids };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3) { RaidsEnabled = raids };
             // Os testes antigos não tratam da caça à rainha (ela mora longe e morreria no meio da ordem dos objetivos).
             colony.RaidSettings.HuntQueen = false;
             // A rainha mora na sala dela, longe do caminho dos cupins (no corredor eles a morderiam e ela morreria no meio).
@@ -341,6 +342,24 @@ namespace Fabula.Incrementant.Tests
             Assert.That(colony.Termites.Count, Is.InRange(Mathf.CeilToInt(ants * 0.2f), Mathf.CeilToInt(ants * 0.325f)));
         }
 
+        [TestCase(Menu.GameDifficulty.Easy, 1.5f, 0.5f)]
+        [TestCase(Menu.GameDifficulty.Hard, 0.5f, 2f)]
+        public void Difficulty_ScalesTheRaidIntervalAndTheTermiteCount(Menu.GameDifficulty difficulty, float interval, float termites)
+        {
+            // REQ-185: Fácil = ataques 50% mais espaçados e metade dos cupins; Difícil = o dobro.
+            AntColony colony = MakeColony(MakeWorld());
+            colony.Difficulty = difficulty;
+            for (int i = 0; i < 9; i++)
+                colony.Spawn(AntRole.Worker);
+            colony.Tick(Dt);
+            Assert.IsTrue(colony.RaidsUnlocked);
+            Assert.That(colony.SecondsToNextRaid, Is.InRange(119f * interval, 600f * interval));
+
+            int ants = colony.Ants.Count;
+            colony.ForceRaid(skipWarning: true);
+            Assert.AreEqual(Mathf.Max(1, Mathf.CeilToInt(ants * 0.2f * termites)), colony.Termites.Count, "Primeiro ataque: 20% escalado.");
+        }
+
         [Test]
         public void AForcedRaid_KeepsItsWarning_WhenTheColonyReachesTheMinimumDuringIt()
         {
@@ -419,12 +438,15 @@ namespace Fabula.Incrementant.Tests
             AntColony colony = MakeSoldierColony(grid);
             // Sem levar o corpo inteiro: este teste é o do desmembramento (o corpo inteiro tem o próprio teste).
             colony.RaidSettings.WholeCorpseYield = 0;
+            // Berços prontos: em obra, a primeira folha iria para o berço (REQ-196), e o teste é o dos canteiros.
+            CribTests.BuildCribs(colony);
             for (int i = 0; i < 3; i++)
                 colony.Spawn(AntRole.Soldier);
             colony.SpawnTermite(30, 1);
 
             Assert.IsTrue(TickUntil(colony, () => colony.TermitesKilled == 1, 60f), "Os soldados matam o cupim.");
             bool pieceInMouth = false;
+
             Assert.IsTrue(TickUntil(colony, () =>
             {
                 foreach (Ant ant in colony.Ants)
@@ -693,7 +715,7 @@ namespace Fabula.Incrementant.Tests
             for (int x = 0; x < grid.Width; x++)
                 loadedGrid.SetSurfaceY(x, grid.GetSurfaceY(x));
             read.ApplyTo(loadedGrid);
-            var loaded = new AntColony(loadedGrid, new ColonySettings(), Layout, seed: 3);
+            var loaded = new AntColony(loadedGrid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
             read.ApplyTo(loaded);
 
             Assert.IsTrue(loadedGrid.IsWasteRoom(12, 2));
@@ -735,7 +757,7 @@ namespace Fabula.Incrementant.Tests
             for (int x = 0; x < grid.Width; x++)
                 loadedGrid.SetSurfaceY(x, grid.GetSurfaceY(x));
             read.ApplyTo(loadedGrid);
-            var loaded = new AntColony(loadedGrid, new ColonySettings(), Layout, seed: 3);
+            var loaded = new AntColony(loadedGrid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
             read.ApplyTo(loaded);
 
             Assert.AreEqual(2, loaded.Termites.Count, "Os dois corpos voltam.");
@@ -748,6 +770,204 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(50f, placed.DecayTimer, 1e-3f);
             Assert.AreEqual(20, placed.PendingLeaves);
             Assert.AreEqual(new RectInt(12, 1, 3, 2), placed.Site);
+        }
+
+        /// <summary>
+        /// REQ-141 (pedido do desenvolvedor em 2026-12-07): a formiga morta em combate deixa o corpo; uma operária ociosa o leva
+        /// à rainha, que o come e recupera metade do custo de uma cria daquele papel.
+        /// </summary>
+        [Test]
+        public void AnAntKilledInCombat_LeavesACorpse_ThatIsCarriedToTheQueen_WhoEatsItForHalfTheCost()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid, raids: false);
+            for (int i = 0; i < 3; i++)
+                colony.Spawn(AntRole.Worker);
+            int before = colony.Ants.Count;
+            Ant victim = colony.Ants[0];
+            int expected = Mathf.RoundToInt(colony.CostOf(victim.Role) * 0.5f);
+            Assert.Greater(expected, 0);
+            victim.Wounds = 1000f;
+            colony.Tick(Dt);
+
+            Assert.AreEqual(before - 1, colony.Ants.Count, "A formiga morreu.");
+            Assert.AreEqual(1, colony.AntCorpses.Count, "Ficou o corpo dela.");
+            Assert.AreEqual(expected, colony.AntCorpses[0].Value, "Vale metade do custo de uma cria do papel.");
+
+            bool carried = false;
+            Assert.IsTrue(TickUntil(colony, () =>
+            {
+                carried |= colony.AntCorpses.Count > 0 && colony.AntCorpses[0].Carrier != null;
+                return colony.AntCorpsesEaten == 1;
+            }, 120f), "Uma operária leva o corpo e a rainha o come.");
+            Assert.IsTrue(carried, "O corpo foi levado na boca de uma formiga.");
+            Assert.AreEqual(0, colony.AntCorpses.Count);
+            Assert.AreEqual(expected, colony.NutrientsFromAntCorpses);
+        }
+
+        /// <summary>REQ-141: sem nenhuma formiga que retire corpos, o corpo fica no chão e a rainha não recupera nada.</summary>
+        [Test]
+        public void AnAntCorpse_StaysOnTheGround_WithNoAntToCarryIt()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid, raids: false);
+            RemoveAllAnts(colony);
+            int corpses = colony.AntCorpses.Count;
+            Assert.Greater(corpses, 0, "As formigas iniciais deixaram os corpos.");
+            Tick(colony, 20f);
+            Assert.AreEqual(corpses, colony.AntCorpses.Count);
+            Assert.AreEqual(0, colony.AntCorpsesEaten);
+            foreach (AntCorpse c in colony.AntCorpses)
+                Assert.IsNull(c.Carrier);
+        }
+
+        /// <summary>
+        /// REQ-141 (Play Mode em 2026-12-07): a rainha sem sala anda pela câmara; o corpo que ficou longe dela volta a esperar
+        /// quem o leve, mas guarda o tempo que ela já comeu.
+        /// </summary>
+        [Test]
+        public void AnAntCorpse_FarFromTheQueen_StopsBeingEaten_AndKeepsWhatWasAlreadyEaten()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid, raids: false);
+            RemoveAllAnts(colony);
+            colony.RestoreAntCorpses(new[]
+            {
+                new AntCorpseRecord { X = 30, Y = 1, FacingX = 1, Role = (byte)AntRole.Worker, Value = 5, Eating = true, EatTimer = 2.5f },
+            });
+            colony.Tick(Dt);
+            Assert.IsFalse(colony.AntCorpses[0].Eating, "Longe da rainha, ela não come.");
+            Assert.AreEqual(2.5f, colony.AntCorpses[0].EatTimer, 1e-3f, "O que faltava comer fica guardado.");
+            Assert.AreEqual(0, colony.AntCorpsesEaten);
+        }
+
+        /// <summary>REQ-141: os corpos de formiga vão para o save (versão 47), com papel, valor e o tempo da rainha comendo.</summary>
+        [Test]
+        public void AntCorpses_SurviveSaveAndLoad()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid, raids: false);
+            colony.RestoreAntCorpses(new[]
+            {
+                new AntCorpseRecord { X = 30, Y = 1, FacingX = -1, Role = (byte)AntRole.Soldier, Value = 12 },
+                new AntCorpseRecord { X = 94, Y = 1, FacingX = 1, Role = (byte)AntRole.Worker, Value = 5, Eating = true, EatTimer = 2.5f },
+            });
+
+            GameSnapshot read = SaveAndRead(grid, colony);
+            var loadedGrid = new PixelGrid(grid.Width, grid.Height);
+            for (int x = 0; x < grid.Width; x++)
+                loadedGrid.SetSurfaceY(x, grid.GetSurfaceY(x));
+            read.ApplyTo(loadedGrid);
+            var loaded = new AntColony(loadedGrid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3);
+            read.ApplyTo(loaded);
+
+            Assert.AreEqual(2, loaded.AntCorpses.Count, "Os dois corpos voltam.");
+            AntCorpse ground = loaded.AntCorpses[0], eating = loaded.AntCorpses[1];
+            Assert.AreEqual(new Vector2Int(30, 1), new Vector2Int(ground.X, ground.Y));
+            Assert.AreEqual(AntRole.Soldier, ground.Role);
+            Assert.AreEqual(12, ground.Value);
+            Assert.AreEqual(-1, ground.Body.FacingX);
+            Assert.IsFalse(ground.Eating);
+            Assert.IsTrue(eating.Eating, "O que a rainha comia continua junto dela.");
+            Assert.AreEqual(2.5f, eating.EatTimer, 1e-3f);
+            Assert.AreEqual(AntRole.Worker, eating.Role);
+        }
+
+        /// <summary>Segundos de decomposição que um corpo deitado na área perde em 30 s, com as formigas todas lixeiras.</summary>
+        static float CorpseDecayIn30Seconds(float tendBoost, out bool sawTending, bool composting = false)
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid, raids: false);
+            colony.RaidSettings.CorpseTendBoost = tendBoost;
+            if (composting)
+                GiveComposting(colony);
+            foreach (Ant ant in colony.Ants)
+                ant.Role = AntRole.Midden;
+            colony.RestoreCorpses(new[]
+            {
+                new CorpseRecord { X = 13, Y = 1, FacingX = 1, Leaves = 2, Remains = 1, Pieces = 3, Placed = true, DecayTimer = 300f, PendingLeaves = 20 },
+            });
+            Termite corpse = colony.Termites[0];
+            sawTending = false;
+            for (float t = 0f; t < 30f; t += Dt)
+            {
+                colony.Tick(Dt);
+                foreach (Ant ant in colony.Ants)
+                    sawTending |= ant.State == AntState.TendingCorpse && ant.Interacting && ReferenceEquals(ant.TendedCorpse, corpse);
+            }
+            Assert.IsTrue(corpse.Placed && corpse.Site.width > 0, "O corpo ainda não se decompôs.");
+            return 300f - corpse.DecayTimer;
+        }
+
+        /// <summary>
+        /// Pedido do desenvolvedor em 2026-12-06: a lixeira trabalha no corpo deitado na área de resíduos (o ponto de
+        /// decomposição) e o faz se decompor mais depressa; sem ela (ou com o reforço em 0), no ritmo de sempre.
+        /// </summary>
+        [Test]
+        public void MiddenAnts_TendTheCorpseLyingInTheWasteRoom_AndSpeedUpItsDecay()
+        {
+            float alone = CorpseDecayIn30Seconds(0f, out bool tendedAlone);
+            Assert.IsFalse(tendedAlone, "Com o reforço em 0, a lixeira não cuida do corpo.");
+            Assert.AreEqual(30f, alone, 0.2f, "Sozinho, o corpo perde 1 s de decomposição por segundo.");
+
+            float tended = CorpseDecayIn30Seconds(1f, out bool tendedByMidden);
+            Assert.IsTrue(tendedByMidden, "Uma lixeira vai até o corpo e mexe nele.");
+            Assert.Greater(tended, 45f, "Com lixeiras mexendo, o corpo se decompõe bem mais depressa (até 3× com duas).");
+            Assert.LessOrEqual(tended, 90.5f, "No máximo duas lixeiras por corpo.");
+        }
+
+        /// <summary>A Compostagem (WRT) inteira: todas as etapas no nível máximo.</summary>
+        static void GiveComposting(AntColony colony)
+        {
+            var ids = new string[5];
+            var levels = new int[5];
+            for (int k = 1; k <= 5; k++)
+            {
+                ids[k - 1] = "WRT" + k;
+                levels[k - 1] = UpgradeCatalog.Get(ids[k - 1]).Cap;
+            }
+            colony.RestoreGalleries(ids, levels);
+        }
+
+        /// <summary>Decisão do desenvolvedor em 2026-12-06: a Compostagem (WRT) também aumenta o reforço da lixeira no corpo.</summary>
+        [Test]
+        public void Composting_MakesTheMiddenSpeedUpTheCorpseEvenMore()
+        {
+            float plain = CorpseDecayIn30Seconds(1f, out _);
+            float composting = CorpseDecayIn30Seconds(1f, out bool tended, composting: true);
+            Assert.IsTrue(tended);
+            Assert.Greater(composting, plain + 5f, $"Sem WRT {plain:0.0} s, com WRT {composting:0.0} s de decomposição em 30 s.");
+        }
+
+        /// <summary>Segundos até o resto solto guardado na área de resíduos virar folhas (no máximo 150), com lixeiras na colônia.</summary>
+        static float RemainsRotTime(float tendBoost, out bool sawTending)
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColonyWithWaste(grid, (12, 1, CellMaterial.TermiteRemains));
+            colony.RaidSettings.CorpseTendBoost = tendBoost;
+            for (int i = 0; i < 2; i++)
+                colony.Spawn(AntRole.Midden);
+            sawTending = false;
+            float t = 0f;
+            for (; t < 150f && colony.RemainsRotted == 0; t += Dt)
+            {
+                colony.Tick(Dt);
+                foreach (Ant ant in colony.Ants)
+                    sawTending |= ant.State == AntState.TendingCorpse && ant.Interacting && ant.TendedRemains == grid.ToIndex(12, 1) + 1;
+            }
+            Assert.AreEqual(1, colony.RemainsRotted, "O resto virou folhas.");
+            return t;
+        }
+
+        /// <summary>Decisão do desenvolvedor em 2026-12-06: a lixeira também mexe no resto de cupim solto na área de resíduos.</summary>
+        [Test]
+        public void MiddenAnts_TendLooseRemainsInTheWasteRoom_AndSpeedUpTheirDecay()
+        {
+            float alone = RemainsRotTime(0f, out bool tendedAlone);
+            Assert.IsFalse(tendedAlone, "Com o reforço em 0, a lixeira não mexe no resto.");
+            float tended = RemainsRotTime(1f, out bool tendedByMidden);
+            Assert.IsTrue(tendedByMidden, "Uma lixeira vai até o resto e mexe nele.");
+            Assert.Less(tended, alone * 0.75f, $"Sozinho {alone:0.0} s, com a lixeira {tended:0.0} s.");
         }
 
         /// <summary>
@@ -795,9 +1015,11 @@ namespace Fabula.Incrementant.Tests
                 grid.Set(bx, 1, CellMaterial.Empty);
             }
             AntColony colony = MakeColony(grid, raids: false);
+            CribTests.BuildCribs(colony); // berços prontos: a obra do berço (REQ-196) também pede folha
             for (int i = 0; i < 3; i++)
                 colony.Spawn(AntRole.Worker);
             // O resto já foi tirado (para o despejo, antes da área): sobram as 2 folhas.
+
             colony.RestoreCorpses(new[] { new CorpseRecord { X = 30, Y = 1, FacingX = 1, Leaves = 2, Remains = 0, Pieces = 3 } });
             Assert.IsFalse(colony.CanHarvest, "Nenhum canteiro nem depósito pede planta.");
 

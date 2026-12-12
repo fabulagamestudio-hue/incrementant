@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Fabula.Incrementant.World
 {
     /// <summary>
@@ -28,12 +30,29 @@ namespace Fabula.Incrementant.World
         /// <summary>Bloco de grama marcado para colher (a marca comum e a de coleta juntas).</summary>
         public bool IsTurfCollectMarked(int x, int y) => Get(x, y) == CellMaterial.Grass && IsMarked(x, y) && IsCollectMarked(x, y);
 
+        // Lista das células com marca de coleta (água e grama).
+        readonly HashSet<int> _collectMarkedCells = new HashSet<int>();
+
+        /// <summary>
+        /// A célula tem água que as formigas podem buscar pela marca de coleta: tem água agora e a própria célula está
+        /// marcada. Só a célula pintada vale (pedido do desenvolvedor em 2026-12-10, que desfez a regra do lago inteiro do
+        /// KI-100); como a marca é do lugar, a água do lago que escorre para a célula marcada esvaziada também é buscada.
+        /// </summary>
+        public bool IsCollectWater(int x, int y)
+        {
+            if (!InBounds(x, y))
+                return false;
+            int i = y * Width + x;
+            return _water[i] && _collectMarked != null && _collectMarked[i];
+        }
+
         /// <summary>A grama saiu da célula (cavada, colhida, coberta): a marca de coleta dela sai junto.</summary>
         void ClearTurfCollectAt(int index)
         {
             if (_collectMarked == null || !_collectMarked[index])
                 return;
             _collectMarked[index] = false;
+            _collectMarkedCells.Remove(index);
             CollectMarkedCount--;
             CollectMarkVersion++;
             MarkVersion++;
@@ -58,9 +77,19 @@ namespace Fabula.Incrementant.World
             if (_collectMarked[i] == marked || marked && !skipPlacementCheck && !CanCollectMark(x, y))
                 return false;
             _collectMarked[i] = marked;
+            if (marked)
+            {
+                _collectMarkedCells.Add(i);
+                NoteWorkMark(i);
+            }
+            else
+                _collectMarkedCells.Remove(i);
             CollectMarkedCount += marked ? 1 : -1;
             CollectMarkVersion++;
             MarkVersion++;
+            // Só a grama com a marca comum vira alvo (IsTurfCollectMarked).
+            if (marked && _marked[i] && _cells[i] == CellMaterial.Grass)
+                NoteMarkAdded(i);
             DirtyRender(i);
             return true;
         }

@@ -38,6 +38,9 @@ namespace Fabula.Incrementant.World
         /// <summary>Células de cobertura repostas desde o começo do mapa (não vai para o save).</summary>
         public int Restored { get; private set; }
 
+        /// <summary>Uma folha caiu e repôs a cobertura na coluna, com a célula do topo do solo ali (para som; sem ouvinte não custa).</summary>
+        public event Action<int, int> Fell;
+
         /// <param name="occupied">Verdadeiro se há formiga (ou rainha) na célula: ali não cai folha.</param>
         public void Step(PixelGrid grid, float deltaTime, Func<int, int, bool> occupied = null)
         {
@@ -64,6 +67,7 @@ namespace Fabula.Incrementant.World
                 if (TryRestoreAt(grid, x, _settings.LayerDepth, occupied))
                 {
                     Restored++;
+                    Fell?.Invoke(x, grid.GetSurfaceY(x));
                     return true;
                 }
             }
@@ -104,6 +108,6 @@ namespace Fabula.Incrementant.World
 
         static bool IsRoomAt(PixelGrid grid, int x, int y) =>
             grid.IsQueenRoom(x, y) || grid.IsNutrientRoom(x, y) || grid.IsNurseryRoom(x, y) || grid.IsWasteRoom(x, y) ||
-            grid.IsDewRoom(x, y) || grid.IsFarmRoom(x, y) || grid.GetStorageRoom(x, y) != StorageKind.None;
+            grid.IsDewRoom(x, y) || grid.IsFarmRoom(x, y) || grid.IsSchoolRoom(x, y) || grid.GetStorageRoom(x, y) != StorageKind.None;
     }
 }

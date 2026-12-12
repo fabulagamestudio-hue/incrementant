@@ -114,7 +114,7 @@ namespace Fabula.Incrementant.Colony
                         return false;
                     return _built[i] || material == CellMaterial.Spoil || material == CellMaterial.PackedSpoil ||
                            material == CellMaterial.Mud || material == CellMaterial.Sand || material == CellMaterial.PackedSand ||
-                           CellMaterials.IsPlantDebris(material);
+                           material == CellMaterial.LooseRock || CellMaterials.IsPlantDebris(material);
                 }
                 if (y <= surface || _backdrop[i])
                     return true;

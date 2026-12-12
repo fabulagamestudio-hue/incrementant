@@ -25,11 +25,15 @@ namespace Fabula.Incrementant.World
         [Tooltip("Infiltração: sempre que a água é absorvida fora da sala Gotas de Orvalho, ela também amolece uma terra fixa a até " +
                  "tantas células ao redor (a mais alta, depois a mais perto), como se a água subisse pelo solo. 0 desliga.")]
         [Range(0, 16)] public int InfiltrationReach = 5;
+        [Tooltip("Fortificação de terra batida (REQ-104): a parede leva tantas vezes o tempo de erosão para amolecer, e a " +
+                 "infiltração não a alcança. Pedra e barra não amolecem. Valor assumido.")]
+        [Min(1f)] public float FortifiedEarthErosionFactor = 3f;
 
         [Header("Dano às obras (fora do formigueiro)")]
         [Tooltip("Segundos de água parada encostada numa obra da superfície (bloco construído acima do solo original) até ela " +
                  "se desfazer em terra solta (ou areia), que cai pela física granular. O dano vai se acumulando como a " +
-                 "rachadura dos golpes e só o pincel Reparar o zera. 0 desliga.")]
+                 "rachadura dos golpes e só o pincel Reparar o zera. Vale também para cada degrau do desgaste da ruína acima do " +
+                 "solo original (obra desfeita ou resto despejado: pedra solta → terra → areia → some, REQ-177). 0 desliga.")]
         [Min(0f)] public float BuiltDamageSeconds = 8f;
 
         [Header("Evaporação (fora do formigueiro)")]
@@ -52,7 +56,9 @@ namespace Fabula.Incrementant.World
     /// só escorre; a da chuva fora dele evapora aos poucos (<see cref="WaterSettings.EvaporationSeconds"/>). A água do céu
     /// encostada numa obra (<see cref="PixelGrid.IsBuilt"/>) acima do solo original a danifica (<see cref="PixelGrid.SetDamage"/>,
     /// pedido do desenvolvedor em 2026-10-26): com o dano cheio (<see cref="WaterSettings.BuiltDamageSeconds"/>), o bloco volta a
-    /// ser grão solto (<see cref="ToLoose"/>) e cai; a poça que a chuva fizer em cima de uma construção a desmancha.
+    /// ser grão solto (<see cref="ToLoose"/>) e cai; a poça que a chuva fizer em cima de uma construção a desmancha. A ruína
+    /// (<see cref="PixelGrid.IsRuin"/>: obra desfeita ou resto despejado) acima do solo original se desgasta do mesmo jeito, um
+    /// degrau por dano cheio (<see cref="RainSimulation.WornInto"/>: pedra solta → terra → areia → some; REQ-177).
     /// </summary>
     public sealed class WaterSimulation
     {
@@ -91,6 +97,9 @@ namespace Fabula.Incrementant.World
 
         /// <summary>Blocos de obra da superfície que a água desfez em grão solto (não vai para o save).</summary>
         public int WashedBuiltCells { get; private set; }
+
+        /// <summary>Ruínas de areia que a água parada desfez por inteiro (não vai para o save).</summary>
+        public int WashedRuinCells { get; private set; }
 
         /// <summary>Células de água que o solo absorveu dentro do formigueiro sem amolecer nada.</summary>
         public int AbsorbedCells { get; private set; }
@@ -342,15 +351,18 @@ namespace Fabula.Incrementant.World
         }
 
         /// <summary>
-        /// Água do céu: danifica as obras da superfície encostadas nela (4 vizinhos), uma vez por verificação cada. Com o dano
-        /// cheio, a obra vira grão solto e cai.
+        /// Água do céu: danifica as obras e as ruínas da superfície encostadas nela (4 vizinhos), uma vez por verificação cada.
+        /// Com o dano cheio, a obra vira grão solto e cai; a ruína desce um degrau do desgaste (a areia some).
         /// </summary>
         void DamageBuilt(PixelGrid grid, int x, int y, float amount)
         {
             for (int k = 0; k < 4; k++)
             {
                 int nx = x + NeighborDx[k], ny = y + NeighborDy[k];
-                if (!grid.IsBuilt(nx, ny) || ny <= grid.GetSurfaceY(nx))
+                if (ny <= grid.GetSurfaceY(nx))
+                    continue;
+                bool built = grid.IsBuilt(nx, ny);
+                if (!built && !(grid.IsRuin(nx, ny) && RainSimulation.IsWorn(grid.Get(nx, ny)) && grid.GetFortify(nx, ny) == 0))
                     continue;
                 int n = ny * grid.Width + nx;
                 if (_damageCheck[n] == _check)
@@ -362,8 +374,20 @@ namespace Fabula.Incrementant.World
                     grid.SetDamage(nx, ny, damage);
                     continue;
                 }
+                if (!built)
+                {
+                    // Ruína: desce um degrau (pedra solta → terra → areia → some), como a gota faz (RainSimulation.Wear).
+                    CellMaterial next = RainSimulation.WornInto(grid.Get(nx, ny));
+                    grid.Set(nx, ny, next, next == CellMaterial.Empty ? (byte)0 : grid.GetShade(nx, ny));
+                    if (next == CellMaterial.Empty)
+                        WashedRuinCells++;
+                    else
+                        grid.SetRuin(nx, ny, true);
+                    continue;
+                }
                 // Set desfaz a marca de obra e o dano junto com o material.
                 grid.Set(nx, ny, ToLoose(grid.Get(nx, ny)), grid.GetShade(nx, ny));
+                grid.SetRuin(nx, ny, true); // entra na cadeia de desgaste da chuva (RainSimulation)
                 WashedBuiltCells++;
             }
         }
@@ -389,12 +413,19 @@ namespace Fabula.Incrementant.World
                 if (!erodible && !IsPorous(material))
                     continue;
                 int n = ny * grid.Width + nx;
+                // Parede fortificada (REQ-104): pedra e barra não amolecem nem absorvem, como a pedra; terra batida demora mais.
+                int fortifyTier = Fortification.TierOf(grid.GetFortifyAt(n));
+                if (fortifyTier >= 2)
+                    continue;
                 if (_soakCheck[n] == _check)
                     continue; // outra água já contou esta célula nesta verificação
                 // Contato contínuo: se faltou numa verificação, recomeça.
                 _soak[n] = _soakCheck[n] == _check - 1 ? (ushort)Math.Min(_soak[n] + 1, ushort.MaxValue) : (ushort)1;
                 _soakCheck[n] = _check;
-                if (_soak[n] < needed)
+                int cellNeeded = fortifyTier == 1
+                    ? Math.Min(ushort.MaxValue, Mathf.CeilToInt(needed * _settings.FortifiedEarthErosionFactor - 0.001f))
+                    : needed;
+                if (_soak[n] < cellNeeded)
                     continue;
                 _soak[n] = 0;
                 grid.SetWater(x, y, false);
@@ -437,7 +468,7 @@ namespace Fabula.Incrementant.World
                         continue;
                     int tx = x + dx;
                     if (!grid.InBounds(tx, ty) || ty >= grid.GetSurfaceY(tx) || grid.IsDewRoom(tx, ty) ||
-                        !CellMaterials.IsErodible(grid.Get(tx, ty)))
+                        !CellMaterials.IsErodible(grid.Get(tx, ty)) || grid.GetFortify(tx, ty) != 0)
                         continue;
                     bestX = tx;
                     bestY = ty;

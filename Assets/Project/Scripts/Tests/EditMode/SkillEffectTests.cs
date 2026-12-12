@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -36,9 +36,29 @@ namespace Fabula.Incrementant.Tests
             "JNR", "JPL", "JQC", "JAG", "JQO",
             "SDN", "SVD", "SRG", "SVB", "SPT", "VS",
             "KDN", "KCD", "KAL", "KVD", "KPT", "VK",
+            "DDN",
+            "WCF", "WRT", "WDS", "WCR", "VW",
+            "ZOR", "ZVL", "ZCG", "VZ", "ARB", "ANH",
             "F0", "J0", "L0", "E0", "N0", "W0", "S0", "K0", "Z0",
+            // Fundidora e ferreira (REQ-114): o comportamento está em WorkshopTests.
+            "U0", "H0",
+            "UVL", "UFO", "UCG", "UEC", "VU", "HVL", "HMA", "HAP", "VH",
             "BTE", "BTS", "BGR", "BAR", "BAD", "BSE", "BRO", "BCO", "BFE", "BOU",
             "OQ", "OL", "BL",
+            // Fortificação (REQ-104): o comportamento das três etapas está em FortifyTests.
+            "FT", "FP", "FM",
+            // Árvore da Escola (REQ-112): o comportamento está em SchoolTests.
+            "ETM", "EQT", "EMS", "EME",
+            // Cozinheira (REQ-119): o comportamento está em KitchenTests; o ovo, aqui.
+            "C0", "CVL", "CMX", "CTP", "CEC", "VC",
+            // Médica (REQ-143 e REQ-144): o comportamento está em HospitalTests; o ovo, aqui.
+            "M0", "MVL", "MRP", "MDE", "VM",
+            // Mais salas (REQ-123): o comportamento está em PaintBudgetTests.
+            "TSL",
+            // Equipamento (2026-12-07): ferramenta, arma e armadura.
+            "EAF", "ERO", "EGU", "EVA", "EBL", "EES",
+            // Melhorias globais da rainha (REQ-152).
+            "RVL", "RQB", "RDF", "RAT", "RVD",
         };
 
         // ---------------------------------------------------------------- mundo
@@ -81,7 +101,7 @@ namespace Fabula.Incrementant.Tests
             }
             Assert.Greater(applied, 20, $"Bloco _colonySettings não encontrado em {ScenePath}.");
             typeof(ColonySettings).GetField("_initialAnts", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(settings, ants);
-            return settings;
+            return RoomFinishTests.WithoutRoomPenalty(settings); // REQ-110: os testes da árvore não são sobre a sala pronta
         }
 
         static TerrainLayout Layout => new TerrainLayout(20, new Vector2Int(20, 1), 50, 55);
@@ -140,6 +160,15 @@ namespace Fabula.Incrementant.Tests
 
         static AntColony Colony(PixelGrid grid, ColonySettings settings, params (string id, int level)[] skills) =>
             Colony(grid, settings, AntRole.Worker, skills);
+
+        /// <summary>Põe a ferramenta na mão de todas as formigas (usos de sobra para o teste não gastá-la).</summary>
+        static void GiveTool(AntColony colony, CellMaterial tool)
+        {
+            if (tool == CellMaterial.Empty)
+                return;
+            foreach (Ant ant in colony.Ants)
+                ant.Tool = tool;
+        }
 
         /// <summary>As <paramref name="count"/> primeiras etapas da linha, cada uma no nível máximo.</summary>
         static (string id, int level)[] Stages(string line, int count = 5)
@@ -255,7 +284,11 @@ namespace Fabula.Incrementant.Tests
         static LoadProbe Harvest(params (string id, int level)[] skills) => Harvest(AntRole.Worker, skills).probe;
 
         /// <summary>Escavação de um bloco grande com duas formigas do papel dado.</summary>
-        static (LoadProbe probe, DigProbe digs) Dig(AntRole role, params (string id, int level)[] skills)
+        static (LoadProbe probe, DigProbe digs) Dig(AntRole role, params (string id, int level)[] skills) =>
+            Dig(role, CellMaterial.Empty, skills);
+
+        /// <summary>O mesmo, com as duas formigas segurando a ferramenta <paramref name="tool"/> (ou nenhuma).</summary>
+        static (LoadProbe probe, DigProbe digs) Dig(AntRole role, CellMaterial tool, params (string id, int level)[] skills)
         {
             PixelGrid grid = MakeWorld(200);
             // Bloco de terra marcado acima do corredor, longe do poço: as formigas cavam e levam a terra para fora.
@@ -264,6 +297,7 @@ namespace Fabula.Incrementant.Tests
                 grid.SetMarked(x, y, true);
             // Sem o bloco vazio: a medida é a carga e o golpe, não o aproveitamento (que tem o teste dele).
             AntColony colony = Colony(grid, AlwaysYield(SceneSettings(ants: 2)), role, skills);
+            GiveTool(colony, tool);
             var granular = new GranularSimulation();
             var probe = new LoadProbe();
             var digs = new DigProbe(grid);
@@ -292,7 +326,11 @@ namespace Fabula.Incrementant.Tests
         /// Rocha marcada encostada no corredor (12 células) e duas escavadoras: a duração de cada golpe em rocha e quantas
         /// marcas sobraram depois de <paramref name="seconds"/> s de jogo (ou quando a rocha acabou).
         /// </summary>
-        static (DigProbe digs, int left) BreakRock(float seconds, params (string id, int level)[] skills)
+        static (DigProbe digs, int left) BreakRock(float seconds, params (string id, int level)[] skills) =>
+            BreakRock(seconds, AntRole.Digger, CellMaterial.Empty, skills);
+
+        /// <summary>O mesmo, com formigas do papel dado segurando a ferramenta <paramref name="tool"/> (ou nenhuma).</summary>
+        static (DigProbe digs, int left) BreakRock(float seconds, AntRole role, CellMaterial tool, params (string id, int level)[] skills)
         {
             PixelGrid grid = MakeWorld(200);
             for (int x = 60; x < 60 + RockCells / 2; x++)
@@ -302,7 +340,8 @@ namespace Fabula.Incrementant.Tests
                 grid.SetMarked(x, y, true);
             }
             Assert.AreEqual(RockCells, grid.MarkedCount);
-            AntColony colony = Colony(grid, SceneSettings(ants: 2), AntRole.Digger, skills);
+            AntColony colony = Colony(grid, SceneSettings(ants: 2), role, skills);
+            GiveTool(colony, tool);
             var granular = new GranularSimulation();
             var digs = new DigProbe(grid);
             for (int i = 0; i < 60 * seconds && grid.MarkedCount > 0; i++)
@@ -416,7 +455,8 @@ namespace Fabula.Incrementant.Tests
             var missing = new List<string>();
             foreach (UpgradeDef def in UpgradeCatalog.All)
                 if (!def.Initial && !def.Unlocks.HasValue && UpgradeBoard.HasSystem(def) &&
-                    !Covered.Contains(def.Id) && !Covered.Contains(UpgradeCatalog.LineOf(def.Id) ?? ""))
+                    !Covered.Contains(def.Id) && !Covered.Contains(UpgradeCatalog.LineOf(def.Id) ?? "") &&
+                    !def.Id.StartsWith(UpgradeCatalog.AreaLinePrefix)) // linhas de área (REQ-124): PaintBudgetTests
                     missing.Add(def.Id);
             CollectionAssert.IsEmpty(missing, "Habilidade comprável sem teste de comportamento em SkillEffectTests.");
         }
@@ -466,7 +506,7 @@ namespace Fabula.Incrementant.Tests
 
         /// <summary>As salas que as classes pedem e galerias até abrir o nível 3 (profundidade 80).</summary>
         static readonly (string id, int level)[] ClassPrerequisites = Join(
-            new[] { ("NU", 1), ("BE", 1), ("DA", 1), ("DC", 1), ("OR", 1), ("RF", 1), ("PU", 1), ("OP", 5) },
+            new[] { ("NU", 1), ("BE", 1), ("DA", 1), ("DC", 1), ("OR", 1), ("RF", 1), ("PU", 1), ("CZ", 1), ("HO", 1), ("OP", 5) },
             Stages("OQF", 4), Stages("OQC", 4), Stages("OQB", 4), Stages("OCA", 2), Stages("OCT", 2));
 
         [TestCase(QueenNode.F0, AntRole.Cutter)]
@@ -482,6 +522,7 @@ namespace Fabula.Incrementant.Tests
         {
             var colony = new AntColony(BroodWorld(), BroodTests.CycleSettings(), new TerrainLayout(20, new Vector2Int(20, 2), 30, 35), seed: 1);
             colony.RestoreNutrients(100000, 0, 0);
+            CribTests.BuildCribs(colony); // REQ-196: sem berço pronto a rainha não põe
             colony.RestoreGalleries(Ids(ClassPrerequisites), Levels(ClassPrerequisites));
             colony.RestoreRaids(true, 1, 9999f);
             Assert.IsFalse(colony.Tree.IsRoleUnlocked(role), $"{role} começa travada");
@@ -502,6 +543,7 @@ namespace Fabula.Incrementant.Tests
         {
             var colony = new AntColony(BroodWorld(), BroodTests.CycleSettings(), new TerrainLayout(20, new Vector2Int(20, 2), 30, 35), seed: 1);
             colony.RestoreNutrients(100000, 0, 0);
+            CribTests.BuildCribs(colony); // REQ-196: sem berço pronto a rainha não põe
             colony.SetQueenPolicy(QueenMode.Specific, AntRole.Carrier);
             for (float t = 0f; t < 40f && colony.Brood.Count == 0; t += 0.1f)
                 colony.Tick(0.1f);
@@ -516,12 +558,16 @@ namespace Fabula.Incrementant.Tests
         {
             var colony = new AntColony(BroodWorld(), BroodTests.CycleSettings(), new TerrainLayout(20, new Vector2Int(20, 2), 30, 35), seed: 1);
             colony.RestoreNutrients(100000, 0, 0);
+            CribTests.BuildCribs(colony); // REQ-196: sem berço pronto a rainha não põe
             (string id, int level)[] all = Join(ClassPrerequisites, skills);
             colony.RestoreGalleries(Ids(all), Levels(all));
             colony.RestoreRaids(true, 1, 99999f); // soldado e cuspideira esperam o primeiro ataque
             if (node == QueenNode.K0)
                 Assert.AreEqual(BuyBlock.None, colony.TryBuy(QueenNode.S0), "a cuspideira vem depois do soldado");
-            if (node.HasValue)
+            // Fundidora e ferreira (níveis 4 e 5): a profundidade não cabe aqui; a liberação está em WorkshopTests.
+            if (node == QueenNode.U0 || node == QueenNode.H0)
+                colony.Tree.Restore(1UL << (int)node.Value);
+            else if (node.HasValue)
                 Assert.AreEqual(BuyBlock.None, colony.TryBuy(node.Value), $"{node} comprável");
             colony.SetQueenPolicy(QueenMode.Specific, role);
             for (float t = 0f; t < 40f; t += 0.1f)
@@ -543,6 +589,12 @@ namespace Fabula.Incrementant.Tests
         [TestCase("VN", QueenNode.N0, AntRole.Nurse)]
         [TestCase("VS", QueenNode.S0, AntRole.Soldier)]
         [TestCase("VK", QueenNode.K0, AntRole.Spitter)]
+        [TestCase("VW", QueenNode.W0, AntRole.Midden)]
+        [TestCase("VZ", QueenNode.Z0, AntRole.Farmer)]
+        [TestCase("VU", QueenNode.U0, AntRole.Smelter)]
+        [TestCase("VH", QueenNode.H0, AntRole.Smith)]
+        [TestCase("VC", QueenNode.C0, AntRole.Cook)]
+        [TestCase("VM", QueenNode.M0, AntRole.Medic)]
         public void EggCost_TheQueenPaysLessForThatClassEgg(string skill, QueenNode? node, AntRole role)
         {
             int full = FirstEggCost(node, role), cheap = FirstEggCost(node, role, (skill, 5));
@@ -559,6 +611,7 @@ namespace Fabula.Incrementant.Tests
             typeof(ColonySettings).GetField("_initialAnts", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(settings, 7);
             var colony = new AntColony(BroodWorld(corridorHeight: 3), settings, new TerrainLayout(20, new Vector2Int(20, 2), 30, 35), seed: 1);
             colony.RestoreNutrients(100000, 0, 0);
+            CribTests.BuildCribs(colony); // REQ-196: sem berço pronto a rainha não põe
             (string id, int level)[] all = Join(new[] { ("BE", 1) }, skills);
             colony.RestoreGalleries(Ids(all), Levels(all));
             colony.SetQueenPolicy(QueenMode.Specific, AntRole.Worker);
@@ -753,6 +806,134 @@ namespace Fabula.Incrementant.Tests
             float slow = DigProbe.Median(open.Rock, "rocha"), fast = DigProbe.Median(crusher.Rock, "rocha com Britador");
             float expected = Mathf.Pow(0.84f, 3f); // −16% por etapa (2 níveis de −8%, somados) em 3 etapas
             Assert.AreEqual(expected, fast / slow, 0.05f, $"golpe em rocha: sem {slow:0.00} s, com o Britador {fast:0.00} s");
+        }
+
+        // ---------------------------------------------------------------- equipamento (2026-12-07)
+
+        [Test]
+        public void EquipmentLines_FeedTheEffects()
+        {
+            AntColony colony = Colony(MakeWorld(60), SceneSettings(),
+                                      Join(Stages("EAF"), Stages("ERO"), Stages("EGU"), Stages("EVA"), Stages("EBL"), Stages("EES")));
+            UpgradeEffects e = colony.Effects;
+            Assert.AreEqual(Mathf.Pow(0.94f, 5), e.SharpToolTime, 1e-4f, "EAF: −3% por nível.");
+            Assert.AreEqual(Mathf.Pow(0.9f, 5), e.ToolRockTime, 1e-4f, "ERO: −5% por nível.");
+            Assert.AreEqual(1.5f, e.WeaponDamageBoost, 1e-4f, "EGU: +5% por nível somado.");
+            Assert.AreEqual(0.2f, e.WeaponLifesteal, 1e-4f, "EVA: +2% por nível.");
+            Assert.AreEqual(Mathf.Pow(0.94f, 5), e.ArmorTakenBoost, 1e-4f, "EBL: −3% por nível.");
+            Assert.AreEqual(0.5f, e.ArmorMirror, 1e-4f, "EES: +5% por nível.");
+            foreach (string line in new[] { "EAF", "ERO", "EGU", "EVA" })
+                Assert.AreEqual("AF", UpgradeCatalog.Get(line + "1").Requires[0].Id, $"{line} sai do armazém de ferramentas e armas.");
+            foreach (string line in new[] { "EBL", "EES" })
+                Assert.AreEqual("AR", UpgradeCatalog.Get(line + "1").Requires[0].Id, $"{line} sai do armazém de armaduras.");
+        }
+
+        [Test]
+        public void SharpTools_AToolDigsFasterWithTheLine()
+        {
+            float bare = DigProbe.Median(Dig(AntRole.Worker).digs.Soil, "bloco sem ferramenta");
+            float tool = DigProbe.Median(Dig(AntRole.Worker, CellMaterial.CopperTool).digs.Soil, "bloco com ferramenta");
+            float sharp = DigProbe.Median(Dig(AntRole.Worker, CellMaterial.CopperTool, Stages("EAF")).digs.Soil, "bloco com EAF");
+            Assert.AreEqual(Equipment.ToolTimeFactor(0), tool / bare, 0.05f, $"golpe: sem ferramenta {bare:0.00} s, de cobre {tool:0.00} s");
+            Assert.AreEqual(Mathf.Pow(0.94f, 5), sharp / tool, 0.05f, $"golpe com ferramenta: sem EAF {tool:0.00} s, com {sharp:0.00} s");
+        }
+
+        [Test]
+        public void RockPoint_WorkersWithAToolBreakRock_AndTheLineBreaksFaster()
+        {
+            (DigProbe _, int untouched) = BreakRock(120f, AntRole.Worker, CellMaterial.Empty, ("ER", 1));
+            Assert.AreEqual(RockCells, untouched, "Sem ferramenta, a operária comum não quebra rocha.");
+            (DigProbe _, int locked) = BreakRock(120f, AntRole.Worker, CellMaterial.CopperTool);
+            Assert.AreEqual(RockCells, locked, "Sem a Quebra de rocha, nem com ferramenta.");
+
+            (DigProbe digger, int _) = BreakRock(1500f, ("ER", 1));
+            (DigProbe tool, int left) = BreakRock(1500f, AntRole.Worker, CellMaterial.CopperTool, ("ER", 1));
+            Assert.AreEqual(0, left, "Com ferramenta e a Quebra de rocha, as comuns quebram toda a rocha marcada.");
+            (DigProbe point, int _) = BreakRock(1500f, AntRole.Worker, CellMaterial.CopperTool, Join(new[] { ("ER", 1) }, Stages("ERO")));
+            float plain = DigProbe.Median(digger.Rock, "rocha da escavadora"), withTool = DigProbe.Median(tool.Rock, "rocha com ferramenta");
+            float fast = DigProbe.Median(point.Rock, "rocha com ERO");
+            Assert.AreEqual(Equipment.ToolTimeFactor(0), withTool / plain, 0.05f, $"golpe em rocha: sem ferramenta {plain:0.00} s, de cobre {withTool:0.00} s");
+            Assert.AreEqual(Mathf.Pow(0.9f, 5), fast / withTool, 0.05f, $"golpe em rocha com ferramenta: sem ERO {withTool:0.00} s, com {fast:0.00} s");
+        }
+
+        /// <summary>Guerreira com a arma (ou a armadura) de cobre no duelo.</summary>
+        static void Arm(Ant warrior, CellMaterial weapon, CellMaterial armor)
+        {
+            warrior.Weapon = weapon;
+            warrior.Armor = armor;
+        }
+
+        [Test]
+        public void KeenEdge_TheWeaponHitsHarder()
+        {
+            (AntColony before, Ant a, Termite ta) = Duel(AntRole.Soldier, 1, false);
+            (AntColony after, Ant b, Termite tb) = Duel(AntRole.Soldier, 1, false, Stages("EGU"));
+            Arm(a, CellMaterial.CopperWeapon, CellMaterial.Empty);
+            Arm(b, CellMaterial.CopperWeapon, CellMaterial.Empty);
+            float plain = FirstHit(before, ta), keen = FirstHit(after, tb);
+            Assert.AreEqual(1.5f, keen / plain, 0.01f, $"mordida com arma: sem EGU {plain}, com {keen}");
+        }
+
+        [Test]
+        public void Lifesteal_TheArmedAntHealsPartOfTheDamageDealt()
+        {
+            float Healed(CellMaterial weapon, params (string id, int level)[] skills)
+            {
+                (AntColony colony, Ant soldier, Termite termite) = Duel(AntRole.Soldier, 1, false, skills);
+                Arm(soldier, weapon, CellMaterial.Empty);
+                colony.Tick(Dt);
+                soldier.Wounds = 10f;
+                soldier.LastHitTime = colony.SimulationTime;
+                float dealt = FirstHit(colony, termite);
+                return (10f - soldier.Wounds) / dealt;
+            }
+            Assert.AreEqual(0f, Healed(CellMaterial.CopperWeapon), 1e-4f, "Sem EVA, a mordida não cura.");
+            Assert.AreEqual(0f, Healed(CellMaterial.Empty, Stages("EVA")), 1e-4f, "Sem arma, a linha não cura.");
+            Assert.AreEqual(0.2f, Healed(CellMaterial.CopperWeapon, Stages("EVA")), 1e-3f, "Com EVA completa, 20% do dano volta como vida.");
+        }
+
+        [Test]
+        public void Plating_TheArmorTakesLessDamage()
+        {
+            float Taken(params (string id, int level)[] skills)
+            {
+                (AntColony colony, Ant soldier, Termite termite) = Duel(AntRole.Soldier, 1, true, skills);
+                Arm(soldier, CellMaterial.Empty, CellMaterial.CopperArmor);
+                for (float t = 0f; t < 10f && soldier.Wounds <= 0f; t += Dt)
+                {
+                    Freeze(termite, true);
+                    colony.Tick(Dt);
+                }
+                return soldier.Wounds;
+            }
+            float plain = Taken(), plated = Taken(Stages("EBL"));
+            Assert.Greater(plain, 0f, "O cupim morde.");
+            Assert.AreEqual(Mathf.Pow(0.94f, 5), plated / plain, 1e-3f, $"mordida com armadura: sem EBL {plain}, com {plated}");
+        }
+
+        [Test]
+        public void Mirror_WhoeverWoundsAnArmoredAntTakesPartBack()
+        {
+            // A guerreira também morde o cupim: a diferença entre o duelo com e sem a linha é só o espelho.
+            (float termiteLoss, float wounds) Fight(CellMaterial armor, params (string id, int level)[] skills)
+            {
+                (AntColony colony, Ant soldier, Termite termite) = Duel(AntRole.Soldier, 1, true, skills);
+                Arm(soldier, CellMaterial.Empty, armor);
+                for (float t = 0f; t < 3f; t += Dt)
+                {
+                    Freeze(termite, true);
+                    colony.Tick(Dt);
+                }
+                return (termite.MaxHealth - termite.Health, soldier.Wounds);
+            }
+            (float plain, float wounds) = Fight(CellMaterial.CopperArmor);
+            (float mirrored, float woundsMirrored) = Fight(CellMaterial.CopperArmor, Stages("EES"));
+            Assert.Greater(wounds, 0f, "O cupim morde.");
+            Assert.AreEqual(wounds, woundsMirrored, 1e-4f, "O espelho não muda o dano que a formiga leva.");
+            Assert.AreEqual(0.5f * wounds, mirrored - plain, 0.05f, $"cupim: sem EES perdeu {plain}, com {mirrored}");
+            (float bare, _) = Fight(CellMaterial.Empty);
+            (float bareMirrored, _) = Fight(CellMaterial.Empty, Stages("EES"));
+            Assert.AreEqual(bare, bareMirrored, 1e-4f, "Sem armadura, nada volta.");
         }
 
         // ---------------------------------------------------------------- aproveitamento dos blocos (2026-10-26)
@@ -1005,7 +1186,7 @@ namespace Fabula.Incrementant.Tests
                 grid.Set(31 + 3 * i, 2, CellMaterial.Spoil);
                 Assert.IsTrue(grid.SetBed(31 + 3 * i, 2, BedStage.Growing, growSeconds));
             }
-            var settings = new ColonySettings();
+            var settings = RoomFinishTests.WithoutRoomPenalty();
             typeof(ColonySettings).GetField("_initialAnts", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(settings, 2);
             var colony = new AntColony(grid, settings, new TerrainLayout(70, new Vector2Int(70, 1), 75, 80), seed: 2);
             foreach (Ant ant in colony.Ants)
@@ -1163,6 +1344,108 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void StrongFinger_TheClickHurtsTheTermiteThreeTimesAsHard()
+        {
+            float Hit(params (string id, int level)[] skills)
+            {
+                AntColony colony = Colony(MakeWorld(120), SceneSettings(), skills);
+                Termite termite = colony.SpawnTermite(60, Surface + 1);
+                termite.Health = 1000f;
+                Assert.IsTrue(colony.HitTermiteAt(60, Surface + 1), "O clique em cima do cupim acerta.");
+                return 1000f - termite.Health;
+            }
+            float plain = Hit(), strong = Hit(Stages("DDN"));
+            Assert.Greater(plain, 0f);
+            Assert.AreEqual(3f, strong / plain, 1e-3f, $"com DDN completa (+20% por nível em 10 níveis): sem {plain}, com {strong}");
+        }
+
+        // ---------------------------------------------------------------- melhorias globais da rainha (REQ-152)
+
+        /// <summary>Fator das linhas globais completas: +3% por nível somado em 5 níveis.</summary>
+        const float GlobalGain = 0.15f;
+
+        [Test]
+        public void ColonyStride_EveryAntWalksFaster()
+        {
+            float slow = WalkToTheFarMark(), fast = WalkToTheFarMark(Stages("RVL"));
+            Assert.AreEqual(1f / (1f + GlobalGain), fast / slow, 0.04f, $"caminhada da operária: sem {slow:0.0} s, com RVL {fast:0.0} s");
+            // Vale para qualquer classe e para a rainha, que anda como o papel dela.
+            AntColony colony = Colony(MakeWorld(60), SceneSettings(), Stages("RVL"));
+            AntColony plain = Colony(MakeWorld(60), SceneSettings());
+            foreach (AntRole role in AntRoles.All)
+                Assert.AreEqual(1f + GlobalGain, colony.RoleSpeedFactor(role) / plain.RoleSpeedFactor(role), 1e-4f, role.ToString());
+        }
+
+        [Test]
+        public void ColonyMandibles_EveryAntBreaksBlocksFaster_NotLeaves()
+        {
+            float slow = DigProbe.Median(Dig(AntRole.Digger).digs.Soil, "bloco");
+            float fast = DigProbe.Median(Dig(AntRole.Digger, Stages("RQB")).digs.Soil, "bloco");
+            Assert.AreEqual(1f - GlobalGain, fast / slow, 0.05f, $"golpe da escavadora em bloco: sem {slow:0.00} s, com RQB {fast:0.00} s");
+            AntColony colony = Colony(MakeWorld(60), SceneSettings(), Stages("RQB"));
+            AntColony plain = Colony(MakeWorld(60), SceneSettings());
+            Assert.AreEqual(1f - GlobalGain, colony.RoleWorkTimeFactor(AntRole.Worker, CellMaterial.Dirt) /
+                                             plain.RoleWorkTimeFactor(AntRole.Worker, CellMaterial.Dirt), 1e-4f, "operária em bloco");
+            Assert.AreEqual(1f, colony.RoleWorkTimeFactor(AntRole.Cutter, CellMaterial.PlantLeaf) /
+                                plain.RoleWorkTimeFactor(AntRole.Cutter, CellMaterial.PlantLeaf), 1e-4f, "folha não é bloco");
+        }
+
+        [Test]
+        public void ColonyShell_EveryAntAndTheQueenTakeLessDamage()
+        {
+            float Taken(params (string id, int level)[] skills)
+            {
+                (AntColony colony, Ant soldier, Termite termite) = Duel(AntRole.Soldier, 1, true, skills);
+                for (float t = 0f; t < 10f && soldier.Wounds <= 0f; t += Dt)
+                {
+                    Freeze(termite, true);
+                    colony.Tick(Dt);
+                }
+                return soldier.Wounds;
+            }
+            float plain = Taken(), shell = Taken(Stages("RDF"));
+            Assert.Greater(plain, 0f, "O cupim morde.");
+            Assert.AreEqual(1f - GlobalGain, shell / plain, 1e-3f, $"mordida: sem RDF {plain}, com {shell}");
+
+            float QueenTaken(params (string id, int level)[] skills)
+            {
+                AntColony colony = Colony(MakeWorld(60), SceneSettings(), skills);
+                MethodInfo wound = typeof(AntColony).GetMethod("WoundAnt", BindingFlags.Instance | BindingFlags.NonPublic);
+                wound.Invoke(colony, new object[] { colony.Queen, 10f, null });
+                return colony.Queen.Wounds;
+            }
+            Assert.AreEqual(10f * (1f - GlobalGain), QueenTaken(Stages("RDF")), 1e-3f, "a rainha também recebe menos dano");
+            Assert.AreEqual(10f, QueenTaken(), 1e-3f, "sem RDF, o dano inteiro");
+        }
+
+        [Test]
+        public void ColonyFury_EveryAntBitesAndSpitsHarder()
+        {
+            (AntColony before, _, Termite a) = Duel(AntRole.Soldier, 1, false);
+            (AntColony after, _, Termite b) = Duel(AntRole.Soldier, 1, false, Stages("RAT"));
+            float plain = FirstHit(before, a), fury = FirstHit(after, b);
+            Assert.AreEqual(1f + GlobalGain, fury / plain, 0.01f, $"mordida do soldado: sem RAT {plain}, com {fury}");
+            (AntColony spitBefore, _, Termite c) = Duel(AntRole.Spitter, 5, false);
+            (AntColony spitAfter, _, Termite d) = Duel(AntRole.Spitter, 5, false, Stages("RAT"));
+            Assert.AreEqual(2f * (1f + GlobalGain), FirstHit(spitAfter, d), 0.01f, "cuspe com RAT completa");
+            Assert.AreEqual(2f, FirstHit(spitBefore, c), 0.01f, "cuspe sem RAT");
+        }
+
+        [Test]
+        public void ColonyVigor_EveryAntAndTheQueenHaveMoreHealth()
+        {
+            float Fraction(bool queen, params (string id, int level)[] skills)
+            {
+                AntColony colony = Colony(MakeWorld(60), SceneSettings(), skills);
+                Ant ant = queen ? colony.Queen : colony.SpawnAt(AntRole.Worker, 30, Surface + 1);
+                ant.Wounds = 1f;
+                return 1f - colony.HealthFraction(ant); // feridas / vida máxima
+            }
+            Assert.AreEqual(1f + GlobalGain, Fraction(false) / Fraction(false, Stages("RVD")), 1e-3f, "vida da operária");
+            Assert.AreEqual(1f + GlobalGain, Fraction(true) / Fraction(true, Stages("RVD")), 1e-3f, "vida da rainha");
+        }
+
+        [Test]
         public void Carapace_TheSoldierLastsTwiceAsLong()
         {
             float plain = BitesToFall(AntRole.Soldier), tough = BitesToFall(AntRole.Soldier, Stages("SVD"));
@@ -1260,6 +1543,255 @@ namespace Fabula.Incrementant.Tests
         {
             float plain = BitesToFall(AntRole.Spitter), tough = BitesToFall(AntRole.Spitter, Stages("KVD", 3));
             Assert.AreEqual(1.728f, tough / plain, 0.3f, $"mordidas até cair: sem {plain:0}, com KVD {tough:0}");
+        }
+
+        // ---------------------------------------------------------------- lixeira (REQ-102)
+
+        /// <summary>
+        /// Uma lixeira e <paramref name="leaves"/> folhas guardadas no chão da sala de folhas em nutrientes (x 30 a 53, y 1 a 3),
+        /// a cada 2 colunas; sem planta no mapa. Os números do código, como em <see cref="LeafCareTests"/>.
+        /// </summary>
+        static AntColony LeafRoom(int leaves, params (string id, int level)[] skills)
+        {
+            var grid = new PixelGrid(90, 16);
+            for (int x = 0; x < grid.Width; x++)
+            {
+                grid.Set(x, 0, CellMaterial.Bedrock);
+                grid.SetSurfaceY(x, 6);
+                for (int y = 4; y <= 6; y++)
+                    grid.Set(x, y, CellMaterial.Dirt);
+            }
+            for (int x = 30; x <= 53; x++)
+            for (int y = 1; y <= 3; y++)
+                Assert.IsTrue(grid.SetWasteRoom(x, y, true, (byte)WasteMode.LeavesToNutrient));
+            for (int i = 0; i < leaves; i++)
+                grid.SetStored(30 + 2 * i, 1, StoredItems.Of(CellMaterial.PlantLeaf), 128);
+            var settings = RoomFinishTests.WithoutRoomPenalty();
+            typeof(ColonySettings).GetField("_initialAnts", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(settings, 1);
+            var colony = new AntColony(grid, settings, new TerrainLayout(70, new Vector2Int(70, 1), 75, 80), seed: 3);
+            foreach (Ant ant in colony.Ants)
+                ant.Role = AntRole.Midden;
+            colony.RestoreGalleries(Ids(skills), Levels(skills));
+            return colony;
+        }
+
+        /// <summary>Segundos até todas as folhas da sala virarem nutriente (no máximo 300).</summary>
+        static float ConvertAll(int leaves, params (string id, int level)[] skills)
+        {
+            AntColony colony = LeafRoom(leaves, skills);
+            float t = 0f;
+            for (; t < 300f && colony.LeavesToNutrients < leaves; t += 0.1f)
+                colony.Tick(0.1f);
+            Assert.AreEqual(leaves, colony.LeavesToNutrients, "As folhas viraram nutriente.");
+            return t;
+        }
+
+        [Test]
+        public void FullHands_TheMiddenTendsElevenLeavesAtOnce()
+        {
+            Assert.AreEqual(6, LeafRoom(0).LeafCareCapacity(AntRole.Midden));
+            Assert.AreEqual(11, LeafRoom(0, Stages("WCF")).LeafCareCapacity(AntRole.Midden), "6 + 5 etapas");
+            Assert.AreEqual(4, LeafRoom(0, Stages("WCF")).LeafCareCapacity(AntRole.Worker), "Só a lixeira.");
+            // 11 folhas: sem a linha ela cobre 6 e as outras 5 esperam a vez; com a linha, todas andam juntas.
+            float before = ConvertAll(11), after = ConvertAll(11, Stages("WCF"));
+            Assert.Less(after, before * 0.7f, $"11 folhas: sem WCF {before:0.0} s, com WCF {after:0.0} s");
+        }
+
+        [Test]
+        public void Composting_TheLeafTheMiddenTendsTurnsFaster()
+        {
+            // Uma folha: a lixeira só acelera a folha que está tocando e vai de folha em folha, então com várias o ganho se
+            // reparte entre elas. Ritmo 4/3 → 2,33 (+10% por nível somado): ~0,57 do tempo de cura, mais a caminhada.
+            float before = ConvertAll(1), after = ConvertAll(1, Stages("WRT"));
+            Assert.Less(after, before * 0.8f, $"1 folha: sem WRT {before:0.0} s, com WRT {after:0.0} s");
+        }
+
+        /// <summary>Segundos em que a lixeira ficou mordendo o corpo de cupim (3 restos) até tirar tudo.</summary>
+        static float Butchering(params (string id, int level)[] skills)
+        {
+            AntColony colony = Colony(MakeWorld(160), SceneSettings(ants: 1), AntRole.Midden, skills);
+            colony.RaidsEnabled = true;
+            colony.RestoreRaids(true, 1, 99999f);
+            Termite corpse = colony.SpawnTermite(60, 1);
+            corpse.Phase = TermitePhase.Dead;
+            corpse.Health = 0f;
+            corpse.LeavesLeft = 0;
+            corpse.RemainsLeft = 3;
+            float biting = 0f;
+            for (float t = 0f; t < 120f && corpse.RemainsLeft > 0; t += Dt)
+            {
+                colony.Tick(Dt);
+                foreach (Ant ant in colony.Ants)
+                    biting += ant.State == AntState.Dismembering && ant.Biting ? Dt : 0f;
+            }
+            Assert.AreEqual(0, corpse.RemainsLeft, "A lixeira tirou os restos do corpo.");
+            return biting;
+        }
+
+        [Test]
+        public void Butchering_TheMiddenTakesTheBodyApartFaster()
+        {
+            float before = Butchering(), after = Butchering(Stages("WDS"));
+            // −8% por nível em 10 níveis: 0,84^5 ≈ 0,42 do tempo no corpo.
+            Assert.AreEqual(0.42f, after / before, 0.12f, $"tempo no corpo: sem WDS {before:0.00} s, com WDS {after:0.00} s");
+        }
+
+        [Test]
+        public void RefuseLoad_TheMiddenCarriesMore_OneBelowTheSpecialists()
+        {
+            // Terra: 3 de base; a escavadora (6) segura a lixeira em 5; com a ECT completa (11), 8.
+            LoadProbe before = Dig(AntRole.Midden).probe, alone = Dig(AntRole.Midden, Stages("WCR")).probe;
+            LoadProbe full = Dig(AntRole.Midden, Join(Stages("WCR"), Stages("ECT"))).probe;
+            string soil = $"terra da lixeira: sem {LoadProbe.Histogram(before.SoilTrips)} | só WCR {LoadProbe.Histogram(alone.SoilTrips)} | WCR e ECT {LoadProbe.Histogram(full.SoilTrips)}";
+            Assert.LessOrEqual(LoadProbe.Max(before.SoilTrips), 3, soil);
+            Assert.LessOrEqual(LoadProbe.Max(alone.SoilTrips), 5, "escavadora 6 − 1. " + soil);
+            Assert.GreaterOrEqual(LoadProbe.Share(alone.SoilTrips, 5), 0.5f, soil);
+            Assert.LessOrEqual(LoadProbe.Max(full.SoilTrips), 8, soil);
+            Assert.GreaterOrEqual(LoadProbe.Share(full.SoilTrips, 8), 0.5f, soil);
+
+            // Água: 1 de base, até a carregadora − 1 (3 sem a LCA).
+            LoadProbe dry = Water(AntRole.Midden), wet = Water(AntRole.Midden, Stages("WCR"));
+            string water = $"água da lixeira: sem {LoadProbe.Histogram(dry.WaterTrips)} | com WCR {LoadProbe.Histogram(wet.WaterTrips)}";
+            Assert.AreEqual(1, LoadProbe.Max(dry.WaterTrips), water);
+            Assert.Greater(LoadProbe.Max(wet.WaterTrips), 1, water);
+            Assert.LessOrEqual(LoadProbe.Max(wet.WaterTrips), 3, water);
+        }
+
+        // ---------------------------------------------------------------- fazendeira e fazenda (REQ-102)
+
+        /// <summary>A fazenda de <see cref="FarmTests"/> com depósitos de areia e de água cheios, um pulgão e uma fazendeira longe.</summary>
+        static (AntColony colony, Aphid aphid) FarmWithFarmer(params (string id, int level)[] skills) => FarmWithFarmer(null, skills);
+
+        static (AntColony colony, Aphid aphid) FarmWithFarmer(Action<PixelGrid> paint, params (string id, int level)[] skills)
+        {
+            PixelGrid grid = FarmTests.MakeWorld();
+            paint?.Invoke(grid);
+            FarmTests.PaintDepot(grid, StorageKind.Sand, 34);
+            FarmTests.PaintDepot(grid, StorageKind.Water, 42);
+            for (int x = 34; x <= 38; x++)
+                Assert.IsTrue(grid.SetStored(x, 1, StoredItems.Sand));
+            for (int x = 42; x <= 46; x++)
+                Assert.IsTrue(grid.SetStored(x, 1, StoredItems.Water));
+            AntColony colony = FarmTests.MakeColony(grid);
+            colony.RestoreGalleries(Ids(skills), Levels(skills));
+            colony.Tick(0.1f);
+            Aphid aphid = colony.SpawnAphid(FarmTests.FarmMinX + 2, 1);
+            colony.SpawnAt(AntRole.Farmer, 85, 1);
+            return (colony, aphid);
+        }
+
+        [Test]
+        public void Milking_TheFarmerMilksFaster()
+        {
+            int Milkings(params (string id, int level)[] skills)
+            {
+                (AntColony colony, _) = FarmWithFarmer(skills);
+                for (float t = 0f; t < 240f; t += 0.1f)
+                    colony.Tick(0.1f);
+                return colony.AphidMilkings;
+            }
+            int slow = Milkings(), fast = Milkings(Stages("ZOR"));
+            Assert.Greater(slow, 0, "A fazendeira ordenha.");
+            Assert.Greater(fast, slow * 1.25f, $"ordenhas em 240 s: sem ZOR {slow}, com ZOR {fast}");
+        }
+
+        [Test]
+        public void FarmerStride_TheFarmerWalksFaster()
+        {
+            // Só a caminhada: da entrada da sala da rainha (x 85) até o depósito de água (x 48), a caminho da areia para o
+            // cocho. Até o pulgão comer, o tempo era o do passeio dele, não o dela.
+            float Walk(params (string id, int level)[] skills)
+            {
+                (AntColony colony, _) = FarmWithFarmer(skills);
+                Ant farmer = null;
+                foreach (Ant ant in colony.Ants)
+                    farmer = ant.Role == AntRole.Farmer ? ant : farmer;
+                Assert.IsNotNull(farmer);
+                bool moved = false;
+                float start = 0f, t = 0f;
+                for (; t < 60f && farmer.X > 48; t += 0.02f)
+                {
+                    colony.Tick(0.02f);
+                    if (!moved && farmer.X < 85)
+                    {
+                        moved = true;
+                        start = t;
+                    }
+                }
+                Assert.LessOrEqual(farmer.X, 48, "A fazendeira foi buscar a areia do cocho.");
+                return t - start;
+            }
+            float slow = Walk(), fast = Walk(Stages("ZVL"));
+            Assert.AreEqual(1f / 1.5f, fast / slow, 0.1f, $"37 células: sem ZVL {slow:0.00} s, com ZVL {fast:0.00} s");
+        }
+
+        [Test]
+        public void Mushroom_MoreMilkingsYieldAGlowingMushroom()
+        {
+            (AntColony check, _) = FarmWithFarmer(Stages("ZCG"));
+            Assert.AreEqual(0.25f, check.Effects.MilkMushroomBonus, 1e-5f, "+5 pontos por etapa");
+
+            // Só o sorteio: o pulgão fica sempre alimentado, a ordenha dura 1 s e solta só o cogumelo (sem areia, folha nem
+            // água), com o depósito de cogumelos pintado. Com os cochos de verdade, uma ordenha leva ~2 min e 30 delas
+            // davam uma amostra pequena demais para medir a chance.
+            float Share(params (string id, int level)[] skills)
+            {
+                PixelGrid grid = FarmTests.MakeWorld();
+                FarmTests.PaintDepot(grid, StorageKind.Mushroom, 34);
+                var settings = RoomFinishTests.WithoutRoomPenalty();
+                foreach (string field in new[] { "_milkSand", "_milkLeaves", "_milkWater" })
+                    typeof(ColonySettings).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(settings, 0);
+                typeof(ColonySettings).GetField("_aphidMilkSeconds", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(settings, 1f);
+                var colony = new AntColony(grid, settings, new TerrainLayout(50, new Vector2Int(50, 2), 60, 70), seed: 5) { RaidsEnabled = false };
+                colony.RestoreQueen(95, 2, 1);
+                colony.RestoreGalleries(Ids(skills), Levels(skills));
+                colony.Tick(0.1f);
+                Aphid aphid = colony.SpawnAphid(FarmTests.FarmMinX + 2, 1);
+                colony.SpawnAt(AntRole.Farmer, 40, 1);
+                for (float t = 0f; t < 1500f && colony.AphidMilkings < 120; t += 0.1f)
+                {
+                    aphid.Fed = true;
+                    colony.Tick(0.1f);
+                }
+                Assert.GreaterOrEqual(colony.AphidMilkings, 120, "Ordenhas suficientes para a conta.");
+                return colony.MushroomsHarvested / (float)colony.AphidMilkings;
+            }
+            float before = Share(), after = Share(Stages("ZCG"));
+            Assert.That(before, Is.InRange(0.15f, 0.35f), $"sem ZCG ~25% ({before:P0})");
+            Assert.That(after, Is.InRange(0.38f, 0.62f), $"com ZCG ~50% ({after:P0})");
+            Assert.Greater(after, before, "A linha rende mais cogumelos por ordenha.");
+        }
+
+        [Test]
+        public void Herd_TheFarmRaisesMoreAphids()
+        {
+            PixelGrid grid = FarmTests.MakeWorld();
+            AntColony colony = FarmTests.MakeColony(grid);
+            colony.RestoreGalleries(Ids(Stages("ARB", 3)), Levels(Stages("ARB", 3)));
+            colony.Tick(0.1f);
+            Assert.AreEqual(5, colony.AphidCap, "2 + 3 etapas");
+            AntColony full = FarmTests.MakeColony(FarmTests.MakeWorld());
+            full.RestoreGalleries(Ids(Stages("ARB")), Levels(Stages("ARB")));
+            Assert.AreEqual(7, full.AphidCap, "com tudo, 7");
+            Assert.IsTrue(FarmTests.TickUntil(colony, () => colony.Aphids.Count == 5, 600f), $"Nascem 5 pulgões ({colony.Aphids.Count}).");
+        }
+
+        [Test]
+        public void Brood_AphidsAreBornSooner()
+        {
+            float Second(params (string id, int level)[] skills)
+            {
+                AntColony colony = FarmTests.MakeColony(FarmTests.MakeWorld());
+                colony.RestoreGalleries(Ids(skills), Levels(skills));
+                float t = 0f;
+                for (; t < 400f && colony.Aphids.Count < 2; t += 0.1f)
+                    colony.Tick(0.1f);
+                Assert.AreEqual(2, colony.Aphids.Count, "Nasceram os dois pulgões.");
+                return t;
+            }
+            float slow = Second(), fast = Second(Stages("ANH"));
+            // −8% por nível em 10 níveis: 0,84^5 ≈ 0,42 do tempo entre pulgões.
+            Assert.AreEqual(0.42f, fast / slow, 0.1f, $"dois pulgões: sem ANH {slow:0.0} s, com ANH {fast:0.0} s");
         }
 
         /// <summary>Guerreira 6 s depois do aviso de ataque, com o posto da classe pintado na superfície (x 90 a 100).</summary>

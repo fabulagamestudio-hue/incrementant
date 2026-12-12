@@ -1,4 +1,4 @@
-using Fabula.Incrementant.Texts;
+﻿using Fabula.Incrementant.Texts;
 using System.Diagnostics;
 using System;
 using System.Collections.Generic;
@@ -31,7 +31,7 @@ namespace Fabula.Incrementant.AntFarm
     /// move a câmera (limitada ao mundo) e gera o mapa procedural sob demanda conforme ela se aproxima das bordas,
     /// roda a simulação em passo fixo, lê o input de marcação e desenha o HUD (IMGUI, provisório).
     /// </summary>
-    public sealed class AntFarmGame : MonoBehaviour
+    public sealed partial class AntFarmGame : MonoBehaviour
     {
         [SerializeField] Camera _camera;
         [SerializeField] AntFarmView _view;
@@ -40,8 +40,12 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] BroodView _broodView;
         [Tooltip("Animação dos canteiros da sala de nutrientes. Vazio: é criado como filho deste objeto ao iniciar.")]
         [SerializeField] CultivationView _cultivationView;
+        [Tooltip("Fornos da fundição e bigornas da forja (REQ-114) por cima das células. Vazio ou sem a folha: nada é desenhado (as estruturas seguem funcionando).")]
+        [SerializeField] WorkshopView _workshopView;
         [Tooltip("Cenário da superfície na escala das formigas. Vazio = só o céu em gradiente da textura do terreno.")]
         [SerializeField] SurfaceSceneryView _scenery;
+        [Tooltip("Arte das barras de progresso do mundo e da barra de postura da rainha (REQ-201). Vazio: as barras não aparecem.")]
+        [SerializeField] ProgressBarArt _progressBarArt;
         [Tooltip("Procedural: mapa novo gerado no Play. Image: usa a imagem e os marcadores abaixo.")]
         [SerializeField] MapSource _mapSource = MapSource.Procedural;
         [Header("Mapa por imagem (modo Image)")]
@@ -72,6 +76,8 @@ namespace Fabula.Incrementant.AntFarm
         [Tooltip("Tempo ao dar Play e ao gerar outro mapa. No Play, troque com C ou pelo HUD.")]
         [SerializeField] Weather _weather = Weather.Clear;
         [SerializeField] RainSettings _rainSettings = new RainSettings();
+        [Tooltip("Clima visual da tempestade (chuva forte): escurecer, céu cinza e raios com clarão e trovão.")]
+        [SerializeField] StormLookSettings _stormLook = new StormLookSettings();
         [Header("Água")]
         [SerializeField] WaterSettings _waterSettings = new WaterSettings();
         [Header("Vegetação")]
@@ -98,6 +104,8 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField, Min(1f)] float _sfxNearHalfHeight = 60f;
         [Tooltip("Volume mínimo dos sons com a câmera toda afastada.")]
         [SerializeField, Range(0f, 1f)] float _sfxFarZoomVolume = 0.1f;
+        [Tooltip("Volume da chuva com o chão da superfície bem longe da vista (câmera no fundo do formigueiro): abafada, mas ainda audível.")]
+        [SerializeField, Range(0f, 1f)] float _rainDeepVolume = 0.15f;
         [Tooltip("Quanto o lado da tela desloca o som entre os alto-falantes (0 = sem estéreo).")]
         [SerializeField, Range(0f, 1f)] float _sfxPanAmount = 0.6f;
         [Header("Vitrine do menu principal")]
@@ -119,6 +127,18 @@ namespace Fabula.Incrementant.AntFarm
             Dig, Build, QueenRoom, NutrientRoom, NurseryRoom, WasteRoom, Finger, DewRoom, FoodStore, BlockStore, WaterStore, GlowMushroom,
             FarmRoom, SandStore, MushroomStore, LitterStore, NectarStore, OreStore, Smelter, Forge, Armory, Wardrobe,
             WasteLeavesRoom, WasteDirtRoom, WasteNutrientRoom, Collect, SoldierPost, SpitterPost, Repair,
+            // Fortificar (REQ-104): um pincel por material, na ordem dos valores de Fortification (Fortify = terra batida).
+            Fortify, FortifyStone, FortifyCopper, FortifyIron, FortifyGold,
+            // Escola (REQ-112, documento 50).
+            School,
+            // Depósito de nutrientes (REQ-115): no fim, para não renumerar os pincéis.
+            NutrientStore,
+            // Cozinha (REQ-117).
+            Kitchen,
+            // Área de resíduos de areia e água em terra fofa (REQ-120).
+            WasteSoilRoom,
+            // Hospital (REQ-142).
+            Hospital,
         }
 
         static readonly string[] BrushLabels =
@@ -128,12 +148,15 @@ namespace Fabula.Incrementant.AntFarm
             "Depósito de areia", "Depósito de cogumelos", "Depósito de serapilheira", "Depósito de néctar", "Depósito de minério", "Fundição", "Forja",
             "Armazém de ferramentas e armas", "Armazém de roupas e armaduras", "Folhas em água", "Terra em areia e água", "Folhas em nutrientes",
             "Coletar", "Vigia do soldado", "Vigia da cuspideira", "Reparar",
+            "Terra batida", "Pedra", "Placa de cobre", "Placa de ferro", "Placa de ouro", "Escola", "Depósito de nutrientes",
+            "Cozinha", "Areia e água em terra fofa", "Hospital",
         };
         static readonly string[] WeatherLabels = { "Seco", "Chuva leve", "Chuva forte" };
 
         PixelGrid _grid;
         GranularSimulation _simulation;
         RainSimulation _rain;
+        readonly List<Vector2Int> _rainLandings = new List<Vector2Int>();
         WaterSimulation _water;
         VegetationSimulation _vegetation;
         LitterFall _litter;
@@ -162,6 +185,8 @@ namespace Fabula.Incrementant.AntFarm
         /// <summary>De quantos em quantos blocos a linha é destacada (ajuda a contar).</summary>
         const int ChunkMajorEvery = 4;
         readonly SimStatsOverlay _statsOverlay = new SimStatsOverlay();
+        /// <summary>Captura de desempenho em arquivo (Shift+F11), para medir na build (PerformanceGuide).</summary>
+        readonly PerfCapture _perfCapture = new PerfCapture();
         readonly TermiteMarkers _termiteMarkers = new TermiteMarkers();
 
         void OnDestroy()
@@ -173,6 +198,8 @@ namespace Fabula.Incrementant.AntFarm
                 _colony.Fx -= PlayColonyFx;
                 _colony.NutrientsSpent -= RelayNutrientsSpent;
                 _colony.Damaged -= RelayDamaged;
+                _colony.AntCorpseEaten -= RelayAntCorpseEaten;
+                _colony.QueenNutrientsCredited -= RelayQueenNutrientsCredited;
             }
             // O serviço de áudio sobrevive às cenas: a chuva da partida não pode continuar no menu.
             GameAudio.SetLoop(SfxId.Rain, 0f);
@@ -209,6 +236,8 @@ namespace Fabula.Incrementant.AntFarm
         }
 
         WorldFx _worldFx;
+        // Escurecer, céu cinza e raios da tempestade; criado ao iniciar a partida, sem referência na cena.
+        StormAtmosphere _stormAtmosphere;
 
         /// <summary>Repasse dos fatos visuais da colônia para quem desenha por cima (HUD: números flutuantes). Só na partida, não no menu.</summary>
         public event Action<FxId, Vector2Int, CellMaterial> ColonyFx;
@@ -233,6 +262,16 @@ namespace Fabula.Incrementant.AntFarm
 
         void RelayDamaged(DamageHit hit) => ColonyDamaged?.Invoke(hit);
 
+        /// <summary>Repasse de <see cref="AntColony.AntCorpseEaten"/> (nutrientes recuperados, célula da rainha) para o HUD. Só na partida.</summary>
+        public event Action<int, Vector2Int> ColonyAntCorpseEaten;
+
+        void RelayAntCorpseEaten(int amount, Vector2Int cell) => ColonyAntCorpseEaten?.Invoke(amount, cell);
+
+        /// <summary>Repasse de <see cref="AntColony.QueenNutrientsCredited"/> (nutrientes creditados, célula da rainha) para o HUD. Só na partida.</summary>
+        public event Action<int, Vector2Int> ColonyQueenNutrientsCredited;
+
+        void RelayQueenNutrientsCredited(int amount, Vector2Int cell) => ColonyQueenNutrientsCredited?.Invoke(amount, cell);
+
         // Vida de cada formiga para a barra sobre a cabeça (criado uma vez: o desenho chama a cada quadro).
         Func<Ant, float> _antHealth;
 
@@ -251,7 +290,44 @@ namespace Fabula.Incrementant.AntFarm
         void ApplyWeatherSound()
         {
             float level = _showcase ? 0f : _weather == Weather.Clear ? 0f : _weather == Weather.LightRain ? 0.35f : 0.8f;
-            GameAudio.SetLoop(SfxId.Rain, level);
+            GameAudio.SetLoop(SfxId.Rain, level * RainListenFactor());
+        }
+
+        /// <summary>
+        /// Quanto da chuva se ouve pela vista (0 a 1): ela cai no chão da superfície, então soa cheia com o chão na tela,
+        /// abafa conforme a câmera desce no formigueiro (distância do chão à borda da vista, em meias-telas) e abaixa com o
+        /// zoom afastado, na mesma proporção dos sons da colônia (<see cref="SpatialSfxVolume"/>).
+        /// </summary>
+        float RainListenFactor()
+        {
+            if (_camera == null || _grid == null)
+                return 1f;
+            float halfHeight = Mathf.Max(0.01f, _camera.orthographicSize);
+            Vector3 cam = _camera.transform.position;
+            int column = Mathf.Clamp(Mathf.FloorToInt(cam.x - _view.transform.position.x), 0, _grid.Width - 1);
+            float groundY = _view.transform.position.y + _grid.GetSurfaceY(column) + 1f;
+            float beyondView = Mathf.Max(0f, Mathf.Abs(groundY - cam.y) / halfHeight - 1f);
+            float depth = Mathf.Lerp(1f, _rainDeepVolume, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, _sfxHearingRange, beyondView)));
+            float zoom = Mathf.Clamp(_sfxNearHalfHeight / halfHeight, _sfxFarZoomVolume, 1f);
+            return depth * zoom;
+        }
+
+        /// <summary>
+        /// Aviso da mudança de clima durante a partida: primeiras gotas quando começa a chover e trovão quando a chuva vira
+        /// forte. O fim da chuva é o próprio laço sumindo. Carregar um save já chovendo não avisa (não passa por aqui).
+        /// </summary>
+        void PlayWeatherCue(Weather before)
+        {
+            if (_showcase || _weather == before)
+                return;
+            if (_weather == Weather.HeavyRain)
+            {
+                // A tempestade chega com um raio: clarão (conforme os efeitos visuais) e trovão.
+                _stormAtmosphere?.Strike();
+                GameAudio.Play(SfxId.Thunder);
+            }
+            else if (before == Weather.Clear)
+                GameAudio.Play(SfxId.RainStart);
         }
         const float StatsPanelWidth = 430f;
         const float StatsPanelHeight = 800f;
@@ -264,6 +340,9 @@ namespace Fabula.Incrementant.AntFarm
         /// <summary>Teto de barras de HP por frame (uma chuva forte pode danificar muitas obras de uma vez).</summary>
         const int MaxHealthBars = 256;
         readonly List<AntColony.CutProgress> _cutProgress = new List<AntColony.CutProgress>();
+        // Itens das áreas de resíduos com barra, no máximo MaxWasteBars por frame (uma barra por item, 2026-12-12).
+        const int MaxWasteBars = 256;
+        readonly List<AntColony.WasteProgress> _wasteProgress = new List<AntColony.WasteProgress>();
         string _saveStatus;
         float _saveStatusUntil;
 
@@ -291,6 +370,21 @@ namespace Fabula.Incrementant.AntFarm
         /// </summary>
         public bool StartedFromMenu { get; private set; }
 
+        /// <summary>O jogador escolheu Jogar tutorial no Novo jogo do menu principal (Pular tutorial ou Continuar deixam falso).</summary>
+        public bool TutorialRequested { get; private set; }
+
+        /// <summary>
+        /// O mapa atual é o começo do tutorial (REQ-182): rainha e <c>ColonySettings.TutorialAnts</c> operárias na superfície,
+        /// sem poço, câmara nem montes. Só o primeiro mapa procedural de uma partida com Jogar tutorial; regenerar volta ao padrão.
+        /// </summary>
+        public bool TutorialStart { get; private set; }
+
+        /// <summary>
+        /// Dificuldade da colônia: a escolhida no Novo jogo ou a do save (Continuar e carregar). Fixa até o fim da colônia;
+        /// regenerar o mapa na cena mantém a atual. Normal ao abrir a cena direto no Editor e na vitrine do menu.
+        /// </summary>
+        public Menu.GameDifficulty Difficulty { get; private set; }
+
         /// <summary>Vitrine do menu principal: sem jogador, sem HUD de partida.</summary>
         public bool Showcase => _showcase;
 
@@ -317,6 +411,17 @@ namespace Fabula.Incrementant.AntFarm
             var center = new Vector2(origin.x + cells.center.x - (at.x - 0.5f) * 2f * half * aspect,
                                      origin.y + cells.center.y - (at.y - 0.5f) * 2f * half);
             _cameraControl.MoveTo(_camera, center, half, seconds);
+        }
+
+        /// <summary>
+        /// Desliza a câmera até a célula <paramref name="cell"/> (coordenadas da grade, aceita fração), no zoom de agora. Usado
+        /// pelo VER PROBLEMA da janela de avisos (REQ-180).
+        /// </summary>
+        public void FocusCell(Vector2 cell, float seconds)
+        {
+            Vector3 origin = _view.transform.position;
+            var center = new Vector2(origin.x + cell.x + 0.5f, origin.y + cell.y + 0.5f);
+            _cameraControl.MoveTo(_camera, center, _camera.orthographicSize, seconds);
         }
 
         /// <summary>Começa pela vista mais aberta e desce suavemente até <see cref="FrameCells"/>.</summary>
@@ -357,16 +462,32 @@ namespace Fabula.Incrementant.AntFarm
         /// </summary>
         public static bool IsWasteBrush(int index) =>
             index == (int)BrushMode.WasteRoom || index == (int)BrushMode.WasteLeavesRoom || index == (int)BrushMode.WasteDirtRoom ||
-            index == (int)BrushMode.WasteNutrientRoom;
+            index == (int)BrushMode.WasteNutrientRoom || index == (int)BrushMode.WasteSoilRoom;
+
+        /// <summary>
+        /// Pincel Fortificar de um material (REQ-104, 2026-12-03): terra batida, pedra ou placa de cobre, ferro ou ouro. Mora no
+        /// submenu FORTIFICAR do HUD.
+        /// </summary>
+        public static bool IsFortifyBrush(int index) => index >= (int)BrushMode.Fortify && index <= (int)BrushMode.FortifyGold;
+
+        /// <summary>Material (valor de <see cref="Fortification"/>) que o pincel Fortificar marca; 0 se não é um deles.</summary>
+        public static byte FortifyValueOf(int index) =>
+            IsFortifyBrush(index) ? (byte)(Fortification.Earth + index - (int)BrushMode.Fortify) : (byte)0;
 
         /// <summary>O pincel pinta um dos depósitos (alimentos, construção, água...): mora no submenu DEPÓSITO do HUD.</summary>
         public static bool IsDepotBrush(int index) =>
             index >= (int)BrushMode.FoodStore && index <= (int)BrushMode.WaterStore || index == (int)BrushMode.SandStore ||
             index == (int)BrushMode.MushroomStore || index == (int)BrushMode.LitterStore || index == (int)BrushMode.NectarStore ||
-            index == (int)BrushMode.OreStore || index == (int)BrushMode.Armory || index == (int)BrushMode.Wardrobe;
+            index == (int)BrushMode.OreStore || index == (int)BrushMode.Armory || index == (int)BrushMode.Wardrobe ||
+            index == (int)BrushMode.NutrientStore;
 
         /// <summary>Índice do pincel da fazenda de pulgões (liberado pela câmara A0).</summary>
         public const int FarmBrushIndex = (int)BrushMode.FarmRoom;
+
+        /// <summary>Pincéis que o tutorial guiado destaca no submenu (REQ-182).</summary>
+        public const int FingerBrushIndex = (int)BrushMode.Finger, DigBrushIndex = (int)BrushMode.Dig,
+            CollectBrushIndex = (int)BrushMode.Collect, LeafNutrientBrushIndex = (int)BrushMode.WasteNutrientRoom,
+            QueenRoomBrushIndex = (int)BrushMode.QueenRoom;
 
         /// <summary>O ambiente com limite de área (KI-043) que o pincel pinta; false para cavar, construir e dedo.</summary>
         public static bool TryGetPaintRoom(int index, out PaintRoom room)
@@ -380,6 +501,7 @@ namespace Fabula.Incrementant.AntFarm
                 case BrushMode.WasteLeavesRoom: room = PaintRoom.WasteLeaves; return true;
                 case BrushMode.WasteDirtRoom: room = PaintRoom.WasteDirt; return true;
                 case BrushMode.WasteNutrientRoom: room = PaintRoom.WasteNutrient; return true;
+                case BrushMode.WasteSoilRoom: room = PaintRoom.WasteSoil; return true;
                 case BrushMode.DewRoom: room = PaintRoom.Dew; return true;
                 case BrushMode.FoodStore: room = PaintRoom.FoodStore; return true;
                 case BrushMode.BlockStore: room = PaintRoom.BlockStore; return true;
@@ -396,6 +518,10 @@ namespace Fabula.Incrementant.AntFarm
                 case BrushMode.Wardrobe: room = PaintRoom.Wardrobe; return true;
                 case BrushMode.SoldierPost: room = PaintRoom.SoldierPost; return true;
                 case BrushMode.SpitterPost: room = PaintRoom.SpitterPost; return true;
+                case BrushMode.School: room = PaintRoom.School; return true;
+                case BrushMode.NutrientStore: room = PaintRoom.NutrientStore; return true;
+                case BrushMode.Kitchen: room = PaintRoom.Kitchen; return true;
+                case BrushMode.Hospital: room = PaintRoom.Hospital; return true;
                 default: room = default; return false;
             }
         }
@@ -418,7 +544,11 @@ namespace Fabula.Incrementant.AntFarm
 
         /// <summary>A regra de <see cref="IsBrushUnlocked"/> para uma colônia (os testes de habilidade usam esta).</summary>
         public static bool BrushUnlocked(AntColony colony, int index) =>
-            !TryGetPaintRoom(index, out PaintRoom room) || colony.RoomUnlocked(room);
+            IsFortifyBrush(index) ? colony.Effects.FortifyTier >= Fortification.TierOf(FortifyValueOf(index))
+            : !TryGetPaintRoom(index, out PaintRoom room) || colony.RoomUnlocked(room);
+
+        /// <summary>Índice do primeiro pincel Fortificar (terra batida, REQ-104): travado até a câmara FT da árvore.</summary>
+        public static int FortifyBrushIndex => (int)BrushMode.Fortify;
 
         public void SetBrush(int index)
         {
@@ -458,39 +588,48 @@ namespace Fabula.Incrementant.AntFarm
                 var bars = new GameObject("ProgressBars");
                 bars.transform.SetParent(transform, false);
                 _progressBars = bars.AddComponent<ProgressBarsView>();
+                _progressBars.Art = _progressBarArt;
             }
+            if (_antsView != null)
+                _antsView.ProgressArt = _progressBarArt;
             // Continuar (menu principal): o save é lido antes de gerar o mundo, para não gerar o mapa duas vezes.
             StartedFromMenu = !_showcase && Menu.GameLaunch.ConsumeFromMenu();
+            TutorialRequested = !_showcase && Menu.GameLaunch.ConsumeTutorial();
+            Difficulty = _showcase ? Menu.GameDifficulty.Normal : Menu.GameLaunch.ConsumeDifficulty();
             GameSnapshot continued = _showcase ? null : ReadSaveRequestedByMenu();
             StartedFromSave = continued != null;
             Regenerate(continued);
         }
 
-        /// <summary>O save rápido, se o menu principal pediu Continuar e ele serve; senão null (colônia nova).</summary>
+        /// <summary>
+        /// O save mais recente que serve (save rápido, auto-save ou a cópia anterior do auto-save), se o menu principal pediu
+        /// Continuar; senão null (colônia nova). Um save corrompido ou incompatível é pulado e o seguinte é tentado.
+        /// </summary>
         GameSnapshot ReadSaveRequestedByMenu()
         {
             if (!Menu.GameLaunch.ConsumeContinue())
                 return null;
-            try
+            foreach (string path in SaveStorage.ContinueCandidates())
             {
-                string path = SaveStorage.QuickSavePath;
-                if (!System.IO.File.Exists(path))
-                    return null;
-                GameSnapshot snapshot = SaveStorage.Read(path);
-                string problem = DescribeIncompatibility(snapshot);
-                if (problem != null)
+                try
                 {
-                    Debug.LogWarning($"{name}: o save não pôde ser continuado ({problem}); começando uma colônia nova.", this);
-                    return null;
+                    GameSnapshot snapshot = SaveStorage.Read(path);
+                    string problem = DescribeIncompatibility(snapshot);
+                    if (problem != null)
+                    {
+                        Debug.LogWarning($"{name}: o save '{path}' não pôde ser continuado ({problem}).", this);
+                        continue;
+                    }
+                    ShowSaveStatus(Loc.T("save.loaded", MatchTimer.Format(snapshot.MatchSeconds)));
+                    return snapshot;
                 }
-                ShowSaveStatus(Loc.T("save.loaded", MatchTimer.Format(snapshot.MatchSeconds)));
-                return snapshot;
+                catch (Exception e)
+                {
+                    Debug.LogError($"{name}: falha ao continuar de '{path}': {e}", this);
+                }
             }
-            catch (Exception e)
-            {
-                Debug.LogError($"{name}: falha ao continuar de '{SaveStorage.QuickSavePath}': {e}", this);
-                return null;
-            }
+            Debug.LogWarning($"{name}: nenhum save pôde ser continuado; começando uma colônia nova.", this);
+            return null;
         }
 
         bool ValidateMapReferences()
@@ -526,8 +665,13 @@ namespace Fabula.Incrementant.AntFarm
             if (!_showcase && _colony != null && !_gameOverRecorded)
                 ColonyHistory.Record(_seed, _matchTimer.Seconds, _colony.GameOver);
             _gameOverRecorded = false;
+            // Começo do tutorial só no primeiro mapa da partida (Generation 0), nunca num save nem no mapa por imagem.
+            TutorialStart = TutorialRequested && snapshot == null && Generation == 0 && _mapSource != MapSource.Image;
             if (snapshot != null)
+            {
                 _seed = snapshot.Seed;
+                Difficulty = (Menu.GameDifficulty)snapshot.Difficulty;
+            }
             else if (_randomizeSeed)
                 _seed = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
 
@@ -544,7 +688,7 @@ namespace Fabula.Incrementant.AntFarm
                 _startArea = _terrainSettings.StartArea;
                 _grid = new PixelGrid(_terrainSettings.WorldWidth, _terrainSettings.WorldHeight);
                 _generator = new TerrainGenerator(_terrainSettings, _seed, _grid.Width, _grid.Height, _startArea, _terrainSettings.SkyHeadroom);
-                _layout = _generator.Begin(_grid);
+                _layout = _generator.Begin(_grid, carveNest: !TutorialStart);
             }
             _simulation = new GranularSimulation();
             // O fundo do menu não tem tempestade automática (e nem cupins).
@@ -564,6 +708,13 @@ namespace Fabula.Incrementant.AntFarm
             _litter = new LitterFall(_litterSettings, _seed);
             _nectar = new NectarDrip(_nectarSettings, _seed);
             _oreFall = new LooseOreFall(_oreFallSettings);
+            // Sons do mundo pela vista, como os da colônia (as três simulações são recriadas a cada mapa); o fundo do menu é mudo.
+            if (!_showcase)
+            {
+                _litter.Fell += (x, y) => PlayColonySfx(SfxId.LeafFall, new Vector2Int(x, y));
+                _nectar.Dripped += (x, y) => PlayColonySfx(SfxId.SweetDrip, new Vector2Int(x, y));
+                _oreFall.Landed += (x, y) => PlayColonySfx(SfxId.OreFall, new Vector2Int(x, y));
+            }
             if (snapshot != null)
             {
                 _vegetation.MarkPopulated(_grid.Active);
@@ -575,10 +726,12 @@ namespace Fabula.Incrementant.AntFarm
                 _colony.Fx -= PlayColonyFx;
                 _colony.NutrientsSpent -= RelayNutrientsSpent;
                 _colony.Damaged -= RelayDamaged;
+                _colony.AntCorpseEaten -= RelayAntCorpseEaten;
+                _colony.QueenNutrientsCredited -= RelayQueenNutrientsCredited;
             }
-            _colony = new AntColony(_grid, _colonySettings, _layout, _seed)
+            _colony = new AntColony(_grid, _colonySettings, _layout, _seed, TutorialStart ? _colonySettings.TutorialAnts : -1)
             {
-                RaidSettings = _raidSettings, RaidsEnabled = _termiteRaids,
+                RaidSettings = _raidSettings, RaidsEnabled = _termiteRaids && Menu.GameDifficultyScales.HasThreats(Difficulty), Difficulty = Difficulty,
             };
             _colony.AttachVegetation(_vegetation);
             snapshot?.ApplyTo(_colony);
@@ -588,9 +741,13 @@ namespace Fabula.Incrementant.AntFarm
                 _colony.Sfx += PlayColonySfx;
                 if (_worldFx == null)
                     _worldFx = WorldFx.Create(transform, _camera, _view.transform);
+                if (_stormAtmosphere == null)
+                    _stormAtmosphere = StormAtmosphere.Create(transform, _stormLook, _scenery);
                 _colony.Fx += PlayColonyFx;
                 _colony.NutrientsSpent += RelayNutrientsSpent;
                 _colony.Damaged += RelayDamaged;
+                _colony.AntCorpseEaten += RelayAntCorpseEaten;
+                _colony.QueenNutrientsCredited += RelayQueenNutrientsCredited;
             }
             ApplyWeatherSound();
             _showcaseDirector = _showcase ? MenuShowcase.Prepare(_grid, _colony, _layout, _seed) : null;
@@ -600,6 +757,7 @@ namespace Fabula.Incrementant.AntFarm
             _matchTimer.Set(snapshot?.MatchSeconds ?? 0.0);
             _accumulator = 0f;
             Generation++;
+            ResetAutoSave();
 
             Vector3 origin = _view.transform.position;
             float skyAbove = _cameraMargin + _cameraSkyHeadroom;
@@ -687,9 +845,7 @@ namespace Fabula.Incrementant.AntFarm
                 return false;
             try
             {
-                GameSnapshot snapshot = GameSnapshot.Capture(_grid, _colony, _rain, _water, (int)_mapSource, _seed, _matchTimer.Seconds,
-                                                             _vegetation);
-                SaveStorage.Write(SaveStorage.QuickSavePath, snapshot);
+                SaveStorage.Write(SaveStorage.QuickSavePath, CaptureSnapshot());
                 ShowSaveStatus(Loc.T("save.saved", MatchTimer.Format(_matchTimer.Seconds)));
                 return true;
             }
@@ -762,11 +918,15 @@ namespace Fabula.Incrementant.AntFarm
                 _gameOverRecorded = true;
                 ColonyHistory.Record(_seed, _matchTimer.Seconds, true);
             }
+            UpdateAutoSave();
             // O deslocamento automático (tutorial) anda mesmo com o input travado e toma o lugar do input do jogador.
             bool cameraAutomatic = _cameraControl.StepTransition(_camera, Time.unscaledDeltaTime);
-            if (!InputLocked && !cameraAutomatic && !_showcase)
+            // Digitando num campo do HUD (busca da Evolução), as teclas são do texto: sem WASD da câmera nem atalhos.
+            _typing = SkillTreeScreen.Typing;
+            if (!InputLocked && !cameraAutomatic && !_showcase && !_typing)
                 _cameraControl.Update(_camera, Time.unscaledDeltaTime, PointerOverHud());
             EnsureGenerated();
+            TickInspect();
             if (InputLocked || _showcase)
                 _pointerOverWorld = false;
             else
@@ -779,6 +939,8 @@ namespace Fabula.Incrementant.AntFarm
             int ticks = 0;
 
             SimProfiler profiler = _colony.Profiler;
+            // A medição por formiga só com o painel aberto ou capturando (PerformanceGuide B6).
+            profiler.PerAntDetail = _showStats || _perfCapture.Running;
             _stopwatch.Restart();
             bool budgetHit = false;
             while (_accumulator >= tickDuration && ticks < maxTicks)
@@ -795,8 +957,10 @@ namespace Fabula.Incrementant.AntFarm
                 _colony.Raining = _rain.Weather == Weather.HeavyRain;
                 if (_weather != _rain.Weather)
                 {
+                    Weather before = _weather;
                     _weather = _rain.Weather;
                     ApplyWeatherSound();
+                    PlayWeatherCue(before);
                 }
                 profiler.Add(ProfileStage.Rain, stageStart);
                 stageStart = SimProfiler.Now();
@@ -836,25 +1000,43 @@ namespace Fabula.Incrementant.AntFarm
 
             _stopwatch.Restart();
             bool spriteAnts = _antsView != null && _antsView.HasFrames;
-            RectInt window = AntFarmView.WindowFor(LocalViewRect(), _grid);
+            Rect localView = LocalViewRect();
+            RectInt window = AntFarmView.WindowFor(localView, _grid);
             long renderStart = SimProfiler.Now();
             // Com "Mostrar ambientes" desligado, a pintura das salas volta enquanto um pincel de ambiente está na mão.
             _view.ShowRooms = GameSettings.Current.ShowRooms || TryGetPaintRoom((int)_brushMode, out _);
-            _view.Render(_grid, _colony.Ants, _colony.DumpStrips,_brushCell, _brushMode == BrushMode.Finger ? _colony.RaidSettings.FingerReach : _brushRadius, _pointerOverWorld, !spriteAnts, window, _rain.Drops,
+            _view.ShowUnreachable = GameSettings.Current.ShowUnreachable;
+            // A chuva acompanha a câmera (altura sobre o chão e zoom); o laço do GameAudio suaviza a mudança.
+            if (_weather != Weather.Clear)
+                ApplyWeatherSound();
+            // Raio da tempestade em tempo real (parado na pausa); o clarão é do StormAtmosphere, o trovão daqui.
+            if (_stormAtmosphere != null && _stormAtmosphere.Step(_weather == Weather.HeavyRain, _paused, Time.unscaledDeltaTime))
+                GameAudio.Play(SfxId.Thunder);
+            // Respingo das gotas que pararam desde o último frame (só desenho, REQ-173).
+            _rain.TakeLandings(_rainLandings);
+            _view.AddSplashes(_rainLandings);
+            _rainLandings.Clear();
+            _view.Render(_grid, _colony.Ants, _colony.DumpStrips,_brushCell, _brushMode == BrushMode.Finger && !_colony.FingerBrush ? _colony.RaidSettings.FingerReach : _brushRadius, _pointerOverWorld, !spriteAnts, window, _rain.Drops,
                          (BrushTint)(int)_brushMode, _colony);
             profiler.Add(ProfileStage.RenderTerrain, renderStart);
             renderStart = SimProfiler.Now();
             if (spriteAnts)
             {
                 _antsView.SetBrood(_colony.Brood, _broodView);
+                _antsView.SetCullView(localView);
                 _antsView.Render(_grid, _colony.Ants, _view.transform.position, _colony.SimulationTime + _accumulator, Time.deltaTime,
                                  _colony.Queen, _colony.Brood.LayProgress, _colony.Breeding == BreedingState.Available,
-                                 _antHealth ??= ant => _colony != null ? _colony.HealthFraction(ant) : 1f);
+                                 _antHealth ??= ant => _colony != null ? _colony.HealthFraction(ant) : 1f,
+                                 _colonySettings.QueenClearance, _colony.QueenDown);
                 _antsView.RenderTermites(_grid, _colony.Termites, _view.transform.position, _colony.SimulationTime + _accumulator,
                                          Time.deltaTime);
+                _antsView.RenderAntCorpses(_grid, _colony.AntCorpses, _view.transform.position, _colony.SimulationTime + _accumulator);
                 _antsView.RenderAphids(_grid, _colony.Aphids, _view.transform.position, _colony.SimulationTime + _accumulator,
                                        Time.deltaTime);
                 _antsView.RenderSpits(_colony.Spits, _view.transform.position);
+                _antsView.RenderStickInsect(_colony.StickInsect, _raidSettings.StickInsectSize, _grid, _view.transform.position,
+                                             Time.deltaTime, _colony.StickCorpse);
+                _antsView.RenderStickInsectRiders(_colony.Ants, _antHealth);
             }
             _termiteMarkers.Update(_camera, _view.transform.position, _colony.Termites, _colony.SimulationTime + _accumulator);
             profiler.Add(ProfileStage.RenderAnts, renderStart);
@@ -862,6 +1044,8 @@ namespace Fabula.Incrementant.AntFarm
             if (_broodView != null && _broodView.HasFrames)
                 _broodView.Render(_colony.Brood.Brood, _colony.NurserySpots, _view.transform.position);
             _cultivationView.Render(_grid, _colony.NutrientCureSeconds, _view.transform.position, Time.time);
+            if (_workshopView != null)
+                _workshopView.Render(_colony, _view.transform.position, Time.time);
             RenderProgressBars(_view.transform.position);
             profiler.Add(ProfileStage.RenderBrood, renderStart);
             renderStart = SimProfiler.Now();
@@ -873,6 +1057,36 @@ namespace Fabula.Incrementant.AntFarm
             profiler.Add(ProfileStage.RenderScenery, renderStart);
             _renderMsSmoothed = Mathf.Lerp(_renderMsSmoothed, (float)_stopwatch.Elapsed.TotalMilliseconds, 0.1f);
             profiler.EndFrame(Time.unscaledDeltaTime);
+            if (_perfCapture.Record(Time.unscaledDeltaTime, profiler))
+                FinishPerfCapture();
+        }
+
+        /// <summary>Shift+F11: começa a captura de desempenho em arquivo, ou encerra a que está rodando e grava o que já tem.</summary>
+        void TogglePerfCapture()
+        {
+            if (_perfCapture.Running)
+            {
+                FinishPerfCapture();
+                return;
+            }
+            _perfCapture.Start(_colony.Profiler, PerfCaptureState("Início"));
+            _statsOverlay.CaptureStatus = "Captura: começando";
+        }
+
+        void FinishPerfCapture()
+        {
+            string result = _perfCapture.Finish(_colony.Profiler, PerfCaptureState("Fim"));
+            _statsOverlay.CaptureStatus = "Captura gravada: " + result;
+        }
+
+        string PerfCaptureState(string moment)
+        {
+            RectInt active = _grid.Active;
+            return $"{moment}: {DateTime.Now:yyyy-MM-dd HH:mm:ss}, formigas {_colony.Ants.Count}, cria {_colony.Brood.Count}, " +
+                   $"cupins {_colony.Termites.Count}, mundo ativo {active.width}x{active.height}, velocidade x{SpeedSteps[_speedIndex]}" +
+                   $"{(_paused ? " (pausado)" : string.Empty)}, tela {Screen.width}x{Screen.height}, vsync {QualitySettings.vSyncCount}, " +
+                   $"alvo {Application.targetFrameRate} fps, painel F11 {(_showStats ? "aberto" : "fechado")}, " +
+                   $"{(Application.isEditor ? "editor" : Debug.isDebugBuild ? "build de desenvolvimento" : "build")}";
         }
 
         TerrainLayout LayoutFromMarkers()
@@ -1002,10 +1216,29 @@ namespace Fabula.Incrementant.AntFarm
             Debug.Log($"[AntFarmGame] Cheat F4: ataque de cupins em {_raidSettings.WarningSeconds:0} s.");
         }
 
+        /// <summary>
+        /// Cheat de teste (F6): o bicho-pau entra agora por uma borda sorteada do mapa (REQ-128). Só em Editor e builds de
+        /// desenvolvimento.
+        /// </summary>
+        void SpawnCheatStickInsect()
+        {
+            if (_colony == null || !Debug.isDebugBuild)
+                return;
+            if (_colony.StickInsect != null)
+            {
+                Debug.Log("[AntFarmGame] Cheat F6: o bicho-pau já está no mapa.");
+                return;
+            }
+            StickInsect insect = _colony.SpawnStickInsect(UnityEngine.Random.value < 0.5f ? 1 : -1);
+            Debug.Log($"[AntFarmGame] Cheat F6: bicho-pau entrando pela {(insect.Direction > 0 ? "esquerda" : "direita")}, vida {insect.MaxHealth:0}.");
+        }
+
+        bool _typing;
+
         void HandleInput()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null)
+            if (keyboard != null && !_typing)
             {
                 if (keyboard.digit1Key.wasPressedThisFrame) CheatSpeed(0);
                 if (keyboard.digit2Key.wasPressedThisFrame) CheatSpeed(1);
@@ -1015,11 +1248,14 @@ namespace Fabula.Incrementant.AntFarm
                 if (keyboard.f2Key.wasPressedThisFrame) _showDebugHud = !_showDebugHud;
                 if (keyboard.f3Key.wasPressedThisFrame) AddCheatNutrients();
                 if (keyboard.f4Key.wasPressedThisFrame) ForceTermiteRaid();
+                if (keyboard.f6Key.wasPressedThisFrame) SpawnCheatStickInsect();
                 if (keyboard.f11Key.wasPressedThisFrame)
                 {
-                    // F11: estatísticas; Ctrl+F11: linhas dos blocos 16x16 do mapa.
+                    // F11: estatísticas; Ctrl+F11: linhas dos blocos 16x16 do mapa; Shift+F11: captura em arquivo.
                     if (keyboard.ctrlKey.isPressed)
                         _showChunkLines = !_showChunkLines;
+                    else if (keyboard.shiftKey.isPressed)
+                        TogglePerfCapture();
                     else
                         _showStats = !_showStats;
                 }
@@ -1059,15 +1295,18 @@ namespace Fabula.Incrementant.AntFarm
 
             if (_brushMode == BrushMode.Finger)
             {
-                // O dedo não pinta: cada clique fere o cupim mais perto da mira; na rainha, força um ovo.
+                // O dedo não pinta: cada clique fere o cupim mais perto da mira; na rainha, força um ovo; num bloco encostado
+                // no formigueiro, quebra o bloco e deixa o item solto para as formigas levarem.
                 if (mouse.leftButton.wasPressedThisFrame && !_colony.GameOver && _paused)
-                    DenyAt(_brushCell); // jogo pausado: o dedo não fere nem força ovo
-                else if (mouse.leftButton.wasPressedThisFrame && !_colony.GameOver)
                 {
-                    if (!_colony.HitTermiteAt(_brushCell.x, _brushCell.y) && _colony.IsQueenAt(_brushCell.x, _brushCell.y)
-                        && !_colony.ForceLay())
+                    // Jogo pausado: o dedo não fere, não força ovo nem quebra bloco; só abre a ficha da sala (etapa 7).
+                    if (!TryInspectAt(_brushCell.x, _brushCell.y))
                         DenyAt(_brushCell);
                 }
+                else if (mouse.leftButton.wasPressedThisFrame && !_colony.GameOver)
+                    FingerClick(_brushCell.x, _brushCell.y);
+                else if (mouse.leftButton.isPressed && _fingerBrushStroke && !_paused)
+                    _colony.BrushBreakAt(_brushCell.x, _brushCell.y, _brushRadius);
             }
             else if (mouse.leftButton.isPressed)
             {
@@ -1084,6 +1323,55 @@ namespace Fabula.Incrementant.AntFarm
         }
 
         /// <summary>
+        /// Clique do dedo, em ordem: cupim ao alcance, bicho-pau ao alcance (mesmo dano, desde 2026-12-06), rainha (força um ovo), célula aberta de sala (abre a ficha da sala, REQ-206 etapa 7), bloco sólido (quebra se estiver encostado no
+        /// formigueiro, <see cref="AntColony.BreakBlockAt"/>). Rainha sem ovo possível ou bloco que o dedo não quebra recusam.
+        /// </summary>
+        void FingerClick(int x, int y)
+        {
+            _fingerBrushStroke = false;
+            if (_colony.HitTermiteAt(x, y) || _colony.HitStickInsectAt(x, y))
+                return;
+            // A rainha nunca ocupa célula sólida: clique num bloco colado nela é no bloco (o chão embaixo dela no começo do
+            // tutorial, REQ-182; antes o clique caía no ovo forçado e era recusado).
+            if (_colony.IsQueenAt(x, y) && !_grid.IsSolid(x, y))
+            {
+                if (!_colony.ForceLay())
+                    DenyAt(_brushCell);
+                return;
+            }
+            // Célula aberta de sala pintada: abre a ficha da sala (REQ-206 etapa 7), sem traço nem recusa. Fora de sala, a
+            // escolha anterior se desfaz e o clique segue como antes.
+            if (TryInspectAt(x, y))
+                return;
+            if (_colony.FingerBrush)
+            {
+                // Dedo em pincel (REQ-188, Fácil e Aprendiz): o clique abre um traço que quebra sob o círculo enquanto o botão
+                // segue apertado; o que quebra segue CanFingerBreak (tudo no Aprendiz, regra do Normal no Fácil). Clique em
+                // cupim, bicho-pau ou rainha não abre o traço; clique que não quebra nada recusa, como o dedo de um bloco.
+                _fingerBrushStroke = true;
+                if (_colony.BrushBreakAt(x, y, _brushRadius) == 0 && _grid.IsSolid(x, y))
+                    DenyBlock(x, y);
+                return;
+            }
+            if (_grid.IsSolid(x, y) && !_colony.BreakBlockAt(x, y))
+                DenyBlock(x, y);
+        }
+
+        /// <summary>
+        /// Bloco que o dedo não quebra: recusa e, se for pedra ou minério, pulsa a região inteira e a oculta em seguida
+        /// (<see cref="AntFarmView.PulseRegion"/>), mostrando até onde vai o que o dedo não atravessa.
+        /// </summary>
+        void DenyBlock(int x, int y)
+        {
+            DenyAt(_brushCell);
+            if (AntFarmView.IsPulseMaterial(_grid.Get(x, y)))
+                _view.PulseRegion(_grid, x, y);
+        }
+
+        // Traço do dedo em pincel aberto pelo último clique (falso se o clique feriu um inimigo ou forçou um ovo).
+        bool _fingerBrushStroke;
+
+        /// <summary>
         /// Barras de progresso (KI-026) do que a colônia produz: canteiros brotando, crias no berçário e a gota da sala de orvalho.
         /// A da rainha é desenhada pela <see cref="AntSwarmView"/>. Mais a barra de HP de cada bloco com dano (golpes das formigas
         /// ou água numa obra da superfície; pedido do desenvolvedor em 2026-10-26), logo acima dele.
@@ -1095,9 +1383,10 @@ namespace Fabula.Incrementant.AntFarm
             _progressBars.Begin();
             if (_camera.pixelHeight / (2f * _camera.orthographicSize) < BarsMinPixelsPerCell)
             {
-                _progressBars.End(); // câmera afastada: nenhuma barra pedida, todas escondidas
+                _progressBars.Clear(); // câmera afastada: todas escondidas, sem brilho de conclusão
                 return;
             }
+            int w = _grid.Width;
             float growSeconds = _colony.NutrientCureSeconds;
             for (int k = 0; k < _grid.BedCount; k++)
             {
@@ -1105,7 +1394,8 @@ namespace Fabula.Incrementant.AntFarm
                     break;
                 if (_grid.GetBedStage(x, y) != BedStage.Growing || growSeconds <= 0f)
                     continue;
-                _progressBars.Add(origin + new Vector3(x + 0.5f, y + 5f, 0f), 4f, 1f - _grid.GetBedGrow(x, y) / growSeconds);
+                _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Bed, y * w + x), origin + new Vector3(x + 0.5f, y + 5f, 0f), 4f,
+                                        1f - _grid.GetBedGrow(x, y) / growSeconds, ProgressBarArt.Fill.Gold);
             }
             IReadOnlyList<BroodRecord> brood = _colony.Brood.Brood;
             IReadOnlyList<Vector2Int> spots = _colony.NurserySpots;
@@ -1115,26 +1405,82 @@ namespace Fabula.Incrementant.AntFarm
                 if (b.Phase != EggPhase.Placed || b.Slot < 0 || spots.Count == 0)
                     continue;
                 Vector2Int cell = spots[b.Slot % spots.Count];
-                _progressBars.Add(origin + new Vector3(cell.x + 0.5f, cell.y + 3.5f, 0f), 3f, _colony.Brood.StageProgress(b));
+                _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Brood, b.Id), origin + new Vector3(cell.x + 0.5f, cell.y + 3.5f, 0f),
+                                        3f, _colony.Brood.StageProgress(b), ProgressBarArt.Fill.Magenta);
             }
+            // Fornos acesos e bigornas com a ferreira batendo (REQ-114): a barra fica acima da boca.
+            foreach (Furnace f in _colony.Furnaces)
+            {
+                if (f.Lit)
+                    _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Furnace, f.MouthY * w + f.MouthX),
+                                      origin + new Vector3(f.MouthX + 0.5f, f.MouthY + 0.5f, 0f) + (Vector3)(Vector2)f.Normal * 1.6f,
+                                            2f, _colony.SmeltProgress(f), ProgressBarArt.Fill.Gold);
+            }
+            foreach (Anvil a in _colony.Anvils)
+            {
+                if (a.Hot)
+                    _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Anvil, a.MouthY * w + a.MouthX),
+                                      origin + new Vector3(a.MouthX + 0.5f, a.MouthY + 0.5f, 0f) + (Vector3)(Vector2)a.Normal * 1.8f,
+                                            2f, _colony.ForgeProgress(a), ProgressBarArt.Fill.Gold);
+            }
+            // Estação da cozinha com o cozimento começado (REQ-118): a barra fica parada quando quem mexia sai.
+            foreach (Stove st in _colony.Stoves)
+            {
+                if (st.Loaded && st.Timer > 0f)
+                    _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Stove, st.MouthY * w + st.MouthX),
+                                      origin + new Vector3(st.MouthX + 0.5f, st.MouthY + 0.5f, 0f) + (Vector3)(Vector2)WorkshopSite.Normal(st.Side) * 1.8f,
+                                            2f, _colony.CookProgress(st), ProgressBarArt.Fill.Gold);
+            }
+            // Áreas de resíduos (2026-12-12): uma barra por item que se decompõe ou se converte, na célula de cima; turquesa
+            // quando rende água.
+            _colony.GetWasteProgress(_wasteProgress, MaxWasteBars);
+            foreach (AntColony.WasteProgress item in _wasteProgress)
+                _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Waste, item.Y * w + item.X), origin + new Vector3(item.X + 0.5f, item.Y + 1.5f, 0f),
+                                  1f, item.Progress, item.Water ? ProgressBarArt.Fill.Teal : ProgressBarArt.Fill.Gold, item.Blocked);
+            // Corpo inteiro deitado na área de resíduos: a barra fica acima do desenho dele.
+            Vector2Int corpseSize = _colony.RaidSettings.WholeCorpseSize;
+            foreach (Termite t in _colony.Termites)
+            {
+                float decay = _colony.CorpseDecayProgress(t, out bool corpseBlocked);
+                if (decay < 0f)
+                    continue;
+                _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Corpse, t.Y * w + t.X), origin + new Vector3(t.X + 0.5f, t.Y + corpseSize.y + 0.5f, 0f),
+                                  Mathf.Max(2, corpseSize.x), decay, ProgressBarArt.Fill.Gold, corpseBlocked);
+            }
+            // Fazenda: a produção de cada pulgão na baia (acompanha o passo dele) e a cria do próximo, na baia livre.
+            float simTime = _colony.SimulationTime + _accumulator;
+            foreach (Aphid aphid in _colony.Aphids)
+            {
+                float made = _colony.AphidProduction(aphid, out bool aphidBlocked);
+                if (made < 0f)
+                    continue;
+                Ant body = aphid.Body;
+                float step = body.MoveDuration > 0f ? Mathf.Clamp01((simTime - body.MoveStart) / body.MoveDuration) : 1f;
+                var at = new Vector2(Mathf.Lerp(body.FromX, body.X, step), Mathf.Lerp(body.FromY, body.Y, step));
+                _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Aphid, aphid.Id), origin + new Vector3(at.x + 0.5f, at.y + 2f, 0f),
+                                  2f, made, ProgressBarArt.Fill.Gold, aphidBlocked);
+            }
+            float breed = _colony.AphidBreedProgress(out Vector2Int breedCell);
+            if (breed >= 0f)
+                _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.AphidBreed, breedCell.y * w + breedCell.x),
+                                  origin + new Vector3(breedCell.x + 0.5f, breedCell.y + 2f, 0f), 2f, breed, ProgressBarArt.Fill.Magenta);
             float dew = _colony.DewProgress;
             if (dew >= 0f)
             {
-                // Uma barra por ponto de queda, do tamanho de uma coluna (cada ponto solta a sua gota).
+                // Uma gota por ponto de queda (cada ponto solta a sua).
                 for (int k = 0; k < _colony.DewDropCellCount; k++)
                 {
                     Vector2Int dewCell = _colony.DewDropCell(k);
-                    _progressBars.Add(origin + new Vector3(dewCell.x + 0.5f, dewCell.y + 3f, 0f), 1f, dew, _colony.DewBlocked);
+                    _progressBars.AddDrop(ProgressBarsView.Key(ProgressBarsView.Source.Dew, dewCell.y * w + dewCell.x), origin + new Vector3(dewCell.x + 0.5f, dewCell.y + 3f, 0f), dew, _colony.DewBlocked);
                 }
             }
             int healthBars = 0;
-            int w = _grid.Width;
             foreach (int cell in _grid.DamagedCells)
             {
                 if (healthBars++ >= MaxHealthBars)
                     break;
                 int x = cell % w, y = cell / w;
-                _progressBars.AddHealth(origin + new Vector3(x + 0.5f, y + 1.3f, 0f), 0.9f, 1f - _grid.GetDamage(x, y));
+                _progressBars.AddHealth(ProgressBarsView.Key(ProgressBarsView.Source.Damage, cell), origin + new Vector3(x + 0.5f, y + 1.3f, 0f), 0.9f, 1f - _grid.GetDamage(x, y));
             }
             // Plantas em coleta não guardam dano na célula: a barra vem do corte em andamento.
             _colony.GetCutProgress(_cutProgress);
@@ -1142,7 +1488,7 @@ namespace Fabula.Incrementant.AntFarm
             {
                 if (healthBars++ >= MaxHealthBars)
                     break;
-                _progressBars.AddHealth(origin + new Vector3(cut.X + 0.5f, cut.Y + 1.3f, 0f), 0.9f, cut.Remaining);
+                _progressBars.AddHealth(ProgressBarsView.Key(ProgressBarsView.Source.Cut, cut.Y * w + cut.X), origin + new Vector3(cut.X + 0.5f, cut.Y + 1.3f, 0f), 0.9f, cut.Remaining);
             }
             _progressBars.End();
         }
@@ -1150,11 +1496,31 @@ namespace Fabula.Incrementant.AntFarm
         /// <summary>Recomeça a partida num mapa novo (botão da tela de game over e tecla R).</summary>
         public void NewMap() => Regenerate();
 
+        /// <summary>Sorteio automático das chuvas no mapa atual (o tutorial desliga até o fim, REQ-182).</summary>
+        public bool AutomaticStorms
+        {
+            get => _rain != null && _rain.AutomaticStorms;
+            set
+            {
+                if (_rain != null)
+                    _rain.AutomaticStorms = value;
+            }
+        }
+
+        /// <summary>Para a chuva em curso (leve, forte ou tempestade) e deixa o tempo limpo.</summary>
+        public void ClearWeather()
+        {
+            if (_rain != null && _weather != Weather.Clear)
+                SetWeather(Weather.Clear);
+        }
+
         void SetWeather(Weather weather)
         {
+            Weather before = _weather;
             _weather = weather;
             _rain.Weather = weather;
             ApplyWeatherSound();
+            PlayWeatherCue(before);
         }
 
         bool PointerOverHud()
@@ -1252,8 +1618,14 @@ namespace Fabula.Incrementant.AntFarm
                     case BrushMode.WasteNutrientRoom:
                         _grid.SetWasteRoom(x, y, marked, (byte)WasteMode.LeavesToNutrient);
                         break;
+                    case BrushMode.WasteSoilRoom:
+                        _grid.SetWasteRoom(x, y, marked, (byte)WasteMode.SandWaterToSoil);
+                        break;
                     case BrushMode.DewRoom:
                         _grid.SetDewRoom(x, y, marked);
+                        break;
+                    case BrushMode.School:
+                        _grid.SetSchoolRoom(x, y, marked);
                         break;
                     case BrushMode.FoodStore:
                         _grid.SetStorageRoom(x, y, StorageKind.Food, marked);
@@ -1291,6 +1663,15 @@ namespace Fabula.Incrementant.AntFarm
                     case BrushMode.Wardrobe:
                         _grid.SetStorageRoom(x, y, StorageKind.Wardrobe, marked);
                         break;
+                    case BrushMode.NutrientStore:
+                        _grid.SetStorageRoom(x, y, StorageKind.Nutrients, marked);
+                        break;
+                    case BrushMode.Kitchen:
+                        _grid.SetStorageRoom(x, y, StorageKind.Kitchen, marked);
+                        break;
+                    case BrushMode.Hospital:
+                        _grid.SetStorageRoom(x, y, StorageKind.Hospital, marked);
+                        break;
                     case BrushMode.FarmRoom:
                         _grid.SetFarmRoom(x, y, marked);
                         break;
@@ -1311,10 +1692,26 @@ namespace Fabula.Incrementant.AntFarm
                         // Marca do lugar (como a da água): vale para o bloco que for danificado depois.
                         _grid.SetRepairMarked(x, y, marked);
                         break;
+                    case BrushMode.Fortify:
+                    case BrushMode.FortifyStone:
+                    case BrushMode.FortifyCopper:
+                    case BrushMode.FortifyIron:
+                    case BrushMode.FortifyGold:
+                        // Marca do lugar com o material do pincel (REQ-104), só pintada em parede que a formiga alcança e que
+                        // ainda não tem esse material. Apagar tira a marca de qualquer material.
+                        byte fortifyValue = FortifyValueOf((int)_brushMode);
+                        if (!marked)
+                            _grid.SetFortifyTarget(x, y, 0);
+                        else if (_grid.CanPaintFortify(x, y, fortifyValue))
+                            _grid.SetFortifyTarget(x, y, fortifyValue);
+                        break;
                     default:
                         // Cavar não marca plantas: quem as marca para colher é a ferramenta Coletar. Na grama do topo, cavar
                         // tira a marca de coleta: o bloco volta a ser cavado como terra.
-                        if (!CellMaterials.IsAnyPlant(_grid.Get(x, y)))
+                        // A serapilheira também é do Coletar (pedido do desenvolvedor em 2026-12-05), salvo a que virou parede
+                        // rebocada de sala: essa é cavada como parede (relato do desenvolvedor em 2026-12-09).
+                        if (!CellMaterials.IsAnyPlant(_grid.Get(x, y)) &&
+                            (_grid.Get(x, y) != CellMaterial.Litter || _grid.GetLining(x, y) != 0))
                         {
                             _grid.SetMarked(x, y, marked);
                             if (_grid.Get(x, y) == CellMaterial.Grass)
@@ -1339,7 +1736,8 @@ namespace Fabula.Incrementant.AntFarm
         /// <summary>
         /// Ferramenta Coletar: planta (em pé ou solta) ganha a marca comum, que as formigas leem como colheita; água ganha a
         /// marca de coleta (<see cref="PixelGrid.SetCollectMarked"/>); a grama do topo da superfície ganha as duas (é colhida
-        /// como folha). O resto (terra, pedra, areia...) é do pincel Cavar e fica de fora. A célula vazia logo acima da grama
+        /// como folha); a serapilheira ganha a marca comum (é cavada como antes, mas só por esta ferramenta). O resto (terra,
+        /// pedra, areia...) é do pincel Cavar e fica de fora. A célula vazia logo acima da grama
         /// marca a grama de baixo, onde o desenho das folhas transborda. Nada é marcado dentro de um depósito; desmarcar é livre.
         /// A linha da raiz da planta em pé não é marcada: ela nunca é cortada (<see cref="VegetationSimulation.CanHarvest"/>)
         /// e a marca ficava para sempre na base, com as formigas paradas (relato do desenvolvedor em 2026-10-26).
@@ -1347,6 +1745,13 @@ namespace Fabula.Incrementant.AntFarm
         void PaintCollect(int x, int y, bool marked)
         {
             CellMaterial material = _grid.Get(x, y);
+            if (material == CellMaterial.Litter)
+            {
+                // Serapilheira (pedido do desenvolvedor em 2026-12-05): marca comum, cavada como antes, mas pelo Coletar.
+                if (!marked || _grid.GetStorageRoom(x, y) == StorageKind.None)
+                    _grid.SetMarked(x, y, marked);
+                return;
+            }
             if (CellMaterials.IsAnyPlant(material))
             {
                 if (!marked || _grid.GetStorageRoom(x, y) == StorageKind.None &&
@@ -1364,6 +1769,7 @@ namespace Fabula.Incrementant.AntFarm
                 _grid.SetMarked(x, y, marked);
                 return;
             }
+            // Só a célula pintada (pedido de 2026-12-10; a marca do lago inteiro do KI-100 saiu).
             _grid.SetCollectMarked(x, y, marked);
         }
 
@@ -1375,6 +1781,7 @@ namespace Fabula.Incrementant.AntFarm
             {
                 // Canto inferior direito: o HUD de jogo ocupa o topo e a esquerda.
                 var statsRect = new Rect(Screen.width - StatsPanelWidth - 10f, Screen.height - StatsPanelHeight - 10f, StatsPanelWidth, StatsPanelHeight);
+                _statsOverlay.Capture = _perfCapture;
                 _statsOverlay.Draw(statsRect, _colony, _grid, _vegetation, SpeedSteps[_speedIndex], _paused, _ticksPerSecond, _maxTicksPerFrame, _maxSimMsPerFrame);
             }
             if (_colony == null || !_showDebugHud)
@@ -1392,11 +1799,14 @@ namespace Fabula.Incrementant.AntFarm
             GUILayout.Label($"Terra retirada: {_colony.TotalDelivered}");
             GUILayout.Label($"Depósitos (guardado/vagas): alimentos {DepotLine(StorageKind.Food)} · construção {DepotLine(StorageKind.Blocks)} · " +
                             $"água {DepotLine(StorageKind.Water)} · areia {DepotLine(StorageKind.Sand)} · cogumelos {DepotLine(StorageKind.Mushroom)} · serapilheira {DepotLine(StorageKind.Litter)} · néctar {DepotLine(StorageKind.Nectar)} · minério {DepotLine(StorageKind.Ore)} · fundição {DepotLine(StorageKind.Smelter)} · forja {DepotLine(StorageKind.Forge)} · " +
-                            $"armas {DepotLine(StorageKind.Armory)} · armaduras {DepotLine(StorageKind.Wardrobe)} · " +
+                            $"armas {DepotLine(StorageKind.Armory)} · armaduras {DepotLine(StorageKind.Wardrobe)} · nutrientes {DepotLine(StorageKind.Nutrients)} · cozinha {_colony.BuiltStoves}/{_colony.Stoves.Count} estações · " +
                             $"soltos {_colony.LooseItems}");
             GUILayout.Label($"Pixels marcados: {_grid.MarkedCount} para cavar · {_grid.BuildMarkedCount} para construir");
             GUILayout.Label($"Rainha: {QueenStatus()}");
             GUILayout.Label($"Cupins  [F4]: {RaidStatus()}");
+            GUILayout.Label(_colony.StickInsect != null
+                ? $"Bicho-pau [F6]: x {_colony.StickInsect.X:0}, vida {_colony.StickInsect.Health:0}/{_colony.StickInsect.MaxHealth:0}, {(_colony.StickInsect.Sieging ? $"cerco: {_colony.StickInsect.Strikes} golpes, cabeça {_colony.StickInsect.HeadS:0}" : "andando")}, {_colony.CountStickInsectRiders()} em cima"
+                : "Bicho-pau [F6]: fora do mapa");
             GUILayout.Label($"Criação: {_colony.Breeding} · ovos {_colony.Brood.Eggs} larvas {_colony.Brood.Larvae} pupas {_colony.Brood.Pupae} · vagas {_colony.AdultCapacity} (berçário {_colony.NurserySlots})");
             GUILayout.Label($"Tempo  [C]   dissolvidos: {_rain.DissolvedCells} · compactados: {_rain.PackedCells}");
             GUILayout.Label($"Água: {_grid.WaterCount} px · terra amolecida: {_water.ErodedCells}");
@@ -1475,20 +1885,24 @@ namespace Fabula.Incrementant.AntFarm
 
         string DewRoomStatus()
         {
-            if (_grid.DewRoomCount == 0)
-                return "nenhuma (pinte uma com o pincel Gotas de orvalho)";
-            if (_colony.DewSoilSpots > 0)
-                return $"etapa 1: terra fofa ({_colony.DewSoilSpots} pontos)";
-            if (_colony.DewLeafSpots > 0)
-                return $"etapa 2: folha ({_colony.DewLeafSpots} pontos)";
-            return _colony.DewActive ? $"pronta · {_colony.DewDrops} gotas" : "sem lugar para terra fofa (cave a sala: 4 de altura)";
+            switch (_colony.DewState)
+            {
+                case DewRoomState.None: return "nenhuma (pinte uma com o pincel Gotas de orvalho)";
+                case DewRoomState.Soil: return $"etapa 1: terra fofa ({_colony.DewSoilSpots} pontos)";
+                case DewRoomState.Leaf: return $"etapa 2: folha ({_colony.DewLeafSpots} pontos)";
+                case DewRoomState.Stale: return $"ajustando a forma ({_colony.DewStaleCount} peças fora do lugar)";
+                case DewRoomState.NoSpot: return "sem lugar para terra fofa (cave a sala: 4 de altura)";
+                case DewRoomState.Paused: return $"pronta, seção desligada · {_colony.DewDrops} gotas";
+                case DewRoomState.Full: return $"cheia, esperando levarem a água · {_colony.DewDrops} gotas";
+                default: return $"pingando · próxima em {Mathf.CeilToInt(_colony.DewSecondsToDrop)} s · {_colony.DewDrops} gotas";
+            }
         }
 
         string FarmStatus()
         {
             if (_grid.FarmRoomCount == 0)
                 return _colony.FarmUnlocked ? "nenhuma (pinte uma com o pincel Fazenda de pulgões)" : "bloqueada (câmara A0)";
-            return $"{_colony.Aphids.Count}/{_colony.AphidCap} pulgões · {_colony.StallCount} baias · {_colony.TroughsWaiting} cochos vazios · " +
+            return $"{_colony.Aphids.Count}/{_colony.AphidCap} pulgões · {_colony.StallCount}/{_colony.StallSites.Count} baias prontas · {_colony.TroughsWaiting} cochos vazios · " +
                    $"{_colony.AphidMilkings} ordenhas · {_colony.AphidDrips} gotas · cogumelos {_colony.MushroomItems} · pretos {_colony.AphidsCorrupted}";
         }
 

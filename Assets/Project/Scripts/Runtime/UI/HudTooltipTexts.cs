@@ -18,7 +18,7 @@ namespace Fabula.Incrementant.UI
             BrushFinger = 6, BrushDew = 7, BrushFoodStore = 8, BrushBlockStore = 9, BrushWaterStore = 10, BrushGlowMushroom = 11,
             BrushFarm = 12, BrushSandStore = 13, BrushMushroomStore = 14, BrushLitterStore = 15, BrushNectarStore = 16, BrushOreStore = 17, BrushSmelter = 18, BrushForge = 19, BrushArmory = 20, BrushWardrobe = 21,
             BrushWasteLeaves = 22, BrushWasteDirt = 23, BrushWasteNutrient = 24, BrushCollect = 25, BrushSoldierPost = 26,
-            BrushSpitterPost = 27, BrushRepair = 28;
+            BrushSpitterPost = 27, BrushRepair = 28, BrushSchool = 34, BrushNutrientStore = 35, BrushKitchen = 36, BrushWasteSoil = 37, BrushHospital = 38;
 
         static string Join(string description, string status) =>
             string.IsNullOrEmpty(status) ? description : description + "\n\n" + status;
@@ -38,21 +38,53 @@ namespace Fabula.Incrementant.UI
         }
 
         /// <summary>
-        /// Dica do ambiente pintado sob o mouse no mapa: o nome e o mesmo status da dica do pincel (produção ou o que falta),
-        /// mais a área usada. O status é da colônia inteira para aquele ambiente, não de uma sala em particular.
+        /// Dica curta do ambiente pintado sob o mouse no mapa (REQ-206 etapa 7): o nome, o status da colônia para aquele
+        /// ambiente. Área, acabamento e avisos ficam na ficha da sala (<see cref="RoomArea"/>,
+        /// <see cref="RoomFinish"/>).
         /// </summary>
         public static string PaintedRoom(AntFarmGame game, PaintRoom room)
         {
             AntColony colony = game.Colony;
             if (colony == null)
                 return null;
-            PixelGrid grid = game.Grid;
-            PaintBudget budget = colony.PaintBudget;
-            string area = Loc.T("tip.room.area", budget.Used(room), budget.Limit(room), budget.Rooms(room), budget.MaxRooms);
-            return Join(Loc.T(RoomNameKey(room)), Join(RoomStatus(colony, grid, room), area));
+            return Join(Loc.T(RoomNameKey(room)), RoomStatus(colony, game.Grid, room));
         }
 
-        static string RoomNameKey(PaintRoom room)
+        /// <summary>Área usada do ambiente e salas, como na dica do pincel.</summary>
+        public static string RoomArea(AntColony colony, PaintRoom room)
+        {
+            PaintBudget budget = colony.PaintBudget;
+            return Loc.T("tip.room.area", budget.Used(room), budget.Limit(room), budget.Rooms(room), budget.MaxRooms);
+        }
+
+        /// <summary>
+        /// REQ-110: se o trecho de sala sob o mouse está pronto e, se não, o efeito (produção a 25% ou depósito sem o bônus da
+        /// árvore) e o que falta, da última varredura das salas (<see cref="AntColony.RoomIssuesAt"/>). Nulo nos postos de vigia
+        /// e com a regra desligada.
+        /// </summary>
+        public static string RoomFinish(AntColony colony, PixelGrid grid, PaintRoom room, int x, int y)
+        {
+            if (RoomLining.IsGuardPost(room) || colony.UnfinishedRoomRate >= 1f)
+                return null;
+            bool produces = RoomLining.Produces(room);
+            if (grid.IsRoomFinished(x, y))
+                return Loc.T(produces ? "tip.room.finished" : "tip.room.finished.depot");
+            RoomIssue issues = colony.RoomIssuesAt(x, y, out int lining);
+            string text = produces
+                ? Loc.T("tip.room.unfinished", Mathf.RoundToInt(colony.UnfinishedRoomRate * 100f))
+                : Loc.T("tip.room.unfinished.depot");
+            if ((issues & RoomIssue.NotDug) != 0)
+                text += "\n- " + Loc.T("tip.room.issue.dig");
+            if ((issues & RoomIssue.Digging) != 0)
+                text += "\n- " + Loc.T("tip.room.issue.digging");
+            if ((issues & RoomIssue.Lining) != 0)
+                text += "\n- " + Loc.T("tip.room.issue.lining", lining);
+            if ((issues & RoomIssue.WideEntrance) != 0)
+                text += "\n- " + Loc.T("tip.room.issue.entrance", colony.MaxEntranceWidth);
+            return text;
+        }
+
+        internal static string RoomNameKey(PaintRoom room)
         {
             switch (room)
             {
@@ -63,6 +95,7 @@ namespace Fabula.Incrementant.UI
                 case PaintRoom.WasteLeaves: return AntFarmHud.WasteModeKey(Colony.WasteMode.LeavesToWater);
                 case PaintRoom.WasteDirt: return AntFarmHud.WasteModeKey(Colony.WasteMode.DirtToWater);
                 case PaintRoom.WasteNutrient: return AntFarmHud.WasteModeKey(Colony.WasteMode.LeavesToNutrient);
+                case PaintRoom.WasteSoil: return AntFarmHud.WasteModeKey(Colony.WasteMode.SandWaterToSoil);
                 case PaintRoom.Dew: return "brush.dew";
                 case PaintRoom.FoodStore: return "brush.foodstore";
                 case PaintRoom.BlockStore: return "brush.blockstore";
@@ -78,11 +111,15 @@ namespace Fabula.Incrementant.UI
                 case PaintRoom.Armory: return "brush.armory";
                 case PaintRoom.SoldierPost: return "brush.soldierpost";
                 case PaintRoom.SpitterPost: return "brush.spitterpost";
+                case PaintRoom.School: return "brush.school";
+                case PaintRoom.NutrientStore: return "brush.nutrientstore";
+                case PaintRoom.Kitchen: return "brush.kitchen";
+                case PaintRoom.Hospital: return "brush.hospital";
                 default: return "brush.wardrobe";
             }
         }
 
-        static string RoomStatus(AntColony colony, PixelGrid grid, PaintRoom room)
+        public static string RoomStatus(AntColony colony, PixelGrid grid, PaintRoom room)
         {
             switch (room)
             {
@@ -93,12 +130,28 @@ namespace Fabula.Incrementant.UI
                 case PaintRoom.WasteLeaves:
                 case PaintRoom.WasteDirt: return WasteStatus(colony, grid);
                 case PaintRoom.WasteNutrient: return LeafRoomStatus(colony, grid);
+                case PaintRoom.WasteSoil: return SoilRoomStatus(colony, grid);
                 case PaintRoom.Dew: return DewStatus(colony, grid);
                 case PaintRoom.Farm: return FarmStatus(colony, grid);
+                case PaintRoom.School: return SchoolStatus(colony, grid);
                 case PaintRoom.SoldierPost: return PostStatus(colony, AntRole.Soldier);
                 case PaintRoom.SpitterPost: return PostStatus(colony, AntRole.Spitter);
+                case PaintRoom.Hospital: return HospitalStatus(colony);
                 default: return DepotStatus(colony, PaintBudget.StorageOf(room));
             }
+        }
+
+        /// <summary>Hospital (REQ-142): camas prontas e em obra, quem está deitado e quem espera cama ou dose, e quantas já voltaram.</summary>
+        static string HospitalStatus(AntColony colony)
+        {
+            if (colony == null)
+                return null;
+            int lying = 0;
+            foreach (Bed b in colony.Beds)
+                lying += b.Patient != null ? 1 : 0;
+            int built = colony.BuiltBeds;
+            return Loc.T("tip.hospital.status", built, lying, colony.PatientsWaitingBed, colony.PatientsWaitingDose,
+                         colony.AntsHealed, colony.Beds.Count - built);
         }
 
         /// <summary>
@@ -126,6 +179,14 @@ namespace Fabula.Incrementant.UI
             if (colony != null && AntFarmGame.TryGetPaintRoom(index, out PaintRoom locked) && !colony.RoomUnlocked(locked) &&
                 UpgradeCatalog.UnlockerOf(locked) is UpgradeDef unlocker)
                 return Loc.T("tip.brush.locked", Loc.UpgradeName(unlocker.Id));
+            // Fortificar (REQ-104): cada material travado até a câmara da etapa dele (FT, FP, FM).
+            if (AntFarmGame.IsFortifyBrush(index))
+            {
+                byte value = AntFarmGame.FortifyValueOf(index);
+                if (colony != null && !AntFarmGame.BrushUnlocked(colony, index))
+                    return Loc.T("tip.brush.locked", Loc.UpgradeName(FortifyUnlocker(value)));
+                return Join(Loc.T("tip.brush.fortify", Loc.T(FortifyBrushKey(value))), FortifyStatus(colony, grid));
+            }
             switch (index)
             {
                 case BrushDig: return Loc.T("tip.brush.dig");
@@ -134,56 +195,67 @@ namespace Fabula.Incrementant.UI
                 case BrushBuild: return Loc.T("tip.brush.build");
                 case BrushCollect: return Loc.T("tip.brush.collect");
                 case BrushRepair: return Join(Loc.T("tip.brush.repair"), RepairStatus(colony));
-                case BrushFinger: return Loc.T("tip.brush.finger");
+                case BrushFinger: return Loc.T(colony == null || !colony.FingerBrush ? "tip.brush.finger"
+                                         : colony.FreeFinger ? "tip.brush.finger.free" : "tip.brush.finger.brush");
                 case BrushGlowMushroom: return Join(Loc.T("tip.brush.glowmushroom"), MushroomStatus(colony));
-                case BrushQueenRoom: return Join(Loc.T("tip.brush.queenroom") + " " + Loc.T("tip.room.paint"), QueenRoomStatus(colony, grid));
-                case BrushNutrientRoom: return Join(Loc.T("tip.brush.nutrientroom") + " " + Loc.T("tip.room.paint"), NutrientRoomStatus(colony, grid));
-                case BrushNursery: return Join(Loc.T("tip.brush.nursery") + " " + Loc.T("tip.room.paint"), NurseryStatus(colony, grid));
+                case BrushQueenRoom: return Join(Loc.T("tip.brush.queenroom"), QueenRoomStatus(colony, grid));
+                case BrushNutrientRoom: return Join(Loc.T("tip.brush.nutrientroom"), NutrientRoomStatus(colony, grid));
+                case BrushNursery: return Join(Loc.T("tip.brush.nursery"), NurseryStatus(colony, grid));
                 case BrushWaste:
                 case BrushWasteLeaves:
                 case BrushWasteDirt:
                     return colony != null && !colony.WasteUnlocked
                         ? Loc.T("tip.brush.waste.locked")
                         : Join(WasteMode(index == BrushWasteLeaves ? Colony.WasteMode.LeavesToWater :
-                                         index == BrushWasteDirt ? Colony.WasteMode.DirtToWater : Colony.WasteMode.RemainsToLeaves) +
-                               " " + Loc.T("tip.room.paint"), WasteStatus(colony, grid));
+                                         index == BrushWasteDirt ? Colony.WasteMode.DirtToWater : Colony.WasteMode.RemainsToLeaves),
+                               WasteStatus(colony, grid));
                 case BrushWasteNutrient:
-                    return Join(WasteMode(Colony.WasteMode.LeavesToNutrient) + " " + Loc.T("tip.room.paint"), LeafRoomStatus(colony, grid));
-                case BrushDew: return Join(Loc.T("tip.brush.dew") + " " + Loc.T("tip.room.paint"), DewStatus(colony, grid));
-                case BrushFoodStore: return Join(Loc.T("tip.brush.foodstore") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Food));
-                case BrushBlockStore: return Join(Loc.T("tip.brush.blockstore") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Blocks));
-                case BrushWaterStore: return Join(Loc.T("tip.brush.waterstore") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Water));
-                case BrushSandStore: return Join(Loc.T("tip.brush.sandstore") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Sand));
+                    return Join(WasteMode(Colony.WasteMode.LeavesToNutrient), LeafRoomStatus(colony, grid));
+                case BrushWasteSoil:
+                    return Join(WasteMode(Colony.WasteMode.SandWaterToSoil), SoilRoomStatus(colony, grid));
+                case BrushSchool: return Join(Loc.T("tip.brush.school"), SchoolStatus(colony, grid));
+                case BrushDew: return Join(Loc.T("tip.brush.dew"), DewStatus(colony, grid));
+                case BrushFoodStore: return Join(Loc.T("tip.brush.foodstore"), DepotStatus(colony, StorageKind.Food));
+                case BrushBlockStore: return Join(Loc.T("tip.brush.blockstore"), DepotStatus(colony, StorageKind.Blocks));
+                case BrushWaterStore: return Join(Loc.T("tip.brush.waterstore"), DepotStatus(colony, StorageKind.Water));
+                case BrushSandStore: return Join(Loc.T("tip.brush.sandstore"), DepotStatus(colony, StorageKind.Sand));
+                case BrushNutrientStore:
+                    return Join(Loc.T("tip.brush.nutrientstore"), DepotStatus(colony, StorageKind.Nutrients));
+                case BrushKitchen:
+                    return Join(Loc.T("tip.brush.kitchen"),
+                                colony == null ? null : Loc.T("tip.kitchen.status", colony.BuiltStoves, colony.Stoves.Count, colony.MealsCooked));
+                case BrushHospital:
+                    return Join(Loc.T("tip.brush.hospital"), HospitalStatus(colony));
                 case BrushMushroomStore:
-                    return Join(Loc.T("tip.brush.mushroomstore") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Mushroom));
+                    return Join(Loc.T("tip.brush.mushroomstore"), DepotStatus(colony, StorageKind.Mushroom));
                 case BrushLitterStore:
-                    return Join(Loc.T("tip.brush.litterstore") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Litter));
+                    return Join(Loc.T("tip.brush.litterstore"), DepotStatus(colony, StorageKind.Litter));
                 case BrushNectarStore:
-                    return Join(Loc.T("tip.brush.nectarstore") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Nectar));
+                    return Join(Loc.T("tip.brush.nectarstore"), DepotStatus(colony, StorageKind.Nectar));
                 case BrushOreStore:
                     return colony != null && !colony.OreStoreUnlocked
                         ? Loc.T("tip.brush.orestore.locked")
-                        : Join(Loc.T("tip.brush.orestore") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Ore));
+                        : Join(Loc.T("tip.brush.orestore"), DepotStatus(colony, StorageKind.Ore));
                 case BrushSmelter:
                     return colony != null && !colony.SmelterUnlocked
                         ? Loc.T("tip.brush.smelter.locked")
-                        : Join(Loc.T("tip.brush.smelter") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Smelter));
+                        : Join(Loc.T("tip.brush.smelter"), DepotStatus(colony, StorageKind.Smelter));
                 case BrushForge:
                     return colony != null && !colony.ForgeUnlocked
                         ? Loc.T("tip.brush.forge.locked")
-                        : Join(Loc.T("tip.brush.forge") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Forge));
+                        : Join(Loc.T("tip.brush.forge"), DepotStatus(colony, StorageKind.Forge));
                 case BrushArmory:
                     return colony != null && !colony.ArmoryUnlocked
                         ? Loc.T("tip.brush.armory.locked")
-                        : Join(Loc.T("tip.brush.armory") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Armory));
+                        : Join(Loc.T("tip.brush.armory"), DepotStatus(colony, StorageKind.Armory));
                 case BrushWardrobe:
                     return colony != null && !colony.WardrobeUnlocked
                         ? Loc.T("tip.brush.wardrobe.locked")
-                        : Join(Loc.T("tip.brush.wardrobe") + " " + Loc.T("tip.room.paint"), DepotStatus(colony, StorageKind.Wardrobe));
+                        : Join(Loc.T("tip.brush.wardrobe"), DepotStatus(colony, StorageKind.Wardrobe));
                 case BrushFarm:
                     return colony != null && !colony.FarmUnlocked
                         ? Loc.T("tip.brush.farm.locked")
-                        : Join(Loc.T("tip.brush.farm") + " " + Loc.T("tip.room.paint"), FarmStatus(colony, grid));
+                        : Join(Loc.T("tip.brush.farm"), FarmStatus(colony, grid));
                 default: return null;
             }
         }
@@ -216,11 +288,11 @@ namespace Fabula.Incrementant.UI
             string text = Loc.T(RoleKey(role));
             if (colony != null && !colony.Tree.IsRoleUnlocked(role))
                 return Join(text, Loc.T("tip.role.locked", QueenTree.UnlockNodeOf(role).Value));
-            return Join(text, Loc.T("tip.role.choose"));
+            return text;
         }
 
         public static string Mode(QueenMode mode) =>
-            Loc.T(mode == QueenMode.Automatic ? "tip.mode.automatic" : mode == QueenMode.Specific ? "tip.mode.specific" : "tip.mode.paused");
+            Loc.T(mode == QueenMode.Automatic ? "queen.mode.desc.auto" : mode == QueenMode.Specific ? "queen.mode.desc.specific" : "queen.mode.desc.paused");
 
         /// <summary>Dica de um botão do submenu RESÍDUOS (modo de conversão da área).</summary>
         public static string WasteMode(WasteMode mode) => Loc.T(AntFarmHud.WasteModeKey(mode) + ".tip");
@@ -241,6 +313,10 @@ namespace Fabula.Incrementant.UI
                 case AntRole.Spitter: return "tip.role.spitter";
                 case AntRole.Midden: return "tip.role.midden";
                 case AntRole.Farmer: return "tip.role.farmer";
+                case AntRole.Smelter: return "tip.role.smelter";
+                case AntRole.Smith: return "tip.role.smith";
+                case AntRole.Cook: return "tip.role.cook";
+                case AntRole.Medic: return "tip.role.medic";
                 default: return "tip.role.worker";
             }
         }
@@ -277,9 +353,12 @@ namespace Fabula.Incrementant.UI
                 return null;
             if (grid.NurseryRoomCount == 0)
                 return Loc.T("tip.st.nursery.paint");
+            int built = colony.BuiltCribs;
+            if (colony.NurseryNeedsCrib)
+                return Loc.T("tip.st.nursery.crib", Crib.LeafCost, Crib.SoilCost);
             if (colony.NurserySlots == 0)
                 return Loc.T("tip.st.nursery.dig");
-            return Loc.T("tip.st.nursery.ok", colony.Brood.Count, colony.NurserySlots);
+            return Loc.T("tip.st.nursery.ok", colony.Brood.Count, colony.NurserySlots, built, colony.Cribs.Count - built);
         }
 
         /// <summary>Estado de um depósito: sem pintura, sem vaga nem item (falta cavar) ou guardado e vagas.</summary>
@@ -301,8 +380,10 @@ namespace Fabula.Incrementant.UI
                 return null;
             if (grid.FarmRoomCount == 0)
                 return Loc.T("tip.st.farm.paint");
-            if (colony.StallCount == 0)
-                return Loc.T("tip.st.farm.nospot", AntColony.StallWidth);
+            if (colony.StallSites.Count == 0)
+                return Loc.T("tip.st.farm.nospot", AntColony.CellsPerStall);
+            if (colony.FarmNeedsStall)
+                return Loc.T("tip.st.farm.stall", AphidStall.SandCost, AphidStall.WaterCost);
             if (colony.Aphids.Count == 0)
                 return Loc.T("tip.st.farm.breeding", Mathf.CeilToInt(Mathf.Max(0f, colony.SecondsToNextAphid)));
             string status = Loc.T("tip.st.farm.ok", colony.Aphids.Count, colony.AphidCap, colony.StallCount, colony.TroughsWaiting);
@@ -310,6 +391,35 @@ namespace Fabula.Incrementant.UI
                 status += " " + Loc.T("tip.st.farm.nofarmer");
             return status;
         }
+
+        static string FortifyStatus(AntColony colony, PixelGrid grid) =>
+            colony == null || grid == null ? null
+            : Loc.T("tip.st.fortify", Loc.T(FortifyValueKey(colony.FortifyValue)), colony.FortifySites,
+                    grid.FortifiedCount);
+
+        /// <summary>O que as formigas estão levando (chaves inteiras: o teste de localização procura as chaves no código).</summary>
+        static string FortifyValueKey(int value)
+        {
+            switch (value)
+            {
+                case Fortification.Earth: return "tip.st.fortify.value1";
+                case Fortification.Stone: return "tip.st.fortify.value2";
+                case Fortification.CopperBar: return "tip.st.fortify.value3";
+                case Fortification.IronBar: return "tip.st.fortify.value4";
+                case Fortification.GoldBar: return "tip.st.fortify.value5";
+                default: return "tip.st.fortify.value0";
+            }
+        }
+
+        /// <summary>Nome do material do pincel Fortificar (o mesmo do botão).</summary>
+        static string FortifyBrushKey(byte value) =>
+            value == Fortification.Earth ? "brush.fortify.earth" : value == Fortification.Stone ? "brush.fortify.stone"
+            : value == Fortification.CopperBar ? "brush.fortify.copper" : value == Fortification.IronBar ? "brush.fortify.iron"
+            : "brush.fortify.gold";
+
+        /// <summary>Câmara da árvore que libera a etapa do material (UpgradeEffects.FortifyTier).</summary>
+        static string FortifyUnlocker(byte value) =>
+            Fortification.TierOf(value) == 1 ? "FT" : Fortification.TierOf(value) == 2 ? "FP" : "FM";
 
         static string RepairStatus(AntColony colony) =>
             colony == null ? null : Loc.T("tip.st.repair", colony.RepairSites, colony.RepairedBlocks);
@@ -337,17 +447,50 @@ namespace Fabula.Incrementant.UI
             return Loc.T("tip.st.leafroom.ok", colony.WasteSpotsOf(Colony.WasteMode.LeavesToNutrient), colony.LeavesToNutrients);
         }
 
+        /// <summary>Sala de areia e água em terra fofa (REQ-120): sem sala, ou vagas, areia e água esperando e terra feita.</summary>
+        static string SoilRoomStatus(AntColony colony, PixelGrid grid)
+        {
+            if (colony == null)
+                return null;
+            if (grid.GetWasteKindCount((byte)Colony.WasteMode.SandWaterToSoil) == 0)
+                return Loc.T("tip.st.soilroom.paint");
+            return Loc.T("tip.st.soilroom.ok", colony.WasteSpotsOf(Colony.WasteMode.SandWaterToSoil), colony.SoilRoomSand,
+                         colony.SoilRoomWater, colony.SoilMixed);
+        }
+
+        /// <summary>Escola (REQ-112): sem sala, sem vaga, sem quem cuide ou quantas alunas há.</summary>
+        static string SchoolStatus(AntColony colony, PixelGrid grid)
+        {
+            if (colony == null)
+                return null;
+            if (grid.SchoolRoomCount == 0)
+                return Loc.T("tip.st.school.paint");
+            if (colony.SchoolNeedsDesk)
+                return Loc.T("tip.st.school.desk", Desk.StoneCost, Desk.LitterCost);
+            if (colony.SchoolSlots == 0)
+                return Loc.T("tip.st.school.noslot");
+            if (colony.SchoolBlocks > 0 && colony.SchoolTenders == 0)
+                return Loc.T(colony.SchoolBlocks == 1 ? "tip.st.school.notender.one" : "tip.st.school.notender", colony.SchoolBlocks);
+            int built = colony.BuiltDesks;
+            return Loc.T("tip.st.school.ok", colony.SchoolStudents, colony.SchoolSlots, built, colony.Desks.Count - built);
+        }
+
         static string DewStatus(AntColony colony, PixelGrid grid)
         {
             if (colony == null)
                 return null;
-            if (grid.DewRoomCount == 0)
-                return Loc.T("tip.st.dew.paint");
-            if (colony.DewSoilSpots > 0)
-                return Loc.T("tip.st.dew.soil", colony.DewSoilSpots);
-            if (colony.DewLeafSpots > 0)
-                return Loc.T("tip.st.dew.leaf", colony.DewLeafSpots);
-            return colony.DewActive ? Loc.T("tip.st.dew.ok", colony.DewDrops) : Loc.T("tip.st.dew.nospot");
+            switch (colony.DewState)
+            {
+                case DewRoomState.None: return Loc.T("tip.st.dew.paint");
+                case DewRoomState.Soil: return Loc.T("tip.st.dew.soil", colony.DewSoilSpots);
+                case DewRoomState.Leaf: return Loc.T("tip.st.dew.leaf", colony.DewLeafSpots);
+                case DewRoomState.Stale: return Loc.T("tip.st.dew.stale", colony.DewStaleCount);
+                case DewRoomState.NoSpot: return Loc.T("tip.st.dew.nospot");
+                case DewRoomState.Paused: return Loc.T("tip.st.dew.paused");
+                case DewRoomState.Full: return Loc.T("tip.st.dew.full");
+                default:
+                    return Loc.T("tip.st.dew.next", Mathf.CeilToInt(colony.DewSecondsToDrop), colony.DewDropPoints, colony.DewDrops);
+            }
         }
 
         /// <summary>Por que a rainha está (ou não) pondo ovos, em frase corrida (a do cartão da rainha usa maiúsculas).</summary>
@@ -359,7 +502,10 @@ namespace Fabula.Incrementant.UI
                 case BreedingState.WaitingQueenRoom:
                     return Loc.T(colony.QueenRoomSize == 0 ? "tip.st.breed.noqueenroom" : "tip.st.breed.queenout");
                 case BreedingState.WaitingNursery:
+                    if (colony.NurseryNeedsCrib)
+                        return Loc.T("tip.st.breed.nocrib");
                     return Loc.T(colony.NurserySlots == 0 ? "tip.st.breed.nonursery" : "tip.st.breed.nurseryfull");
+
                 case BreedingState.WaitingExpansion: return Loc.T("tip.st.breed.expand");
                 case BreedingState.WaitingResources: return Loc.T("tip.st.breed.resources", colony.MinNutrientReserve);
                 default: return Loc.T("tip.st.breed.next", UnityEngine.Mathf.CeilToInt(colony.Brood.SecondsToNextLay));

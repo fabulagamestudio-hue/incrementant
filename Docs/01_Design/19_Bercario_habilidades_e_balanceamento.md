@@ -11,7 +11,7 @@ Fonte: `Increment_Ant_Game_Design_Completo_Revisado.docx`, seção 19. Consolida
 | B0  Berçário inicial<br>Exige C0 concluído | 50 | Sem novas crias<br>Após compra: 2 vagas de cria por B |
 | B1  Leitos de criação<br>Exige B0 | 110 | Larva: 14 s<br>Após compra: Larva: 10,5 s (−25%) |
 | B2  Área de maturação<br>Exige B0 | 110 | Pupa: 12 s<br>Após compra: Pupa: 9 s (−25%) |
-| B3  Berçário organizado<br>Exige B1 e B2 | 260 | 2 vagas/B<br>Após compra: 3 vagas/B (+50%) |
+| B3  Berçário apertado<br>Exige B1 e B2 | 260 | 2 vagas/B<br>Após compra: 3 vagas/B (+50%) |
 
 B0 Berçário inicial. Larvas e pupas cuidadas. Sua construção habilita a reprodução automática, desde que também existam alimento e capacidade adulta.
 
@@ -19,7 +19,7 @@ B1 Leitos de criação. Leitos de alimentação. As larvas ocupam leitos visíve
 
 B2 Área de maturação. Locais próprios para pupas. Locais específicos para pupas tornam a maturação identificável. A emergência de uma adulta é um marco visual.
 
-B3 Berçário organizado. Leitos e pupas organizados de forma compacta. Leitos e pupas ganham disposição compacta. Mais vagas de crias não alteram a capacidade adulta calculada pela área total.
+B3 Berçário apertado. Leitos e pupas organizados de forma compacta. Leitos e pupas ganham disposição compacta. Mais vagas de crias não alteram a capacidade adulta calculada pela área total.
 
 ## Vagas e tempos
 

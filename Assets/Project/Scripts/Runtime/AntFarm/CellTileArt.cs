@@ -9,7 +9,7 @@ namespace Fabula.Incrementant.AntFarm
     /// Visual de sala construída (REQ-058): cada família tem no atlas um bloco (a terra que as formigas põem nos slots do
     /// ambiente) e uma parede de fundo. Os cinco depósitos dividem <see cref="Store"/> (decisão de 2026-10-22).
     /// </summary>
-    public enum RoomStyle { Queen, Nutrient, Nursery, Waste, Dew, Farm, Store, Smelter, Forge, Armory, Wardrobe }
+    public enum RoomStyle { Queen, Nutrient, Nursery, Waste, Dew, Farm, Store, Smelter, Forge, Armory, Wardrobe, School, Hospital }
 
     /// <summary>
     /// Formato do atlas RGB do terreno (etapa 4 do documento 40) e o atlas gerado por código usado enquanto não há arte.
@@ -59,7 +59,24 @@ namespace Fabula.Incrementant.AntFarm
         /// </summary>
         public static int SoilGlowRow => MaterialCount + 1 + 2 * RoomStyleCount;
 
-        public static int RowCount => SoilGlowRow + 1;
+        /// <summary>
+        /// Linha da parede fortificada (REQ-104): uma por valor de <see cref="Fortification"/> (terra batida, pedra, placa de
+        /// cobre, ferro e ouro), depois do cogumelo de terra. A célula sólida com fortificação grava esta linha na textura de materiais.
+        /// </summary>
+        public static int FortifyRow(byte value) => SoilGlowRow + value;
+
+        /// <summary>Material cuja cor serve de referência da linha da fortificação (a que a CPU grava na célula).</summary>
+        public static CellMaterial FortifyReference(byte value)
+        {
+            switch (value)
+            {
+                case Fortification.Earth: return CellMaterial.Dirt;
+                case Fortification.Stone: return CellMaterial.Rock;
+                default: return (CellMaterial)((int)CellMaterial.CopperBar + value - Fortification.CopperBar);
+            }
+        }
+
+        public static int RowCount => SoilGlowRow + 1 + Fortification.MaxValue;
 
         /// <summary>Família visual do ambiente pintado: os cinco depósitos usam a mesma.</summary>
         public static RoomStyle StyleOf(PaintRoom room)
@@ -72,9 +89,14 @@ namespace Fabula.Incrementant.AntFarm
                 case PaintRoom.Waste:
                 case PaintRoom.WasteLeaves:
                 case PaintRoom.WasteDirt:
-                case PaintRoom.WasteNutrient: return RoomStyle.Waste;
+                case PaintRoom.WasteNutrient:
+                case PaintRoom.WasteSoil: return RoomStyle.Waste;
                 case PaintRoom.Dew: return RoomStyle.Dew;
                 case PaintRoom.Farm: return RoomStyle.Farm;
+                // Escola (REQ-112, etapa 4 do documento 50): lousa e carteiras.
+                case PaintRoom.School: return RoomStyle.School;
+                // Hospital (REQ-145): azulejo creme com friso vermelho e placas com a cruz.
+                case PaintRoom.Hospital: return RoomStyle.Hospital;
                 // Fundição, forja e armazéns de equipamento com visual próprio (pedido de 2026-10-23); os outros depósitos dividem Store.
                 case PaintRoom.Smelter: return RoomStyle.Smelter;
                 case PaintRoom.Forge: return RoomStyle.Forge;
@@ -104,7 +126,8 @@ namespace Fabula.Incrementant.AntFarm
                 for (int y = 0; y < TileSize; y++)
                 for (int x = 0; x < TileSize; x++)
                 {
-                    float factor = row == SoilGlowRow ? Shade(CellMaterial.GlowMushroom, x, y, seed)
+                    float factor = row > SoilGlowRow ? Fortified((byte)(row - SoilGlowRow), x, y, seed)
+                        : row == SoilGlowRow ? Shade(CellMaterial.GlowMushroom, x, y, seed)
                         : row < BackgroundRow ? Shade((CellMaterial)row, x, y, seed)
                         : IsRoomBlockRow(row) ? Bricks(x, y, seed) : Dirt(x, y, seed, 0.12f);
                     factor = Mathf.Clamp(1f + (factor - 1f) * Contrast, 0f, 2f);
@@ -141,6 +164,9 @@ namespace Fabula.Incrementant.AntFarm
                     return Stones(x, y, seed, 12, 1f);
                 case CellMaterial.Bedrock:
                     return Stones(x, y, seed, 6, 0.85f);
+                case CellMaterial.LooseRock:
+                    // Pedra solta do despejo: pedras miúdas soltas, mais claras que a rocha natural.
+                    return Stones(x, y, seed, 6, 1f);
                 default:
                     // Plantas e restos: só um granulado leve.
                     return 1f + 0.08f * (Hash(x, y, seed) - 0.5f) + 0.06f * Noise(x, y, 16, seed);
@@ -163,6 +189,26 @@ namespace Fabula.Incrementant.AntFarm
             if (joint)
                 return 0.8f;
             return 1.05f + 0.06f * (Hash(bx / TexelsPerCell % TileCells, course, seed) - 0.5f) + 0.03f * (Hash(x, y, seed + 1) - 0.5f);
+        }
+
+        /// <summary>
+        /// Parede fortificada no atlas gerado: terra batida em camadas com a junta da célula, pedra em silhares de meia célula
+        /// e placa de metal de uma célula com rebites nos cantos.
+        /// </summary>
+        static float Fortified(byte value, int x, int y, int seed)
+        {
+            int ix = x % TexelsPerCell, iy = y % TexelsPerCell;
+            if (value == Fortification.Earth)
+                return iy == 0 ? 0.8f : Dirt(x, y, seed, 0.06f) + (iy % 3 == 0 ? -0.06f : 0.03f);
+            if (value == Fortification.Stone)
+                return Bricks(x, y, seed) + (iy % (TexelsPerCell / 2) == TexelsPerCell / 2 - 1 ? 0.08f : 0f);
+            bool rim = ix == 0 || iy == 0;
+            bool rivet = (ix == 1 || ix == TexelsPerCell - 2) && (iy == 1 || iy == TexelsPerCell - 2);
+            if (rim)
+                return 0.6f;
+            if (rivet)
+                return 1.25f;
+            return 1f + 0.08f * (iy - ix) / TexelsPerCell + 0.03f * (Hash(x, y, seed) - 0.5f);
         }
 
         static float Clumps(int x, int y, int seed)

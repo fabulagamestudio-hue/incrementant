@@ -36,6 +36,9 @@ namespace Fabula.Incrementant.World
         /// <summary>Movimentos de queda desde o começo do mapa (não vai para o save).</summary>
         public int Moves { get; private set; }
 
+        /// <summary>Um minério solto parou de cair na célula: bateu no chão ou em outro item (para som; sem ouvinte não custa).</summary>
+        public event Action<int, int> Landed;
+
         /// <summary>O item da célula é minério e está fora do depósito de minério e da fundição: cai.</summary>
         public static bool Falls(PixelGrid grid, int x, int y)
         {
@@ -117,6 +120,8 @@ namespace Fabula.Incrementant.World
                 return false;
             grid.SetStored(x, y, StoredItems.None);
             Moves++;
+            if (Landed != null && !IsFree(grid, toX, toY - 1))
+                Landed(toX, toY);
             return true;
         }
     }

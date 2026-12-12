@@ -42,7 +42,9 @@ namespace Fabula.Incrementant.Tests
         {
             var colony = new AntColony(MakeWorld(nurseryWidth), BroodTests.CycleSettings(), Layout, seed: 1);
             colony.RestoreNutrients(nutrients, 0, 0);
+            CribTests.BuildCribs(colony); // REQ-196: sem berço pronto a rainha não põe
             Tick(colony, 1f);
+
             return colony;
         }
 
@@ -75,12 +77,13 @@ namespace Fabula.Incrementant.Tests
             foreach (AntRole role in new[]
                      {
                          AntRole.Carrier, AntRole.Cutter, AntRole.Digger, AntRole.Gardener, AntRole.Nurse, AntRole.Spitter, AntRole.Midden,
-                         AntRole.Farmer,
+                         AntRole.Farmer, AntRole.Smelter, AntRole.Smith, AntRole.Cook,
                      })
                 Assert.IsFalse(tree.IsRoleUnlocked(role), $"{role} só depois de comprar o nó.");
             Assert.AreEqual(0, QueenTree.Def(QueenNode.Q0).Cost);
-            // 26 do design + cuspideira e lixeira (2026-10-21) + fazendeira e ordenha cuidadosa (2026-10-22)
-            Assert.AreEqual(30, QueenTree.All.Count);
+            // 26 do design + cuspideira e lixeira (2026-10-21) + fazendeira (2026-10-22); a ordenha cuidadosa (Z1) saiu em
+            // 2026-12-03 (a linha ZOR acelera a ordenha); fundidora e ferreira (REQ-114, 2026-12-05).
+            Assert.AreEqual(33, QueenTree.All.Count); // C0, a cozinheira (REQ-117); M0, a médica (REQ-143)
         }
 
         [Test]
@@ -93,7 +96,7 @@ namespace Fabula.Incrementant.Tests
             CollectionAssert.AreEquivalent(new[] { QueenNode.S1, QueenNode.S2 }, QueenTree.Def(QueenNode.S3).Requires);
             CollectionAssert.AreEqual(new[] { QueenNode.L0 }, QueenTree.Def(QueenNode.L3).Requires, "L3 exige só L0 (proposta do design).");
             CollectionAssert.AreEqual(new[] { QueenNode.O0 }, QueenTree.Def(QueenNode.O3).Requires, "As melhorias da comum são independentes.");
-            // Custo total por ramo (seção 28); a cuspideira (K0), a lixeira (W0) e a fazendeira (Z0, Z1) vieram depois, fora dela.
+            // Custo total por ramo (seção 28); a cuspideira (K0), a lixeira (W0) e a fazendeira (Z0) vieram depois, fora dela.
             int[] totals = { 600, 440, 800, 380, 780, 720, 760, 1160 };
             for (int b = 0; b < QueenTree.BranchCount; b++)
             {
@@ -327,7 +330,7 @@ namespace Fabula.Incrementant.Tests
             var settings = new TerrainSettings();
             var grid = new PixelGrid(settings.Width, settings.Height);
             TerrainLayout layout = TerrainGenerator.Generate(grid, settings, 7);
-            var colony = new AntColony(grid, new ColonySettings(), layout, 7);
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), layout, 7);
             colony.RestoreNutrients(2000, 0, 0);
             Assert.AreEqual(BuyBlock.None, colony.TryBuy(QueenNode.Q1));
             Assert.AreEqual(BuyBlock.None, colony.TryBuy(QueenNode.E0));
@@ -340,7 +343,7 @@ namespace Fabula.Incrementant.Tests
             stream.Position = 0;
             GameSnapshot loaded = GameSnapshot.Read(stream);
 
-            var colony2 = new AntColony(grid, new ColonySettings(), layout, 7);
+            var colony2 = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), layout, 7);
             loaded.ApplyTo(colony2);
             Assert.IsTrue(colony2.Tree.Owns(QueenNode.Q1) && colony2.Tree.Owns(QueenNode.E0));
             Assert.IsFalse(colony2.Tree.Owns(QueenNode.L0));
@@ -351,7 +354,8 @@ namespace Fabula.Incrementant.Tests
             foreach (AntRole role in AntRoles.All)
             {
                 // não existiam nesses saves
-                if (role != AntRole.Nurse && !AntRoles.IsWarrior(role) && role != AntRole.Midden && role != AntRole.Farmer)
+                if (role != AntRole.Nurse && !AntRoles.IsWarrior(role) && role != AntRole.Midden && role != AntRole.Farmer &&
+                    role != AntRole.Smelter && role != AntRole.Smith)
                     Assert.IsTrue(legacy.IsRoleUnlocked(role), $"{role} liberada num save antigo.");
             }
         }

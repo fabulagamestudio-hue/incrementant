@@ -26,10 +26,6 @@ namespace Fabula.Incrementant.World
         static readonly float[] WeaponDamage = { 1.3f, 1.6f, 2.0f };
         /// <summary>Dano que a formiga recebe com a armadura, por metal.</summary>
         static readonly float[] ArmorTaken = { 0.8f, 0.65f, 0.5f };
-        /// <summary>Usos até gastar: células cavadas (ferramenta), golpes dados (arma), golpes recebidos (armadura).</summary>
-        static readonly int[] ToolUses = { 200, 400, 800 };
-        static readonly int[] WeaponUses = { 40, 80, 160 };
-        static readonly int[] ArmorUses = { 30, 60, 120 };
 
         /// <summary>Metal do minério, da barra ou do equipamento (0 cobre, 1 ferro, 2 ouro); -1 se não é de metal.</summary>
         public static int TierOf(CellMaterial material)
@@ -71,16 +67,5 @@ namespace Fabula.Incrementant.World
         public static float ToolTimeFactor(int tier) => tier >= 0 ? ToolTime[tier] : 1f;
         public static float WeaponDamageFactor(int tier) => tier >= 0 ? WeaponDamage[tier] : 1f;
         public static float ArmorTakenFactor(int tier) => tier >= 0 ? ArmorTaken[tier] : 1f;
-
-        public static int Uses(EquipKind kind, int tier)
-        {
-            switch (kind)
-            {
-                case EquipKind.Tool: return ToolUses[tier];
-                case EquipKind.Weapon: return WeaponUses[tier];
-                case EquipKind.Armor: return ArmorUses[tier];
-                default: return 0;
-            }
-        }
     }
 }

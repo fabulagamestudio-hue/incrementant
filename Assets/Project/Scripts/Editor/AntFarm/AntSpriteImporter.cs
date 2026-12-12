@@ -30,6 +30,8 @@ namespace Fabula.Incrementant.EditorTools.AntFarm
         /// cada pixel dos quadros continua do tamanho do texel do terreno. Mudar o Queen Scale pede mudar este valor junto.
         /// </summary>
         public const float QueenPixelsPerUnit = WorldPixelsPerCell * 2f;
+        /// <summary>Marca dos quadros da rainha já desenhados a 45° (<c>Ant_Walk_Diag_0</c>, <c>Ant_Top_Diag_0</c>...), 64x64.</summary>
+        public const string DiagonalTag = "_Diag_";
 
         /// <summary>
         /// Quadro adulto ainda na arte antiga (108x72 ou 144x144, a 36 px por célula): rainha e cupim alado até serem
@@ -40,6 +42,12 @@ namespace Fabula.Incrementant.EditorTools.AntFarm
             importer.GetSourceTextureWidthAndHeight(out int width, out int height);
             return (width == 108 && height == 72) || (width == 144 && height == 144);
         }
+
+        /// <summary>
+        /// Peças do bicho-pau (REQ-131, <c>Source~/stick_insect_parts.py</c>): deitadas no eixo x, viradas para a direita, com
+        /// o giro no centro do primeiro texel da linha do meio (altura ímpar). Uma unidade = uma célula, como os adultos.
+        /// </summary>
+        public const string StickInsectFolder = AntsFolder + "BichoPau/";
 
         /// <summary>Itens que a formiga leva na boca (1 célula, etapa 9; 8x8 no experimento 8x8): pivô no centro.</summary>
         public const string ItemPrefix = "Item_";
@@ -74,8 +82,19 @@ namespace Fabula.Incrementant.EditorTools.AntFarm
                 : assetPath.StartsWith(QueenFolder) ? QueenPixelsPerUnit
                 : WorldPixelsPerCell;
             settings.spriteAlignment = (int)SpriteAlignment.Custom;
+            if (assetPath.StartsWith(StickInsectFolder))
+            {
+                importer.GetSourceTextureWidthAndHeight(out int width, out _);
+                settings.spritePixelsPerUnit = WorldPixelsPerCell;
+                settings.spritePivot = new Vector2(0.5f / width, 0.5f);
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                settings.spriteExtrude = 0;
+                importer.SetTextureSettings(settings);
+                return;
+            }
             // Quadros laterais compartilham a âncora; o inimigo usa canvas 144x144 com espaço para as asas.
-            bool centered = fileName.StartsWith(TopViewPrefix) || fileName.StartsWith(ItemPrefix);
+            // Quadros da rainha a 45° (Source~/queen_diagonal.py): o pivô do quadro reto foi posto no centro do canvas.
+            bool centered = fileName.StartsWith(TopViewPrefix) || fileName.StartsWith(ItemPrefix) || fileName.Contains(DiagonalTag);
             settings.spritePivot = centered ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 3f / 12f);
             settings.spriteMeshType = SpriteMeshType.FullRect;
             settings.spriteExtrude = 0;

@@ -10,6 +10,7 @@ using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.Upgrades;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -21,11 +22,14 @@ namespace Fabula.Incrementant.UI
     /// posições de <see cref="UpgradeRadialLayout"/>; os nós mostram só o ícone (o nome fica no detalhe). Nó com requisito faltando
     /// fica escondido, com as ligações que chegam nele (<see cref="Shown"/>); as ligações só aparecem com o nó delas selecionado. A compra vai para <see cref="AntColony.TryBuy"/> (nós da rainha com sistema) ou
     /// <see cref="AntColony.TryBuyUpgrade"/> (câmaras e galerias vivas); o resto mostra EM BREVE.
+    /// Dois modos (REQ-206, etapa 5): MELHORIAS, a lista do que dá para comprar (<c>SkillTreeScreen.Upgrades.cs</c>), e EXPLORAR,
+    /// a árvore, com a lista da busca (<c>SkillTreeScreen.SearchList.cs</c>). Na interface os modos se chamam LISTA e GRÁFICO; a tela abre no último
+    /// escolhido na partida (<see cref="AntColony.TreeListMode"/>, no save), e no GRÁFICO na primeira vez. Comprar é sempre um nível.
     /// Cobre a tela inteira; ESC ou VOLTAR a fecham. A hierarquia é montada pelo Editor
     /// (<c>Incrementant/Setup/Montar HUD da partida</c>), que liga as referências abaixo. Não pausa o jogo (regra em
     /// aberto no design, seção 34).
     /// </summary>
-    public sealed class SkillTreeScreen : MonoBehaviour
+    public sealed partial class SkillTreeScreen : MonoBehaviour
     {
         /// <summary>
         /// Ligação de dependência desenhada pelos túneis do formigueiro: índices em <see cref="NodesOf"/>; <see cref="Parent"/>
@@ -56,6 +60,11 @@ namespace Fabula.Incrementant.UI
             /// </summary>
             public Graphic[] TierShades;
             public Text[] TierLabels;
+            /// <summary>
+            /// Pedaços da caverna (por ramo: túneis finos, túneis e câmaras, grupos) que acendem o caminho comprado (opção C,
+            /// REQ-101). Vazio = a caverna não acende.
+            /// </summary>
+            public CaveGraphic[] Caves;
             /// <summary>Nó cujas ligações estão na frente (destacadas); -2 = nenhum ainda.</summary>
             [NonSerialized] public int Highlighted = -2;
         }
@@ -70,6 +79,10 @@ namespace Fabula.Incrementant.UI
         [SerializeField] TreeEdgeMarkers _edgeMarkers;
         [Tooltip("Volta a vista para a fronteira (também a tecla C).")]
         [SerializeField] Button _recenterButton;
+
+        [Header("Busca (pedido do desenvolvedor em 2026-12-05)")]
+        [Tooltip("Campo de busca: filtra a lista MELHORIAS; no EXPLORAR, destaca os nós e abre a lista dos achados.")]
+        [SerializeField] InputField _search;
 
         [Header("Cabeçalho")]
         [SerializeField] Text _nutrients;
@@ -95,8 +108,6 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Color _linkIdle = new Color(0.86f, 0.78f, 0.62f, 0.55f);
         [SerializeField] Color _linkIdleCross = new Color(0.86f, 0.78f, 0.62f, 0.22f);
         [SerializeField, Min(0f)] float _linkIdleCore = 2f;
-        [Tooltip("Amostras da legenda do rodapé, na ordem: tem o requisito, falta o requisito, o que libera.")]
-        [SerializeField] TunnelPathGraphic[] _legendLines = Array.Empty<TunnelPathGraphic>();
         [SerializeField] Color _closedTier = new Color(0.08f, 0.05f, 0.03f, 0.78f);
 
         [Header("Detalhe")]
@@ -106,14 +117,9 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Button _buyButton;
         [SerializeField] Image _buyImage;
         [SerializeField] Text _buyLabel;
-        [Tooltip("Seletor ×1 / ×10 / MÁX das galerias (na ordem).")]
-        [SerializeField] GameObject _amountRoot;
-        [SerializeField] Button[] _amountButtons;
-        [SerializeField] Image[] _amountImages;
 
         static readonly Color BuyEnabled = Color.white;
         static readonly Color BuyDisabled = new Color(0.45f, 0.45f, 0.45f);
-        static readonly int[] Amounts = { 1, 10, 0 }; // 0 = MÁX
         const string MetColor = "#8CC759", MissingColor = "#D9775A";
 
         readonly UpgradeBoard _board = new UpgradeBoard();
@@ -124,20 +130,52 @@ namespace Fabula.Incrementant.UI
         static HashSet<string> _legacyHive;
 
         // Posição e altura do título, do efeito e do bloco de baixo como o setup os montou: o detalhe desce o que vem depois
-        // quando o título ou o efeito ocupam mais linhas que a caixa (LayoutDetail).
-        Vector2 _effectPos, _infoPos;
-        float _titleHeight, _effectHeight;
+        // ou sobe o que vem depois conforme a altura real do título e do efeito (LayoutDetail).
+        Vector2 _titlePos, _effectPos, _infoPos;
+        float _titleHeight;
 
         int _selected;
-        int _amount;
         // Chave do aviso da última compra recusada (traduzida a cada quadro); vazio = sem aviso.
         string _message = "";
-        UnityAction[] _nodeHandlers, _amountHandlers;
+        UnityAction[] _nodeHandlers;
         UnityAction _recenterHandler;
         // Posição de cada nó na árvore (coordenadas do conteúdo), sem o balanço do idle.
         Vector2[] _positions;
+        // Luzes da caverna (CaveGraphic.SetLights): uma por nó (na ordem de _defs) e, depois, uma por grupo de galerias
+        // (na ordem de UpgradeRadialLayout.Groups), acesa com qualquer galeria dele. O setup grava os mesmos índices.
+        bool[] _caveLights;
+        int[][] _groupMembers;
         readonly List<Vector2> _buyable = new List<Vector2>();
+        // Dopamina da compra: camada de faíscas e anéis (criada no Awake) e os nós à mostra antes da compra, para achar os que
+        // ela revelou.
+        SkillTreeFx _fx;
+        bool[] _shownBefore;
         readonly StringBuilder _text = new StringBuilder(256);
+        // Busca: palavras do texto buscado (sem acento, minúsculas), nome + efeito de cada nó no idioma de _searchLanguage e
+        // os nós que batem. Sem palavras, a busca está desligada.
+        string[] _searchWords = Array.Empty<string>();
+        // Sobe a cada busca digitada: as listas se refazem quando muda.
+        int _searchVersion;
+        string[] _searchTexts;
+        string _searchLanguage;
+        bool[] _matches;
+        UnityAction<string> _searchHandler, _submitHandler;
+
+        bool Searching => _searchWords.Length > 0;
+
+        /// <summary>
+        /// Um campo de texto do HUD está com o foco (a busca da Evolução): as teclas vão para o texto, não para os atalhos do
+        /// jogo (R gera outro mapa, P pausa) nem para o WASD/QE da árvore.
+        /// </summary>
+        public static bool Typing
+        {
+            get
+            {
+                EventSystem events = EventSystem.current;
+                GameObject selected = events != null ? events.currentSelectedGameObject : null;
+                return selected != null && selected.TryGetComponent(out InputField field) && field.isFocused;
+            }
+        }
 
         /// <summary>Nós desenhados (todos menos os da Câmara real), na ordem da tabela, que é a ordem dos widgets.</summary>
         public static List<UpgradeDef> NodesOf()
@@ -153,14 +191,14 @@ namespace Fabula.Incrementant.UI
         {
             _defs = NodesOf();
             if (_game == null || !Valid(_tree, _defs.Count) || _buyButton == null ||
-                _backButton == null || _title == null || _amountButtons == null || _amountButtons.Length != Amounts.Length)
+                _backButton == null || _title == null || !ModesValid())
             {
                 Debug.LogError($"{name}: SkillTreeScreen com referências faltando (rode Incrementant/Setup/Montar HUD da partida).", this);
                 enabled = false;
                 return;
             }
             _titleHeight = _title.rectTransform.sizeDelta.y;
-            _effectHeight = _effect.rectTransform.sizeDelta.y;
+            _titlePos = _title.rectTransform.anchoredPosition;
             _effectPos = _effect.rectTransform.anchoredPosition;
             _infoPos = _info.rectTransform.anchoredPosition;
             _selected = 0;
@@ -174,13 +212,25 @@ namespace Fabula.Incrementant.UI
             _positions = new Vector2[_defs.Count];
             for (int i = 0; i < _defs.Count; i++)
                 _positions[i] = layout.Positions[_defs[i].Id];
-            _recenterHandler = () => FocusFrontier(false);
-            _amountHandlers = new UnityAction[Amounts.Length];
-            for (int i = 0; i < Amounts.Length; i++)
+            var nodeIndex = new Dictionary<string, int>();
+            for (int i = 0; i < _defs.Count; i++)
+                nodeIndex[_defs[i].Id] = i;
+            _groupMembers = new int[layout.Groups.Count][];
+            for (int g = 0; g < _groupMembers.Length; g++)
             {
-                int index = i;
-                _amountHandlers[i] = () => _amount = index;
+                List<string> members = layout.Groups[g].Members;
+                _groupMembers[g] = new int[members.Count];
+                for (int m = 0; m < members.Count; m++)
+                    _groupMembers[g][m] = nodeIndex[members[m]];
             }
+            _caveLights = new bool[_defs.Count + _groupMembers.Length];
+            _matches = new bool[_defs.Count];
+            _shownBefore = new bool[_defs.Count];
+            _fx = SkillTreeFx.Create((RectTransform)transform);
+            _searchHandler = SetSearch;
+            _submitHandler = _ => SubmitSearch();
+            _recenterHandler = () => FocusFrontier(false);
+            AwakeModes();
         }
 
         static bool Valid(TreeView view, int count)
@@ -199,16 +249,22 @@ namespace Fabula.Incrementant.UI
             _buyButton.onClick.AddListener(Buy);
             for (int i = 0; i < _nodeHandlers.Length; i++)
                 _tree.Nodes[i].Button.onClick.AddListener(_nodeHandlers[i]);
-            for (int i = 0; i < _amountButtons.Length; i++)
-                _amountButtons[i].onClick.AddListener(_amountHandlers[i]);
             if (_recenterButton != null)
                 _recenterButton.onClick.AddListener(_recenterHandler);
+            if (_search != null)
+            {
+                _search.onValueChanged.AddListener(_searchHandler);
+                _search.onSubmit.AddListener(_submitHandler);
+            }
+            EnableModes();
             FocusFrontier(true);
+            // A tela abre no último modo escolhido na partida (a árvore já fica na fronteira para o GRÁFICO).
+            OpenLastMode();
         }
 
         /// <summary>
         /// Leva a vista, no zoom de leitura, à fronteira: o nó selecionado se dá para comprá-lo, senão o nó comprável mais perto
-        /// da Câmara real, senão a Câmara real. A árvore não encolhe para caber na tela (pedido do desenvolvedor em
+        /// da Câmara real (que passa a ser o selecionado), senão a Câmara real. A árvore não encolhe para caber na tela (pedido do desenvolvedor em
         /// 2026-12-03, no lugar do enquadramento de todos os anéis abertos de 2026-10-26): o resto se vê rolando, com as setas da
         /// borda. Toda abertura vai na hora; CENTRALIZAR (ou C) desliza.
         /// </summary>
@@ -226,6 +282,7 @@ namespace Fabula.Incrementant.UI
                 target = _positions[_selected];
             else
             {
+                int nearest = -1;
                 float best = float.MaxValue;
                 for (int i = 0; i < _defs.Count; i++)
                 {
@@ -235,8 +292,14 @@ namespace Fabula.Incrementant.UI
                     if (distance < best)
                     {
                         best = distance;
-                        target = _positions[i];
+                        nearest = i;
                     }
+                }
+                // A seleção acompanha a câmera (REQ-206): o painel de detalhe mostra o nó que está no centro da tela.
+                if (nearest >= 0)
+                {
+                    Select(nearest);
+                    target = _positions[nearest];
                 }
             }
             _tree.Viewport.Focus(target, instant);
@@ -253,10 +316,17 @@ namespace Fabula.Incrementant.UI
             _buyButton.onClick.RemoveListener(Buy);
             for (int i = 0; i < _nodeHandlers.Length; i++)
                 _tree.Nodes[i].Button.onClick.RemoveListener(_nodeHandlers[i]);
-            for (int i = 0; i < _amountButtons.Length; i++)
-                _amountButtons[i].onClick.RemoveListener(_amountHandlers[i]);
             if (_recenterButton != null)
                 _recenterButton.onClick.RemoveListener(_recenterHandler);
+            DisableModes();
+            if (_search != null)
+            {
+                _search.onValueChanged.RemoveListener(_searchHandler);
+                _search.onSubmit.RemoveListener(_submitHandler);
+                // Cada abertura começa sem busca.
+                _search.SetTextWithoutNotify("");
+                SetSearch("");
+            }
         }
 
         void Close() => gameObject.SetActive(false);
@@ -275,11 +345,14 @@ namespace Fabula.Incrementant.UI
             if (colony == null)
                 return;
             UpgradeDef def = Selected;
+            int levelBefore = _board.Level(def);
+            for (int i = 0; i < _defs.Count; i++)
+                _shownBefore[i] = Shown(_defs[i]);
             BuyBlock block;
             if (UpgradeBoard.HasSystem(def) && def.QueenNode.HasValue)
                 block = colony.TryBuy(def.QueenNode.Value);
             else if (UpgradeBoard.HasSystem(def))
-                block = colony.TryBuyUpgrade(def, Amounts[_amount], out _);
+                block = colony.TryBuyUpgrade(def, 1, out _); // sempre um nível (REQ-206: o seletor ×1/×10/MÁX saiu)
             else
                 block = _board.Owns(def) && def.Kind == UpgradeKind.Chamber ? BuyBlock.Owned : BuyBlock.NotAvailableYet;
             _message = BlockKey(block);
@@ -287,6 +360,59 @@ namespace Fabula.Incrementant.UI
             {
                 GameAudio.Play(SfxId.UiDeny);
                 ButtonJuice.Deny(_buyButton.gameObject);
+                return;
+            }
+            CelebrateBuy(colony, def, levelBefore);
+        }
+
+        // Dopamina da compra (2026-12-12, valores provisórios): cores e quantidades.
+        static readonly Color BuyGold = new Color32(232, 214, 92, 255);
+        const int ButtonSparks = 10, NodeSparks = 16, BigNodeSparks = 30, RevealSparks = 10;
+        const float ButtonSparkSpeed = 520f, NodeSparkSpeed = 640f, BigNodeSparkSpeed = 820f, RevealSparkSpeed = 420f;
+        const float NodeRing = 80f, BigNodeRing = 130f, RevealDelay = 0.22f, RevealStagger = 0.09f;
+
+        /// <summary>
+        /// Resposta à compra que deu certo (o som Buy e o "-N" já saem da colônia). Nos dois modos: faíscas douradas no botão,
+        /// pulso do saldo e do título. Na árvore: o nó estoura com faíscas e um anel (mais forte na câmara, no nó que fica
+        /// completo e no marco de galeria) e os nós que a compra revelou entram crescendo, um depois do outro, com faíscas
+        /// azuis (a cor de "o que o nó libera").
+        /// </summary>
+        void CelebrateBuy(AntColony colony, UpgradeDef def, int levelBefore)
+        {
+            _board.Refresh(colony.Tree, colony.RaidsSurvived, colony.Ants.Count, colony.Galleries);
+            int level = _board.Level(def);
+            int milestone = UpgradeCatalog.NextMilestone(def, levelBefore);
+            bool big = def.Kind == UpgradeKind.Chamber || Progress(def) >= 1f || milestone > 0 && level >= milestone;
+
+            var button = (RectTransform)_buyButton.transform;
+            _fx.Burst(button.TransformPoint(button.rect.center), BuyGold, ButtonSparks, ButtonSparkSpeed);
+            Juice.Pulse.Play(_nutrients, Juice.Pulse.Loss);
+            Juice.Pulse.Play(_title, Juice.Pulse.Gain, 1.06f);
+
+            bool tree = _mode == Mode.Explore;
+            if (tree)
+            {
+                SkillNodeWidget node = _tree.Nodes[_selected];
+                node.Celebrate(big);
+                Vector3 at = node.transform.position;
+                _fx.Burst(at, BuyGold, big ? BigNodeSparks : NodeSparks, big ? BigNodeSparkSpeed : NodeSparkSpeed);
+                _fx.RingAt(at, BuyGold, big ? BigNodeRing : NodeRing);
+                if (big)
+                    _fx.RingAt(at, Color.white, BigNodeRing * 0.7f, 0.08f);
+            }
+            int revealed = 0;
+            Rect visible = _tree.Viewport.VisibleRect;
+            for (int i = 0; i < _defs.Count; i++)
+            {
+                if (_shownBefore[i] || !Shown(_defs[i]))
+                    continue;
+                float delay = RevealDelay + revealed * RevealStagger;
+                revealed++;
+                SkillNodeWidget node = _tree.Nodes[i];
+                node.Reveal(delay);
+                // O widget ainda está desativado (o RefreshTree o liga neste quadro), mas o transform já está no lugar.
+                if (tree && visible.Contains(_positions[i]))
+                    _fx.Burst(node.transform.position, _linkUnlocks, RevealSparks, RevealSparkSpeed, delay);
             }
         }
 
@@ -314,12 +440,19 @@ namespace Fabula.Incrementant.UI
             _nutrients.text = Loc.T("hud.nutrients.value", colony.Nutrients);
             if (_depth != null)
                 _depth.text = Loc.T("tree.depth", _board.Depth);
-            RefreshTree(_tree, _defs, _selected);
-            RefreshNavigation();
+            if (_mode == Mode.Explore)
+            {
+                RefreshTree(_tree, _defs, _selected);
+                RefreshNavigation();
+                RefreshSearchList(colony);
+                RefreshListTab();
+                Keyboard keyboard = Keyboard.current;
+                if (keyboard != null && keyboard.cKey.wasPressedThisFrame && !Typing)
+                    FocusFrontier(false);
+            }
+            else
+                RefreshUpgrades(colony);
             RefreshDetail(colony, Selected);
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.cKey.wasPressedThisFrame)
-                FocusFrontier(false);
         }
 
         // ---------------------------------------------------------------- árvore
@@ -342,11 +475,12 @@ namespace Fabula.Incrementant.UI
                 widget.Apply(StateOf(def), i == selected, Progress(def), _diamondComplete, _diamondAcquired, _diamondAvailable,
                              _diamondLocked, _diamondRoot);
                 widget.SetBuried(!_board.TierOpen(def.Tier));
+                widget.SetSearch(Searching, _matches[i]);
                 if (def.Kind == UpgradeKind.Gallery)
                     widget.SetLevel(LevelText(def));
             }
+            RefreshCaves(view, defs);
             RefreshLinks(view, defs, selected);
-            RefreshLegend();
             for (int tier = 0; tier < view.TierShades.Length; tier++)
             {
                 bool closed = !_board.TierOpen(tier);
@@ -363,8 +497,31 @@ namespace Fabula.Incrementant.UI
         }
 
         /// <summary>
-        /// Todas as ligações dos nós à mostra ficam visíveis (pedido do desenvolvedor em 2026-10-26, de volta depois do radial):
-        /// as do túnel numa cor discreta, as de outro ramo mais apagadas. As do nó selecionado ganham a cor do estado, pulsando
+        /// Caminho aceso (opção C, REQ-101, sobre as cores por tema): o túnel e a câmara de cada nó que o jogador já tem (câmara
+        /// comprada, galeria com nível) ficam no tom vivo do ramo; o resto segue no vão apagado. Corredor e túnel de um grupo de
+        /// galerias acendem com qualquer galeria dele.
+        /// </summary>
+        void RefreshCaves(TreeView view, List<UpgradeDef> defs)
+        {
+            if (view.Caves == null || view.Caves.Length == 0)
+                return;
+            for (int i = 0; i < defs.Count; i++)
+                _caveLights[i] = Progress(defs[i]) > 0f;
+            for (int g = 0; g < _groupMembers.Length; g++)
+            {
+                bool any = false;
+                foreach (int m in _groupMembers[g])
+                    any |= _caveLights[m];
+                _caveLights[defs.Count + g] = any;
+            }
+            foreach (CaveGraphic cave in view.Caves)
+                if (cave != null)
+                    cave.SetLights(_caveLights);
+        }
+
+        /// <summary>
+        /// As ligações do túnel dos nós à mostra ficam visíveis numa cor discreta (pedido do desenvolvedor em 2026-10-26, de volta
+        /// depois do radial); as cruzadas, de outro ramo, só com uma das pontas selecionada. As do nó selecionado ganham a cor do estado, pulsando
         /// de leve: verde no requisito que o jogador já tem, vermelho no que falta e azul no que o nó libera; vão para a frente
         /// das outras. O "Nv N" do requisito de nível só aparece no selecionado.
         /// </summary>
@@ -380,6 +537,10 @@ namespace Fabula.Incrementant.UI
                 // O nó escondido (requisito faltando) leva junto as ligações que chegam nele.
                 bool shown = Shown(child);
                 bool mine = shown && (link.Child == selected || link.Parent == selected && selected >= 0);
+                // A ligação cruzada (requisito de outro ramo) só aparece com uma das pontas selecionada: solta, ela
+                // atravessa a árvore inteira (pedido do desenvolvedor em 2026-12-08).
+                if (link.Cross && !mine)
+                    shown = false;
                 if (link.Path.enabled != shown)
                     link.Path.enabled = shown;
                 if (link.Label != null && link.Label.enabled != mine)
@@ -402,25 +563,13 @@ namespace Fabula.Incrementant.UI
             }
         }
 
-        /// <summary>Cor pulsante de uma linha destacada (a mesma nas linhas e na legenda): varia pouco, sem piscar.</summary>
+        /// <summary>Cor pulsante de uma linha destacada: varia pouco, sem piscar.</summary>
         Color Pulse(Color color)
         {
             float pulse = Vfx.Motion ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * _linkPulseSpeed) : 0.5f;
             Color result = Color.Lerp(color * 0.9f, Color.Lerp(color, Color.white, 0.12f), pulse);
             result.a = 1f;
             return result;
-        }
-
-        void RefreshLegend()
-        {
-            Color[] colors = { _linkMet, _linkMissing, _linkUnlocks };
-            for (int i = 0; i < _legendLines.Length && i < colors.Length; i++)
-            {
-                if (_legendLines[i] == null)
-                    continue;
-                _legendLines[i].color = Pulse(colors[i]);
-                _legendLines[i].Core = _linkHighlightCore;
-            }
         }
 
         /// <summary>
@@ -475,18 +624,60 @@ namespace Fabula.Incrementant.UI
             return def.Capped ? Loc.T("tree.level", level, def.Cap) : Loc.T("tree.level.open", level);
         }
 
-        /// <summary>Setas da borda: os nós compráveis fora da vista.</summary>
+        /// <summary>
+        /// Setas da borda: só com uma busca, apontando os nós achados à mostra fora da vista (REQ-206: sem busca, a árvore fica
+        /// limpa; o CENTRALIZAR leva à fronteira).
+        /// </summary>
         void RefreshNavigation()
         {
             _buyable.Clear();
-            for (int i = 0; i < _defs.Count; i++)
-            {
-                UpgradeDef def = _defs[i];
-                if (Shown(def) && Buyable(def))
-                    _buyable.Add(_positions[i]);
-            }
+            if (Searching)
+                for (int i = 0; i < _defs.Count; i++)
+                    if (_matches[i] && Shown(_defs[i]))
+                        _buyable.Add(_positions[i]);
             if (_edgeMarkers != null)
                 _edgeMarkers.Refresh(_buyable);
+        }
+
+        // ---------------------------------------------------------------- busca
+
+        /// <summary>
+        /// Busca da tela (pedido do desenvolvedor em 2026-12-05, depois de não achar o Depósito de areia): o nó bate quando o
+        /// nome ou o efeito, no idioma do jogo, contêm todas as palavras buscadas, sem diferença de maiúsculas e acentos.
+        /// Os que batem ganham a marca da busca, os outros ficam apagados e as setas da borda apontam os achados; a lista
+        /// MELHORIAS só mostra os que batem e o EXPLORAR abre a lista dos achados.
+        /// </summary>
+        void SetSearch(string query)
+        {
+            string folded = Fold(query ?? "");
+            _searchWords = folded.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            _searchVersion++;
+            SearchChanged();
+            if (_searchTexts == null || _searchLanguage != Loc.Code)
+            {
+                _searchLanguage = Loc.Code;
+                _searchTexts = new string[_defs.Count];
+                for (int i = 0; i < _defs.Count; i++)
+                    _searchTexts[i] = Fold(NameOf(_defs[i]) + " " + EffectOf(_defs[i]));
+            }
+            for (int i = 0; i < _defs.Count; i++)
+            {
+                bool match = Searching;
+                foreach (string word in _searchWords)
+                    match &= _searchTexts[i].Contains(word);
+                _matches[i] = match;
+            }
+        }
+
+        /// <summary>Minúsculas sem acento (Normalization D sem as marcas): "Depósito" e "deposito" batem.</summary>
+        static string Fold(string text)
+        {
+            string decomposed = text.Normalize(NormalizationForm.FormD);
+            var result = new StringBuilder(decomposed.Length);
+            foreach (char c in decomposed)
+                if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                    result.Append(char.ToLowerInvariant(c));
+            return result.ToString();
         }
 
         // ---------------------------------------------------------------- detalhe
@@ -509,19 +700,10 @@ namespace Fabula.Incrementant.UI
             LayoutDetail();
 
             bool gallery = def.Kind == UpgradeKind.Gallery;
-            _amountRoot.SetActive(gallery);
-            if (gallery)
-                for (int i = 0; i < _amountImages.Length; i++)
-                    _amountImages[i].color = i == _amount ? BuyEnabled : BuyDisabled;
-
             bool owned = def.Kind == UpgradeKind.Chamber && _board.Owns(def);
             if (gallery && UpgradeBoard.HasSystem(def))
             {
-                int level = _board.Level(def);
-                int bought;
-                long cost = Amounts[_amount] == 0
-                    ? UpgradeCatalog.MaxAffordable(def, level, colony.Nutrients, out bought)
-                    : UpgradeCatalog.CostOfLevels(def, level, Amounts[_amount], out bought);
+                long cost = UpgradeCatalog.CostOfLevels(def, _board.Level(def), 1, out int bought);
                 bool full = !_board.CanLevel(def);
                 _buyLabel.text = full ? Loc.T("tree.acquired") : Loc.T("tree.unlock.cost", cost);
                 _buyImage.color = !full && bought > 0 && _board.Unlockable(def) && colony.Nutrients >= cost ? BuyEnabled : BuyDisabled;
@@ -545,18 +727,24 @@ namespace Fabula.Incrementant.UI
         }
 
         /// <summary>
-        /// Desce o efeito e o bloco de baixo (requisitos, custo, aviso) quando o título ou o efeito passam da altura da caixa
-        /// montada pelo setup. Antes, um efeito de 4 linhas (a lixeira, W0) escrevia por cima dos requisitos (relato do
-        /// desenvolvedor em 2026-10-21).
+        /// Empilha título, efeito e o bloco de baixo (requisitos, custo, aviso) pela altura real de cada texto, com um vão fixo
+        /// entre eles. Antes, um efeito de 4 linhas (a lixeira, W0) escrevia por cima dos requisitos
+        /// (relato do desenvolvedor em 2026-10-21); depois, a altura mínima da caixa deixava uma linha em branco antes de
+        /// "REQUISITO" quando o texto era mais curto que ela (2026-12-06).
         /// </summary>
         void LayoutDetail()
         {
-            float titleExtra = Mathf.Max(0f, _title.preferredHeight - _titleHeight);
-            float effectHeight = Mathf.Max(_effectHeight, _effect.preferredHeight);
+            // Meia linha de respiro entre os blocos: menos que isso o "REQUISITO" parece continuação do efeito.
+            const float BlockGap = 16f;
+            RectTransform title = _title.rectTransform;
+            float titleHeight = _title.preferredHeight;
+            float effectHeight = _effect.preferredHeight;
+            title.sizeDelta = new Vector2(title.sizeDelta.x, Mathf.Max(_titleHeight, titleHeight));
+            float effectY = _titlePos.y - titleHeight - BlockGap;
             RectTransform effect = _effect.rectTransform;
-            effect.anchoredPosition = new Vector2(_effectPos.x, _effectPos.y - titleExtra);
-            effect.sizeDelta = new Vector2(effect.sizeDelta.x, effectHeight);
-            _info.rectTransform.anchoredPosition = new Vector2(_infoPos.x, _infoPos.y - titleExtra - (effectHeight - _effectHeight));
+            effect.anchoredPosition = new Vector2(_effectPos.x, effectY);
+            effect.sizeDelta = new Vector2(effect.sizeDelta.x, Mathf.Max(1f, effectHeight));
+            _info.rectTransform.anchoredPosition = new Vector2(_infoPos.x, effectY - effectHeight - BlockGap);
         }
 
         void AppendGalleryLines(AntColony colony, UpgradeDef def)
@@ -571,10 +759,7 @@ namespace Fabula.Incrementant.UI
                 _text.Append("  ·  ").Append(Loc.T("tree.milestone", milestone));
             if (full)
                 return;
-            int bought;
-            long cost = Amounts[_amount] == 0
-                ? UpgradeCatalog.MaxAffordable(def, level, colony.Nutrients, out bought)
-                : UpgradeCatalog.CostOfLevels(def, level, Amounts[_amount], out bought);
+            long cost = UpgradeCatalog.CostOfLevels(def, level, 1, out int bought);
             _text.Append('\n').Append(Loc.T("tree.cost.levels", bought, cost));
         }
 

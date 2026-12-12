@@ -120,9 +120,9 @@ O+2 já vale para todas as adultas ("Todas as adultas têm 10% mais vida em comb
 
 | Nível | Nós |
 |---|---|
-| 1 | C0 Cultivo inicial (i) · C1 Canteiros organizados · J0 Jardineira (C) · C+1 Fungo vigoroso · C+4 Sala de nutrientes ampla (G) |
-| 2 | C2 Área de preparo (ES) · C3 Cultivo produtivo · J1 Produção otimizada de fungo (C) · C+2 Colheita nutritiva · C+3 Cura rápida · J+1 Mãos verdes · J+2 Orvalheira (G, exige G0) |
-| 3 | C4 Cultivo integrado (ES) · J2 Transplante de fungo (C, ES) |
+| 1 | C0 Cultivo inicial (i) · C1 Canteiros em fila · J0 Jardineira (C) · C+1 Fungo vigoroso · C+4 Sala de nutrientes ampla (G) |
+| 2 | C2 Área de preparo (ES) · C3 Planta rendosa · J1 Fungo ligeiro (C) · C+2 Colheita nutritiva · C+3 Cura rápida · J+1 Mãos verdes · J+2 Orvalheira (G, exige G0) |
+| 3 | C4 Reserva nos canteiros (ES) · J2 Transplante de fungo (C, ES) |
 | 4 | C5 Jardim da rainha · J3 Simbiose (C, ES) |
 
 ### Berçário (antes: ramo Berçário + ramo Cuidadora)
@@ -131,7 +131,7 @@ O+2 já vale para todas as adultas ("Todas as adultas têm 10% mais vida em comb
 |---|---|
 | 1 | B0 Berçário inicial · N0 Cuidadora (C) · B+3 Berçário amplo (G) |
 | 2 | B1 Leitos de criação · B2 Área de maturação · N1 Alimentação em lote (C) · N+1 Ninhada atenta · N+2 Turno dobrado (G) |
-| 3 | B3 Berçário organizado · N2 Resgate de crias (ES) · N3 Ama de leite (C) · B+1 Leitos aquecidos · B+2 Vagas extras (G) |
+| 3 | B3 Berçário apertado · N2 Resgate de crias (ES) · N3 Ama de leite (C) · B+1 Leitos aquecidos · B+2 Vagas extras (G) |
 | 4 | B4 Ninhada gêmea (C, ES) |
 
 ### Depósitos (antes: ramo Depósito + ramo Carregadora)
@@ -139,9 +139,9 @@ O+2 já vale para todas as adultas ("Todas as adultas têm 10% mais vida em comb
 | Nível | Nós |
 |---|---|
 | 1 | D0 Depósito inicial · D3 Depósito de construção · D4 Depósito de água · D6 Depósito de areia · D7 Depósito de cogumelos (i) · L0 Carregadora (C) · D+3 Depósitos amplos (G) |
-| 2 | D1 Pilhas organizadas (C, ES) · L1 Cargas maiores · L3 Velocidade das carregadoras (C) · D+1 Empilhamento (G, ES) · L+1 Costas largas · L+2 Passo de carga · L+3 Corrida com carga (G) |
+| 2 | D1 Pilhas altas (C, ES) · L1 Cargas maiores · L3 Velocidade das carregadoras (C) · D+1 Empilhamento (G, ES) · L+1 Costas largas · L+2 Passo de carga · L+3 Corrida com carga (G) |
 | 3 | D2 Espaço para cargas grandes (ES) · L2 Transporte cooperativo (C, ES) · D+2 Conservação (G, ES) |
-| 4 | D5 Logística integrada · L4 Comboio (C, ES) |
+| 4 | D5 Depósito vizinho · L4 Comboio (C, ES) |
 
 D1 e D+1 são o lugar natural da pilha por célula do REQ-072 (o nome e o efeito já falam disso). Ainda falta decidir por qual depósito e em que tamanho (ver REQ-072).
 
@@ -173,7 +173,7 @@ D1 e D+1 são o lugar natural da pilha por célula do REQ-072 (o nome e o efeito
 
 | Nível | Nós |
 |---|---|
-| 1 | T1 Despejo organizado (C) · T+1 Obra barata (G, ES) · T+3 Salas extras (G) |
+| 1 | T1 Mais saídas (C) · T+1 Obra barata (G, ES) · T+3 Salas extras (G) |
 | 2 | T+2 Frentes de obra (G, exige E0) |
 | 3 | T2 Rotas batidas (C) |
 

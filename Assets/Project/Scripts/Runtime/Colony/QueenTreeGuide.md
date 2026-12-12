@@ -4,7 +4,7 @@ Como a árvore da rainha funciona e como mexer nela. Onde estão os arquivos: [R
 
 ## Como funciona
 
-- **Dados.** `QueenTree` (`Colony/QueenTree.cs`) guarda a tabela dos 30 nós (os 26 do design mais K0 e W0, de 2026-10-21, e Z0 e Z1, de 2026-10-22) (`QueenNodeDef`: id, ramo, nome, efeito em texto para o jogador (regras de escrita no [UpgradesGuide](../Upgrades/UpgradesGuide.md), "Textos dos nós"), custo em nutrientes, pré-requisitos, `Implemented`, `Initial`) e o estado de compra: um bit por nó em `QueenTree.Mask`. **A ordem do enum `QueenNode` é o formato do save**: não reordenar nem remover; nó novo vai no fim.
+- **Dados.** `QueenTree` (`Colony/QueenTree.cs`) guarda a tabela dos 29 nós (os 26 do design mais K0 e W0, de 2026-10-21, e Z0, de 2026-10-22; o Z1 saiu em 2026-12-03 sem migração: o bit dele num save antigo é descartado por `Restore`) (`QueenNodeDef`: id, ramo, nome, efeito em texto para o jogador (regras de escrita no [UpgradesGuide](../Upgrades/UpgradesGuide.md), "Textos dos nós"), custo em nutrientes, pré-requisitos, `Implemented`, `Initial`) e o estado de compra: um bit por nó em `QueenTree.Mask`. **A ordem do enum `QueenNode` é o formato do save**: não reordenar nem remover; nó novo vai no fim.
 - **Compra.** `AntColony.TryBuy(node)` é o único caminho. `AntColony.CheckBuy` confere, nessa ordem: as regras da árvore (`QueenTree.Check`: já comprado, nó sem sistema no jogo, primeiro ataque, fazenda, pré-requisitos da rainha); as do formigueiro (documento 46, desde 2026-10-23: condição do catálogo, nível aberto, que recusa com `BuyBlock.NeedsDepth`, e requisitos do catálogo, como B0 para Q2 e N0); por fim, o saldo. Só então debita `Nutrients` e marca o bit. Recusa não debita nada. Cada nó é comprado uma vez e vale para as formigas existentes e futuras. `QueenTree.Grant` e `Restore` (testes, saves) não passam pela regra do formigueiro.
 - **Nós iniciais.** Q0 e O0 custam 0 e já vêm adquiridos (a regra "só põe ovo com berçário" já está no ciclo de criação).
 - **Nós sem sistema (`Implemented = false`).** Aparecem na tela como EM BREVE e não podem ser comprados, para não existir bônus invisível. Hoje: L2, J2, N2 e S3 (contenção). S0 a S2 (soldado, mandíbulas, carapaça) existem desde 2026-10-18, mas só podem ser comprados depois do primeiro ataque de cupins (`QueenTree.SoldiersAvailable`, `BuyBlock.NeedsFirstRaid`; ver [RaidGuide](RaidGuide.md)). K0 (cuspideira, exige S0) e W0 (lixeira) seguem a mesma espera do primeiro ataque (ver [RaidGuide](RaidGuide.md), "Cuspideira" e "Lixeira"); no catálogo da tela Evolução ficam no anel 2 dos ramos do soldado e da comum, fora da soma de custos da seção 28. Quando o sistema existir, troque a flag na tabela e ligue o efeito.
@@ -15,14 +15,13 @@ Como a árvore da rainha funciona e como mexer nela. Onde estão os arquivos: [R
 
 | Nó | Efeito | Onde é aplicado |
 |---|---|---|
-| L0, F0, E0, J0 | Liberam a classe (carregadora, cortadeira, escavadora, jardineira). A comum é sempre liberada. | `QueenTree.IsRoleUnlocked`, usado em `AntColony.NextRole` (automático só entre liberadas; alvo específico bloqueado cai no automático) e no painel Rainha |
+| L0, F0, E0, J0 | Liberam a classe (carregadora, cortadeira, escavadora, jardineira). A comum é sempre liberada. | `QueenTree.IsRoleUnlocked`, usado em `AntColony.NextRole` (automático só entre liberadas e pela necessidade, `AntColony.AutomaticNeed`; alvo específico bloqueado cai no automático) e no painel Rainha |
 | Q1 | Intervalo de postura × 12/18 | `BroodCycle.LayIntervalFactor` |
 | Q2 | Até 3 ovos por ciclo; cada um paga o custo do seu tipo; lote parcial se faltar alimento (reserva de 30 N incluída), vaga no berçário ou capacidade adulta | `BroodCycle.Tick` (laço do lote; `BroodContext.RoleProvider`/`CostProvider` resolvem o papel e o custo dos ovos seguintes) |
 | O2 | Comuns 24 → 30 células/s | `QueenTree.SpeedFactor`, em `AntColony` (velocidade) |
 | L3 | Carregadoras 28 → 35 células/s | idem |
 | E1 | Escavadora 32 → 48 células/s ao escavar e pegar material | `QueenTree.DigTimeFactor`, em `AntColony.WorkTimeFactor` |
 | Z0 | Libera a fazendeira; só com a fazenda de pulgões (câmara A0 do formigueiro: `QueenTree.FarmAvailable`, que a colônia liga ao comprar a câmara e ao carregar) | `QueenTree.Check`, `IsRoleUnlocked` ([FarmGuide](FarmGuide.md)) |
-| Z1 | Ordenha da fazendeira ×1,5 | `QueenTree.MilkRate`, em `AntColony.UpdateAphid` |
 
 O que cada classe já fazia antes da árvore (velocidade da classe, escavar em metade do tempo, cortar em metade do tempo) é o valor "depois de L0/F0/E0": a árvore só decide se a rainha pode criá-la.
 

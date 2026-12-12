@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.World;
@@ -38,6 +38,12 @@ namespace Fabula.Incrementant.Upgrades
         Spit,
         /// <summary>Aproveitamento dos blocos quebrados (2026-10-26): as linhas que tiram a chance de o bloco não render nada.</summary>
         Blocks,
+        /// <summary>Escola (REQ-112, 2026-12-05): a árvore da sala; a câmara ES fica no <see cref="Nursery"/>, já cheio do nível 3 em diante.</summary>
+        School,
+        /// <summary>Cozinha (REQ-119, 2026-12-06): a cozinheira e as linhas dela; a câmara CZ fica no <see cref="Cultivation"/>, já cheio.</summary>
+        Kitchen,
+        /// <summary>Hospital (REQ-142/143, 2026-12-07): a câmara HO, a médica e, no REQ-144, as linhas do hospital.</summary>
+        Hospital,
     }
 
     /// <summary>Domínio e o nível do formigueiro em que fica o salão dele (documento 46, "Domínios").</summary>
@@ -206,8 +212,11 @@ namespace Fabula.Incrementant.Upgrades
             new UpgradeDomainDef(UpgradeDomain.Farm, 2),
             new UpgradeDomainDef(UpgradeDomain.Foraging, 2),
             new UpgradeDomainDef(UpgradeDomain.Cultivation, 1),
+            new UpgradeDomainDef(UpgradeDomain.Kitchen, 3),
             new UpgradeDomainDef(UpgradeDomain.Dew, 1),
             new UpgradeDomainDef(UpgradeDomain.Nursery, 1),
+            new UpgradeDomainDef(UpgradeDomain.School, 3),
+            new UpgradeDomainDef(UpgradeDomain.Hospital, 3),
             new UpgradeDomainDef(UpgradeDomain.Queen, 0),
             new UpgradeDomainDef(UpgradeDomain.Common, 0),
             new UpgradeDomainDef(UpgradeDomain.Ants, 2),
@@ -262,9 +271,24 @@ namespace Fabula.Incrementant.Upgrades
             Room("DW", Deposito, 2, 12, "OR", PaintRoom.WaterStore);
             Room("RF", Residuos, 2, 10, "FN", PaintRoom.Waste);
             Room("FA", Residuos, 2, 14, "RF", PaintRoom.WasteLeaves);
-            Room("TA", Residuos, 2, 16, "RF", PaintRoom.WasteDirt);
-            Room("DS", Deposito, 2, 15, "TA", PaintRoom.SandStore);
+            // Areia (pedido do desenvolvedor em 2026-12-05): ela existe no mapa desde o início, então o depósito de areia vem
+            // junto do depósito de terra (nível 1, depois do DC) e é ele que abre a sala que transforma terra em areia e água.
+            Room("DS", Deposito, 1, 6, "DC", PaintRoom.SandStore);
+            // Depósito de nutrientes (REQ-115): no mesmo ponto do depósito de construção (decisão do desenvolvedor em 2026-12-05).
+            Room("DU", Deposito, 1, 6, "P0", PaintRoom.NutrientStore);
+            Room("TA", Residuos, 2, 16, "DS", PaintRoom.WasteDirt);
+            // Areia e água em terra fofa (REQ-120): o caminho de volta da TA, logo depois dela (custo suposto pelo agente).
+            Room("TF", Residuos, 2, 18, "TA", PaintRoom.WasteSoil);
             Room("PU", Exterior, 2, 25, "BE", PaintRoom.Farm);
+            // Cozinha (REQ-117): no nível da fazenda de pulgões (decisão do desenvolvedor em 2026-12-05), depois da sala de
+            // nutrientes, de onde vem o nutriente que ela cozinha. Custo igual ao da fazenda (suposição; as linhas da cozinheira
+            // são do REQ-119).
+            Room("CZ", Cultivo, 2, 25, "NU", PaintRoom.Kitchen);
+            // Escola (REQ-112, documento 50): troca a classe das formigas pelo cuidado das cuidadoras; exige o berçário e a cuidadora.
+            Room("ES", Bercario, 2, 20, "BE,N0", PaintRoom.School);
+            // Hospital (REQ-142): liberado depois do primeiro ataque de cupim (pedido do desenvolvedor em 2026-12-07). Fica na
+            // coluna própria (como a cozinha), no nível 3: o Berçário nível 2 e a Guarda nível 3 já têm 8 nós. Custo assumido.
+            Room("HO", Defesa, 3, 40, "BE", PaintRoom.Hospital, condition: UpgradeCondition.FirstRaid);
             Room("DM", Deposito, 3, 40, "DA", PaintRoom.MushroomStore);
             Room("DL", Deposito, 3, 45, "DA", PaintRoom.LitterStore);
             Room("DN", Deposito, 3, 50, "DA", PaintRoom.NectarStore);
@@ -276,6 +300,31 @@ namespace Fabula.Incrementant.Upgrades
             // Postos de vigia (pedido do desenvolvedor em 2026-10-26): pintados na superfície, cada um pela classe que espera nele.
             Room("GS", Defesa, 3, 50, "S0", PaintRoom.SoldierPost);
             Room("GK", Defesa, 3, 55, "K0", PaintRoom.SpitterPost);
+
+            // Mais salas (pedido do desenvolvedor em 2026-12-06): cada ambiente começa com 1 sala (ColonySettings.MaxPaintRooms) e
+            // cada etapa libera +1 sala separada em todos os ambientes, até 5; as salas dividem a área do ambiente. Linha de 4
+            // etapas de 1 nível na coluna da rainha, uma por nível do formigueiro, pela sala da rainha. Custos no topo da faixa de
+            // cada nível (documento 47), porque a etapa vale para todos os ambientes; assumidos.
+            int[] roomTiers = { 1, 2, 3, 4 }, roomCosts = { 6, 30, 120, 500 };
+            for (int k = 1; k <= roomTiers.Length; k++)
+            {
+                string id = RoomsLine + k;
+                Gallery(H, id, Obra, roomTiers[k - 1], roomCosts[k - 1], k == 1 ? "QR" : RoomsLine + (k - 1) + ":1",
+                        GalleryType.Physical, 1, k, 1f, additive: true);
+                Place(UpgradeDomain.Queen, roomTiers[k - 1], id);
+                Live(id);
+            }
+
+            // Melhorias globais da rainha (REQ-152, decisões do desenvolvedor em 2026-12-07): 5 linhas na coluna da rainha, pela
+            // Câmara real, que valem para todas as formigas de todas as classes (vida e defesa também para a rainha). +3% por
+            // nível somado, 5 etapas de 1 nível (+15% com a linha completa), uma por nível do formigueiro. Custos no ritmo da
+            // linha Mais salas (6, 30, 120, 500) e 1300 no nível 5, como as outras linhas; assumidos.
+            int[] globalTiers = { 1, 2, 3, 4, 5 }, globalCosts = { 6, 30, 120, 500, 1300 };
+            SpeedLine(UpgradeDomain.Queen, Rainha, "RVL", globalTiers, globalCosts, 0.03f, "QR", levels: 1);  // velocidade
+            SpeedLine(UpgradeDomain.Queen, Rainha, "RQB", globalTiers, globalCosts, -0.03f, "QR", levels: 1); // tempo de quebrar bloco
+            SpeedLine(UpgradeDomain.Queen, Rainha, "RDF", globalTiers, globalCosts, -0.03f, "QR", levels: 1); // dano recebido
+            SpeedLine(UpgradeDomain.Queen, Rainha, "RAT", globalTiers, globalCosts, 0.03f, "QR", levels: 1);  // dano causado
+            SpeedLine(UpgradeDomain.Queen, Rainha, "RVD", globalTiers, globalCosts, 0.03f, "QR", levels: 1);  // vida
 
             // Frente C: galerias da operária comum, cada uma até um teto que a deixa a mais fraca do formigueiro (os tetos de
             // verdade ficam em ColonySettings e limitam o efeito; aqui só o passo por nível e quantos níveis cabem).
@@ -293,6 +342,14 @@ namespace Fabula.Incrementant.Upgrades
             Queen("S0", Soldado, 3, 45, "P0", Colony.QueenNode.S0, UpgradeCondition.FirstRaid);
             Queen("K0", Soldado, 3, 50, "S0", Colony.QueenNode.K0, UpgradeCondition.FirstRaid);
             Queen("Z0", Jardineira, 3, 45, "PU", Colony.QueenNode.Z0);
+            // Fundidora e ferreira (REQ-114, documento 51; decisão do desenvolvedor em 2026-12-05): a fundidora pede a fundição e
+            // a quebra de rocha (a pedra do forno vem dela), a ferreira pede a forja. Custos assumidos.
+            Queen("U0", Escavadora, 4, 250, "FU,ER", Colony.QueenNode.U0);
+            Queen("H0", Escavadora, 5, 900, "FO", Colony.QueenNode.H0);
+            // Cozinheira (REQ-119, escolha do desenvolvedor em 2026-12-06): nível 3, custo 45, pela cozinha (como Z0 pela PU).
+            Queen("C0", Jardineira, 3, 45, "CZ", Colony.QueenNode.C0);
+            // Médica (REQ-143): pelo hospital, como a cozinheira pela cozinha. Custo assumido.
+            Queen("M0", Cuidadora, 3, 40, "HO", Colony.QueenNode.M0);
 
             // REQ-080: linhas de 5 etapas, uma por nível do formigueiro (carregadora e cortadeira: as duas primeiras no nível 2,
             // onde elas abrem). Etapa de velocidade = galeria de 2 níveis; de carga = 1 nível (+1). Cada etapa exige a anterior
@@ -335,12 +392,23 @@ namespace Fabula.Incrementant.Upgrades
             Place(UpgradeDomain.Digging, 3, "ER");
             SpeedLine(UpgradeDomain.Digging, Escavadora, "ERQ", new[] { 3, 4, 5 }, new[] { 80, 300, 1000 }, -0.08f, "ER");
 
+            // Fortificação das paredes contra a chuva (REQ-104, decisões do desenvolvedor em 2026-12-03): cada câmara libera uma
+            // etapa do pincel Fortificar. Terra batida no nível 1; pedra exige a Quebra de rocha (a pedra vem dela); barra exige
+            // a fundição. Custos assumidos na faixa de cada nível (documento 47).
+            Chamber("FT", Comum, 1, 6, "P0");
+            Chamber("FP", Escavadora, 3, 70, "FT,ER");
+            Chamber("FM", Escavadora, 4, 250, "FP,FU");
+            Place(UpgradeDomain.Common, 1, "FT");
+            Place(UpgradeDomain.Digging, 3, "FP");
+            Place(UpgradeDomain.Ores, 4, "FM");
+
             // Ovos (pedido do desenvolvedor em 2026-10-25): ovo mais barato de cada classe que a rainha já põe, −6% por nível
             // em 5 níveis (0,7 do custo), cada um pelo nó que libera a classe. Custos assumidos (documento 47).
             EggCost("VO", Comum, 1, 6, "BE");
             EggCost("VF", Cortadeira, 2, 20, "F0");
             EggCost("VL", Carregadora, 2, 20, "L0");
-            EggCost("VE", Escavadora, 2, 22, "E0");
+            // Na coluna da escavadora desde 2026-12-05: a câmara da Escola (ES) encheu o nível 2 do berçário (regra 6 do documento 46).
+            EggCost("VE", Escavadora, 2, 22, "E0", UpgradeDomain.Digging);
             EggCost("VJ", Jardineira, 2, 22, "J0");
             EggCost("VN", Cuidadora, 2, 22, "N0");
             // Vagas de adulta (área útil ÷ células por formiga): mais vagas por célula (+5% por nível) e menos espaço por
@@ -356,6 +424,17 @@ namespace Fabula.Incrementant.Upgrades
             SpeedLine(UpgradeDomain.Nursery, Cuidadora, "NQC", new[] { 3, 3, 4, 4, 5 }, new[] { 60, 80, 250, 320, 1000 }, -0.05f, "N0");
             LoadLine(UpgradeDomain.Nursery, Cuidadora, "NOV", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0f, "N0", k => null);
             LoadLine(UpgradeDomain.Nursery, Cuidadora, "NAL", new[] { 3, 4, 5 }, new[] { 70, 280, 1100 }, 0f, "N0", k => null);
+
+            // Árvore da Escola (REQ-112, documento 50; escolha do desenvolvedor em 2026-12-05): só nutrientes, depois da câmara ES,
+            // numa coluna própria (o berçário já tem 8 nós nos níveis 3 e 4, regra 6 do documento 46). Turma maior (ETM, −2
+            // células por vaga de aluna por etapa), cheiro forte (EQT, −4% no tempo da troca por nível, −8% por etapa), mestra
+            // (EMS, +1 aluna que cada cuidadora cobre na Escola) e memória (EME, a aluna cancelada guarda o progresso para a mesma
+            // classe). Valores e custos assumidos (documento 47).
+            LoadLine(UpgradeDomain.School, Cuidadora, "ETM", new[] { 3, 4, 5 }, new[] { 40, 200, 900 }, 0f, "ES", k => null);
+            SpeedLine(UpgradeDomain.School, Cuidadora, "EQT", new[] { 3, 3, 4, 4, 5 }, new[] { 35, 60, 200, 300, 1000 }, -0.04f, "ES");
+            LoadLine(UpgradeDomain.School, Cuidadora, "EMS", new[] { 3, 4, 5 }, new[] { 50, 250, 1100 }, 0f, "ES", k => null);
+            Chamber("EME", Cuidadora, 3, 45, "ES");
+            Place(UpgradeDomain.School, 3, "EME");
 
             // Jardineira (pedido do desenvolvedor em 2026-10-26), todas pelo J0. No Cultivo: rendimento do canteiro (JNR, +1
             // nutriente por etapa, 2 → 4), raiz firme (JPL, +10% por etapa de chance de a planta ficar no canteiro depois de
@@ -390,6 +469,88 @@ namespace Fabula.Incrementant.Upgrades
             LoadLine(UpgradeDomain.Spit, Soldado, "KAL", new[] { 3, 4, 4, 5, 5 }, new[] { 70, 280, 350, 1100, 1400 }, 8f, "K0", k => null);
             SpeedLine(UpgradeDomain.Spit, Soldado, "KVD", new[] { 4, 5, 5 }, new[] { 250, 1000, 1300 }, 0.1f, "K0");
             EggCost("VK", Soldado, 3, 60, "K0", UpgradeDomain.Spit);
+            // Dedo (pedido do desenvolvedor em 2026-12-07), na coluna Guarda: o clique fere cupins e o bicho-pau com +20% de
+            // dano por nível, somando (2 → 6 com a linha completa). Sai da Câmara real, como o soldado, e abre depois do primeiro
+            // ataque: o dedo não depende de classe nenhuma. Níveis 3-3-4-5-5 para a Guarda ficar com 8 nós em cada nível.
+            // Valores e custos assumidos (documento 47).
+            SpeedLine(UpgradeDomain.Guard, Soldado, "DDN", new[] { 3, 3, 4, 5, 5 }, new[] { 60, 80, 250, 1000, 1300 }, 0.2f, "P0",
+                      UpgradeCondition.FirstRaid);
+
+            // Lixeira (REQ-102, 2026-12-03), na coluna Resíduos, todas pelo W0: folhas que ela cuida na sala de folhas (WCF,
+            // 6 → 11), ritmo que ela dá à folha (WRT, +10% por nível somado: 4/3 → 2,33×), desmanche do corpo de cupim (WDS,
+            // −8% por nível: 1 s → ~0,42 s) e carga de folha, água e terra (WCR, +1 por etapa, sempre 1 abaixo da carregadora
+            // e da escavadora; a etapa k ≥ 2 exige o Cesto de folha k − 1, como a Carga de folha da operária). As etapas se
+            // repartem pelos níveis para nenhuma câmara lateral passar de 8 nós. Valores e custos assumidos (documento 47).
+            LoadLine(UpgradeDomain.Waste, Comum, "WCF", new[] { 3, 3, 4, 4, 5 }, new[] { 60, 80, 250, 320, 1000 }, 6f, "W0", k => null);
+            SpeedLine(UpgradeDomain.Waste, Comum, "WRT", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0.1f, "W0");
+            SpeedLine(UpgradeDomain.Waste, Comum, "WDS", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, -0.08f, "W0");
+            LoadLine(UpgradeDomain.Waste, Comum, "WCR", new[] { 3, 4, 4, 5, 5 }, new[] { 70, 280, 350, 1100, 1400 }, 2f, "W0",
+                     k => k >= 2 ? "LCF" + (k - 1) : null);
+            EggCost("VW", Comum, 3, 60, "W0", UpgradeDomain.Waste);
+
+            // Fazendeira (REQ-102), na coluna Fazenda, pelo Z0: ordenha (ZOR, −5% por nível: 20 s → ~12 s), passo (ZVL, +5% por
+            // nível somado: 22 → 33) e cogumelo (ZCG, +5 pontos de chance por etapa: 25% → 50%). Pela sala (PU), como as vagas
+            // saem do berçário: rebanho (ARB, +1 pulgão por etapa: 2 → 7) e ninhada (ANH, −8% por nível no tempo entre um pulgão
+            // novo e o seguinte: 60 s → ~25 s). Valores e custos assumidos (documento 47).
+            SpeedLine(UpgradeDomain.Farm, Jardineira, "ZOR", new[] { 3, 3, 4, 4, 5 }, new[] { 60, 80, 250, 320, 1000 }, -0.05f, "Z0");
+            SpeedLine(UpgradeDomain.Farm, Jardineira, "ZVL", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0.05f, "Z0");
+            LoadLine(UpgradeDomain.Farm, Jardineira, "ZCG", new[] { 3, 4, 4, 5, 5 }, new[] { 70, 280, 350, 1100, 1400 }, 0f, "Z0", k => null);
+            EggCost("VZ", Jardineira, 3, 60, "Z0", UpgradeDomain.Farm);
+            LoadLine(UpgradeDomain.Farm, Jardineira, "ARB", new[] { 2, 3, 3, 4, 5 }, new[] { 25, 60, 80, 250, 1000 }, 2f, "PU", k => null);
+            SpeedLine(UpgradeDomain.Farm, Jardineira, "ANH", new[] { 2, 3, 4, 5, 5 }, new[] { 25, 60, 250, 1000, 1300 }, -0.08f, "PU");
+
+            // Fundidora (REQ-114, seção 4 do documento 51), na coluna Minérios, pelo U0: passo (UVL, +5% por nível somado:
+            // 22 → 33), fole (UFO, −5% por nível no tempo do forno: 20 s → ~12 s), carga dupla (UCG, +1 minério por viagem ao
+            // abastecer a fundição), brasa guardada (UEC, +10 pontos de chance por etapa de o forno guardar a serapilheira; exige
+            // UFO 2) e ovo (VU). Ferreira, na coluna Forja, pelo H0: passo (HVL), martelo pesado (HMA, −5% por nível no tempo de
+            // forja), aproveitamento (HAP, +8 pontos de chance por etapa de devolver a 2ª barra; exige HMA 2) e ovo (VH). A
+            // têmpera (HTE, durabilidade) saiu em 2026-12-08: o equipamento não gasta mais. As duas colunas passam do limite de 8
+            // nós por câmara (decisão do desenvolvedor em 2026-12-05, como Blocos). Tudo no nível 5: o U0 já é o 3º degrau do
+            // nível 4 (MI → FU → U0) e a árvore radial só cabe 3 nós encadeados por anel; o anel de fora estica para as linhas
+            // (UpgradeRadialLayout.LastRingExtra, decisão do mesmo dia). Valores e custos assumidos (documento 47).
+            int[] smelterTiers = { 5, 5, 5, 5, 5 }, smelterCosts = { 800, 1000, 1300, 1600, 2000 };
+            SpeedLine(UpgradeDomain.Ores, Escavadora, "UVL", smelterTiers, smelterCosts, 0.05f, "U0");
+            SpeedLine(UpgradeDomain.Ores, Escavadora, "UFO", smelterTiers, smelterCosts, -0.05f, "U0");
+            LoadLine(UpgradeDomain.Ores, Escavadora, "UCG", new[] { 5, 5, 5 }, new[] { 900, 1300, 1800 }, 0f, "U0", k => null);
+            LoadLine(UpgradeDomain.Ores, Escavadora, "UEC", new[] { 5, 5, 5 }, new[] { 1000, 1400, 1900 }, 0f, "UFO2:2", k => null);
+            EggCost("VU", Escavadora, 5, 800, "U0", UpgradeDomain.Ores);
+            int[] smithTiers = { 5, 5, 5, 5, 5 }, smithCosts = { 900, 1100, 1400, 1800, 2300 };
+            SpeedLine(UpgradeDomain.Forge, Escavadora, "HVL", smithTiers, smithCosts, 0.05f, "H0");
+            SpeedLine(UpgradeDomain.Forge, Escavadora, "HMA", smithTiers, smithCosts, -0.05f, "H0");
+            LoadLine(UpgradeDomain.Forge, Escavadora, "HAP", new[] { 5, 5, 5 }, new[] { 1200, 1700, 2300 }, 0f, "HMA2:2", k => null);
+            EggCost("VH", Escavadora, 5, 1000, "H0", UpgradeDomain.Forge);
+            // Equipamento (pedido do desenvolvedor em 2026-12-07), na coluna Forja, no nível 5. Pelo armazém de ferramentas e
+            // armas (AF): ferramenta afiada (EAF, −3% por nível no tempo de cavar de quem tem ferramenta; antes E+4), rocha
+            // (ERO, −5% por nível no tempo de quebrar rocha de quem tem ferramenta), gume (EGU, +5% por nível somado no dano de
+            // quem tem arma; antes S+5) e roubo de vida (EVA, +2% por nível do dano causado com arma volta como vida). Pelo
+            // armazém de armaduras (AR): blindagem (EBL, −3% por nível no dano recebido com armadura; antes O+4) e espelho
+            // (EES, +5% por nível do dano recebido com armadura volta para quem mordeu). Valores e custos assumidos (documento 47).
+            int[] equipTiers = { 5, 5, 5, 5, 5 }, equipCosts = { 1000, 1200, 1500, 1900, 2400 };
+            SpeedLine(UpgradeDomain.Forge, Escavadora, "EAF", equipTiers, equipCosts, -0.03f, "AF");
+            SpeedLine(UpgradeDomain.Forge, Escavadora, "ERO", equipTiers, equipCosts, -0.05f, "AF");
+            SpeedLine(UpgradeDomain.Forge, Soldado, "EGU", equipTiers, equipCosts, 0.05f, "AF");
+            SpeedLine(UpgradeDomain.Forge, Soldado, "EVA", equipTiers, equipCosts, 0.02f, "AF");
+            SpeedLine(UpgradeDomain.Forge, Soldado, "EBL", equipTiers, equipCosts, -0.03f, "AR");
+            SpeedLine(UpgradeDomain.Forge, Soldado, "EES", equipTiers, equipCosts, 0.05f, "AR");
+
+            // Cozinheira (REQ-119, escolha do desenvolvedor em 2026-12-06), na coluna Cozinha, pelo C0: passo (CVL, +5% por
+            // nível somado: 22 → 33), colher ágil (CMX, −5% por nível no tempo de cozimento: 12 s → ~7 s), tempero (CTP, +8
+            // pontos de chance por etapa de a panela render 2 nutrientes melhores) e receita econômica (CEC, +10 pontos de chance
+            // por etapa de a estação guardar a areia e a água; exige CMX 2) e ovo (VC). Valores e custos assumidos (documento 47).
+            SpeedLine(UpgradeDomain.Kitchen, Jardineira, "CVL", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0.05f, "C0");
+            SpeedLine(UpgradeDomain.Kitchen, Jardineira, "CMX", new[] { 3, 3, 4, 4, 5 }, new[] { 60, 80, 250, 320, 1000 }, -0.05f, "C0");
+            LoadLine(UpgradeDomain.Kitchen, Jardineira, "CTP", new[] { 3, 4, 4, 5, 5 }, new[] { 70, 280, 350, 1100, 1400 }, 0f, "C0", k => null);
+            LoadLine(UpgradeDomain.Kitchen, Jardineira, "CEC", new[] { 4, 5, 5 }, new[] { 300, 1100, 1500 }, 0f, "CMX2:2", k => null);
+            EggCost("VC", Jardineira, 3, 60, "C0", UpgradeDomain.Kitchen);
+
+            // Médica (REQ-144, escolha do desenvolvedor em 2026-12-07), na coluna Hospital, tudo pelo M0: passo (MVL, +5% por
+            // nível somado), repouso (MRP, −5% por nível no tempo de cura: 40 s → ~24 s), dose econômica (MDE, +10 pontos de
+            // chance por etapa de a dose sair de graça: o nutriente volta à rainha) e ovo (VM). Valores e custos assumidos, no
+            // molde da cozinha (REQ-119).
+            SpeedLine(UpgradeDomain.Hospital, Cuidadora, "MVL", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0.05f, "M0");
+            SpeedLine(UpgradeDomain.Hospital, Cuidadora, "MRP", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, -0.05f, "M0");
+            LoadLine(UpgradeDomain.Hospital, Cuidadora, "MDE", new[] { 4, 5, 5 }, new[] { 300, 1100, 1500 }, 0f, "M0", k => null);
+            EggCost("VM", Cuidadora, 3, 60, "M0", UpgradeDomain.Hospital);
 
             // Aproveitamento dos blocos (pedido do desenvolvedor em 2026-10-26): quebrar um bloco tem 80% de chance de não render
             // nada (ColonySettings.EmptyBreakChance); cada bloco tem a sua linha, 5 etapas de 2 níveis com −6 pontos por nível,
@@ -414,19 +575,104 @@ namespace Fabula.Incrementant.Upgrades
             Place(UpgradeDomain.Common, 1, "OP");
             Place(UpgradeDomain.Ants, 2, "F0,J0,L0,E0,N0");
             Place(UpgradeDomain.Ants, 3, "W0,S0,K0,Z0");
+            // Hospital (REQ-142/143): a câmara e a médica na coluna dele.
+            Place(UpgradeDomain.Hospital, 3, "HO,M0");
+            // Na coluna da sala delas, onde ficam as habilidades da etapa 6 (documento 51).
+            Place(UpgradeDomain.Ores, 4, "U0");
+            Place(UpgradeDomain.Forge, 5, "H0");
+            Place(UpgradeDomain.Kitchen, 3, "C0");
             Place(UpgradeDomain.Cultivation, 1, "NU");
+            // Cozinha (REQ-117): na coluna do cultivo, no nível da fazenda de pulgões.
+            Place(UpgradeDomain.Cultivation, 2, "CZ");
             Place(UpgradeDomain.Nursery, 1, "BE");
+            Place(UpgradeDomain.Nursery, 2, "ES");
             Place(UpgradeDomain.Dew, 1, "OR");
-            Place(UpgradeDomain.Storage, 1, "DA,DC");
-            Place(UpgradeDomain.Storage, 2, "DW,DS");
+            Place(UpgradeDomain.Storage, 1, "DA,DC,DS,DU");
+            Place(UpgradeDomain.Storage, 2, "DW");
             Place(UpgradeDomain.Storage, 3, "DM,DL,DN");
             Place(UpgradeDomain.Waste, 1, "FN");
-            Place(UpgradeDomain.Waste, 2, "RF,FA,TA");
+            Place(UpgradeDomain.Waste, 2, "RF,FA,TA,TF");
             Place(UpgradeDomain.Farm, 2, "PU");
             Place(UpgradeDomain.Ores, 4, "MI,FU");
             Place(UpgradeDomain.Forge, 5, "FO,AF,AR");
             Place(UpgradeDomain.Guard, 3, "GS");
             Place(UpgradeDomain.Spit, 3, "GK");
+
+            // Área (REQ-124, pedido do desenvolvedor em 2026-12-06): cada ambiente, inclusive cada depósito, cada modo da área
+            // de resíduos, a Escola e os postos de vigia, tem a própria linha X<sala>1 a X<sala>5, depois de todas as salas
+            // posicionadas (a linha herda a coluna e o nível da câmara da sala).
+            foreach (UpgradeDef room in new List<UpgradeDef>(Defs))
+                if (room.Unlocks.HasValue)
+                    AreaLine(room);
+        }
+
+        /// <summary>Prefixo das linhas de área (REQ-124): "XDA" é a linha do depósito de alimentos, que a câmara DA libera.</summary>
+        public const string AreaLinePrefix = "X";
+
+        /// <summary>Células que cada nível de uma etapa de área soma ao limite do ambiente (5 níveis: +250 por etapa).</summary>
+        public const int AreaCellsPerLevel = 50;
+
+        /// <summary>Linha de área do ambiente ("XDA"), ou null se nenhuma câmara libera o pincel dele.</summary>
+        public static string AreaLineOf(PaintRoom room) => UnlockerOf(room) is UpgradeDef def ? AreaLinePrefix + def.Id : null;
+
+        /// <summary>
+        /// Linha de área de uma sala (REQ-124): 5 etapas, cada uma galeria de 5 níveis de +<see cref="AreaCellsPerLevel"/>
+        /// células; a 1ª pede a câmara da sala, as outras a anterior completa. Níveis e custos do nível 1 pelo nível em que a
+        /// sala abre, na curva do documento 47 (tabela aprovada pelo desenvolvedor em 2026-12-06).
+        /// </summary>
+        static void AreaLine(UpgradeDef room)
+        {
+            int[] tiers, costs;
+            switch (room.Tier)
+            {
+                case 0:
+                case 1: tiers = new[] { 1, 2, 3, 4, 5 }; costs = new[] { 4, 15, 60, 250, 1000 }; break;
+                case 2: tiers = new[] { 2, 2, 3, 4, 5 }; costs = new[] { 15, 25, 60, 250, 1000 }; break;
+                case 3: tiers = new[] { 3, 3, 4, 4, 5 }; costs = new[] { 60, 90, 250, 350, 1000 }; break;
+                case 4: tiers = new[] { 4, 4, 5, 5, 5 }; costs = new[] { 200, 300, 800, 1000, 1200 }; break;
+                default: tiers = new[] { 5, 5, 5, 5, 5 }; costs = new[] { 800, 900, 1000, 1150, 1300 }; break;
+            }
+            // Na árvore radial, um nó no mesmo nível do pai fica um degrau mais para fora, e um anel só comporta 2 degraus
+            // (UpgradeRadialLayout.SubStep). A etapa que passaria disso desce um nível; o último nível estica e comporta todas.
+            string line = AreaLinePrefix + room.Id;
+            int prevTier = room.Tier, prevDepth = SameTierDepth(room);
+            for (int k = 1; k <= tiers.Length; k++)
+            {
+                string id = line + k;
+                int tier = Math.Max(tiers[k - 1], prevTier);
+                int depth = tier == prevTier ? prevDepth + 1 : 0;
+                if (depth > MaxSameTierDepth && tier < TierCount - 1)
+                {
+                    tier++;
+                    depth = 0;
+                }
+                // A etapa que desceu sobe para o piso da faixa do nível novo (documento 47).
+                int cost = Math.Max(costs[k - 1], TierCostFloor[tier]);
+                Gallery(UpgradeTab.Hive, id, room.Branch, tier, cost, k == 1 ? room.Id : line + (k - 1) + ":5",
+                        GalleryType.Physical, 5, 0f, AreaCellsPerLevel, additive: true);
+                Place(room.Domain, tier, id);
+                Live(id);
+                prevTier = tier;
+                prevDepth = depth;
+            }
+        }
+
+        /// <summary>Custo mínimo de cada nível do formigueiro (documento 47: N1 2, N2 6, N3 30, N4 125, N5 780).</summary>
+        static readonly int[] TierCostFloor = { 0, 2, 6, 30, 125, 780 };
+
+        /// <summary>Degraus que cabem num anel da árvore radial antes do último nível (o nó e mais 2 para fora).</summary>
+        const int MaxSameTierDepth = 2;
+
+        /// <summary>
+        /// Degrau do nó no anel dele, como em <c>UpgradeRadialLayout.SubOf</c>: +1 por pai (1º requisito) encadeado no mesmo
+        /// nível, sem contar a raiz nem os nós que já vêm adquiridos (ficam na Câmara real).
+        /// </summary>
+        static int SameTierDepth(UpgradeDef def)
+        {
+            if (def.Domain == UpgradeDomain.Root || def.Requires.Count == 0)
+                return 0;
+            UpgradeDef parent = Get(def.Requires[0].Id);
+            return parent.Domain != UpgradeDomain.Root && !parent.Initial && parent.Tier == def.Tier ? SameTierDepth(parent) + 1 : 0;
         }
 
         // ---------------------------------------------------------------- consulta
@@ -457,6 +703,9 @@ namespace Fabula.Incrementant.Upgrades
         /// <summary>Linha de etapas do nó ("OQF" para "OQF3"), ou null se o nó não é etapa de uma linha (REQ-080).</summary>
         public static string LineOf(string id) =>
             id != null && id.Length == 4 && char.IsDigit(id[3]) && char.IsLetter(id[0]) && char.IsLetter(id[2]) ? id.Substring(0, 3) : null;
+
+        /// <summary>Linha "Mais salas": cada etapa soma +1 sala separada em todos os ambientes (<see cref="UpgradeEffects.PaintRoomsBonus"/>).</summary>
+        public const string RoomsLine = "TSL";
 
         /// <summary>Pontos que cada nível de uma linha de aproveitamento tira da chance de o bloco não render nada.</summary>
         public const float EmptyBreakCutPerLevel = 0.06f;
@@ -620,14 +869,19 @@ namespace Fabula.Incrementant.Upgrades
             Live(id);
         }
 
-        /// <summary>Linha de velocidade em 5 etapas: galerias de 2 níveis com <paramref name="perLevel"/> no tempo, em sequência.</summary>
-        static void SpeedLine(UpgradeDomain domain, int branch, string line, int[] tiers, int[] costs, float perLevel, string first)
+        /// <summary>
+        /// Linha de velocidade em 5 etapas: galerias de <paramref name="levels"/> níveis (2, salvo as melhorias globais da rainha)
+        /// com <paramref name="perLevel"/> no tempo, em sequência.
+        /// </summary>
+        static void SpeedLine(UpgradeDomain domain, int branch, string line, int[] tiers, int[] costs, float perLevel, string first,
+                              UpgradeCondition condition = UpgradeCondition.None, int levels = 2)
         {
             for (int k = 1; k <= tiers.Length; k++)
             {
                 string id = line + k;
-                Gallery(UpgradeTab.Queen, id, branch, tiers[k - 1], costs[k - 1], k == 1 ? first : line + (k - 1) + ":2",
-                        GalleryType.Physical, 2, 1f, perLevel);
+                // A condição do mundo (ex.: primeiro ataque) só vale na 1ª etapa; as outras já dependem dela.
+                Gallery(UpgradeTab.Queen, id, branch, tiers[k - 1], costs[k - 1], k == 1 ? first : line + (k - 1) + ":" + levels,
+                        GalleryType.Physical, levels, 1f, perLevel, condition: k == 1 ? condition : UpgradeCondition.None);
                 Place(domain, tiers[k - 1], id);
                 Live(id);
             }
@@ -666,8 +920,9 @@ namespace Fabula.Incrementant.Upgrades
         }
 
         /// <summary>Câmara que libera o pincel de uma sala (documento 49).</summary>
-        static void Room(string id, int branch, int ring, int cost, string requires, PaintRoom room, bool initial = false) =>
-            Add(new UpgradeDef(id, UpgradeTab.Hive, branch, ring, UpgradeKind.Chamber, cost, Parse(requires), UpgradeCondition.None,
+        static void Room(string id, int branch, int ring, int cost, string requires, PaintRoom room, bool initial = false,
+                         UpgradeCondition condition = UpgradeCondition.None) =>
+            Add(new UpgradeDef(id, UpgradeTab.Hive, branch, ring, UpgradeKind.Chamber, cost, Parse(requires), condition,
                                GalleryType.Physical, 0, 0, 0, false, null, initial, isNew: true, unlocks: room));
 
         static void Gallery(UpgradeTab tab, string id, int branch, int ring, int cost, string requires, GalleryType type, int cap,

@@ -19,7 +19,8 @@ namespace Fabula.Incrementant.Tests
     public sealed class RoomLiningTests
     {
         const int Surface = 20;
-        // Berçário cavado: vão de x 50..57, y 5..8. O túnel (y 5..7) chega pela esquerda, até x = 49.
+        // Berçário cavado: vão de x 50..57, y 5..8. O túnel (y 5..6) chega pela esquerda, até x = 49: entrada de 2 células,
+        // a maior que deixa a sala ficar pronta (REQ-110).
         const int RoomLeft = 50, RoomRight = 57, RoomBottom = 5, RoomTop = 8;
         // Dentro da área pintada: um torrão de terra que não foi cavado (parede interna) e terra fofa no chão (fica como está).
         static readonly Vector2Int InnerWall = new Vector2Int(54, 5);
@@ -35,7 +36,7 @@ namespace Fabula.Incrementant.Tests
         }
 
         /// <summary>
-        /// Solo de terra com piso de rocha, entrada em x 39..41, túnel em y 5..7 até x = 49, o berçário pintado e cavado (menos
+        /// Solo de terra com piso de rocha, entrada em x 39..41, túnel em y 5..6 até x = 49, o berçário pintado e cavado (menos
         /// <see cref="InnerWall"/>, com <see cref="LooseSoil"/> no chão) e uma pedra na parede direita (58, 6). Lá fora, sobre o
         /// solo, terra solta para a obra.
         /// </summary>
@@ -53,7 +54,7 @@ namespace Fabula.Incrementant.Tests
             for (int x = 39; x <= 41; x++)
                 grid.Set(x, y, CellMaterial.Empty);
             for (int x = 39; x <= 49; x++)
-            for (int y = 5; y <= 7; y++)
+            for (int y = 5; y <= 6; y++)
                 grid.Set(x, y, CellMaterial.Empty);
             for (int x = RoomLeft; x <= RoomRight; x++)
             for (int y = RoomBottom; y <= RoomTop; y++)
@@ -96,6 +97,7 @@ namespace Fabula.Incrementant.Tests
                 yield return new Vector2Int(x, RoomTop + 1); // teto e quinas de cima
             }
             yield return new Vector2Int(RoomLeft - 1, RoomTop); // parede esquerda acima do túnel
+            yield return new Vector2Int(RoomLeft - 1, RoomTop - 1);
             for (int y = RoomBottom; y <= RoomTop; y++)
             {
                 if (y != 6)
@@ -162,7 +164,7 @@ namespace Fabula.Incrementant.Tests
         {
             PixelGrid grid = MakeRoomWorld();
             for (int x = 43; x <= 48; x++)
-            for (int y = 5; y <= 7; y++)
+            for (int y = 5; y <= 6; y++)
                 Assert.IsTrue(grid.SetNutrientRoom(x, y, true));
             for (int x = 40; x <= 66; x++)
                 grid.Set(x, Surface + 3, CellMaterial.Spoil);
@@ -179,10 +181,10 @@ namespace Fabula.Incrementant.Tests
         {
             PixelGrid grid = MakeRoomWorld();
             for (int x = 43; x <= 48; x++)
-            for (int y = 5; y <= 7; y++)
+            for (int y = 5; y <= 6; y++)
                 Assert.IsTrue(grid.SetStorageRoom(x, y, StorageKind.Blocks, true));
             for (int x = 43; x <= 48; x++)
-            for (int y = 5; y <= 6; y++)
+            for (int y = 5; y <= 5; y++)
                 Assert.IsTrue(grid.SetStored(x, y, StoredItems.Of(CellMaterial.Dirt), 128));
             AntColony colony = MakeColony(grid);
             colony.Tick(1f / 60f);

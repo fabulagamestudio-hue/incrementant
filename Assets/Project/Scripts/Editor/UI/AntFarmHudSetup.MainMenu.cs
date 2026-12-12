@@ -19,6 +19,8 @@ namespace Fabula.Incrementant.EditorTools.UI
         const string MenuName = "MenuPrincipal";
         const string LogoPath = "Assets/Project/Art/UI/Logo_Fabula_branco.png";
         const string GameLogoPath = "Assets/Project/Art/UI/logoIncrementant.png";
+        /// <summary>Retratos da escolha de dificuldade (640x360, <c>Art/UI/Difficulty/Source~/difficulty_portraits.py</c>).</summary>
+        const string DifficultyArtFolder = "Assets/Project/Art/UI/Difficulty/";
 
         /// <summary>Semente do mapa de fundo do menu: fixa, para o fundo ser sempre o mesmo.</summary>
         const int MenuSeed = 1234;
@@ -158,6 +160,9 @@ namespace Fabula.Incrementant.EditorTools.UI
             SettingsScreen settings = BuildSettingsScreen(root);
             AddDimmer(settings.transform);
             GameObject aboutPanel = BuildAboutPanel(root, out Button aboutClose);
+            GameObject difficultyPanel = BuildDifficultyPanel(root, out Button apprentice, out Button easy, out Button normal, out Button hard, out Button difficultyBack,
+                                                               out Button[] difficultyInfo, out GameObject[] difficultyInfoPanels, out Button[] difficultyInfoBack);
+            GameObject tutorialPanel = BuildTutorialChoicePanel(root, out Button playTutorial, out Button skipTutorial, out Button tutorialBack);
 
             SetObject(refs, "_buttonsPanel", column);
             SetObject(refs, "_newGame", newGame);
@@ -175,6 +180,19 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetObject(refs, "_settings", settings);
             SetObject(refs, "_aboutPanel", aboutPanel);
             SetObject(refs, "_aboutClose", aboutClose);
+            SetObject(refs, "_tutorialPanel", tutorialPanel);
+            SetObject(refs, "_playTutorial", playTutorial);
+            SetObject(refs, "_skipTutorial", skipTutorial);
+            SetObject(refs, "_tutorialBack", tutorialBack);
+            SetObject(refs, "_difficultyPanel", difficultyPanel);
+            SetObject(refs, "_apprentice", apprentice);
+            SetObject(refs, "_easy", easy);
+            SetObject(refs, "_normal", normal);
+            SetObject(refs, "_hard", hard);
+            SetObject(refs, "_difficultyBack", difficultyBack);
+            SetArray(refs, "_difficultyInfo", difficultyInfo);
+            SetArray(refs, "_difficultyInfoPanels", difficultyInfoPanels);
+            SetArray(refs, "_difficultyInfoBack", difficultyInfoBack);
             refs.FindProperty("_gameScene").stringValue = GameLaunch.GameSceneName;
             refs.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -249,22 +267,221 @@ namespace Fabula.Incrementant.EditorTools.UI
 
             Text name = BuildText(t, "Nome", "INCREMENTANT", TextLarge, Ink, TextAnchor.UpperCenter);
             Place(name.rectTransform, new Vector2(0, -92), new Vector2(width, 48));
-            Text tagline = BuildText(t, "Frase", "Uma colônia em constante transformação.", TextSmall, Ink, TextAnchor.UpperCenter);
+            Text tagline = BuildText(t, "Frase", "Um formigueiro que cresce pelo que você cava.", TextSmall, Ink, TextAnchor.UpperCenter);
             Place(tagline.rectTransform, new Vector2(0, -150), new Vector2(width, 28));
             Text body = BuildText(t, "Texto",
-                                  "Cave, cultive e cuide da colônia.\nCada formiga tem o seu papel.\n\n" +
-                                  "UM JOGO DA FÁBULA GAME STUDIO\n\n" +
-                                  "Os nomes da equipe e os créditos\ndos assets serão incluídos aqui.",
+                                  "Você não controla as formigas: marca onde cavar e para que serve cada sala.",
                                   TextSmall, Ink, TextAnchor.UpperCenter);
             body.lineSpacing = 1.6f;
             Place(body.rectTransform, new Vector2(0, -214), new Vector2(width, 240));
 
             close = BuildButton(t, "Voltar", new Vector2(0.5f, 1), new Vector2(0, -(height - 84)), new Vector2(300, 48),
-                                "icons/arrow_left", "[ESC] VOLTAR", true, out Image closeImage);
+                                "icons/arrow_left", "VOLTAR", true, out Image closeImage);
             closeImage.sprite = Load("buttons/button_action");
             AddDimmer(t);
             panel.gameObject.SetActive(false);
             return panel.gameObject;
+        }
+
+        /// <summary>
+        /// Escolha do Novo jogo (pedido de 2026-12-10): jogar o tutorial, que começa a colônia do zero, ou pulá-lo e abrir a
+        /// colônia padrão. Fundo escurecido como o Sobre o jogo; ESC ou Voltar devolvem a coluna de botões.
+        /// </summary>
+        static GameObject BuildTutorialChoicePanel(Transform parent, out Button play, out Button skip, out Button back)
+        {
+            const float width = 760f, height = 420f;
+            Image panel = BuildPanelWithHeader(parent, "EscolhaTutorial", new Vector2(0.5f, 0.5f), Vector2.zero,
+                                               new Vector2(width, height), "NOVA COLÔNIA");
+            panel.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            Transform t = panel.transform;
+
+            Text ask = BuildText(t, "Pergunta", "Quer aprender o básico antes de começar?", TextSmall, Ink, TextAnchor.UpperCenter);
+            Place(ask.rectTransform, new Vector2(0, -92), new Vector2(width, 28));
+            Text hint = BuildText(t, "Dica", "O tutorial começa a colônia do zero.", TextSmall, Ink, TextAnchor.UpperCenter);
+            Place(hint.rectTransform, new Vector2(0, -132), new Vector2(width, 28));
+
+            play = BuildButton(t, "JogarTutorial", new Vector2(0.5f, 1), new Vector2(0, -188), new Vector2(420, 48),
+                               "decor/seedling", "JOGAR TUTORIAL", true, out Image playImage);
+            playImage.sprite = Load("buttons/button_action");
+            skip = BuildButton(t, "PularTutorial", new Vector2(0.5f, 1), new Vector2(0, -252), new Vector2(420, 48),
+                               "icons/play", "PULAR TUTORIAL", true, out _);
+            back = BuildButton(t, "Voltar", new Vector2(0.5f, 1), new Vector2(0, -(height - 84)), new Vector2(300, 48),
+                               "icons/arrow_left", "VOLTAR", true, out _);
+            AddDimmer(t);
+            panel.gameObject.SetActive(false);
+            return panel.gameObject;
+        }
+
+        /// <summary>
+        /// Escolha da dificuldade do Novo jogo (pedido de 2026-12-10), antes da pergunta do tutorial: quatro cartões clicáveis com
+        /// retrato, nome e o que o jogador encontra. Ovo = Aprendiz (sandbox, pedido de 2026-12-11), larva = Fácil, rainha = Normal e
+        /// bicho-pau = Difícil. Cada cartão tem um botão "I" no canto superior esquerdo que abre a diferença daquele modo para o
+        /// Normal (pedido de 2026-12-11; o selo MODO PREVISTO do Normal saiu no mesmo pedido). Fundo escurecido como o Sobre o
+        /// jogo; ESC ou Voltar devolvem a coluna de botões.
+        /// </summary>
+        static GameObject BuildDifficultyPanel(Transform parent, out Button apprentice, out Button easy, out Button normal, out Button hard, out Button back,
+                                               out Button[] infoButtons, out GameObject[] infoPanels, out Button[] infoCloses)
+        {
+            const float width = 1760f, height = 760f, cardWidth = 400f, gap = 24f;
+            Image panel = BuildPanelWithHeader(parent, "EscolhaDificuldade", new Vector2(0.5f, 0.5f), Vector2.zero,
+                                               new Vector2(width, height), "NOVA COLÔNIA");
+            panel.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            Transform t = panel.transform;
+
+            Text ask = BuildText(t, "Pergunta", "Escolha a dificuldade da colônia.", TextSmall, Ink, TextAnchor.UpperCenter);
+            Place(ask.rectTransform, new Vector2(0, -92), new Vector2(width, 28));
+
+            infoButtons = new Button[4];
+            float left = (width - 4 * cardWidth - 3 * gap) / 2f;
+            apprentice = BuildDifficultyCard(t, "Aprendiz", left, "Apprentice", "APRENDIZ",
+                                             "Sem restrições: nenhum ataque, produção instantânea e todas as evoluções já compradas para experimentar.",
+                                             out infoButtons[0]);
+            left += cardWidth + gap;
+            easy = BuildDifficultyCard(t, "Facil", left, "Easy", "FÁCIL",
+                                       "Ataques mais espaçados e com metade dos cupins; produção mais rápida e rendendo o dobro.",
+                                       out infoButtons[1]);
+            normal = BuildDifficultyCard(t, "Normal", left + cardWidth + gap, "Normal", "NORMAL",
+                                         "Ataques e produção no ritmo padrão.", out infoButtons[2]);
+            hard = BuildDifficultyCard(t, "Dificil", left + 2 * (cardWidth + gap), "Hard", "DIFÍCIL",
+                                       "Ataques duas vezes mais frequentes, com o dobro de cupins, e produção mais lenta.",
+                                       out infoButtons[3]);
+
+            back = BuildButton(t, "Voltar", new Vector2(0.5f, 1), new Vector2(0, -(height - 84)), new Vector2(300, 48),
+                               "icons/arrow_left", "VOLTAR", true, out _);
+            AddDimmer(t);
+
+            // Diferenças para o Normal (+ e - na velocidade, no intervalo e na quantidade; o que é igual ao Normal não aparece, pedido de 2026-12-11). Os valores
+            // saem de GameDifficultyScales: produção ÷1,5 = +50% de velocidade, ×1,5 = -33%. Verde ajuda o jogador, vermelho atrapalha.
+            infoPanels = new GameObject[4];
+            infoCloses = new Button[4];
+            infoPanels[0] = BuildDifficultyInfo(t, "InfoAprendiz", "APRENDIZ", "Diferenças para o modo Normal.", new[]
+            {
+                Row("Intervalo entre ataques", "SEM ATAQUES", 1),
+                Row("Cupins por ataque", "SEM ATAQUES", 1),
+                Row("Velocidade da produção", "INSTANTÂNEA", 1),
+                Row("Velocidade das oficinas", "INSTANTÂNEA", 1),
+                Row("Velocidade de escavação", "INSTANTÂNEA", 1),
+                Row("Exige sala pronta", "NÃO", 1),
+                Row("Dedo arrasta e muda de tamanho", "SIM", 1),
+                Row("Dedo quebra qualquer bloco", "SIM", 1),
+                Row("Evoluções já compradas", "TODAS", 1),
+                Row("Oficinas já construídas", "SIM", 1),
+                Row("Botões de sandbox", "SIM", 1),
+            }, out infoCloses[0]);
+            infoPanels[1] = BuildDifficultyInfo(t, "InfoFacil", "FÁCIL", "Diferenças para o modo Normal.", new[]
+            {
+                Row("Intervalo entre ataques", "+50%", 1),
+                Row("Cupins por ataque", "-50%", 1),
+                Row("Velocidade da produção", "+50%", 1),
+                Row("Velocidade das oficinas", "+50%", 1),
+                Row("Rendimento das conversões", "+100%", 1),
+                Row("Exige sala pronta", "NÃO", 1),
+                Row("Dedo arrasta e muda de tamanho", "SIM", 1),
+            }, out infoCloses[1]);
+            infoPanels[2] = BuildDifficultyInfo(t, "InfoNormal", "NORMAL", "Modo de referência: os outros são comparados com ele.",
+                                                new (string, string, int)[0], out infoCloses[2]);
+            infoPanels[3] = BuildDifficultyInfo(t, "InfoDificil", "DIFÍCIL", "Diferenças para o modo Normal.", new[]
+            {
+                Row("Intervalo entre ataques", "-50%", -1),
+                Row("Cupins por ataque", "+100%", -1),
+                Row("Velocidade da produção", "-33%", -1),
+            }, out infoCloses[3]);
+
+            panel.gameObject.SetActive(false);
+            return panel.gameObject;
+        }
+
+        /// <summary>Verde: a diferença ajuda o jogador. Vermelho: atrapalha. Escuros o bastante para o papel creme do painel.</summary>
+        static readonly Color InfoGood = new Color(0.18f, 0.45f, 0.10f);
+        static readonly Color InfoBad = new Color(0.68f, 0.14f, 0.08f);
+
+        static (string label, string value, int tone) Row(string label, string value, int tone) => (label, value, tone);
+
+        /// <summary>
+        /// Painel de diferenças de um modo (aberto pelo "I" do cartão), sobre os cartões e com o próprio fundo escurecido: uma
+        /// linha por item, rótulo à esquerda e valor à direita. Começa desligado; o MainMenu abre e fecha.
+        /// </summary>
+        static GameObject BuildDifficultyInfo(Transform parent, string name, string title, string subtitle,
+                                              (string label, string value, int tone)[] rows, out Button close)
+        {
+            const float width = 1000f, rowHeight = 40f, top = 150f, margin = 56f;
+            float height = top + rows.Length * rowHeight + 120f;
+            Image panel = BuildPanelWithHeader(parent, name, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, height), title);
+            panel.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            Transform t = panel.transform;
+
+            Text sub = BuildText(t, "Subtitulo", subtitle, TextSmall, Ink, TextAnchor.UpperCenter);
+            Place(sub.rectTransform, new Vector2(0, -92), new Vector2(width, 28));
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                float y = -(top + i * rowHeight);
+                Text label = BuildText(t, $"Rotulo{i}", rows[i].label, TextSmall, Ink, TextAnchor.MiddleLeft);
+                Place(label.rectTransform, new Vector2(margin, y), new Vector2(width * 0.62f, rowHeight));
+                Color tone = rows[i].tone > 0 ? InfoGood : rows[i].tone < 0 ? InfoBad : Ink;
+                Text value = BuildText(t, $"Valor{i}", rows[i].value, TextSmall, tone, TextAnchor.MiddleRight);
+                Place(value.rectTransform, new Vector2(width * 0.62f, y), new Vector2(width * 0.38f - margin, rowHeight));
+            }
+
+            close = BuildButton(t, "Voltar", new Vector2(0.5f, 1), new Vector2(0, -(height - 84)), new Vector2(300, 48),
+                                "icons/arrow_left", "VOLTAR", true, out Image closeImage);
+            closeImage.sprite = Load("buttons/button_action");
+            AddDimmer(t);
+            panel.gameObject.SetActive(false);
+            return panel.gameObject;
+        }
+
+        /// <summary>
+        /// Cartão de uma dificuldade: o cartão inteiro é o botão (creme, destaque ao passar o mouse). O "I" do canto superior
+        /// esquerdo é um botão filho, sobre o retrato, que recebe o clique antes do cartão.
+        /// </summary>
+        static Button BuildDifficultyCard(Transform panel, string name, float x, string art, string title, string description,
+                                          out Button info)
+        {
+            const float cardWidth = 400f, cardHeight = 480f;
+            Image card = BuildSprite(panel, name, "buttons/button_normal", new Vector2(0, 1), new Vector2(0, 1),
+                                     new Vector2(x, -136), new Vector2(cardWidth, cardHeight));
+            card.pixelsPerUnitMultiplier = 0.6f; // a mesma moldura grossa dos botões do menu
+            var button = card.gameObject.AddComponent<Button>();
+            button.targetGraphic = card;
+            button.transition = Selectable.Transition.SpriteSwap;
+            button.spriteState = new SpriteState
+            {
+                pressedSprite = Load("buttons/button_pressed"),
+                highlightedSprite = Load("buttons/button_focus"),
+                disabledSprite = Load("buttons/button_disabled"),
+            };
+            Transform c = card.transform;
+
+            var portrait = new GameObject("Imagem", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            portrait.gameObject.layer = LayerMask.NameToLayer("UI");
+            portrait.transform.SetParent(c, false);
+            portrait.sprite = LoadLogo(DifficultyArtFolder + art + ".png");
+            portrait.raycastTarget = false;
+            Place(portrait.rectTransform, new Vector2(24, -24), new Vector2(cardWidth - 48, (cardWidth - 48) * 9f / 16f));
+
+            Text titleText = BuildText(c, "Titulo", title, TextLarge, Ink, TextAnchor.UpperCenter);
+            Place(titleText.rectTransform, new Vector2(0, -238), new Vector2(cardWidth, 36));
+            Text body = BuildText(c, "Descricao", description, TextSmall, Ink, TextAnchor.UpperCenter);
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.lineSpacing = 1.4f;
+            Place(body.rectTransform, new Vector2(28, -290), new Vector2(cardWidth - 56, 120));
+
+            // "I" de informação: botão verde (o mesmo do Voltar dos painéis) sobre o canto do retrato.
+            Image infoImage = BuildSprite(c, "Info", "buttons/button_action", new Vector2(0, 1), new Vector2(0, 1),
+                                          new Vector2(12, -12), new Vector2(52, 52));
+            infoImage.pixelsPerUnitMultiplier = 1.5f; // moldura fina: o botão é pequeno
+            info = infoImage.gameObject.AddComponent<Button>();
+            info.targetGraphic = infoImage;
+            info.transition = Selectable.Transition.SpriteSwap;
+            info.spriteState = new SpriteState { pressedSprite = Load("buttons/button_pressed") };
+            Text infoLabel = BuildText(infoImage.transform, "Texto", "I", TextMedium, Color.white, TextAnchor.MiddleCenter);
+            var infoRect = infoLabel.rectTransform;
+            infoRect.anchorMin = Vector2.zero;
+            infoRect.anchorMax = Vector2.one;
+            infoRect.offsetMin = infoRect.offsetMax = Vector2.zero;
+            infoLabel.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2);
+            return button;
         }
 
         /// <summary>Logotipo (da Fábula ou do jogo, PNGs em Art/UI), importado como sprite.</summary>

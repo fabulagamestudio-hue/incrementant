@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Fabula.Incrementant.Colony
 {
@@ -47,7 +47,7 @@ namespace Fabula.Incrementant.Colony
         Leave,
     }
 
-    /// <summary>Em que ponto está o ataque.</summary>
+
     public enum RaidState : byte
     {
         /// <summary>Sem ataque (contando o tempo até o próximo, se os ataques já começaram).</summary>
@@ -110,6 +110,8 @@ namespace Fabula.Incrementant.Colony
         public RectInt Site;
         public float DecayTimer;
         public int PendingLeaves;
+        /// <summary>Lixeiras cuidando deste corpo deitado e, delas, as que mexem nele agora (recontadas a cada passo; não vão para o save).</summary>
+        public int Tenders, TendersWorking;
 
         public bool Alive => Phase != TermitePhase.Dead;
 
@@ -130,12 +132,17 @@ namespace Fabula.Incrementant.Colony
     public sealed class SpitShot
     {
         public readonly int FromX, FromY;
+        /// <summary>Cupim atingido; null = um ponto do bicho-pau (<see cref="ToX"/>, <see cref="ToY"/>, REQ-132).</summary>
         public readonly Termite Target;
+        /// <summary>Célula de chegada quando o alvo é o bicho-pau (sem <see cref="Target"/>).</summary>
+        public readonly int ToX, ToY;
         /// <summary>Segundos no ar até acertar (distância ÷ <see cref="RaidSettings.SpitSpeed"/>).</summary>
         public readonly float Duration;
         public float Elapsed;
         /// <summary>Multiplicador do dano pela arma da cuspideira que atirou (documento 45).</summary>
         public readonly float DamageFactor;
+        /// <summary>Formiga que atirou com arma (roubo de vida da linha EVA ao acertar); null sem arma.</summary>
+        public Ant ArmedShooter;
 
         public SpitShot(int fromX, int fromY, Termite target, float duration, float damageFactor = 1f)
         {
@@ -143,6 +150,17 @@ namespace Fabula.Incrementant.Colony
             FromX = fromX;
             FromY = fromY;
             Target = target;
+            Duration = duration;
+        }
+
+        /// <summary>Cuspe num ponto do bicho-pau (REQ-132): fere o bicho-pau ao chegar, se ele ainda estiver no mapa.</summary>
+        public SpitShot(int fromX, int fromY, int toX, int toY, float duration, float damageFactor)
+        {
+            DamageFactor = damageFactor;
+            FromX = fromX;
+            FromY = fromY;
+            ToX = toX;
+            ToY = toY;
             Duration = duration;
         }
 

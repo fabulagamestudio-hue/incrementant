@@ -12,17 +12,43 @@ namespace Fabula.Incrementant.Menu
 
         static bool _continueRequested;
         static bool _fromMenu;
+        static bool _tutorialRequested;
+        static GameDifficulty _difficulty;
 
-        public static void RequestNew()
+        /// <summary>
+        /// Colônia nova; <paramref name="tutorial"/> diz se o jogador escolheu jogar o tutorial ou pulá-lo e
+        /// <paramref name="difficulty"/>, a dificuldade escolhida (fixa até o fim da colônia).
+        /// </summary>
+        public static void RequestNew(bool tutorial, GameDifficulty difficulty = GameDifficulty.Normal)
         {
             _continueRequested = false;
             _fromMenu = true;
+            _tutorialRequested = tutorial;
+            _difficulty = difficulty;
         }
 
         public static void RequestContinue()
         {
             _continueRequested = true;
             _fromMenu = true;
+            _tutorialRequested = false;
+            _difficulty = GameDifficulty.Normal;
+        }
+
+        /// <summary>Devolve a dificuldade escolhida no Novo jogo e volta para Normal (Continuar usa a do save).</summary>
+        public static GameDifficulty ConsumeDifficulty()
+        {
+            GameDifficulty difficulty = _difficulty;
+            _difficulty = GameDifficulty.Normal;
+            return difficulty;
+        }
+
+        /// <summary>Devolve se o jogador escolheu Jogar tutorial no Novo jogo e zera o pedido.</summary>
+        public static bool ConsumeTutorial()
+        {
+            bool requested = _tutorialRequested;
+            _tutorialRequested = false;
+            return requested;
         }
 
         /// <summary>

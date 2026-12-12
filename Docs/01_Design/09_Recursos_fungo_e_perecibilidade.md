@@ -32,7 +32,7 @@ Coleta: sai material de uma planta ou fruto e surge uma carga. Entrega: a carga 
 
 A quantidade de folhas acumuladas representa autonomia de abastecimento, não um multiplicador ilimitado de produção. Um estoque enorme não transforma um cultivo pequeno em fábrica instantânea. O rendimento dobrado de frutos vale na saída do cultivo, inclusive quando folhas e frutos ficam misturados no mesmo estoque.
 
-Por exemplo, processar 2 UM de folha e 1 UM de fruto produz 12 N antes de bônus, se todo o material completar o fluxo. Com Cultivo produtivo, a mesma quantidade rende 14,4 N. Se o fruto apodrece antes do processamento, a parte perdida gera resíduo e não concede seus nutrientes potenciais.
+Por exemplo, processar 2 UM de folha e 1 UM de fruto produz 12 N antes de bônus, se todo o material completar o fluxo. Com Planta rendosa, a mesma quantidade rende 14,4 N. Se o fruto apodrece antes do processamento, a parte perdida gera resíduo e não concede seus nutrientes potenciais.
 
 ---
 

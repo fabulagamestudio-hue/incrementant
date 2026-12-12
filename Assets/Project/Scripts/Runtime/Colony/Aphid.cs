@@ -22,6 +22,12 @@ namespace Fabula.Incrementant.Colony
         public int WanderTarget = -1;
         /// <summary>Segundos de ordenha acumulados para a próxima colheita.</summary>
         public float MilkTimer;
+        /// <summary>
+        /// Sorteio do cogumelo da próxima colheita: -1 = ainda não sorteado, 0 = sem, 1 = com. Fica guardado enquanto a colheita
+        /// não cabe na fazenda (REQ-102): sortear de novo a cada passo favorecia a colheita sem cogumelo, que precisa de um
+        /// lugar a menos. Não vai para o save.
+        /// </summary>
+        public sbyte MushroomRoll = -1;
         /// <summary>Segundos sem ordenha acumulados para a próxima água.</summary>
         public float DripTimer;
         /// <summary>Fazendeira que o ordenha neste passo (recontada a cada Tick); null = ninguém.</summary>

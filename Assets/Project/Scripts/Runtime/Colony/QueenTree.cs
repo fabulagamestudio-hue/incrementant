@@ -17,7 +17,11 @@ namespace Fabula.Incrementant.Colony
         N0, N1, N2,
         S0, S1, S2, S3,
         K0, W0,
-        Z0, Z1,
+        Z0,
+        U0, H0,
+        C0,
+        /// <summary>Médica (REQ-143): com o hospital. Valor novo no fim (o save guarda a ordem do enum).</summary>
+        M0,
     }
 
     /// <summary>Ramo (coluna) da árvore da rainha.</summary>
@@ -94,7 +98,7 @@ namespace Fabula.Incrementant.Colony
             new QueenNodeDef(QueenNode.E2, QueenBranch.Digger, "Quebra de rocha", "Escavadoras conseguem quebrar rocha", 400, true, false, QueenNode.E1),
 
             new QueenNodeDef(QueenNode.J0, QueenBranch.Gardener, "Jardineira", "Nova classe: cuida dos canteiros e atende uma área 50% maior que a operária", 180, true),
-            new QueenNodeDef(QueenNode.J1, QueenBranch.Gardener, "Produção otimizada de fungo", "Canteiros cuidados por jardineiras ficam prontos 30% mais rápido", 240, true, false, QueenNode.J0),
+            new QueenNodeDef(QueenNode.J1, QueenBranch.Gardener, "Fungo ligeiro", "Canteiros cuidados por jardineiras ficam prontos 30% mais rápido", 240, true, false, QueenNode.J0),
             new QueenNodeDef(QueenNode.J2, QueenBranch.Gardener, "Transplante de fungo", "Jardineiras preparam canteiros novos na metade do tempo", 300, false, false, QueenNode.J1),
 
             new QueenNodeDef(QueenNode.N0, QueenBranch.Nurse, "Cuidadora", "Nova classe: cuida das crias 33% mais rápido que a operária", 200, true),
@@ -113,7 +117,17 @@ namespace Fabula.Incrementant.Colony
             // Fazenda de pulgões (pedido do desenvolvedor em 2026-10-22); custos assumidos. A fazendeira espera a câmara A0
             // do formigueiro (a fazenda), como o soldado espera o primeiro ataque.
             new QueenNodeDef(QueenNode.Z0, QueenBranch.Gardener, "Fazendeira", "Nova classe, com a fazenda de pulgões: enche os cochos de areia e água e ordenha os pulgões, que então dão areia, folhas e água", 200, true),
-            new QueenNodeDef(QueenNode.Z1, QueenBranch.Gardener, "Ordenha cuidadosa", "Fazendeiras ordenham os pulgões 50% mais rápido", 260, true, false, QueenNode.Z0),
+
+            // Fundição e forja (REQ-114, documento 51; decisões do desenvolvedor em 2026-12-05). Os requisitos (FU e ER; FO) e o
+            // custo ficam no catálogo (UpgradeCatalog), como os das outras classes desde o REQ-080.
+            new QueenNodeDef(QueenNode.U0, QueenBranch.Common, "Fundidora", "Nova classe, com a fundição e a quebra de rocha: abastece a fundição com minério e serapilheira", 250, true),
+            new QueenNodeDef(QueenNode.H0, QueenBranch.Common, "Ferreira", "Nova classe, com a forja: sem ferreira, a forja não trabalha", 900, true),
+
+            // Cozinha (REQ-117). O requisito e o custo ficam no catálogo (REQ-119); sem a entrada no catálogo, o nó não se compra.
+            new QueenNodeDef(QueenNode.C0, QueenBranch.Gardener, "Cozinheira", "Nova classe, com a cozinha: constrói e carrega as estações e cozinha areia, água e nutriente no nutriente melhor", 30, true),
+
+            // Hospital (REQ-142/143). Requisito (a câmara HO) e custo no catálogo, como a cozinheira.
+            new QueenNodeDef(QueenNode.M0, QueenBranch.Nurse, "Médica", "Nova classe, com o hospital: leva as mortas às camas e as trata com nutriente da rainha até voltarem", 30, true),
         };
 
         static readonly string[] BranchLabels =
@@ -172,6 +186,12 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         public bool FarmAvailable { get; set; }
 
+        /// <summary>
+        /// Modo sem restrições (dificuldade Aprendiz; a colônia liga isto, não vai para o save): nó com sistema abre sem
+        /// primeiro ataque, fazenda nem pré-requisito, e o <see cref="Upgrades.UpgradeBoard"/> ignora nível, condição e requisitos.
+        /// </summary>
+        public bool Unrestricted { get; set; }
+
         /// <summary>Substitui o que foi comprado (os nós iniciais sempre contam; bits fora da tabela são descartados).</summary>
         public void Restore(ulong mask)
         {
@@ -202,6 +222,8 @@ namespace Fabula.Incrementant.Colony
                 return BuyBlock.Owned;
             if (!d.Implemented)
                 return BuyBlock.NotAvailableYet;
+            if (Unrestricted)
+                return BuyBlock.None;
             if ((d.Branch == QueenBranch.Soldier || node == QueenNode.W0) && !SoldiersAvailable)
                 return BuyBlock.NeedsFirstRaid;
             if (node == QueenNode.Z0 && !FarmAvailable)
@@ -239,6 +261,10 @@ namespace Fabula.Incrementant.Colony
                 case AntRole.Spitter: return Owns(QueenNode.K0);
                 case AntRole.Midden: return Owns(QueenNode.W0);
                 case AntRole.Farmer: return Owns(QueenNode.Z0);
+                case AntRole.Smelter: return Owns(QueenNode.U0);
+                case AntRole.Smith: return Owns(QueenNode.H0);
+                case AntRole.Cook: return Owns(QueenNode.C0);
+                case AntRole.Medic: return Owns(QueenNode.M0);
                 default: return true;
             }
         }
@@ -257,6 +283,10 @@ namespace Fabula.Incrementant.Colony
                 case AntRole.Spitter: return QueenNode.K0;
                 case AntRole.Midden: return QueenNode.W0;
                 case AntRole.Farmer: return QueenNode.Z0;
+                case AntRole.Smelter: return QueenNode.U0;
+                case AntRole.Smith: return QueenNode.H0;
+                case AntRole.Cook: return QueenNode.C0;
+                case AntRole.Medic: return QueenNode.M0;
                 default: return null;
             }
         }
@@ -322,9 +352,6 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>Ritmo da cura na área que o papel atende: ×1; a jardineira com J1, ×1,3.</summary>
         public float GardenRate(AntRole role) => role == AntRole.Gardener && Owns(QueenNode.J1) ? 1.3f : 1f;
-
-        /// <summary>Ritmo da ordenha da fazendeira: ×1; com Z1, ×1,5.</summary>
-        public float MilkRate(AntRole role) => role == AntRole.Farmer && Owns(QueenNode.Z1) ? 1.5f : 1f;
 
         /// <summary>F1 da cortadeira: 4 UM em 1,5 s em vez de 2 UM em 1 s, ou seja, cada pixel leva 3/4 do tempo.</summary>
         public float CutTimeFactor(AntRole role) =>

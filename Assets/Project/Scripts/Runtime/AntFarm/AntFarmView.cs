@@ -40,6 +40,22 @@ namespace Fabula.Incrementant.AntFarm
         SoldierPost,
         SpitterPost,
         Repair,
+        /// <summary>Os cinco pincéis Fortificar (terra batida, pedra, placas de cobre, ferro e ouro) pintam a mesma cor.</summary>
+        Fortify,
+        FortifyStone,
+        FortifyCopper,
+        FortifyIron,
+        FortifyGold,
+        /// <summary>Escola (REQ-112).</summary>
+        School,
+        /// <summary>Depósito de nutrientes (REQ-115).</summary>
+        NutrientStore,
+        /// <summary>Cozinha (REQ-117).</summary>
+        Kitchen,
+        /// <summary>Área de resíduos de areia e água em terra fofa (REQ-120).</summary>
+        WasteSoil,
+        /// <summary>Hospital (REQ-142).</summary>
+        Hospital,
     }
 
     /// <summary>
@@ -62,8 +78,18 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color32 _buildMarkColor = new Color32(70, 190, 255, 255);
         [Tooltip("Cor da marca de coleta da água (ferramenta Coletar) e do pincel Coletar. A planta marcada usa a marca comum.")]
         [SerializeField] Color32 _collectMarkColor = new Color32(120, 230, 110, 255);
+        [Tooltip("Marca de trabalho que nenhuma formiga alcança (REQ-179; AntColony.IsUnreachableMark): pintada por cima da cor da marca, com a opção \"Destacar inalcançáveis\" ligada.")]
+        [SerializeField] Color32 _unreachableColor = new Color32(200, 32, 32, 255);
+        [SerializeField, Range(0f, 1f)] float _unreachableStrength = 0.8f;
         [Tooltip("Cor da marca do pincel Reparar (área onde as formigas levam areia aos blocos com dano) e do pincel.")]
         [SerializeField] Color32 _repairMarkColor = new Color32(240, 120, 70, 255);
+        [Tooltip("Cor da marca do pincel Fortificar (REQ-104: paredes onde as formigas encaixam terra, pedra ou barra) e do pincel.")]
+        [SerializeField] Color32 _fortifyMarkColor = new Color32(160, 130, 235, 255);
+        [Tooltip("Parede fortificada sem Tile Atlas (REQ-104): cor misturada à da terra em cada etapa (terra batida, pedra, barra). Com atlas, a parede usa as linhas próprias (CellTileArt.FortifyRow).")]
+        [SerializeField] Color32 _fortifyEarthColor = new Color32(84, 54, 32, 255);
+        [SerializeField] Color32 _fortifyStoneColor = new Color32(132, 132, 140, 255);
+        [SerializeField] Color32 _fortifyMetalColor = new Color32(205, 160, 80, 255);
+        [SerializeField, Range(0f, 1f)] float _fortifyStrength = 0.55f;
         [Tooltip("Cor da sala da rainha pintada e do pincel no modo sala da rainha.")]
         [SerializeField] Color32 _queenRoomColor = new Color32(214, 96, 230, 255);
         [Tooltip("Força da tinta na sala em que a rainha fica; salas menores (ignoradas) e células ainda maciças ficam com metade.")]
@@ -78,6 +104,8 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color32 _wasteDirtColor = new Color32(190, 120, 70, 255);
         [Tooltip("Cor da sala de folhas em nutrientes (área de resíduos nesse modo) e do pincel dela.")]
         [SerializeField] Color32 _wasteNutrientColor = new Color32(150, 210, 80, 255);
+        [Tooltip("Cor da área de areia e água em terra fofa (área de resíduos nesse modo) e do pincel dela.")]
+        [SerializeField] Color32 _wasteSoilColor = new Color32(170, 140, 90, 255);
         [Tooltip("Cor da sala Gotas de Orvalho pintada e do pincel no modo sala Gotas de Orvalho.")]
         [SerializeField] Color32 _dewRoomColor = new Color32(90, 190, 230, 255);
         [Tooltip("Cor do depósito de alimentos pintado e do pincel no modo depósito de alimentos.")]
@@ -97,8 +125,15 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color32 _forgeColor = new Color32(200, 70, 60, 255);
         [SerializeField] Color32 _armoryColor = new Color32(150, 160, 190, 255);
         [SerializeField] Color32 _wardrobeColor = new Color32(120, 150, 200, 255);
+        [SerializeField] Color32 _nutrientStoreColor = new Color32(214, 186, 70, 255);
+        [Tooltip("Tinta da cozinha (REQ-117).")]
+        [SerializeField] Color32 _kitchenColor = new Color32(204, 120, 72, 255);
+        [Tooltip("Tinta do hospital (REQ-142).")]
+        [SerializeField] Color32 _hospitalColor = new Color32(220, 96, 110, 255);
         [Tooltip("Cor da fazenda de pulgões pintada e do pincel no modo fazenda.")]
         [SerializeField] Color32 _farmRoomColor = new Color32(140, 200, 120, 255);
+        [Tooltip("Cor da Escola pintada (REQ-112) e do pincel dela.")]
+        [SerializeField] Color32 _schoolRoomColor = new Color32(176, 140, 214, 255);
         [Tooltip("Cor do posto de vigia do soldado pintado na superfície e do pincel dele.")]
         [SerializeField] Color32 _soldierPostColor = new Color32(206, 92, 70, 255);
         [Tooltip("Cor do posto de vigia da cuspideira pintado na superfície e do pincel dele.")]
@@ -145,6 +180,23 @@ namespace Fabula.Incrementant.AntFarm
         [Tooltip("Cor da linha de cima da água (superfície da poça).")]
         [SerializeField] Color32 _waterSurfaceColor = new Color32(120, 180, 235, 255);
         [SerializeField, Range(0f, 1f)] float _waterOpacity = 0.7f;
+        [Tooltip("Arte da água (REQ-173): Art/Terrain/WaterArt.png, gerada por Art/Terrain/Source~/water_art.py (superfície em 8 quadros, corpo fundo e respingo da chuva). Com ela e o Tile Material, o shader desenha a água solta, a água guardada, os pingos e o respingo por texel; vazio: a cor chapada de antes.")]
+        [SerializeField] Texture2D _waterArt;
+        [Tooltip("Quadros por segundo da superfície da água (8 quadros fecham o ciclo da onda).")]
+        [SerializeField, Range(1f, 16f)] float _waterFrameRate = 6f;
+        [Tooltip("Texels por segundo que os riscos de luz da água funda andam para o lado.")]
+        [SerializeField, Range(0f, 8f)] float _waterDrift = 1f;
+        [Tooltip("Duração do respingo da chuva (3 quadros), em segundos.")]
+        [SerializeField, Range(0.05f, 1f)] float _splashSeconds = 0.18f;
+        [Header("Pulso da região (dedo em pedra ou minério)")]
+        [Tooltip("Cor do pulso que cobre a região de pedra ou o veio de minério que o dedo não quebra.")]
+        [SerializeField] Color32 _regionPulseColor = new Color32(255, 236, 190, 255);
+        [Tooltip("Mistura máxima do pulso sobre o bloco (0 = invisível, 1 = cor chapada).")]
+        [SerializeField, Range(0f, 1f)] float _regionPulseStrength = 0.55f;
+        [Tooltip("Duração total do pulso, em segundos: pulsa e some.")]
+        [SerializeField, Range(0.1f, 3f)] float _regionPulseSeconds = 0.9f;
+        [Tooltip("Quantas vezes a região pulsa antes de sumir (1 com efeitos visuais reduzidos).")]
+        [SerializeField, Range(1, 4)] int _regionPulseCount = 2;
         [Header("Tiles 16x16")]
         [Tooltip("Material com o shader Incrementant/TerrainTiles. Vazio: 1 célula = 1 texel liso, como antes.")]
         [SerializeField] Material _tileMaterial;
@@ -159,6 +211,14 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Sprite[] _oreItemSprites = new Sprite[0];
         [Tooltip("Ferramenta, arma e armadura guardadas ou soltas com o sprite da boca da formiga (Art/Ants/Item_<Metal><Tipo>), 9 de 8 x 8 sem compressão: ferramenta, arma, armadura, cada uma em cobre, ferro e ouro; mais 3 barras (Item_<Metal>Bar) no fim, opcionais. Vazio ou incompleto: a arte da linha do atlas.")]
         [SerializeField] Sprite[] _equipItemSprites = new Sprite[0];
+        [Tooltip("Nutriente pronto no formigueiro desenhado com a bolinha da boca da formiga (Art/Ants/Item_Nutrient, 8 x 8, sem compressão), sobre o fundo do túnel. Vazio: o quadrado na cor de Nutrient Color.")]
+        [SerializeField] Sprite _nutrientItemSprite;
+        [Tooltip("Nutriente melhor da cozinha (REQ-118) no formigueiro: Art/Ants/Item_RichNutrient, 8 x 8, sem compressão. Vazio: igual ao comum.")]
+        [SerializeField] Sprite _richNutrientItemSprite;
+        [Tooltip("Emissão máxima do nutriente melhor (HDR, para o bloom): o brilho vai de 1 a este valor e volta.")]
+        [SerializeField, Range(1f, 8f)] float _richNutrientEmission = 2.5f;
+        [Tooltip("Pulsos por segundo do brilho do nutriente melhor.")]
+        [SerializeField, Range(0.1f, 4f)] float _richNutrientPulseRate = 0.8f;
         [Tooltip("Depuração: pinta cada célula pela distância com sinal até a borda terra/vazio (quente = terra, frio = vazio, claro = perto da borda). Só com Tile Material.")]
         [SerializeField] bool _debugSignedDistance;
 
@@ -239,19 +299,37 @@ namespace Fabula.Incrementant.AntFarm
         // da CPU) e o material instanciado do shader.
         Texture2D _materialTexture;
         byte[] _materialIds;
-        // Item guardado de cada célula da janela para o shader (RG16, 2 bytes por célula), pedido de 2026-10-23: o item é
+        // Item guardado de cada célula da janela para o shader (RGBA32, ItemBytes por célula), pedido de 2026-10-23: o item é
         // desenhado com a arte do atlas sobre o fundo, em vez de tingir a célula com a cor chapada. R: linha do atlas + 1, 0 =
         // nenhum; na célula sólida, o estágio da rachadura (REQ-072). G: quanto da altura da célula a pilha ocupa (0..255 =
-        // 0..1, preenchimento vertical do REQ-072).
+        // 0..1, preenchimento vertical do REQ-072). B: água da célula (REQ-173, ShaderWater). A: pingo ou respingo da chuva
+        // deste frame (WaterFx), escrito direto na janela por DrawDrops.
         Texture2D _itemTexture;
         byte[] _itemIds;
         // Sprites dos itens com arte própria, lado a lado (_ItemSprites no shader), e quantos há (0 = nenhum, os itens usam o atlas).
         Texture2D _itemSprites;
         int _itemSpriteCount;
+        // Quantos dos sprites são de itens guardados (minério, equipamento, barra); o do nutriente vem depois, em _nutrientSpriteIndex (-1 sem ele).
+        int _storedSpriteCount;
+        int _nutrientSpriteIndex = -1;
+        // O do nutriente melhor vem logo depois (-1 sem ele: desenhado como o comum).
+        int _richNutrientSpriteIndex = -1;
         // Máscaras da rachadura dos blocos golpeados (_CrackSprites no shader, CrackArt), REQ-072.
         Texture2D _crackSprites;
         /// <summary>Valor de _CellItems a partir do qual o item é um sprite de _ItemSprites (o mesmo ItemSpriteBase do shader).</summary>
         public const int ItemSpriteBase = 200;
+        /// <summary>Bytes por célula na textura de itens (RGBA32) e no cache: item, altura da pilha, água e efeito da chuva.</summary>
+        public const int ItemBytes = 4;
+        /// <summary>Canal B da textura de itens (REQ-173): tipo da água da célula; + <see cref="WaterCollectFlag"/> com marca de coleta.</summary>
+        public const byte WaterNone = 0, WaterDeep = 1, WaterSurface = 2, WaterStored = 3, WaterCollectFlag = 4;
+
+        /// <summary>No lugar de <see cref="WaterCollectFlag"/>: a marca da água é inalcançável (REQ-179), o shader pinta de vermelho.</summary>
+        public const byte WaterUnreachableFlag = 8;
+        /// <summary>Canal A da textura de itens: cabeça do pingo, rastro do pingo e os 3 quadros do respingo (3, 4, 5).</summary>
+        public const byte FxNone = 0, FxRainHead = 1, FxRainTail = 2, FxSplash = 3;
+        // Respingos da chuva em curso: célula e hora (Time.time) em que a gota parou.
+        readonly List<(Vector2Int cell, float start)> _splashes = new List<(Vector2Int, float)>();
+        const int SplashCapacity = 256;
         Material _tileInstance;
         TerrainTileAtlas _atlas;
         static readonly int WindowOriginId = Shader.PropertyToID("_WindowOrigin");
@@ -263,7 +341,17 @@ namespace Fabula.Incrementant.AntFarm
         static readonly int GlowEmissionId = Shader.PropertyToID("_GlowEmission");
         static readonly int SoilGlowIdId = Shader.PropertyToID("_SoilGlowId");
         static readonly int SoilGlowEmissionId = Shader.PropertyToID("_SoilGlowEmission");
+        static readonly int PulseEmissionId = Shader.PropertyToID("_PulseEmission");
+        static readonly int PulseRateId = Shader.PropertyToID("_PulseRate");
         static readonly int GlowLightTintId = Shader.PropertyToID("_GlowLightTint");
+        static readonly int WaterOpacityId = Shader.PropertyToID("_WaterOpacity");
+        static readonly int WaterFrameRateId = Shader.PropertyToID("_WaterFrameRate");
+        static readonly int WaterDriftId = Shader.PropertyToID("_WaterDrift");
+        static readonly int RainOpacityId = Shader.PropertyToID("_RainOpacity");
+        static readonly int CollectMarkColorId = Shader.PropertyToID("_CollectMarkColor");
+        static readonly int MarkStrengthId = Shader.PropertyToID("_MarkStrength");
+        static readonly int UnreachableColorId = Shader.PropertyToID("_UnreachableColor");
+        static readonly int UnreachableStrengthId = Shader.PropertyToID("_UnreachableStrength");
         Color32[] _skyRows;
         int _width;
         int _height;
@@ -296,6 +384,15 @@ namespace Fabula.Incrementant.AntFarm
         /// aparecem; as marcas de cavar e de obra seguem visíveis.
         /// </summary>
         public bool ShowRooms { get; set; } = true;
+
+        /// <summary>Pinta de vermelho as marcas de trabalho que nenhuma formiga alcança (REQ-179, opção "Destacar inalcançáveis").</summary>
+        public bool ShowUnreachable { get; set; } = true;
+
+        // Estado do vermelho no cache: a opção e a AntColony.UnreachableVersion com que as células foram desenhadas, e as células
+        // pintadas (índices da grade), refeitas quando a versão ou a opção muda.
+        bool _drawnUnreachable = true;
+        int _drawnUnreachableVersion = -1;
+        readonly List<int> _unreachableDrawn = new List<int>();
 
         /// <summary>Blocos redesenhados no último <see cref="Render"/> e blocos da janela (diagnóstico do painel F11).</summary>
         public int LastRedrawnChunks { get; private set; }
@@ -354,10 +451,15 @@ namespace Fabula.Incrementant.AntFarm
             if (_itemSpriteCount > 0)
                 _tileInstance.SetTexture("_ItemSprites", _itemSprites);
             _tileInstance.SetFloat("_ItemSpriteCount", _itemSpriteCount);
+            // Brilho pulsante do nutriente melhor (REQ-118): só esse sprite, no próprio shader (_Time), sem custo na CPU.
+            _tileInstance.SetFloat("_PulseSprite", _richNutrientSpriteIndex);
             if (_crackSprites == null)
                 _crackSprites = CrackArt.CreateTexture();
             _tileInstance.SetTexture("_CrackSprites", _crackSprites);
             _tileInstance.SetFloat("_CrackStageCount", CrackArt.StageCount);
+            if (_waterArt != null)
+                _tileInstance.SetTexture("_WaterArt", _waterArt);
+            _tileInstance.SetFloat("_WaterEnabled", _waterArt != null ? 1f : 0f);
             return _tileInstance;
         }
 
@@ -371,12 +473,27 @@ namespace Fabula.Incrementant.AntFarm
             if (_itemSprites != null)
                 Destroy(_itemSprites);
             _itemSprites = null;
+            _storedSpriteCount = 0;
+            _nutrientSpriteIndex = -1;
+            _richNutrientSpriteIndex = -1;
             int size = CellTileArt.TexelsPerCell;
             if (SystemInfo.copyTextureSupport == UnityEngine.Rendering.CopyTextureSupport.None)
                 return 0;
             // Minérios (índices 0 a 2) e, se completos, os equipamentos (3 a 11): o índice do sprite é o do item em ItemSpriteIndex.
-            Sprite[] sprites = JoinItemSprites(size);
-            int count = sprites == null ? 0 : sprites.Length;
+            Sprite[] sprites = JoinItemSprites(size) ?? new Sprite[0];
+            _storedSpriteCount = sprites.Length;
+            // O nutriente pronto (bolinha) entra no fim, à parte dos itens guardados: funciona mesmo sem os minérios.
+            if (_nutrientItemSprite != null && ItemSpritesValid(new[] { _nutrientItemSprite }, 1, size, "Nutrient Item Sprite", "Item_Nutrient"))
+            {
+                _nutrientSpriteIndex = sprites.Length;
+                sprites = sprites.Append(_nutrientItemSprite).ToArray();
+                if (_richNutrientItemSprite != null && ItemSpritesValid(new[] { _richNutrientItemSprite }, 1, size, "Rich Nutrient Item Sprite", "Item_RichNutrient"))
+                {
+                    _richNutrientSpriteIndex = sprites.Length;
+                    sprites = sprites.Append(_richNutrientItemSprite).ToArray();
+                }
+            }
+            int count = sprites.Length;
             if (count == 0)
                 return 0;
             _itemSprites = new Texture2D(size * count, size, TextureFormat.RGBA32, false)
@@ -465,6 +582,8 @@ namespace Fabula.Incrementant.AntFarm
             // O cogumelo de terra grava a cor do cogumelo na célula (só a linha do atlas muda): referência igual, tom neutro.
             references[CellTileArt.SoilGlowRow] = _glowMushroomColor;
             references[CellTileArt.BackgroundRow] = _tunnelColor;
+            for (byte value = 1; value <= Fortification.MaxValue; value++)
+                references[CellTileArt.FortifyRow(value)] = CellMaterials.BaseColor(CellTileArt.FortifyReference(value));
             for (int style = 0; style < CellTileArt.RoomStyleCount; style++)
             {
                 references[CellTileArt.RoomBlockRow((RoomStyle)style)] = CellMaterials.BaseColor(CellMaterial.Dirt);
@@ -510,13 +629,25 @@ namespace Fabula.Incrementant.AntFarm
                 _tileInstance.SetFloat(GlowEmissionId, _glowMushroomEmission);
                 _tileInstance.SetFloat(SoilGlowIdId, CellTileArt.SoilGlowRow);
                 _tileInstance.SetFloat(SoilGlowEmissionId, _soilGlowEmission);
+                _tileInstance.SetFloat(PulseEmissionId, _richNutrientEmission);
+                _tileInstance.SetFloat(PulseRateId, _richNutrientPulseRate);
                 _tileInstance.SetColor(GlowLightTintId, GlowLightTint());
+                _tileInstance.SetFloat(WaterOpacityId, _waterOpacity);
+                _tileInstance.SetFloat(WaterFrameRateId, _waterFrameRate);
+                _tileInstance.SetFloat(WaterDriftId, _waterDrift);
+                _tileInstance.SetFloat(RainOpacityId, _dropOpacity);
+                _tileInstance.SetColor(CollectMarkColorId, _collectMarkColor);
+                _tileInstance.SetFloat(MarkStrengthId, _markStrength);
+                _tileInstance.SetColor(UnreachableColorId, _unreachableColor);
+                _tileInstance.SetFloat(UnreachableStrengthId, _unreachableStrength);
             }
 
             RefreshCells(grid, colony, window);
             CopyWindow(grid.Width);
             DrawDumpMarkers(grid, dumpStrips);
-            if (drops != null)
+            if (DrawsWaterEffects)
+                DrawWaterFx(drops);
+            else if (drops != null)
                 DrawDrops(drops);
             if (drawAnts)
             {
@@ -524,6 +655,8 @@ namespace Fabula.Incrementant.AntFarm
                 if (colony != null)
                     DrawQueen(colony.Queen);
             }
+            DrawSelection();
+            DrawRegionPulse();
             if (showBrush)
                 DrawBrush(brushCell, brushRadius, BrushColor(brush));
 
@@ -538,9 +671,9 @@ namespace Fabula.Incrementant.AntFarm
             }
         }
 
-        /// <summary>Cor da área de resíduos por modo (0 restos em folhas, 1 folhas em água, 2 terra em areia e água).</summary>
+        /// <summary>Cor da área de resíduos por modo (0 restos em folhas, 1 folhas em água, 2 terra em areia e água, 3 folhas em nutrientes, 4 areia e água em terra fofa).</summary>
         Color32 WasteColor(byte kind) =>
-            kind == 1 ? _wasteLeavesColor : kind == 2 ? _wasteDirtColor : kind == 3 ? _wasteNutrientColor : _wasteRoomColor;
+            kind == 1 ? _wasteLeavesColor : kind == 2 ? _wasteDirtColor : kind == 3 ? _wasteNutrientColor : kind == 4 ? _wasteSoilColor : _wasteRoomColor;
 
         Color32 BrushColor(BrushTint brush)
         {
@@ -554,12 +687,14 @@ namespace Fabula.Incrementant.AntFarm
                 case BrushTint.WasteLeaves: return _wasteLeavesColor;
                 case BrushTint.WasteDirt: return _wasteDirtColor;
                 case BrushTint.WasteNutrient: return _wasteNutrientColor;
+                case BrushTint.WasteSoil: return _wasteSoilColor;
                 case BrushTint.DewRoom: return _dewRoomColor;
                 case BrushTint.FoodStore: return _foodStoreColor;
                 case BrushTint.BlockStore: return _blockStoreColor;
                 case BrushTint.WaterStore: return _waterStoreColor;
                 case BrushTint.GlowMushroom: return _glowMushroomColor;
                 case BrushTint.FarmRoom: return _farmRoomColor;
+                case BrushTint.School: return _schoolRoomColor;
                 case BrushTint.SandStore: return _sandStoreColor;
                 case BrushTint.MushroomStore: return _mushroomStoreColor;
                 case BrushTint.LitterStore: return _litterStoreColor;
@@ -569,10 +704,18 @@ namespace Fabula.Incrementant.AntFarm
                 case BrushTint.Forge: return _forgeColor;
                 case BrushTint.Armory: return _armoryColor;
                 case BrushTint.Wardrobe: return _wardrobeColor;
+                case BrushTint.NutrientStore: return _nutrientStoreColor;
+                case BrushTint.Kitchen: return _kitchenColor;
+                case BrushTint.Hospital: return _hospitalColor;
                 case BrushTint.SoldierPost: return _soldierPostColor;
                 case BrushTint.SpitterPost: return _spitterPostColor;
                 case BrushTint.Collect: return _collectMarkColor;
                 case BrushTint.Repair: return _repairMarkColor;
+                case BrushTint.Fortify:
+                case BrushTint.FortifyStone:
+                case BrushTint.FortifyCopper:
+                case BrushTint.FortifyIron:
+                case BrushTint.FortifyGold: return _fortifyMarkColor;
                 default: return _brushColor;
             }
         }
@@ -602,8 +745,8 @@ namespace Fabula.Incrementant.AntFarm
                     wrapMode = TextureWrapMode.Clamp,
                 };
                 _tileInstance.SetTexture(CellMaterialsId, _materialTexture);
-                _itemIds = new byte[2 * width * height];
-                _itemTexture = new Texture2D(width, height, TextureFormat.RG16, false, true)
+                _itemIds = new byte[ItemBytes * width * height];
+                _itemTexture = new Texture2D(width, height, TextureFormat.RGBA32, false, true)
                 {
                     name = "AntFarmCellItems",
                     filterMode = FilterMode.Point,
@@ -626,13 +769,15 @@ namespace Fabula.Incrementant.AntFarm
                 _cachedHasColony = hasColony;
                 _cellColors = new Color32[grid.Width * grid.Height];
                 _cellTiles = tiles ? new byte[TileBytes * grid.Width * grid.Height] : null;
-                _cellItems = tiles ? new byte[2 * grid.Width * grid.Height] : null;
+                _cellItems = tiles ? new byte[ItemBytes * grid.Width * grid.Height] : null;
                 _cellLight = new byte[grid.Width * grid.Height];
                 _cellGlowLight = new bool[grid.Width * grid.Height];
                 _drawnVersion = new int[grid.ChunkColumns * grid.ChunkRows];
                 for (int i = 0; i < _drawnVersion.Length; i++)
                     _drawnVersion[i] = -1;
                 _renderLogSeen = grid.RenderLogCount;
+                _unreachableDrawn.Clear();
+                _drawnUnreachableVersion = -1;
                 fresh = true;
             }
             // Mudanças demais desde o último frame para o registro circular (o que não foi lido se perdeu) ou a pintura das
@@ -670,7 +815,39 @@ namespace Fabula.Incrementant.AntFarm
             }
 
             ApplyRenderLog(grid, colony, window);
+            RefreshUnreachable(grid, colony, window);
         }
+
+        /// <summary>
+        /// Vermelho das marcas inalcançáveis (REQ-179): quando o conjunto (<see cref="AntColony.UnreachableVersion"/>) ou a opção
+        /// muda, refaz as células pintadas antes e as de agora. Blocos refeitos neste quadro com o estado antigo entram nessas
+        /// duas listas, então tudo fica certo no mesmo quadro.
+        /// </summary>
+        void RefreshUnreachable(PixelGrid grid, AntColony colony, RectInt window)
+        {
+            int version = colony != null ? colony.UnreachableVersion : 0;
+            if (version == _drawnUnreachableVersion && _drawnUnreachable == ShowUnreachable)
+                return;
+            _drawnUnreachableVersion = version;
+            _drawnUnreachable = ShowUnreachable;
+            int w = grid.Width;
+            foreach (int i in _unreachableDrawn)
+                RedrawCell(grid, colony, window, i % w, i / w);
+            _unreachableDrawn.Clear();
+            if (colony != null)
+                _unreachableDrawn.AddRange(colony.UnreachableCells);
+            foreach (int i in _unreachableDrawn)
+                RedrawCell(grid, colony, window, i % w, i / w);
+        }
+
+        /// <summary>
+        /// A célula leva o vermelho: opção ligada, marca inalcançável e a marca aparece no desenho (a de coleta só se pinta onde
+        /// há água agora; ver <see cref="ComputeCell"/>).
+        /// </summary>
+        bool DrawsUnreachable(PixelGrid grid, AntColony colony, int x, int y) =>
+            _drawnUnreachable && colony != null && colony.IsUnreachableMark(x, y) &&
+            (grid.HasWater(x, y) || grid.IsMarked(x, y) || grid.IsBuildMarked(x, y) || grid.IsGlowMushroomMarked(x, y) ||
+             grid.IsRepairMarked(x, y) || grid.IsFortifyMarked(x, y));
 
         /// <summary>
         /// Mudanças de aparência de uma célula só (água, umidade, marcas, salas, depósitos, nutriente): refaz a célula e a de
@@ -731,8 +908,9 @@ namespace Fabula.Incrementant.AntFarm
             {
                 _cellTiles[TileBytes * index] = tileId;
                 _cellTiles[TileBytes * index + 3] = LightFlags(lit, _cellGlowLight[index]);
-                _cellItems[2 * index] = ShaderItem(grid, x, y, tileId);
-                _cellItems[2 * index + 1] = ShaderFill(grid, x, y);
+                _cellItems[ItemBytes * index] = ShaderItem(grid, x, y, tileId);
+                _cellItems[ItemBytes * index + 1] = ShaderFill(grid, x, y, tileId);
+                _cellItems[ItemBytes * index + 2] = ShaderWater(grid, colony, x, y, tileId);
             }
             LastRedrawnCells++;
         }
@@ -748,7 +926,7 @@ namespace Fabula.Incrementant.AntFarm
                 if (tiles)
                 {
                     System.Array.Copy(_cellTiles, TileBytes * source, _materialIds, TileBytes * wy * _width, TileBytes * _width);
-                    System.Array.Copy(_cellItems, 2 * source, _itemIds, 2 * wy * _width, 2 * _width);
+                    System.Array.Copy(_cellItems, ItemBytes * source, _itemIds, ItemBytes * wy * _width, ItemBytes * _width);
                 }
             }
         }
@@ -782,8 +960,10 @@ namespace Fabula.Incrementant.AntFarm
                                                    + (IsMergeBoundary(grid, x, y) ? MergeFlag : 0));
                         _cellTiles[t + 2] = LightByte(light);
                         _cellTiles[t + 3] = LightFlags(lit, _cellGlowLight[row + lx]);
-                        _cellItems[2 * (row + lx)] = ShaderItem(grid, x, y, tileId);
-                        _cellItems[2 * (row + lx) + 1] = ShaderFill(grid, x, y);
+                        int it = ItemBytes * (row + lx);
+                        _cellItems[it] = ShaderItem(grid, x, y, tileId);
+                        _cellItems[it + 1] = ShaderFill(grid, x, y, tileId);
+                        _cellItems[it + 2] = ShaderWater(grid, colony, x, y, tileId);
                     }
                 }
             }
@@ -796,8 +976,16 @@ namespace Fabula.Incrementant.AntFarm
         bool IsEdgeOpen(PixelGrid grid, int x, int y)
         {
             CellMaterial material = grid.Get(x, y);
-            return material == CellMaterial.Empty || (_plantsAsSprites && CellMaterials.IsPlant(material));
+            return material == CellMaterial.Empty || IsSpritePlant(grid, material, x, y);
         }
+
+        /// <summary>
+        /// Planta da superfície, desenhada por <see cref="PlantSprites"/> (a célula dela vira céu). Só as plantas acima do solo
+        /// original têm sprite: a folha que a formiga pendura no teto da sala de orvalho é desenhada como célula comum (sem
+        /// isso, a célula dela ficava transparente e mostrava o cenário do fundo no meio do formigueiro).
+        /// </summary>
+        bool IsSpritePlant(PixelGrid grid, CellMaterial material, int x, int y) =>
+            _plantsAsSprites && CellMaterials.IsPlant(material) && y > grid.GetSurfaceY(x);
 
         /// <summary>
         /// Distância com sinal: marca as células sólidas do bloco mais <see cref="SignedDistanceRange"/> - 1 de folga e monta
@@ -869,7 +1057,7 @@ namespace Fabula.Incrementant.AntFarm
             float tunnelLight = 1f;
             bool tunnelPaint = false;
             tileId = (byte)material;
-            if (_plantsAsSprites && CellMaterials.IsPlant(material))
+            if (IsSpritePlant(grid, material, x, y))
             {
                 color = _skyRows[y];
                 tileId = CellTileArt.SkyId;
@@ -878,7 +1066,7 @@ namespace Fabula.Incrementant.AntFarm
             {
                 // A marca de coleta é do lugar (a água escorre e a chuva enche de novo), mas só se pinta onde há água agora:
                 // na célula que secou ou cuja água as formigas levaram, a tinta ficava como resto (relato de 2026-10-28).
-                bool collectPaint = grid.IsCollectMarked(x, y) && grid.HasWater(x, y);
+                bool collectPaint = grid.IsCollectWater(x, y);
                 if (y > grid.GetSurfaceY(x))
                 {
                     color = _skyRows[y];
@@ -896,7 +1084,7 @@ namespace Fabula.Incrementant.AntFarm
                     // depósito), a luz sai daqui e a pintura vem depois dela, para ficar visível no breu.
                     int n = ((x * 73856093) ^ (y * 19349663)) & 15;
                     color = new Color32((byte)(_tunnelColor.r + n), (byte)(_tunnelColor.g + n / 2), (byte)(_tunnelColor.b + n / 3), 255);
-                    tunnelPaint = grid.IsBuildMarked(x, y) || collectPaint || grid.IsRepairMarked(x, y) ||
+                    tunnelPaint = grid.IsBuildMarked(x, y) || collectPaint || grid.IsRepairMarked(x, y) || grid.IsFortifyMarked(x, y) ||
                                   (_drawnRooms && HasRoomPaint(grid, x, y));
                     tunnelLight = _cellTiles == null || tunnelPaint ? LightFactor(light, true) : 1f;
                     color = Darken(color, tunnelLight);
@@ -909,17 +1097,20 @@ namespace Fabula.Incrementant.AntFarm
                     if (_cellTiles != null && grid.IsRoomFinished(x, y) && PaintBudget.TryGetRoomAt(grid, x, y, out PaintRoom room))
                         tileId = (byte)CellTileArt.RoomBackRow(CellTileArt.StyleOf(room));
                 }
-                if (grid.HasNutrient(x, y))
+                // Com a bolinha no shader, a célula fica com o fundo do túnel e o nutriente é desenhado por cima dele.
+                if (grid.HasNutrient(x, y) && !DrawsNutrientInShader(tileId))
                     color = Darken(NutrientAt(x, y), tunnelLight);
                 byte stored = grid.GetStored(x, y);
-                if (stored != StoredItems.None && !DrawsItemInShader(stored, tileId))
+                if (stored != StoredItems.None && !DrawsItemInShader(stored, tileId) && !(stored == StoredItems.Water && DrawsWaterEffects))
                     color = StoredAt(color, stored, grid.GetStoredShade(x, y), x, y, tunnelLight, grid.GetStoredFill(x, y));
-                if (grid.HasWater(x, y))
+                if (grid.HasWater(x, y) && !DrawsWaterEffects)
                     color = WaterOver(color, Darken(grid.HasWater(x, y + 1) ? _waterColor : _waterSurfaceColor, tunnelLight));
                 if (collectPaint)
                     color = Color32.Lerp(color, _collectMarkColor, _markStrength);
                 if (grid.IsRepairMarked(x, y))
                     color = Color32.Lerp(color, _repairMarkColor, _markStrength);
+                if (grid.IsFortifyMarked(x, y))
+                    color = Color32.Lerp(color, _fortifyMarkColor, _markStrength);
             }
             else
             {
@@ -931,6 +1122,21 @@ namespace Fabula.Incrementant.AntFarm
                     tileId = (byte)CellTileArt.RoomBlockRow(CellTileArt.StyleOf(lined));
                     color = CellMaterials.ShadedColor(CellMaterial.Dirt, grid.GetShade(x, y), _tileToneStrength);
                 }
+                // Parede fortificada (REQ-104): com atlas, a linha do material encaixado (terra batida, pedra, placa de
+                // cobre, ferro ou ouro) sobre a cor de referência dele; sem atlas, a cor da etapa misturada à da terra.
+                byte fortify = grid.GetFortify(x, y);
+                if (fortify != 0)
+                {
+                    if (_cellTiles != null)
+                    {
+                        tileId = (byte)CellTileArt.FortifyRow(fortify);
+                        color = CellMaterials.ShadedColor(CellTileArt.FortifyReference(fortify), grid.GetShade(x, y), _tileToneStrength);
+                    }
+                    else
+                    {
+                        color = Color32.Lerp(color, FortifyColor(fortify), _fortifyStrength);
+                    }
+                }
                 byte wetness = grid.GetWetness(x, y);
                 if (wetness != 0)
                     color = Darken(color, Mathf.Max(0.4f, 1f - wetness * _wetDarkening));
@@ -941,10 +1147,14 @@ namespace Fabula.Incrementant.AntFarm
             // O de terra (passageiro) usa a própria linha do atlas.
             if (glow && _cellTiles != null && grid.IsFleetingGlow(x, y))
                 tileId = (byte)CellTileArt.SoilGlowRow;
-            bool overlay = solid && (grid.IsMarked(x, y) || grid.IsRepairMarked(x, y) || (_drawnRooms && HasRoomPaint(grid, x, y)));
-            lit = _cellTiles != null && (overlay || tunnelPaint || glow);
-            if (solid && !glow && (_cellTiles == null || overlay))
-                color = Darken(color, LightFactor(light, false));
+            bool overlay = solid && (grid.IsMarked(x, y) || grid.IsRepairMarked(x, y) || grid.IsFortifyMarked(x, y) ||
+                                     (_drawnRooms && HasRoomPaint(grid, x, y)));
+            // Folha que chega aqui (a do teto da sala de orvalho, sem sprite): ilumina como o vão do túnel em que está pendurada,
+            // senão some no escuro da terra.
+            bool plant = solid && CellMaterials.IsPlant(material);
+            lit = _cellTiles != null && (overlay || tunnelPaint || glow || plant);
+            if (solid && !glow && (_cellTiles == null || overlay || plant))
+                color = Darken(color, LightFactor(light, plant));
             // A marca de cavar e a pintura de sala vêm depois da luz: não escurecem com ela.
             if (overlay)
             {
@@ -952,11 +1162,20 @@ namespace Fabula.Incrementant.AntFarm
                     color = Color32.Lerp(color, grid.IsCollectMarked(x, y) ? _collectMarkColor : _markColor, _markStrength);
                 else if (grid.IsRepairMarked(x, y))
                     color = Color32.Lerp(color, _repairMarkColor, _markStrength);
+                else if (grid.IsFortifyMarked(x, y))
+                    color = Color32.Lerp(color, _fortifyMarkColor, _markStrength);
                 if (_drawnRooms)
                     color = PaintRooms(color, grid, x, y, faintRoom, _nutrientRoomStrength * 0.5f);
             }
+            // Marca que nenhuma formiga alcança (REQ-179): vermelho por cima da marca e da sala, depois da luz.
+            if (DrawsUnreachable(grid, colony, x, y))
+                color = Color32.Lerp(color, _unreachableColor, _unreachableStrength);
             return color;
         }
+
+        /// <summary>Cor da etapa da fortificação (<see cref="Fortification"/>): terra batida, pedra ou barra.</summary>
+        Color32 FortifyColor(byte value) =>
+            Fortification.TierOf(value) == 1 ? _fortifyEarthColor : Fortification.TierOf(value) == 2 ? _fortifyStoneColor : _fortifyMetalColor;
 
         /// <summary>Pintura das salas e depósitos por cima da cor: <paramref name="queen"/> é a força da sala da rainha, <paramref name="other"/> a dos demais.</summary>
         Color32 PaintRooms(Color32 color, PixelGrid grid, int x, int y, float queen, float other)
@@ -973,6 +1192,8 @@ namespace Fabula.Incrementant.AntFarm
                 color = Color32.Lerp(color, _dewRoomColor, other);
             if (grid.IsFarmRoom(x, y))
                 color = Color32.Lerp(color, _farmRoomColor, other);
+            if (grid.IsSchoolRoom(x, y))
+                color = Color32.Lerp(color, _schoolRoomColor, other);
             if (grid.GetGuardPost(x, y) != 0)
                 color = Color32.Lerp(color, PostColor(grid.GetGuardPost(x, y)), other);
             StorageKind store = grid.GetStorageRoom(x, y);
@@ -985,7 +1206,7 @@ namespace Fabula.Incrementant.AntFarm
         static bool HasRoomPaint(PixelGrid grid, int x, int y) =>
             grid.IsQueenRoom(x, y) || grid.IsNutrientRoom(x, y) || grid.IsNurseryRoom(x, y) ||
             grid.IsWasteRoom(x, y) || grid.IsDewRoom(x, y) || grid.IsFarmRoom(x, y) || grid.GetStorageRoom(x, y) != StorageKind.None ||
-            grid.GetGuardPost(x, y) != 0;
+            grid.GetGuardPost(x, y) != 0 || grid.IsSchoolRoom(x, y);
 
         static Color32 OverSky(Color32 sky, Color32 paint, float strength)
         {
@@ -1012,6 +1233,9 @@ namespace Fabula.Incrementant.AntFarm
                 case StorageKind.Forge: return _forgeColor;
                 case StorageKind.Armory: return _armoryColor;
                 case StorageKind.Wardrobe: return _wardrobeColor;
+                case StorageKind.Nutrients: return _nutrientStoreColor;
+                case StorageKind.Kitchen: return _kitchenColor;
+                case StorageKind.Hospital: return _hospitalColor;
                 default: return _waterStoreColor;
             }
         }
@@ -1049,16 +1273,47 @@ namespace Fabula.Incrementant.AntFarm
         {
             if (grid.IsSolid(x, y))
                 return (byte)grid.GetCrackStage(x, y);
+            if (grid.HasNutrient(x, y) && DrawsNutrientInShader(tileId))
+                return (byte)(ItemSpriteBase + (_richNutrientSpriteIndex >= 0 && grid.IsRichNutrient(x, y)
+                    ? _richNutrientSpriteIndex : _nutrientSpriteIndex));
             byte item = grid.GetStored(x, y);
             if (item == StoredItems.None || !DrawsItemInShader(item, tileId))
                 return 0;
             int sprite = ItemSpriteIndex((CellMaterial)item);
-            return sprite >= 0 && sprite < _itemSpriteCount ? (byte)(ItemSpriteBase + sprite) : (byte)(item + 1);
+            return sprite >= 0 && sprite < _storedSpriteCount ? (byte)(ItemSpriteBase + sprite) : (byte)(item + 1);
+        }
+
+        /// <summary>Com a arte da água e o Tile Material, o shader desenha a água (solta e guardada) e a chuva por texel (REQ-173).</summary>
+        bool DrawsWaterEffects => _cellTiles != null && _waterArt != null;
+
+        /// <summary>
+        /// Canal B da textura de itens (REQ-173): <see cref="WaterSurface"/> na água sem água em cima, <see cref="WaterDeep"/>
+        /// na de baixo, <see cref="WaterStored"/> na água guardada (a altura vem do canal G); + <see cref="WaterCollectFlag"/>
+        /// com a marca de coleta, que o shader pinta por cima da água, ou + <see cref="WaterUnreachableFlag"/> com a marca
+        /// inalcançável (REQ-179), pintada de vermelho.
+        /// </summary>
+        byte ShaderWater(PixelGrid grid, AntColony colony, int x, int y, byte tileId)
+        {
+            if (!DrawsWaterEffects)
+                return WaterNone;
+            if (grid.HasWater(x, y))
+            {
+                byte kind = grid.HasWater(x, y + 1) ? WaterDeep : WaterSurface;
+                if (DrawsUnreachable(grid, colony, x, y))
+                    return (byte)(kind + WaterUnreachableFlag);
+                return grid.IsCollectWater(x, y) ? (byte)(kind + WaterCollectFlag) : kind;
+            }
+            return !grid.IsSolid(x, y) && grid.GetStored(x, y) == StoredItems.Water ? WaterStored : WaterNone;
         }
 
         /// <summary>Altura da pilha de itens da célula para o shader (0..255 = 0..1 da célula); 0 sem item.</summary>
-        static byte ShaderFill(PixelGrid grid, int x, int y) =>
-            (byte)Mathf.RoundToInt(grid.GetStoredFill(x, y) * 255f);
+        byte ShaderFill(PixelGrid grid, int x, int y, byte tileId) =>
+            grid.HasNutrient(x, y) && DrawsNutrientInShader(tileId) ? (byte)255
+                : (byte)Mathf.RoundToInt(grid.GetStoredFill(x, y) * 255f);
+
+        /// <summary>O nutriente pronto vira a bolinha do shader (célula inteira) quando há atlas, o sprite e a célula não é céu.</summary>
+        bool DrawsNutrientInShader(byte tileId) =>
+            _cellTiles != null && _nutrientSpriteIndex >= 0 && tileId != CellTileArt.SkyId;
 
         /// <summary>Nutriente pronto: a cor fixa com um leve granulado por posição, para vários juntos não virarem um bloco liso.</summary>
         Color32 NutrientAt(int x, int y)
@@ -1113,6 +1368,19 @@ namespace Fabula.Incrementant.AntFarm
             }
         }
 
+        /// <summary>
+        /// Respingos das gotas que pararam (<see cref="RainSimulation.TakeLandings"/>): desenhados pelo shader por
+        /// <see cref="_splashSeconds"/>, só com a arte da água.
+        /// </summary>
+        public void AddSplashes(List<Vector2Int> cells)
+        {
+            if (!DrawsWaterEffects)
+                return;
+            float now = Time.time;
+            for (int i = 0; i < cells.Count && _splashes.Count < SplashCapacity; i++)
+                _splashes.Add((cells[i], now));
+        }
+
         void DrawDrops(IReadOnlyList<RainDrop> drops)
         {
             // Cada gota é um risco vertical proporcional à queda por passo, terminando na posição atual.
@@ -1124,6 +1392,109 @@ namespace Fabula.Incrementant.AntFarm
                 for (int k = 0; k < length; k++)
                     BlendOver(drop.X, drop.Y + k, color, _dropOpacity * (1f - k / (float)(length + 1)));
             }
+        }
+
+        /// <summary>
+        /// Pingos e respingos no canal A da janela de itens (a cópia do cache zera o canal a cada frame): a cabeça do pingo na
+        /// célula atual e o rastro nas de cima, com o comprimento de antes (<see cref="_dropStreak"/>); o shader desenha cada um
+        /// como uma coluna de 1 texel com a arte da água.
+        /// </summary>
+        void DrawWaterFx(IReadOnlyList<RainDrop> drops)
+        {
+            if (drops != null)
+            {
+                for (int i = 0; i < drops.Count; i++)
+                {
+                    RainDrop drop = drops[i];
+                    int length = Mathf.Max(1, Mathf.RoundToInt(drop.Speed * _dropStreak));
+                    for (int k = 0; k < length; k++)
+                        SetFx(drop.X, drop.Y + k, k == 0 ? FxRainHead : FxRainTail);
+                }
+            }
+            float now = Time.time;
+            float frameSeconds = Mathf.Max(0.01f, _splashSeconds / 3f);
+            for (int i = _splashes.Count - 1; i >= 0; i--)
+            {
+                int frame = (int)((now - _splashes[i].start) / frameSeconds);
+                if (frame >= 3 || frame < 0)
+                {
+                    _splashes[i] = _splashes[_splashes.Count - 1];
+                    _splashes.RemoveAt(_splashes.Count - 1);
+                    continue;
+                }
+                SetFx(_splashes[i].cell.x, _splashes[i].cell.y, (byte)(FxSplash + frame));
+            }
+        }
+
+        // Região que pulsa (pedra ou veio de minério tocado pelo dedo) e a hora (tempo real) em que começou; negativa = nada.
+        readonly List<Vector2Int> _pulseCells = new List<Vector2Int>();
+        readonly Queue<Vector2Int> _pulseQueue = new Queue<Vector2Int>();
+        float _pulseStart = -1f;
+        const int MaxPulseCells = 8192;
+
+        /// <summary>
+        /// Pulsa a região contígua (4 vizinhas) do material da célula e depois a oculta: pedra junta só pedra; minério junta
+        /// o veio de qualquer minério. Usado quando o dedo tenta quebrar o que não quebra. Troca a região anterior.
+        /// </summary>
+        public void PulseRegion(PixelGrid grid, int x, int y)
+        {
+            _pulseCells.Clear();
+            _pulseQueue.Clear();
+            if (grid == null || !grid.InBounds(x, y) || !IsPulseMaterial(grid.Get(x, y)))
+                return;
+            bool ore = CellMaterials.IsOre(grid.Get(x, y));
+            var seen = new HashSet<Vector2Int>();
+            var start = new Vector2Int(x, y);
+            seen.Add(start);
+            _pulseQueue.Enqueue(start);
+            while (_pulseQueue.Count > 0 && _pulseCells.Count < MaxPulseCells)
+            {
+                Vector2Int c = _pulseQueue.Dequeue();
+                _pulseCells.Add(c);
+                for (int k = 0; k < 4; k++)
+                {
+                    var n = new Vector2Int(c.x + (k == 0 ? 1 : k == 1 ? -1 : 0), c.y + (k == 2 ? 1 : k == 3 ? -1 : 0));
+                    if (!grid.InBounds(n.x, n.y) || seen.Contains(n))
+                        continue;
+                    CellMaterial m = grid.Get(n.x, n.y);
+                    if (ore ? !CellMaterials.IsOre(m) : m != CellMaterial.Rock)
+                        continue;
+                    seen.Add(n);
+                    _pulseQueue.Enqueue(n);
+                }
+            }
+            _pulseStart = Time.unscaledTime;
+        }
+
+        /// <summary>Pedra ou minério: o que <see cref="PulseRegion"/> destaca.</summary>
+        public static bool IsPulseMaterial(CellMaterial material) =>
+            material == CellMaterial.Rock || CellMaterials.IsOre(material);
+
+        void DrawRegionPulse()
+        {
+            if (_pulseStart < 0f)
+                return;
+            float t = (Time.unscaledTime - _pulseStart) / Mathf.Max(0.01f, _regionPulseSeconds);
+            if (t >= 1f)
+            {
+                _pulseStart = -1f;
+                _pulseCells.Clear();
+                return;
+            }
+            // Pulsos com a força caindo até zero: termina oculto.
+            int pulses = Juice.Vfx.Strong ? _regionPulseCount : 1;
+            float wave = Mathf.Sin(Mathf.PI * pulses * t);
+            float amount = wave * wave * (1f - 0.5f * t) * _regionPulseStrength;
+            for (int i = 0; i < _pulseCells.Count; i++)
+                Blend(_pulseCells[i].x, _pulseCells[i].y, _regionPulseColor, amount);
+        }
+
+        void SetFx(int x, int y, byte fx)
+        {
+            int wx = x - _originX;
+            int wy = y - _originY;
+            if ((uint)wx < (uint)_width && (uint)wy < (uint)_height)
+                _itemIds[ItemBytes * (wy * _width + wx) + 3] = fx;
         }
 
         /// <summary>Água translúcida por cima do fundo; sobre o céu transparente, pinta com alfa (o cenário aparece atrás).</summary>

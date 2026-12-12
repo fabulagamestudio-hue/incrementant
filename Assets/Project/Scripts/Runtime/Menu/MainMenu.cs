@@ -37,6 +37,22 @@ namespace Fabula.Incrementant.Menu
         [SerializeField] SettingsScreen _settings;
         [SerializeField] GameObject _aboutPanel;
         [SerializeField] Button _aboutClose;
+        [Tooltip("Painel aberto por Iniciar nova colônia: jogar o tutorial (começa do zero) ou pulá-lo (colônia padrão).")]
+        [SerializeField] GameObject _tutorialPanel;
+        [SerializeField] Button _playTutorial;
+        [SerializeField] Button _skipTutorial;
+        [SerializeField] Button _tutorialBack;
+        [Tooltip("Painel aberto por Iniciar nova colônia, antes do tutorial: Aprendiz (ovo), Fácil (larva), Normal (rainha) ou Difícil (bicho-pau).")]
+        [SerializeField] GameObject _difficultyPanel;
+        [SerializeField] Button _apprentice;
+        [SerializeField] Button _easy;
+        [SerializeField] Button _normal;
+        [SerializeField] Button _hard;
+        [SerializeField] Button _difficultyBack;
+        [Tooltip("Botões \"I\" dos cartões (Aprendiz, Fácil, Normal, Difícil), cada um abrindo o painel de diferenças para o Normal no mesmo índice.")]
+        [SerializeField] Button[] _difficultyInfo;
+        [SerializeField] GameObject[] _difficultyInfoPanels;
+        [SerializeField] Button[] _difficultyInfoBack;
         [Tooltip("Cena da partida carregada por Iniciar e Continuar.")]
         [SerializeField] string _gameScene = GameLaunch.GameSceneName;
 
@@ -46,6 +62,11 @@ namespace Fabula.Incrementant.Menu
         const string NoSaveKey = "menu.nosave";
 
         bool _valid;
+        bool _hasTutorialChoice;
+        bool _hasDifficultyChoice;
+        bool _hasDifficultyInfo;
+        UnityEngine.Events.UnityAction[] _infoOpen;
+        GameDifficulty _difficulty;
         bool _hasSave;
         bool _loading;
 
@@ -60,6 +81,15 @@ namespace Fabula.Incrementant.Menu
                 enabled = false;
                 return;
             }
+            _hasTutorialChoice = _tutorialPanel != null && _playTutorial != null && _skipTutorial != null && _tutorialBack != null;
+            if (!_hasTutorialChoice)
+                Debug.LogWarning($"{name}: painel do tutorial ausente; Iniciar nova colônia abre direto com o tutorial (rode Incrementant/Setup/Criar cena MainMenu).", this);
+            _hasDifficultyChoice = _difficultyPanel != null && _apprentice != null && _easy != null && _normal != null && _hard != null && _difficultyBack != null;
+            if (!_hasDifficultyChoice)
+                Debug.LogWarning($"{name}: painel de dificuldade ausente; Iniciar nova colônia começa no Normal (rode Incrementant/Setup/Criar cena MainMenu).", this);
+            _hasDifficultyInfo = _hasDifficultyChoice && ValidInfo();
+            if (_hasDifficultyChoice && !_hasDifficultyInfo)
+                Debug.LogWarning($"{name}: painéis de diferença das dificuldades ausentes ou incompletos (rode Incrementant/Setup/Criar cena MainMenu).", this);
             ButtonSfx.AttachAll(transform.root);
             ButtonJuice.AttachAll(transform.root);
         }
@@ -76,6 +106,34 @@ namespace Fabula.Incrementant.Menu
             _quit.onClick.AddListener(Quit);
             _language.onClick.AddListener(NextLanguage);
             Loc.LanguageChanged += RefreshSave;
+            if (_hasTutorialChoice)
+            {
+                _playTutorial.onClick.AddListener(PlayTutorial);
+                _skipTutorial.onClick.AddListener(SkipTutorial);
+                _tutorialBack.onClick.AddListener(CloseTutorialChoice);
+                _tutorialPanel.SetActive(false);
+            }
+            if (_hasDifficultyChoice)
+            {
+                _apprentice.onClick.AddListener(ChooseApprentice);
+                _easy.onClick.AddListener(ChooseEasy);
+                _normal.onClick.AddListener(ChooseNormal);
+                _hard.onClick.AddListener(ChooseHard);
+                _difficultyBack.onClick.AddListener(CloseDifficultyChoice);
+                _difficultyPanel.SetActive(false);
+            }
+            if (_hasDifficultyInfo)
+            {
+                _infoOpen = new UnityEngine.Events.UnityAction[_difficultyInfo.Length];
+                for (int i = 0; i < _difficultyInfo.Length; i++)
+                {
+                    int index = i;
+                    _infoOpen[i] = () => OpenDifficultyInfo(index);
+                    _difficultyInfo[i].onClick.AddListener(_infoOpen[i]);
+                    _difficultyInfoBack[i].onClick.AddListener(CloseDifficultyInfo);
+                    _difficultyInfoPanels[i].SetActive(false);
+                }
+            }
             _settings.gameObject.SetActive(false);
             _aboutPanel.SetActive(false);
             _buttonsPanel.SetActive(true);
@@ -94,14 +152,84 @@ namespace Fabula.Incrementant.Menu
             _quit.onClick.RemoveListener(Quit);
             _language.onClick.RemoveListener(NextLanguage);
             Loc.LanguageChanged -= RefreshSave;
+            if (_hasTutorialChoice)
+            {
+                _playTutorial.onClick.RemoveListener(PlayTutorial);
+                _skipTutorial.onClick.RemoveListener(SkipTutorial);
+                _tutorialBack.onClick.RemoveListener(CloseTutorialChoice);
+            }
+            if (_hasDifficultyChoice)
+            {
+                _apprentice.onClick.RemoveListener(ChooseApprentice);
+                _easy.onClick.RemoveListener(ChooseEasy);
+                _normal.onClick.RemoveListener(ChooseNormal);
+                _hard.onClick.RemoveListener(ChooseHard);
+                _difficultyBack.onClick.RemoveListener(CloseDifficultyChoice);
+            }
+            if (_hasDifficultyInfo && _infoOpen != null)
+            {
+                for (int i = 0; i < _difficultyInfo.Length; i++)
+                {
+                    _difficultyInfo[i].onClick.RemoveListener(_infoOpen[i]);
+                    _difficultyInfoBack[i].onClick.RemoveListener(CloseDifficultyInfo);
+                }
+                _infoOpen = null;
+            }
         }
 
-        /// <summary>Há um save rápido legível: Continuar só vale com o arquivo presente.</summary>
+        /// <summary>Os três vetores do "I" têm o mesmo tamanho e nenhum item vazio.</summary>
+        bool ValidInfo()
+        {
+            if (_difficultyInfo == null || _difficultyInfoPanels == null || _difficultyInfoBack == null || _difficultyInfo.Length == 0 ||
+                _difficultyInfoPanels.Length != _difficultyInfo.Length || _difficultyInfoBack.Length != _difficultyInfo.Length)
+                return false;
+            for (int i = 0; i < _difficultyInfo.Length; i++)
+            {
+                if (_difficultyInfo[i] == null || _difficultyInfoPanels[i] == null || _difficultyInfoBack[i] == null)
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// "I" de um cartão (pedido de 2026-12-11): abre, sobre os cartões, o painel com a diferença daquele modo para o
+        /// Normal. Voltar ou ESC fecham só ele; os cartões continuam abertos atrás.
+        /// </summary>
+        void OpenDifficultyInfo(int index)
+        {
+            if (_loading)
+                return;
+            CloseDifficultyInfo();
+            _difficultyInfoPanels[index].SetActive(true);
+        }
+
+        void CloseDifficultyInfo()
+        {
+            foreach (GameObject panel in _difficultyInfoPanels)
+                panel.SetActive(false);
+        }
+
+        bool DifficultyInfoOpen
+        {
+            get
+            {
+                if (!_hasDifficultyInfo)
+                    return false;
+                foreach (GameObject panel in _difficultyInfoPanels)
+                {
+                    if (panel.activeSelf)
+                        return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>Há algum save (rápido, auto-save ou a cópia anterior do auto-save): Continuar só vale com um deles presente.</summary>
         void RefreshSave()
         {
             try
             {
-                _hasSave = File.Exists(SaveStorage.QuickSavePath);
+                _hasSave = SaveStorage.AnySave();
             }
             catch (IOException)
             {
@@ -123,13 +251,84 @@ namespace Fabula.Incrementant.Menu
             RefreshSave();
         }
 
+        /// <summary>
+        /// Iniciar nova colônia: primeiro a dificuldade, depois a pergunta do tutorial. Sem o painel de dificuldade na cena vale
+        /// o Normal; sem o do tutorial, começa com ele.
+        /// </summary>
         void StartNew()
         {
             if (_loading)
                 return;
-            GameLaunch.RequestNew();
+            _difficulty = GameDifficulty.Normal;
+            _buttonsPanel.SetActive(false);
+            if (_hasDifficultyChoice)
+                _difficultyPanel.SetActive(true);
+            else
+                OpenTutorialChoice();
+        }
+
+        void ChooseApprentice() => ChooseDifficulty(GameDifficulty.Apprentice);
+
+        void ChooseEasy() => ChooseDifficulty(GameDifficulty.Easy);
+
+        void ChooseNormal() => ChooseDifficulty(GameDifficulty.Normal);
+
+        void ChooseHard() => ChooseDifficulty(GameDifficulty.Hard);
+
+        void ChooseDifficulty(GameDifficulty difficulty)
+        {
+            if (_loading)
+                return;
+            _difficulty = difficulty;
+            if (_hasDifficultyInfo)
+                CloseDifficultyInfo();
+            _difficultyPanel.SetActive(false);
+            OpenTutorialChoice();
+        }
+
+        void OpenTutorialChoice()
+        {
+            if (!_hasTutorialChoice)
+            {
+                StartNew(true);
+                return;
+            }
+            _tutorialPanel.SetActive(true);
+        }
+
+        void CloseDifficultyChoice()
+        {
+            if (_hasDifficultyInfo)
+                CloseDifficultyInfo();
+            _difficultyPanel.SetActive(false);
+            _buttonsPanel.SetActive(true);
+        }
+
+        bool DifficultyChoiceOpen => _hasDifficultyChoice && _difficultyPanel.activeSelf;
+
+        void PlayTutorial() => StartNew(true);
+
+        void SkipTutorial() => StartNew(false);
+
+        void StartNew(bool tutorial)
+        {
+            if (_loading)
+                return;
+            GameLaunch.RequestNew(tutorial, _difficulty);
             Load();
         }
+
+        /// <summary>Voltar da pergunta do tutorial: volta para a escolha de dificuldade (ou para a coluna, sem ela).</summary>
+        void CloseTutorialChoice()
+        {
+            _tutorialPanel.SetActive(false);
+            if (_hasDifficultyChoice)
+                _difficultyPanel.SetActive(true);
+            else
+                _buttonsPanel.SetActive(true);
+        }
+
+        bool TutorialChoiceOpen => _hasTutorialChoice && _tutorialPanel.activeSelf;
 
         void ContinueSaved()
         {
@@ -175,7 +374,7 @@ namespace Fabula.Incrementant.Menu
         void Update()
         {
             // As configurações se fecham sozinhas (VOLTAR ou ESC): a coluna de botões volta.
-            if (!_settings.gameObject.activeSelf && !_aboutPanel.activeSelf && !_buttonsPanel.activeSelf)
+            if (!_settings.gameObject.activeSelf && !_aboutPanel.activeSelf && !TutorialChoiceOpen && !DifficultyChoiceOpen && !_buttonsPanel.activeSelf)
                 _buttonsPanel.SetActive(true);
 
             Keyboard keyboard = Keyboard.current;
@@ -185,6 +384,12 @@ namespace Fabula.Incrementant.Menu
                 _settings.Close();
             else if (_aboutPanel.activeSelf)
                 CloseAbout();
+            else if (TutorialChoiceOpen && !_loading)
+                CloseTutorialChoice();
+            else if (DifficultyInfoOpen && !_loading)
+                CloseDifficultyInfo();
+            else if (DifficultyChoiceOpen && !_loading)
+                CloseDifficultyChoice();
         }
     }
 }

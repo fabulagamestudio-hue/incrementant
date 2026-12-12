@@ -84,7 +84,78 @@ namespace Fabula.Incrementant.Tests
             }
             Assert.GreaterOrEqual(minX, 40);
             Assert.LessOrEqual(maxX, 46);
-            Assert.Greater(maxX - minX, 1, "Dentro da sala ela anda, não fica parada.");
+        }
+
+        /// <summary>Câmara aberta de <paramref name="xMin"/>..<paramref name="xMax"/> x 1..<paramref name="yMax"/>, toda pintada como sala da rainha.</summary>
+        static void DigRoom(PixelGrid grid, int xMin, int xMax, int yMax)
+        {
+            for (int x = xMin; x <= xMax; x++)
+            for (int y = 1; y <= yMax; y++)
+                grid.Set(x, y, CellMaterial.Empty);
+            PaintRoom(grid, xMin, xMax, 1, yMax);
+        }
+
+        [Test]
+        public void QueenInALowRoom_StaysStill_InsteadOfCrossingTheWalls()
+        {
+            // Sala de 2 células de altura: o corpo da rainha (5x3) não cabe em lugar nenhum.
+            PixelGrid grid = MakeCorridor(60, 12, 11);
+            for (int x = 30; x <= 50; x++)
+                grid.Set(x, 3, CellMaterial.Dirt);
+            PaintRoom(grid, 30, 50, 1, 2);
+            var layout = new TerrainLayout(20, new Vector2Int(20, 1), 30, 35);
+            var colony = new AntColony(grid, new ColonySettings(), layout, seed: 3);
+            for (int i = 0; i < 60 * 20 && !colony.QueenInRoom; i++)
+                colony.Tick(Dt);
+            Assert.IsTrue(colony.QueenInRoom);
+
+            for (int i = 0; i < 60 * 3; i++)
+                colony.Tick(Dt);
+            Vector2Int rest = new Vector2Int(colony.Queen.X, colony.Queen.Y);
+            for (int i = 0; i < 60 * 20; i++)
+            {
+                colony.Tick(Dt);
+                Assert.AreEqual(rest, new Vector2Int(colony.Queen.X, colony.Queen.Y), "Sem lugar para o corpo, ela fica parada.");
+            }
+        }
+
+        [Test]
+        public void QueenInALargeRoom_WalksOnlyWhereHerBodyFits()
+        {
+            PixelGrid grid = MakeCorridor(80, 20, 19);
+            DigRoom(grid, 40, 59, 12); // 20x12, ligada ao corredor pela esquerda
+            var layout = new TerrainLayout(20, new Vector2Int(20, 1), 30, 35);
+            var settings = new ColonySettings();
+            var colony = new AntColony(grid, settings, layout, seed: 7);
+            for (int i = 0; i < 60 * 20 && !colony.QueenInRoom; i++)
+                colony.Tick(Dt);
+            Assert.IsTrue(colony.QueenInRoom);
+
+            // Deixa ela sair da porta (ponto apertado) até o miolo.
+            for (int i = 0; i < 60 * 5; i++)
+                colony.Tick(Dt);
+
+            Vector2Int size = settings.QueenClearance;
+            int minX = int.MaxValue, maxX = int.MinValue;
+            for (int i = 0; i < 60 * 30; i++)
+            {
+                colony.Tick(Dt);
+                Ant queen = colony.Queen;
+                Assert.IsTrue(Fits(grid, queen.X, queen.Y, size.x, size.y) || Fits(grid, queen.X, queen.Y, size.y, size.x),
+                    $"O corpo da rainha encostaria na parede em ({queen.X},{queen.Y}).");
+                minX = Mathf.Min(minX, queen.X);
+                maxX = Mathf.Max(maxX, queen.X);
+            }
+            Assert.Greater(maxX - minX, 1, "Com espaço, ela anda pela sala, não fica parada.");
+        }
+
+        static bool Fits(PixelGrid grid, int x, int y, int w, int h)
+        {
+            for (int cy = y - h / 2; cy < y - h / 2 + h; cy++)
+            for (int cx = x - w / 2; cx < x - w / 2 + w; cx++)
+                if (!grid.InBounds(cx, cy) || grid.IsSolid(cx, cy))
+                    return false;
+            return true;
         }
 
         [Test]
@@ -107,8 +178,12 @@ namespace Fabula.Incrementant.Tests
         public void QueenWithoutARoom_WandersTheAnthill_WithoutGoingOutside()
         {
             // Sem sala da rainha, ela não fica parada: anda pelo formigueiro como uma formiga ociosa, sem sair pelo poço.
-            const int surface = 10;
+            // O corredor tem 8 de altura para o corpo dela (5x3) caber; o poço de 1 célula, não.
+            const int surface = 12;
             PixelGrid grid = MakeCorridor(80, 20, surface);
+            for (int x = 2; x < 78; x++)
+            for (int y = 4; y <= 8; y++)
+                grid.Set(x, y, CellMaterial.Empty);
             for (int y = 1; y <= surface; y++)
                 grid.Set(40, y, CellMaterial.Empty);
             var layout = new TerrainLayout(40, new Vector2Int(40, 1), 50, 60);

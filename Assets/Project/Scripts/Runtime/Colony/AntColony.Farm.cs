@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Fabula.Incrementant.Audio;
 using Fabula.Incrementant.Juice;
 using Fabula.Incrementant.World;
@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Fabula.Incrementant.Colony
 {
     /// <summary>
-    /// Fazenda de pulgões (pedido do desenvolvedor em 2026-10-22). O chão da fazenda pintada é dividido em baias de
-    /// <see cref="StallWidth"/> células: cocho de areia, cocho de água (lado a lado) e o lugar do pulgão. A fazenda cria um
+    /// Fazenda de pulgões (pedido do desenvolvedor em 2026-10-22). Desde o REQ-196 (etapa 3) as baias são construídas
+    /// (<see cref="AphidStall"/>, AntColony.Stalls.cs): cocho de areia, cocho de água e o lugar do pulgão. A fazenda cria um
     /// pulgão por vez até o limite (<see cref="AphidCap"/>) e as baias livres. Sem fazendeira, o pulgão só pinga água; com a
     /// fazendeira ordenhando e os dois cochos cheios, ele come a areia, bebe a água e solta areia, folhas, água e às vezes um
     /// cogumelo luminoso, como itens soltos na fazenda (as formigas os levam aos depósitos). Mordido por um cupim, vira o
@@ -16,17 +16,15 @@ namespace Fabula.Incrementant.Colony
     /// </summary>
     public sealed partial class AntColony
     {
-        /// <summary>Largura (células) de uma baia: cocho de areia, cocho de água e o pulgão (2 células, o sprite tem 2,5).</summary>
-        public const int StallWidth = 4;
-        const int WaterTroughOffset = 1;
-        const int AphidOffset = 2;
+        /// <summary>Do cocho de areia ao de água, na fileira de baixo da baia (cantos de baixo, REQ-196 etapa 3).</summary>
+        const int WaterTroughOffset = 2;
         /// <summary>Teto de células da busca de lugar livre para o que a ordenha solta.</summary>
         const int FarmSpotSearchLimit = 800;
         /// <summary>Até onde (células, em xadrez) o pulgão preto enxerga uma formiga para ir atrás dela.</summary>
         const int BlackAphidSight = 16;
 
         readonly List<Aphid> _aphids = new List<Aphid>();
-        // Baias da última leitura do chão da fazenda: célula do cocho de areia, em ordem (linha, coluna).
+        // Baias prontas da última leitura (AntColony.Stalls.cs): célula do cocho de areia, em ordem (linha, coluna).
         readonly List<int> _stalls = new List<int>();
         readonly HashSet<int> _stallSet = new HashSet<int>();
         // Todas as células das baias (cochos e lugar do pulgão): o que está nelas não é item solto nem recebe o que a ordenha solta.
@@ -67,7 +65,10 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Quantos pulgões a fazenda cria no máximo: a base mais o A+1.</summary>
         public int AphidCap => _settings.AphidBaseCap + Effects.AphidCapBonus;
 
-        /// <summary>Baias no chão da fazenda (cada pulgão precisa de uma).</summary>
+        /// <summary>Chance de cada ordenha soltar também um cogumelo luminoso: ColonySettings + a galeria.</summary>
+        public float MilkMushroomChance => _settings.MilkMushroomChance + Effects.MilkMushroomBonus;
+
+        /// <summary>Baias prontas na fazenda (cada pulgão precisa de uma).</summary>
         public int StallCount => _stalls.Count;
 
         /// <summary>A câmara A0 foi comprada: o pincel da fazenda está liberado.</summary>
@@ -90,7 +91,39 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Cochos vazios esperando areia ou água agora.</summary>
         public int TroughsWaiting => _troughsWantSand + _troughsWantWater;
 
-        float BreedSeconds => _settings.AphidBreedSeconds * Effects.AphidBreedTime;
+        float BreedSeconds => _settings.AphidBreedSeconds * Effects.AphidBreedTime * ProductionTimeScale;
+
+        /// <summary>
+        /// Cria do próximo pulgão (0 a 1) e o lugar onde ele vai nascer, para a barra (2026-12-12); negativo sem vaga ou baia livre.
+        /// </summary>
+        public float AphidBreedProgress(out Vector2Int cell)
+        {
+            cell = default;
+            int stall = _aphids.Count < AphidCap ? FreeStall() : -1;
+            if (stall < 0 || BreedSeconds <= 0f)
+                return -1f;
+            cell = AphidCell(stall);
+            return Mathf.Clamp01(_breedTimer / BreedSeconds);
+        }
+
+        /// <summary>
+        /// Produção do pulgão na baia (0 a 1), para a barra (2026-12-12): alimentado, a ordenha; com fome, o melado que pinga.
+        /// Negativo sem baia ou fora da fazenda. <paramref name="blocked"/>: o tempo acabou e o produto não coube no chão.
+        /// </summary>
+        public float AphidProduction(Aphid aphid, out bool blocked)
+        {
+            blocked = false;
+            if (aphid.Stall < 0 || !_grid.IsFarmRoom(aphid.X, aphid.Y))
+                return -1f;
+            float total = aphid.Fed
+                ? _settings.AphidMilkSeconds * Effects.MilkTime * ProductionTimeScale
+                : _settings.AphidDripSeconds * ProductionTimeScale;
+            if (total <= 0f)
+                return -1f;
+            float progress = (aphid.Fed ? aphid.MilkTimer : aphid.DripTimer) / total;
+            blocked = progress >= 1f;
+            return Mathf.Clamp01(progress);
+        }
 
         bool CanBreedAphid => _aphids.Count < AphidCap && FreeStall() >= 0;
 
@@ -100,29 +133,25 @@ namespace Fabula.Incrementant.Colony
 
         // ---------------------------------------------------------------- baias
 
-        /// <summary>Chão da fazenda: célula pintada, livre (sem material, nutriente nem água), caminhável e com algo sólido embaixo.</summary>
-        bool IsFarmFloor(int x, int y) =>
-            _grid.IsFarmRoom(x, y) && !_grid.IsSolid(x, y) && _grid.IsSolid(x, y - 1) && !_grid.HasNutrient(x, y) &&
-            _walkability.IsWalkable(x, y);
-
         /// <summary>Destino de passeio: célula da fazenda caminhável encostada em algo sólido (chão, parede ou teto).</summary>
         bool IsFarmSurface(int x, int y) =>
             _grid.IsFarmRoom(x, y) && AntNavigation.IsWalkable(_grid, x, y) && AntNavigation.TouchesSolid(_grid, x, y);
 
+        /// <summary>Lugar do pulgão na baia: a boca, no meio da fileira de cima (o cocho de areia é o canto de baixo à esquerda).</summary>
         Vector2Int AphidCell(int stall) =>
-            new Vector2Int(stall % _grid.Width + AphidOffset, stall / _grid.Width);
+            new Vector2Int(stall % _grid.Width + 1, stall / _grid.Width + 1);
 
         int WaterTrough(int stall) => stall + WaterTroughOffset;
 
         /// <summary>
-        /// Lê as baias (e o chão onde os pulgões passeiam) de novo quando a fazenda foi pintada ou o terreno dela mudou. As
-        /// baias com pulgão ficam onde estão enquanto as 4 células delas continuarem chão (os cochos cheios não mudam de lugar
-        /// quando o chão muda ao lado). O resto de cada trecho reto de chão é cortado em baias de <see cref="StallWidth"/>, da
-        /// esquerda para a direita, pulando as baias mantidas. Pulgão cuja baia sumiu fica sem baia e procura outra livre.
+        /// Lê as baias prontas (e o chão onde os pulgões passeiam) de novo quando a fazenda foi pintada, o terreno dela mudou ou
+        /// uma baia entrou, saiu ou ficou pronta (<see cref="_stallSitesVersion"/>). Desde o REQ-196 (etapa 3) só a baia
+        /// construída (<see cref="CollectStallSites"/>) vale; o pulgão cuja baia sumiu fica sem baia e procura outra livre.
         /// </summary>
         void CollectStalls()
         {
-            long chunkHash = 17;
+            CollectStallSites();
+            long chunkHash = 17 + _stallSitesVersion * 1000003L;
             if (_grid.FarmRoomCount > 0)
             {
                 for (int cy = 0; cy < _grid.ChunkRows; cy++)
@@ -139,18 +168,17 @@ namespace Fabula.Incrementant.Colony
             _stalls.Clear();
             _stallSet.Clear();
             _stallCells.Clear();
+            _stallOfTrough.Clear();
             _farmSurface.Clear();
             foreach (Aphid aphid in _aphids)
                 aphid.WanderTarget = -1;
             if (_grid.FarmRoomCount > 0)
             {
                 int w = _grid.Width;
-                foreach (Aphid aphid in _aphids)
+                foreach (AphidStall site in _stallSites)
                 {
-                    if (aphid.Stall >= 0 && IsFreeStallSpot(aphid.Stall))
-                        AddStall(aphid.Stall);
-                    else
-                        aphid.Stall = -1;
+                    if (site.Built)
+                        AddStall(site);
                 }
                 RectInt area = _grid.Active;
                 for (int cy = 0; cy < _grid.ChunkRows; cy++)
@@ -165,69 +193,34 @@ namespace Fabula.Incrementant.Colony
                     {
                         if (IsFarmSurface(x, y))
                             _farmSurface.Add(y * w + x);
-                        // Começo de um trecho de chão: o trecho segue para a direita, mesmo passando para o bloco vizinho.
-                        if (!IsFarmFloor(x, y) || IsFarmFloor(x - 1, y))
-                            continue;
-                        int end = x;
-                        while (IsFarmFloor(end + 1, y))
-                            end++;
-                        int sx = x;
-                        while (sx + StallWidth - 1 <= end)
-                        {
-                            int taken = LastStallCell(y * w + sx);
-                            if (taken >= 0)
-                            {
-                                sx = taken % w + 1; // depois da baia mantida
-                                continue;
-                            }
-                            AddStall(y * w + sx);
-                            sx += StallWidth;
-                        }
                     }
                 }
                 _stalls.Sort();
             }
-            else
+            foreach (Aphid aphid in _aphids)
             {
-                foreach (Aphid aphid in _aphids)
+                if (aphid.Stall >= 0 && !_stallSet.Contains(aphid.Stall))
                     aphid.Stall = -1;
             }
             // O que estava num cocho que deixou de existir vira item solto.
             _grid.TouchStore();
         }
 
-        /// <summary>As <see cref="StallWidth"/> células a partir de <paramref name="stall"/> são chão, na mesma linha, e nenhuma é de outra baia.</summary>
-        bool IsFreeStallSpot(int stall)
+        void AddStall(AphidStall site)
         {
-            int w = _grid.Width;
-            int x = stall % w, y = stall / w;
-            if (x + StallWidth > w)
-                return false;
-            for (int k = 0; k < StallWidth; k++)
-            {
-                if (!IsFarmFloor(x + k, y) || _stallCells.Contains(stall + k))
-                    return false;
-            }
-            return true;
-        }
-
-        /// <summary>Célula mais à direita, entre as <see cref="StallWidth"/> a partir de <paramref name="stall"/>, que já é de uma baia; -1 = nenhuma.</summary>
-        int LastStallCell(int stall)
-        {
-            for (int k = StallWidth - 1; k >= 0; k--)
-            {
-                if (_stallCells.Contains(stall + k))
-                    return stall + k;
-            }
-            return -1;
-        }
-
-        void AddStall(int stall)
-        {
+            Vector2Int sand = site.SandTrough;
+            if (!_grid.InBounds(sand.x, sand.y) || !_grid.InBounds(site.WaterTrough.x, site.WaterTrough.y))
+                return;
+            int stall = _grid.ToIndex(sand.x, sand.y);
             _stalls.Add(stall);
             _stallSet.Add(stall);
-            for (int k = 0; k < StallWidth; k++)
-                _stallCells.Add(stall + k);
+            _stallOfTrough[stall] = site;
+            for (int k = 0; k < 6; k++)
+            {
+                Vector2Int c = site.Cell(k);
+                if (_grid.InBounds(c.x, c.y))
+                    _stallCells.Add(_grid.ToIndex(c.x, c.y));
+            }
         }
 
         /// <summary>Primeira baia sem pulgão (-1 = nenhuma).</summary>
@@ -270,11 +263,18 @@ namespace Fabula.Incrementant.Colony
             return best;
         }
 
-        /// <summary>O item está preso na fazenda: cocho ou lugar de uma baia, cogumelo sem depósito de cogumelos com vaga, areia da fazenda sem depósito de areia.</summary>
+        /// <summary>
+        /// O item está preso na fazenda: areia no cocho de areia ou água no de água, cogumelo sem depósito de cogumelos com vaga,
+        /// areia da fazenda sem depósito de areia. Outro item numa célula de baia (areia no cocho de água, item no lugar do
+        /// pulgão ou no meio da fileira de baixo) é solto e sai dali (relato de 2026-12-11: cochos tampados
+        /// assim nunca eram enchidos, e os pulgões ficavam sem comer nem ser ordenhados).
+        /// </summary>
         bool IsFarmHeld(int x, int y, byte item)
         {
-            if (_stallCells.Contains(_grid.ToIndex(x, y)))
-                return true;
+            int index = _grid.ToIndex(x, y);
+            if (_stallCells.Contains(index))
+                return _stallSet.Contains(index) ? item == StoredItems.Sand
+                     : _stallSet.Contains(index - WaterTroughOffset) && item == StoredItems.Water;
             if (item == StoredItems.Mushroom)
                 return !(MushroomDepot && _storeFree[(int)StorageKind.Mushroom] > 0);
             return item == StoredItems.Sand && !SandDepot && _grid.IsFarmRoom(x, y);
@@ -312,13 +312,13 @@ namespace Fabula.Incrementant.Colony
             _sources.Clear();
             foreach (Aphid aphid in _aphids)
             {
-                if (aphid.Stall < 0)
+                if (aphid.Stall < 0 || !_stallOfTrough.TryGetValue(aphid.Stall, out AphidStall site))
                     continue;
-                for (int k = 0; k < StallWidth; k++)
+                for (int k = 0; k < 6; k++)
                 {
-                    int i = aphid.Stall + k;
-                    if (_walkability.IsWalkableAt(i))
-                        _sources.Add(i);
+                    Vector2Int c = site.Cell(k);
+                    if (_grid.InBounds(c.x, c.y) && _walkability.IsWalkable(c.x, c.y))
+                        _sources.Add(_grid.ToIndex(c.x, c.y));
                 }
             }
             UpdateField(_farmField, _sources);
@@ -335,8 +335,9 @@ namespace Fabula.Incrementant.Colony
         void BuildFarmItemFields()
         {
             _mushroomItems = 0;
-            // Só com cogumelo guardado e marca de cogumelo esperando: sem um dos dois, ninguém busca cogumelo.
-            if (_grid.StoredCount(StorageKind.Mushroom) == 0 || _grid.BuildMarkedCount == 0)
+            // Só com cogumelo guardado e marca de cogumelo esperando (ou a rainha ligada na lista do cogumelo): sem isso, ninguém
+            // busca cogumelo.
+            if (_grid.StoredCount(StorageKind.Mushroom) == 0 || _grid.BuildMarkedCount == 0 && !MushroomQueenRouted)
             {
                 if (!_mushroomFieldIdle)
                 {
@@ -488,7 +489,9 @@ namespace Fabula.Incrementant.Colony
             }
             if (CanBreedAphid)
             {
-                _breedTimer += deltaTime;
+                // REQ-110: o pulgão novo vai para a primeira baia livre; a sala dela dá o ritmo.
+                int stall = FreeStall();
+                _breedTimer += deltaTime * (stall >= 0 ? RoomRate(stall) : 1f);
                 if (_breedTimer >= BreedSeconds)
                 {
                     _breedTimer = 0f;
@@ -542,6 +545,18 @@ namespace Fabula.Incrementant.Colony
                 if (aphid.Stall >= 0)
                     _farmDirty = true;
             }
+            // Fora da fazenda (a sala foi apagada e pintada em outro lugar, caiu dela): volta andando pelo caminho até as baias,
+            // como as formigas, sem comer nem produzir no caminho (relato de 2026-12-11: ficavam parados na superfície, porque
+            // o passo do passeio só aceita célula da fazenda). Sem caminho, espera onde está.
+            if (!_grid.IsFarmRoom(body.X, body.Y))
+            {
+                aphid.EatTimer = 0f;
+                aphid.WanderTarget = -1;
+                if (body.Cooldown <= 0f &&
+                    (_farmFieldsIdle || _farmField.Get(body.X, body.Y) == FlowField.Unreachable || !StepDownhill(body, _farmField)))
+                    Hold(body);
+                return;
+            }
             if (aphid.Stall < 0)
             {
                 // Sem baia: não come nem produz; só passeia até abrir uma.
@@ -555,17 +570,19 @@ namespace Fabula.Incrementant.Colony
             bool milking = farmer != null && farmer.Interacting && farmer.State == AntState.TendingAphid;
             if (milking && aphid.Fed)
             {
-                aphid.MilkTimer += deltaTime * Tree.MilkRate(farmer.Role);
-                if (aphid.MilkTimer >= _settings.AphidMilkSeconds * Effects.MilkTime && Milk(aphid))
+                aphid.MilkTimer += deltaTime * RoomRate(aphid.Stall); // REQ-110: baia de sala incompleta, no corte
+                if (aphid.MilkTimer >= _settings.AphidMilkSeconds * Effects.MilkTime * ProductionTimeScale && Milk(aphid))
                     aphid.MilkTimer = 0f;
             }
             else
             {
                 aphid.DripTimer += deltaTime;
-                if (aphid.DripTimer >= _settings.AphidDripSeconds && DropFarmItems(aphid, 0, 0, 1, false))
+                bool noMushroom = false;
+                if (aphid.DripTimer >= _settings.AphidDripSeconds * ProductionTimeScale && DropFarmItems(aphid, 0, 0, YieldScale, ref noMushroom))
                 {
                     aphid.DripTimer = 0f;
                     AphidDrips++;
+                    Emit(SfxId.SweetDrip, aphid.X, aphid.Y);
                 }
             }
 
@@ -670,9 +687,15 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Ordenha pronta: solta a colheita e o pulgão fica com fome de novo. <c>false</c> = sem lugar na fazenda para ela.</summary>
         bool Milk(Aphid aphid)
         {
-            bool mushroom = FarmRng.NextDouble() < _settings.MilkMushroomChance;
-            if (!DropFarmItems(aphid, _settings.MilkSand, _settings.MilkLeaves, _settings.MilkWater, mushroom))
+            // Um sorteio por colheita, guardado até ela caber na fazenda (ZCG, REQ-102).
+            if (aphid.MushroomRoll < 0)
+                aphid.MushroomRoll = (sbyte)(FarmRng.NextDouble() < MilkMushroomChance ? 1 : 0);
+            bool mushroom = aphid.MushroomRoll == 1;
+            // REQ-185: no Fácil, a ordenha rende o dobro (o cogumelo, raro, continua 1).
+            int yield = YieldScale;
+            if (!DropFarmItems(aphid, _settings.MilkSand * yield, _settings.MilkLeaves * yield, _settings.MilkWater * yield, ref mushroom))
                 return false;
+            aphid.MushroomRoll = -1;
             aphid.Fed = false;
             AphidMilkings++;
             if (mushroom)
@@ -683,13 +706,19 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Solta os itens nas células livres da fazenda mais perto do pulgão (sem material, item, nutriente nem água, fora das
-        /// baias). Sem lugar para todos, não solta nenhum e devolve false (o pulgão espera as formigas levarem o que já está lá).
+        /// baias). Cada tipo só sai até o que cabe no destino dele (<see cref="FarmOutputRoom"/>, pedido do desenvolvedor em
+        /// 2026-12-11: o que não tem onde ficar não é produzido); <paramref name="mushroom"/> volta false se o cogumelo não coube.
+        /// Nada a soltar ou sem lugar na fazenda para todos, não solta nenhum e devolve false (o pulgão espera).
         /// </summary>
-        bool DropFarmItems(Aphid aphid, int sand, int leaves, int water, bool mushroom)
+        bool DropFarmItems(Aphid aphid, int sand, int leaves, int water, ref bool mushroom)
         {
+            sand = Mathf.Min(sand, FarmOutputRoom(StorageKind.Sand));
+            leaves = Mathf.Min(leaves, FarmOutputRoom(StorageKind.Food));
+            water = Mathf.Min(water, FarmOutputRoom(StorageKind.Water));
+            mushroom &= FarmOutputRoom(StorageKind.Mushroom) > 0;
             int count = sand + leaves + water + (mushroom ? 1 : 0);
             if (count == 0)
-                return true;
+                return false;
             FindFarmSpots(aphid.X, aphid.Y, count, _farmSpots);
             if (_farmSpots.Count < count)
                 return false;
@@ -710,6 +739,35 @@ namespace Fabula.Incrementant.Colony
             return true;
         }
 
+        /// <summary>
+        /// Quantos itens do tipo a fazenda ainda pode soltar. Com o depósito do tipo aberto (<see cref="StockOpen"/>): as vagas
+        /// livres, menos o que já está a caminho dele e menos os itens do tipo largados fora dele (fora dos cochos), que vão
+        /// ocupar essas vagas. Assim a produção para com o depósito cheio, em vez de o que sobra das estações ir para o chão
+        /// e a fazenda repor sem fim (relato de 2026-12-11: lago de água no formigueiro). Sem depósito, o lugar é o chão da
+        /// fazenda, que <see cref="FindFarmSpots"/> já limita.
+        /// </summary>
+        int FarmOutputRoom(StorageKind kind)
+        {
+            if (!StockOpen(kind))
+                return int.MaxValue;
+            int k = (int)kind;
+            int outside = _grid.StoredCount(kind) - _storeStock[k] - TroughItems(kind);
+            return Mathf.Max(0, _storeFree[k] - _storeIncoming[k] - Mathf.Max(0, outside));
+        }
+
+        /// <summary>Itens do tipo nos cochos (e no lugar do pulgão) das baias: são comida, não esperam vaga no depósito.</summary>
+        int TroughItems(StorageKind kind)
+        {
+            int n = 0, w = _grid.Width;
+            foreach (int cell in _stallCells)
+            {
+                byte item = _grid.GetStored(cell % w, cell / w);
+                if (item != StoredItems.None && StoredItems.KindOf(item) == kind)
+                    n++;
+            }
+            return n;
+        }
+
         void PlaceFarmItem(int cell, byte item, int width)
         {
             _grid.SetStored(cell % width, cell / width, item, (byte)(96 + FarmRng.Next(64)));
@@ -718,7 +776,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Lugar para o que a ordenha solta: célula da fazenda livre e caminhável (o item precisa ser alcançado), fora das baias.</summary>
         bool IsFarmSpot(int x, int y) =>
             _grid.IsFarmRoom(x, y) && !_grid.IsSolid(x, y) && _grid.GetStored(x, y) == StoredItems.None && !_grid.HasNutrient(x, y) &&
-            !_grid.HasWater(x, y) && !_stallCells.Contains(_grid.ToIndex(x, y)) && _walkability.IsWalkable(x, y);
+            !_grid.HasWater(x, y) && !IsWorkshopStructureCell(_grid.ToIndex(x, y)) && _walkability.IsWalkable(x, y);
 
         /// <summary>Até <paramref name="count"/> células livres da fazenda, das mais perto às mais longe, andando pela fazenda.</summary>
         void FindFarmSpots(int x, int y, int count, List<int> result)
@@ -757,13 +815,15 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Trabalho da fazendeira, na ordem: encher os cochos vazios (areia do depósito de areia ou solta, água do depósito de
-        /// água ou solta) e ordenhar um pulgão sem fazendeira. Sem nada disso, faz o trabalho da comum (segunda função).
+        /// água ou solta), construir as baias (REQ-196 etapa 3) e ordenhar um pulgão sem fazendeira. Sem nada disso, faz o
+        /// trabalho da comum (segunda função). Tudo pela seção Fazenda de pulgões.
         /// </summary>
-        bool TryFarmWork(Ant ant) => TryStartTroughFill(ant) || TryStartAphidCare(ant);
+        bool TryFarmWork(Ant ant) => TryStartTroughFill(ant) || TryStartStallWork(ant) || TryStartAphidCare(ant);
 
         /// <summary>A fazenda tem trabalho para a fazendeira emprestada como comum (ela volta ao papel).</summary>
-        bool FarmWorkWaiting => !_farmFieldsIdle && _aphids.Count > 0 &&
-                                (TroughFillOpen(true) || TroughFillOpen(false) || UntendedAphids() > 0);
+        bool FarmWorkWaiting => Work.IsEnabled(WorkSection.Farm) &&
+                                (StallWorkWaiting || !_farmFieldsIdle && _aphids.Count > 0 &&
+                                 (TroughFillOpen(true) || TroughFillOpen(false) || UntendedAphids() > 0));
 
         bool TroughFillOpen(bool sand) =>
             sand ? _troughsWantSand - _sandFeeders > 0 && _farmSandItems - _sandFeeders > 0
@@ -779,7 +839,7 @@ namespace Fabula.Incrementant.Colony
 
         bool TryStartTroughFill(Ant ant)
         {
-            if (_farmFieldsIdle || Recalled || _farmField.Get(ant.X, ant.Y) == FlowField.Unreachable)
+            if (_farmFieldsIdle || Recalled || _farmField.Get(ant.X, ant.Y) == FlowField.Unreachable || !SectionAllows(WorkSection.Farm, ant))
                 return false;
             return TryStartTroughFill(ant, true) || TryStartTroughFill(ant, false);
         }
@@ -890,7 +950,7 @@ namespace Fabula.Incrementant.Colony
                 PutBackFarmItem(ant);
                 return;
             }
-            WalkToCell(ant, cell, _farmField, _grid.IsFarmRoom(ant.X, ant.Y));
+            WalkToCell(ant, cell, _farmField);
         }
 
         /// <summary>O cocho (de areia ou de água) é de uma baia com pulgão e está vazio.</summary>
@@ -931,7 +991,8 @@ namespace Fabula.Incrementant.Colony
             {
                 int i = _floodQueue[head++];
                 int cx = i % w, cy = i / w;
-                if (!_grid.IsSolid(cx, cy) && !_stallCells.Contains(i) && !_grid.HasWater(cx, cy) && _grid.SetStored(cx, cy, item, shade))
+                if (!_grid.IsSolid(cx, cy) && !_stallCells.Contains(i) && !IsWorkshopStructureCell(i) && !_grid.HasWater(cx, cy) &&
+                    _grid.SetStored(cx, cy, item, shade))
                     return true;
                 for (int k = 0; k < 8; k++)
                 {
@@ -951,7 +1012,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Vai ordenhar um pulgão sem fazendeira (o mais perto; primeiro os de cocho cheio).</summary>
         bool TryStartAphidCare(Ant ant)
         {
-            if (_farmFieldsIdle || Recalled || _farmField.Get(ant.X, ant.Y) == FlowField.Unreachable)
+            if (_farmFieldsIdle || Recalled || _farmField.Get(ant.X, ant.Y) == FlowField.Unreachable || !SectionAllows(WorkSection.Farm, ant))
                 return false;
             Aphid target = PickAphid(ant);
             if (target == null)
@@ -1009,7 +1070,8 @@ namespace Fabula.Incrementant.Colony
                     aphid.Farmer = ant;
                 }
             }
-            if (aphid == null || aphid.Stall < 0 || Recalled || _farmFieldsIdle ||
+            // Seção parada: quem só cuida sai na hora (regra das seções).
+            if (aphid == null || aphid.Stall < 0 || Recalled || _farmFieldsIdle || !Work.IsEnabled(WorkSection.Farm) ||
                 ant.Role == AntRole.Farmer && (TroughFillOpen(true) || TroughFillOpen(false)) && !CanMilk(aphid))
             {
                 LeaveAphid(ant);
@@ -1021,7 +1083,7 @@ namespace Fabula.Incrementant.Colony
             if (Mathf.Abs(ant.X - aphid.X) > 2 || Mathf.Abs(ant.Y - aphid.Y) > 1)
             {
                 ant.Interacting = false;
-                WalkToCell(ant, new Vector2Int(aphid.X, aphid.Y), _farmField, _grid.IsFarmRoom(ant.X, ant.Y));
+                WalkToCell(ant, new Vector2Int(aphid.X, aphid.Y), _farmField);
                 return;
             }
             ant.Interacting = true;
@@ -1094,6 +1156,47 @@ namespace Fabula.Incrementant.Colony
             return true;
         }
 
+        /// <summary>
+        /// Rainha ligada na lista do cogumelo (pedido do desenvolvedor em 2026-12-09): vai pegar um cogumelo guardado ou solto que
+        /// ninguém foi buscar para levá-lo à rainha (seção Alimentar a rainha). Na mão, a marca do pincel ao alcance vem antes
+        /// (<see cref="UpdateHaulingMushroom"/>).
+        /// </summary>
+        bool TryStartMushroomFeed(Ant ant)
+        {
+            if (!MushroomQueenRouted || ReferenceEquals(ant, Queen) || _mushroomFieldIdle || _mushroomItems - _mushroomTakers <= 0 ||
+                !SectionAllows(WorkSection.QueenFeed, ant) || _mushroomField.Get(ant.X, ant.Y) == FlowField.Unreachable)
+                return false;
+            ReleaseDumpSide(ant);
+            ant.State = AntState.TakingStored;
+            ant.StoreUse = StoreUse.Mushroom;
+            ant.StoreTarget = StorageKind.None;
+            _mushroomTakers++;
+            UpdateTaking(ant);
+            return true;
+        }
+
+        /// <summary>Leva o cogumelo da mão à rainha; encostou (8 vizinhas), ela o come: <see cref="MushroomNutrientValue"/> nutrientes cada.</summary>
+        void DeliverMushroomToQueen(Ant ant)
+        {
+            if (Mathf.Abs(ant.X - Queen.X) > 1 || Mathf.Abs(ant.Y - Queen.Y) > 1)
+            {
+                WalkHomeTowards(ant, Queen.X, Queen.Y);
+                return;
+            }
+            int credited = 0;
+            while (ant.Carried == CellMaterial.GlowMushroom)
+            {
+                credited += CreditNutrientValue(MushroomNutrientValue);
+                EmitFx(FxId.NutrientGain, Queen.X, Queen.Y);
+                ant.DropTop();
+            }
+            Emit(SfxId.NutrientGainRich, Queen.X, Queen.Y);
+            if (credited > 0)
+                QueenNutrientsCredited?.Invoke(credited, new Vector2Int(Queen.X, Queen.Y));
+            ant.State = ant.Carried == CellMaterial.Empty ? AntState.Idle : AntState.Carrying;
+            ant.Cooldown = _settings.DropSeconds;
+        }
+
         /// <summary>Lugares de onde encaixar um cogumelo (vizinhos das marcas de cogumelo preenchíveis), montados com a obra.</summary>
         void UpdateMushroomSiteField(int sites)
         {
@@ -1112,7 +1215,7 @@ namespace Fabula.Incrementant.Colony
             UpdateField(_mushroomSiteField, _mushroomSiteSources);
         }
 
-        /// <summary>Com o cogumelo na mão: desce até uma marca de cogumelo e o encaixa; sem marca, devolve o cogumelo.</summary>
+        /// <summary>Com o cogumelo na mão: desce até uma marca de cogumelo e o encaixa; sem marca, leva à rainha (se ligada na lista do cogumelo) ou devolve o cogumelo.</summary>
         void UpdateHaulingMushroom(Ant ant)
         {
             int d = _mushroomSiteIdle ? FlowField.Unreachable : _mushroomSiteField.Get(ant.X, ant.Y);
@@ -1124,6 +1227,11 @@ namespace Fabula.Incrementant.Colony
             }
             if (d != FlowField.Unreachable && StepDownhill(ant, _mushroomSiteField))
                 return;
+            if (MushroomQueenRouted)
+            {
+                DeliverMushroomToQueen(ant);
+                return;
+            }
             ReturnHeldItem(ant);
         }
 
@@ -1136,10 +1244,12 @@ namespace Fabula.Incrementant.Colony
             byte item = StoredItems.Of(ant.Carried);
             if (TryStartStock(ant, StoredItems.KindOf(item)))
                 return;
-            if (DropItemNear(ant.X, ant.Y, item, ant.CarriedShade))
-            {
+            // Sem depósito com vaga, a pilha toda vai ao chão (os produtos das conversões vêm vários por viagem).
+            while (ant.CarriedCount > 0 && DropItemNear(ant.X, ant.Y, item, ant.CarriedShade))
                 ant.DropTop();
-                ant.State = ant.CarriedCount > 0 ? AntState.Carrying : AntState.Idle;
+            if (ant.CarriedCount == 0)
+            {
+                ant.State = AntState.Idle;
                 return;
             }
             Hold(ant);
@@ -1200,7 +1310,7 @@ namespace Fabula.Incrementant.Colony
             t.AttackTimer -= deltaTime;
             body.Cooldown -= deltaTime;
             Ant victim = AntInReach(body.X, body.Y);
-            if (victim == null && Mathf.Max(Mathf.Abs(Queen.X - body.X), Mathf.Abs(Queen.Y - body.Y)) <= RaidSettings.AttackReach)
+            if (victim == null && QueenInBiteReach(body.X, body.Y))
                 victim = Queen;
             if (victim != null)
             {
@@ -1212,7 +1322,7 @@ namespace Fabula.Incrementant.Colony
                 if (t.AttackTimer <= 0f)
                 {
                     t.AttackTimer = RaidSettings.AttackSeconds;
-                    WoundAnt(victim, _settings.BlackAphidDamage);
+                    WoundAnt(victim, _settings.BlackAphidDamage, t);
                 }
                 return;
             }

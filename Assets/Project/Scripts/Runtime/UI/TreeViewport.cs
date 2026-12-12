@@ -143,7 +143,7 @@ namespace Fabula.Incrementant.UI
         void KeyboardInput(float dt)
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            if (keyboard == null || SkillTreeScreen.Typing) // as letras vão para a busca
                 return;
             Vector2 dir = Vector2.zero;
             if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) dir.x -= 1f;

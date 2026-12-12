@@ -12,6 +12,8 @@ namespace Fabula.Incrementant.EditorTools.UI
     public static class UiSpriteImporter
     {
         public const string SpritesFolder = "Assets/Project/Art/UI/Sprites";
+        /// <summary>Barras de progresso do mundo (REQ-201), relativas a <see cref="SpritesFolder"/>.</summary>
+        public const string WorldBarsPrefix = "progress/world/";
 
         // Moldura de madeira dos painéis ~8 px; botões e barras têm cantos arredondados menores. Sprites que não
         // esticam (ícones, checkbox, toggle, badge, alça do slider) ficam sem borda.
@@ -37,6 +39,20 @@ namespace Fabula.Incrementant.EditorTools.UI
             ["progress/progress_track"] = new Vector4(6, 4, 6, 4),
             ["progress/progress_green"] = new Vector4(6, 4, 6, 4),
             ["progress/progress_amber"] = new Vector4(6, 4, 6, 4),
+            // Barras de progresso em trilho de madeira (REQ-200): HUD e mundo (pasta world, 16 px por célula).
+            ["progress/hud_track"] = new Vector4(1, 1, 1, 1),
+            ["progress/hud_fill_green"] = new Vector4(0, 1, 1, 1),
+            ["progress/hud_fill_amber"] = new Vector4(0, 1, 1, 1),
+            ["progress/hud_fill_gold"] = new Vector4(0, 1, 1, 1),
+            ["progress/world/world_track"] = new Vector4(7, 5, 7, 5),
+            ["progress/world/world_fill_gold"] = new Vector4(0, 1, 1, 1),
+            ["progress/world/world_fill_magenta"] = new Vector4(0, 1, 1, 1),
+            ["progress/world/world_fill_teal"] = new Vector4(0, 1, 1, 1),
+            ["progress/world/world_fill_gray"] = new Vector4(0, 1, 1, 1),
+            ["progress/world/world_hp_track"] = new Vector4(1, 1, 1, 1),
+            ["progress/world/world_hp_fill_green"] = new Vector4(0, 1, 1, 1),
+            ["progress/world/world_hp_fill_yellow"] = new Vector4(0, 1, 1, 1),
+            ["progress/world/world_hp_fill_red"] = new Vector4(0, 1, 1, 1),
             ["sliders/slider_track"] = new Vector4(6, 4, 6, 4),
             ["sliders/slider_fill"] = new Vector4(6, 4, 6, 4),
             ["scrollbar/scrollbar_track"] = new Vector4(4, 6, 4, 6),
@@ -85,6 +101,19 @@ namespace Fabula.Incrementant.EditorTools.UI
                          () => importer.textureCompression = TextureImporterCompression.Uncompressed);
             dirty |= Set(!importer.alphaIsTransparency, () => importer.alphaIsTransparency = true);
             dirty |= Set(importer.spriteBorder != border, () => importer.spriteBorder = border);
+            if (key.StartsWith(WorldBarsPrefix))
+            {
+                // Barras do mundo: 1 célula = 16 px, e malha retangular (SpriteRenderer em 9-slice exige FullRect).
+                dirty |= Set(!Mathf.Approximately(importer.spritePixelsPerUnit, 16f), () => importer.spritePixelsPerUnit = 16f);
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                if (settings.spriteMeshType != SpriteMeshType.FullRect)
+                {
+                    settings.spriteMeshType = SpriteMeshType.FullRect;
+                    importer.SetTextureSettings(settings);
+                    dirty = true;
+                }
+            }
             return dirty;
         }
 

@@ -23,6 +23,10 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Sprite[] _queenWalkFrames;
         [Tooltip("Quadros vista de cima da rainha. Vazio = os de cima, ampliados.")]
         [SerializeField] Sprite[] _queenTopFrames;
+        [Tooltip("Quadros de lado da rainha já desenhados a 45° (Rainha/Ant_Walk_Diag_*, 64x64, pivô no centro). Com estes e os de cima, ela pega quinas e rampas na diagonal; vazio = só degraus de 90°.")]
+        [SerializeField] Sprite[] _queenWalkDiagFrames;
+        [Tooltip("Quadros vista de cima da rainha a 45° (Rainha/Ant_Top_Diag_*).")]
+        [SerializeField] Sprite[] _queenTopDiagFrames;
         [Header("Cupins (Art/Ants/InimigaAlada)")]
         [Tooltip("Chegada em voo (4 quadros).")]
         [SerializeField] Sprite[] _termiteFly;
@@ -36,6 +40,14 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color _termiteHitColor = new Color(1f, 0.45f, 0.4f, 1f);
         [Tooltip("Cor do corpo do cupim morto, à espera de ser desmembrado.")]
         [SerializeField] Color _termiteCorpseColor = new Color(0.55f, 0.5f, 0.5f, 1f);
+        [Tooltip("Peças do bicho-pau (Art/Ants/BichoPau, REQ-131), montadas em esqueleto. Incompletas = o retângulo provisório abaixo.")]
+        [SerializeField] StickInsectArt _stickInsectArt = new StickInsectArt();
+        [Tooltip("Cor do retângulo provisório do bicho-pau (REQ-128), usado só sem as peças acima.")]
+        [SerializeField] Color _stickInsectPlaceholderColor = new Color(0.45f, 0.55f, 0.3f, 0.85f);
+        [Tooltip("Cor do retângulo provisório que marca a área da estocada enquanto a garra está erguida (REQ-130), só sem as peças: com o esqueleto, a garra erguida já mostra o alvo.")]
+        [SerializeField] Color _stickInsectClawColor = new Color(1f, 0.25f, 0.2f, 0.45f);
+        [Tooltip("Formiga em cima do bicho-pau (REQ-132): quanto o centro dela fica acima da linha da peça, em células.")]
+        [SerializeField, Min(0f)] float _riderLift = 0.6f;
         [Tooltip("Pulgões da fazenda: caminhada de lado e vista de cima (Art/Aphids), virados para a direita. Sem eles, os pulgões existem mas não aparecem.")]
         [SerializeField] Sprite[] _aphidWalk;
         [SerializeField] Sprite[] _aphidTop;
@@ -91,6 +103,12 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color32 _eggColor = new Color32(240, 222, 190, 255);
         [Tooltip("Nutriente na boca da formiga (Art/Ants/Item_Nutrient, 1 célula, na paleta). Vazio = quadrado na cor acima.")]
         [SerializeField] Sprite _nutrientSprite;
+        [Tooltip("Nutriente melhor da cozinha na boca (Art/Ants/Item_RichNutrient, REQ-118). Vazio = o nutriente comum.")]
+        [SerializeField] Sprite _richNutrientSprite;
+        [Tooltip("Tom mais apagado do pulso do nutriente melhor na boca: a cor vai dele ao branco e volta, no ritmo abaixo.")]
+        [SerializeField] Color _richNutrientDim = new Color(0.72f, 0.62f, 0.5f, 1f);
+        [Tooltip("Pulsos por segundo do nutriente melhor na boca (o mesmo Rich Nutrient Pulse Rate do AntFarmView, para casar com o do chão).")]
+        [SerializeField, Range(0.1f, 4f)] float _richNutrientPulseRate = 0.8f;
         [Tooltip("Gota de água na boca da formiga (Art/Ants/Item_Water). Vazio = quadrado na cor acima.")]
         [SerializeField] Sprite _waterSprite;
         [Tooltip("Minério na boca da formiga: cobre, ferro e ouro, nesta ordem (Art/Ants/Item_*Ore, o mesmo sprite do minério solto no AntFarmView). Vazio = o bloco do material.")]
@@ -103,8 +121,16 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Sprite[] _equipTop = new Sprite[0];
         [Tooltip("Camadas próprias de um papel, no lugar das gerais quando o papel tem corpo diferente (ex.: o capacete do soldado, de cabeção). Posição vazia = usa a geral.")]
         [SerializeField] RoleEquip[] _roleEquip = new RoleEquip[0];
-        [Tooltip("Tamanho da rainha em relação às formigas (mesmos quadros, escalados).")]
-        [SerializeField, Min(1f)] float _queenScale = 2f;
+        [Tooltip("Tamanho da rainha em relação às formigas (mesmos quadros, escalados). 1,6 (pedido de 2026-12-05) = corpo de ~5 x 2,9 células; com 2, o pixel dela batia com o do terreno (AntSpriteImporter.QueenPixelsPerUnit).")]
+        [SerializeField, Min(1f)] float _queenScale = 1.6f;
+
+        [Header("Depuração da rainha")]
+        [Tooltip("Desenha em volta da rainha o espaço que a simulação exige livre (vermelho, ColonySettings.QueenClearance, no sentido do último passo) e o corpo de referência (amarelo), na célula dela. Só para conferir o tamanho; desligue para jogar.")]
+        [SerializeField] bool _showQueenBox = true;
+        [SerializeField] Color _queenClearanceColor = new Color(1f, 0.2f, 0.2f, 0.9f);
+        [SerializeField] Color _queenBodyColor = new Color(1f, 0.9f, 0.2f, 0.9f);
+        [Tooltip("Corpo visível da rainha em células (comprimento x largura), a base da folga.")]
+        [SerializeField] Vector2 _queenBodyCells = new Vector2(5f, 2.9f);
 
         [Header("Barra do próximo ovo")]
         [Tooltip("Altura da barra sobre o centro da rainha (células).")]
@@ -183,6 +209,9 @@ namespace Fabula.Incrementant.AntFarm
             public float ReleaseTime = float.NegativeInfinity;
             /// <summary>Barra de vida, criada na primeira vez que o dono aparece ferido.</summary>
             public HealthBar Health;
+            /// <summary>Em cima do bicho-pau no quadro anterior, e onde (para os passos andarem com a distância).</summary>
+            public bool Riding;
+            public Vector3 RiderPosition;
         }
 
         /// <summary>
@@ -201,6 +230,11 @@ namespace Fabula.Incrementant.AntFarm
 
         readonly List<AntVisual> _visuals = new List<AntVisual>();
         readonly List<AntVisual> _termiteVisuals = new List<AntVisual>();
+        readonly List<AntVisual> _antCorpseVisuals = new List<AntVisual>();
+        AntVisual _stickInsectVisual;
+        StickInsectRig _stickInsectRig;
+        StickInsect _shownStickInsect; // o que o esqueleto desenha (fica depois da morte, para a queda)
+        SpriteRenderer _stickInsectClaw;
         readonly List<AntVisual> _aphidVisuals = new List<AntVisual>();
         readonly List<SpriteRenderer> _spitRenderers = new List<SpriteRenderer>();
         const float HitFlashSeconds = 0.15f;
@@ -209,6 +243,11 @@ namespace Fabula.Incrementant.AntFarm
         AntVisual _queenVisual;
         SpriteRenderer _layBarBack;
         SpriteRenderer _layBarFill;
+        WorldProgressBar _layBarArt;
+        readonly BarFx _layBarFx = new BarFx(BarFx.Shape.Bar); // animações da barra de postura (REQ-203)
+
+        /// <summary>Arte das barras (REQ-201), passada pelo <see cref="AntFarmGame"/>; com ela a barra de postura usa o trilho de madeira.</summary>
+        public ProgressBarArt ProgressArt { get; set; }
         Texture2D _pixelTexture;
         Sprite _pixelSprite;
         // Blocos carregados já montados: material, tom (16 faixas) e posição da célula no ciclo de 8x8 do atlas.
@@ -273,6 +312,219 @@ namespace Fabula.Incrementant.AntFarm
         }
 
         /// <summary>
+        /// Corpos de formiga (REQ-141): a arte do papel, de barriga para cima e apagada (<c>_termiteCorpseColor</c>), no chão ou
+        /// junto da rainha. O que está na boca de uma formiga é desenhado por ela (<see cref="Render"/>).
+        /// </summary>
+        public void RenderAntCorpses(PixelGrid grid, IReadOnlyList<AntCorpse> corpses, Vector3 origin, float simulationTime)
+        {
+            int shown = 0;
+            if (HasFrames)
+            {
+                foreach (AntCorpse corpse in corpses)
+                {
+                    if (corpse.Carrier != null)
+                        continue;
+                    if (_antCorpseVisuals.Count <= shown)
+                        _antCorpseVisuals.Add(CreateVisual($"AntCorpse_{_antCorpseVisuals.Count:000}", 1f, _sortingOrder - 1));
+                    AntVisual visual = _antCorpseVisuals[shown++];
+                    UpdateVisual(visual, corpse.Body, grid, origin, simulationTime, 0f);
+                    visual.Carried.gameObject.SetActive(false);
+                    visual.Transform.rotation = Quaternion.Euler(0f, 0f, visual.Angle + 180f);
+                    visual.Body.color = AntCorpseColor(corpse.Role);
+                }
+            }
+            for (int i = shown; i < _antCorpseVisuals.Count; i++)
+            {
+                if (_antCorpseVisuals[i].GameObject.activeSelf)
+                    _antCorpseVisuals[i].GameObject.SetActive(false);
+                _antCorpseVisuals[i].Initialized = false;
+            }
+        }
+
+        /// <summary>
+        /// Bicho-pau (REQ-127): o esqueleto em peças (<see cref="StickInsectRig"/>, REQ-131) andando sobre o piso do mundo ou,
+        /// no cerco (REQ-139), descendo pelo túnel, com a barra de vida em cima. Sem as peças na cena, o retângulo provisório do
+        /// tamanho do corpo (REQ-128) e, no cerco, um retângulo translúcido na área que as garras golpeiam.
+        /// </summary>
+        public void RenderStickInsect(StickInsect insect, Vector2Int size, PixelGrid grid, Vector3 origin, float deltaTime,
+                                      StickInsectCorpse corpse = null)
+        {
+            bool rig = _stickInsectArt != null && _stickInsectArt.Complete;
+            RenderStickInsectClaw(rig ? null : insect, origin);
+            // Morto, com o corpo ainda no chão (REQ-133, REQ-138): o esqueleto cai, fica deitado e perde as peças que as
+            // formigas levam, das pontas para o centro.
+            if (insect == null && rig && grid != null && corpse != null && corpse.PiecesLeft > 0)
+            {
+                RenderStickCorpse(grid, origin, deltaTime, corpse);
+                return;
+            }
+            if (insect == null)
+            {
+                if (_stickInsectVisual != null && _stickInsectVisual.GameObject.activeSelf)
+                {
+                    _stickInsectVisual.GameObject.SetActive(false);
+                    HideHealthBar(_stickInsectVisual);
+                }
+                _stickInsectRig = null;
+                _shownStickInsect = null;
+                return;
+            }
+            // Outro bicho-pau (nova travessia, F6 com um corpo no chão ou save carregado): esqueleto novo.
+            if (insect != _shownStickInsect || _stickInsectRig != null && _stickInsectRig.Dead)
+                _stickInsectRig = null;
+            _shownStickInsect = insect;
+            if (_stickInsectVisual == null)
+            {
+                EnsurePixelSprite();
+                _stickInsectVisual = CreateVisual("StickInsect", 1f, _sortingOrder - 1);
+            }
+            AntVisual visual = _stickInsectVisual;
+            if (!visual.GameObject.activeSelf)
+                visual.GameObject.SetActive(true);
+            if (rig)
+            {
+                // Um esqueleto novo a cada travessia: os pés começam pousados onde ele entra.
+                if (_stickInsectRig == null)
+                    _stickInsectRig = NewStickInsectRig();
+                visual.Body.sprite = null;
+                visual.Transform.localScale = Vector3.one;
+                visual.Transform.position = origin + new Vector3(insect.X, insect.FeetY, 0f);
+                _stickInsectRig.Update(insect, grid, deltaTime);
+            }
+            else
+            {
+                visual.Body.sprite = _pixelSprite;
+                visual.Body.color = _stickInsectPlaceholderColor;
+                visual.Transform.localScale = new Vector3(size.x, size.y, 1f);
+                visual.Transform.position = origin + new Vector3(insect.X, insect.FeetY + size.y * 0.5f, 0f);
+            }
+            float height = rig ? size.y + 2f : size.y * 0.5f + 1f;
+            UpdateHealthBar(visual, insect.MaxHealth > 0f ? insect.Health / insect.MaxHealth : 1f, height, 4f);
+        }
+
+        /// <summary>
+        /// Corpo do bicho-pau no chão: continua a queda do que acabou de morrer ou, sem ele (save carregado), monta um
+        /// esqueleto já deitado onde o corpo está; depois esconde as peças já levadas.
+        /// </summary>
+        void RenderStickCorpse(PixelGrid grid, Vector3 origin, float deltaTime, StickInsectCorpse corpse)
+        {
+            bool dying = _stickInsectRig != null && _shownStickInsect != null && _shownStickInsect.Health <= 0f;
+            if (!dying)
+            {
+                if (_stickInsectRig == null || !_stickInsectRig.Dead)
+                {
+                    var body = new StickInsect
+                    {
+                        X = corpse.X,
+                        Direction = corpse.Direction,
+                        FeetY = corpse.FeetY,
+                        Health = 0f,
+                        MaxHealth = 1f,
+                        Sieging = corpse.InTunnel,
+                        HeadS = corpse.HeadS,
+                    };
+                    body.DivePath.AddRange(corpse.DivePath);
+                    EnsureStickInsectVisual();
+                    _stickInsectRig = NewStickInsectRig();
+                    _shownStickInsect = body;
+                    _stickInsectVisual.Transform.position = origin + new Vector3(body.X, body.FeetY, 0f);
+                    _stickInsectRig.LieDown(body, grid);
+                }
+            }
+            else
+                _stickInsectRig.Fall(_shownStickInsect, grid, deltaTime, corpse);
+            HideHealthBar(_stickInsectVisual);
+            _stickInsectRig.ShowPieces(corpse.PiecesTaken, corpse.Pieces);
+        }
+
+        void EnsureStickInsectVisual()
+        {
+            if (_stickInsectVisual == null)
+            {
+                EnsurePixelSprite();
+                _stickInsectVisual = CreateVisual("StickInsect", 1f, _sortingOrder - 1);
+            }
+            if (!_stickInsectVisual.GameObject.activeSelf)
+                _stickInsectVisual.GameObject.SetActive(true);
+            _stickInsectVisual.Body.sprite = null;
+            _stickInsectVisual.Transform.localScale = Vector3.one;
+        }
+
+        // Um esqueleto novo apaga o anterior (a travessia passada ou o corpo já colhido).
+        StickInsectRig NewStickInsectRig()
+        {
+            foreach (Transform child in _stickInsectVisual.Transform)
+                if (child.name == "Rig")
+                    Destroy(child.gameObject);
+            return new StickInsectRig(_stickInsectArt, _stickInsectVisual.Transform, _sortingOrder - 7);
+        }
+
+        /// <summary>
+        /// Formigas em cima do bicho-pau (REQ-132): chame depois de <see cref="Render"/> e de <see cref="RenderStickInsect"/>.
+        /// Cada uma vai para o ponto da peça onde está (<see cref="StickInsectRig.TryGetPoint"/>), em pé sobre ela e virada
+        /// para onde anda; os passos contam a distância andada no corpo. Sem o esqueleto, fica onde <see cref="Render"/> a pôs.
+        /// </summary>
+        public void RenderStickInsectRiders(IReadOnlyList<Ant> ants, System.Func<Ant, float> health = null)
+        {
+            int count = Mathf.Min(ants.Count, _visuals.Count);
+            for (int i = 0; i < count; i++)
+            {
+                Ant ant = ants[i];
+                AntVisual visual = _visuals[i];
+                if (!ant.OnStickInsect || _stickInsectRig == null ||
+                    !_stickInsectRig.TryGetPoint(ant.BodyPart, ant.BodyT, out Vector3 point, out Vector2 tangent))
+                {
+                    visual.Riding = false;
+                    continue;
+                }
+                // Em pé do lado de cima da peça (na pata em pé, do lado de fora), virada para onde anda.
+                var normal = new Vector2(-tangent.y, tangent.x);
+                if (normal.y < 0f)
+                    normal = -normal;
+                Vector3 position = point + (Vector3)(normal * _riderLift);
+                Vector2 heading = tangent * (ant.BodyDir >= 0 ? 1f : -1f);
+                bool left = heading.x < 0f;
+                float angle = (left ? Mathf.Atan2(-heading.y, -heading.x) : Mathf.Atan2(heading.y, heading.x)) * Mathf.Rad2Deg;
+                if (visual.Riding)
+                    visual.Walked += Vector3.Distance(position, visual.RiderPosition);
+                visual.Riding = true;
+                visual.RiderPosition = position;
+                visual.FlipX = left;
+                visual.Body.flipX = left;
+                visual.Angle = angle;
+                visual.Transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                visual.Transform.position = position;
+                UpdateHealthBar(visual, health != null ? health(ant) : 1f, _healthBarHeight);
+            }
+        }
+
+        void RenderStickInsectClaw(StickInsect insect, Vector3 origin)
+        {
+            bool raised = insect != null && insect.Sieging;
+            if (!raised)
+            {
+                if (_stickInsectClaw != null && _stickInsectClaw.gameObject.activeSelf)
+                    _stickInsectClaw.gameObject.SetActive(false);
+                return;
+            }
+            if (_stickInsectClaw == null)
+            {
+                EnsurePixelSprite();
+                var go = new GameObject("StickInsectClaw");
+                go.transform.SetParent(transform, false);
+                _stickInsectClaw = go.AddComponent<SpriteRenderer>();
+                _stickInsectClaw.sprite = _pixelSprite;
+                _stickInsectClaw.sortingOrder = _sortingOrder + 1;
+            }
+            if (!_stickInsectClaw.gameObject.activeSelf)
+                _stickInsectClaw.gameObject.SetActive(true);
+            RectInt area = insect.ClawArea;
+            _stickInsectClaw.color = _stickInsectClawColor;
+            _stickInsectClaw.transform.localScale = new Vector3(area.width, area.height, 1f);
+            _stickInsectClaw.transform.position = origin + new Vector3(area.xMin + area.width * 0.5f, area.yMin + area.height * 0.5f, 0f);
+        }
+
+        /// <summary>
         /// Pulgões da fazenda, com os quadros de Art/Aphids (como as formigas: de lado no chão, de cima no fundo do túnel). Sem
         /// os quadros na cena, não desenha nada. O pulgão preto é desenhado com os cupins (<see cref="RenderTermites"/>).
         /// </summary>
@@ -313,7 +565,7 @@ namespace Fabula.Incrementant.AntFarm
                 SpitShot spit = spits[i];
                 SpriteRenderer renderer = _spitRenderers[i];
                 var from = new Vector2(spit.FromX, spit.FromY);
-                var to = new Vector2(spit.Target.X, spit.Target.Y);
+                var to = spit.Target != null ? new Vector2(spit.Target.X, spit.Target.Y) : new Vector2(spit.ToX, spit.ToY);
                 float t = spit.Progress;
                 Vector2 cell = Vector2.Lerp(from, to, t) + Vector2.up * (4f * t * (1f - t) * _spitArc * Vector2.Distance(from, to));
                 renderer.transform.position = origin + new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0f);
@@ -415,10 +667,16 @@ namespace Fabula.Incrementant.AntFarm
         /// <param name="simulationTime">Tempo simulado atual, incluindo a fração ainda não processada do passo.</param>
         /// <param name="queen">Rainha, desenhada maior (<c>_queenScale</c>) e atrás das operárias. Null = sem rainha.</param>
         /// <param name="health">Vida de cada formiga (e da rainha) de 0 a 1, para a barra sobre a cabeça. Null = sem barras.</param>
+        /// <param name="queenDown">
+        /// A rainha está morta à espera do sacrifício: desenhada como os corpos (de barriga para cima e apagada), sem a barra
+        /// do ovo; a barra de vida mostra o sacrifício (<see cref="AntColony.QueenRevivalProgress"/>).
+        /// </param>
         public void Render(PixelGrid grid, IReadOnlyList<Ant> ants, Vector3 origin, float simulationTime, float deltaTime,
-                           Ant queen = null, float layProgress = -1f, bool laying = true, System.Func<Ant, float> health = null)
+                           Ant queen = null, float layProgress = -1f, bool laying = true, System.Func<Ant, float> health = null,
+                           Vector2Int queenClearance = default, bool queenDown = false)
         {
             EnsurePixelSprite();
+            UpdateQueenBox(_showQueenBox ? queen : null, origin, queenClearance);
             if (queen != null)
             {
                 if (_queenVisual == null)
@@ -428,7 +686,14 @@ namespace Fabula.Incrementant.AntFarm
                 }
                 UpdateVisual(_queenVisual, queen, grid, origin, simulationTime, deltaTime,
                              HasAll(_queenWalkFrames) ? _queenWalkFrames : null, HasAll(_queenTopFrames) ? _queenTopFrames : null);
-                UpdateLayBar(layProgress, laying);
+                if (queenDown)
+                {
+                    // De barriga para cima a partir do giro mostrado (na diagonal, o do quadro de 45°).
+                    _queenVisual.Transform.rotation *= Quaternion.Euler(0f, 0f, 180f);
+                    _queenVisual.Body.color = _termiteCorpseColor;
+                    _queenVisual.Carried.gameObject.SetActive(false);
+                }
+                UpdateLayBar(queenDown ? -1f : layProgress, laying && !queenDown);
                 // Acima da barra do próximo ovo.
                 UpdateHealthBar(_queenVisual, health != null ? health(queen) : 1f, _layBarHeight + 1.2f, _queenScale);
             }
@@ -444,8 +709,20 @@ namespace Fabula.Incrementant.AntFarm
 
             for (int i = 0; i < ants.Count; i++)
             {
-                UpdateVisual(_visuals[i], ants[i], grid, origin, simulationTime, deltaTime);
-                UpdateHealthBar(_visuals[i], health != null ? health(ants[i]) : 1f, _healthBarHeight);
+                Ant ant = ants[i];
+                AntVisual visual = _visuals[i];
+                // Fora da vista (com folga), a formiga não é animada nem desenhada (PerformanceGuide C2); ao voltar, o
+                // visual recomeça do zero, como uma formiga nova. Quem está no bicho-pau é posta pela armação dele.
+                if (_cullView.width > 0f && !ant.OnStickInsect && !InCullView(ant))
+                {
+                    if (visual.GameObject.activeSelf)
+                        visual.GameObject.SetActive(false);
+                    visual.Initialized = false;
+                    HideHealthBar(visual);
+                    continue;
+                }
+                UpdateVisual(visual, ant, grid, origin, simulationTime, deltaTime);
+                UpdateHealthBar(visual, health != null ? health(ant) : 1f, _healthBarHeight);
             }
             for (int i = ants.Count; i < _visuals.Count; i++)
             {
@@ -455,6 +732,28 @@ namespace Fabula.Incrementant.AntFarm
                 HideHealthBar(_visuals[i]);
             }
         }
+
+        // Vista da câmera em células (relativa à origem do mapa) com folga; largura 0 = desenha todas.
+        Rect _cullView;
+
+        /// <summary>Folga, em células, em volta da vista: cobre o corpo, o equipamento e a barra de vida de quem está na borda.</summary>
+        const float CullMargin = 4f;
+
+        /// <summary>
+        /// Só as formigas dentro de <paramref name="localView"/> (células, relativo à origem do mapa) são animadas e desenhadas
+        /// no próximo <see cref="Render"/>. Um retângulo vazio desliga o corte.
+        /// </summary>
+        public void SetCullView(Rect localView)
+        {
+            _cullView = localView.width > 0f
+                ? new Rect(localView.xMin - CullMargin, localView.yMin - CullMargin,
+                           localView.width + 2f * CullMargin, localView.height + 2f * CullMargin)
+                : default;
+        }
+
+        /// <summary>A célula atual ou a de onde ela vem (a interpolação do passo) está na vista com folga.</summary>
+        bool InCullView(Ant ant) =>
+            _cullView.Contains(new Vector2(ant.X, ant.Y)) || _cullView.Contains(new Vector2(ant.FromX, ant.FromY));
 
         /// <summary>
         /// Barra de vida do dono do visual, <paramref name="height"/> células acima do centro do corpo. Cheia, some. Quem perdeu
@@ -539,6 +838,23 @@ namespace Fabula.Incrementant.AntFarm
         void UpdateLayBar(float progress, bool laying)
         {
             bool show = progress >= 0f;
+            if (ProgressArt != null && ProgressArt.IsComplete)
+            {
+                if (show && _layBarArt == null)
+                    _layBarArt = new WorldProgressBar(ProgressArt, transform, "LayBar", _sortingOrder + 2);
+                if (_layBarArt == null)
+                    return;
+                if (!show)
+                {
+                    _layBarArt.Visible = false;
+                    _layBarFx.Forget();
+                    return;
+                }
+                // Postura é cria: magenta; cheia e cinza = pronta, esperando as condições.
+                _layBarArt.Place(_queenVisual.Transform.position + new Vector3(0f, _layBarHeight, 0f), _layBarWidth, progress,
+                                 laying ? ProgressBarArt.Fill.Magenta : ProgressBarArt.Fill.Gray, _layBarFx);
+                return;
+            }
             if (show && _layBarBack == null)
             {
                 _layBarBack = CreateBarPart("LayBarBack", _sortingOrder + 2, _layBarBackColor);
@@ -562,6 +878,53 @@ namespace Fabula.Incrementant.AntFarm
             _layBarFill.transform.position = center + new Vector3((filled - width) * 0.5f, 0f, 0f);
             _layBarFill.transform.localScale = new Vector3(filled, 1f, 1f);
             _layBarFill.color = laying ? _layBarFillColor : _layBarBlockedColor;
+        }
+
+        SpriteRenderer[] _queenBoxLines;
+
+        /// <summary>
+        /// Contornos de depuração da rainha: a folga que <c>AntColony.QueenFits</c> confere (mesmo retângulo, mesma célula) e
+        /// o corpo de base, centrado na célula. Deitados de lado e na diagonal, em pé quando o último passo foi vertical.
+        /// </summary>
+        void UpdateQueenBox(Ant queen, Vector3 origin, Vector2Int clearance)
+        {
+            if (queen == null || clearance.x <= 0 || clearance.y <= 0)
+            {
+                if (_queenBoxLines != null)
+                    foreach (SpriteRenderer line in _queenBoxLines)
+                        line.enabled = false;
+                return;
+            }
+            if (_queenBoxLines == null)
+            {
+                _queenBoxLines = new SpriteRenderer[8];
+                for (int i = 0; i < 8; i++)
+                    _queenBoxLines[i] = CreateBarPart("QueenBox_" + i, _sortingOrder + 50, i < 4 ? _queenClearanceColor : _queenBodyColor);
+            }
+            bool vertical = queen.LastMove >= 0 && AntNavigation.Dx[queen.LastMove] == 0;
+            int w = vertical ? clearance.y : clearance.x, h = vertical ? clearance.x : clearance.y;
+            var outer = new Rect(queen.X - w / 2, queen.Y - h / 2, w, h);
+            Vector2 body = vertical ? new Vector2(_queenBodyCells.y, _queenBodyCells.x) : _queenBodyCells;
+            var inner = new Rect(queen.X + 0.5f - body.x / 2f, queen.Y + 0.5f - body.y / 2f, body.x, body.y);
+            SetBox(0, outer, origin, _queenClearanceColor);
+            SetBox(4, inner, origin, _queenBodyColor);
+        }
+
+        void SetBox(int first, Rect rect, Vector3 origin, Color color)
+        {
+            const float thickness = 0.15f;
+            for (int i = 0; i < 4; i++)
+            {
+                SpriteRenderer line = _queenBoxLines[first + i];
+                line.enabled = true;
+                line.color = color;
+                bool horizontal = i < 2;
+                float x = horizontal ? rect.center.x : (i == 2 ? rect.xMin : rect.xMax);
+                float y = horizontal ? (i == 0 ? rect.yMin : rect.yMax) : rect.center.y;
+                line.transform.position = origin + new Vector3(x, y, 0f);
+                line.transform.localScale = horizontal ? new Vector3(rect.width + thickness, thickness, 1f)
+                                                       : new Vector3(thickness, rect.height + thickness, 1f);
+            }
         }
 
         SpriteRenderer CreateBarPart(string objectName, int sortingOrder, Color color)
@@ -640,6 +1003,8 @@ namespace Fabula.Incrementant.AntFarm
             visual.LoadKnown = true;
 
             visual.Transform.rotation = Quaternion.Euler(0f, 0f, visual.Angle);
+            if (visual.IsQueen)
+                visual.Carried.transform.localRotation = Quaternion.identity; // desfaz a compensação da diagonal (fim do método)
             Vector2 swing = SwingPose(visual, ant, working, moving, heading, time);
             visual.Body.flipX = visual.FlipX;
             Vector3 position = origin + new Vector3(cell.x + 0.5f + swing.x, cell.y + 0.5f + swing.y, 0f);
@@ -655,6 +1020,12 @@ namespace Fabula.Incrementant.AntFarm
                 : (int)(visual.Walked * _framesPerCell);
             Sprite[] frames = topView ? topFrames : walkFrames;
             visual.Body.sprite = frames[frame % frames.Length];
+            float diagonalTurn = DiagonalTurn(visual);
+            if (diagonalTurn != 0f)
+            {
+                Sprite[] diagonal = topView ? _queenTopDiagFrames : _queenWalkDiagFrames;
+                visual.Body.sprite = diagonal[frame % diagonal.Length];
+            }
             // Quadro de lado com o corpo erguido pelo balanço: equipamento e item na boca sobem junto (as patas, não).
             float lift = !topView && walkLift != null && walkLift.Length == frames.Length
                 ? walkLift[frame % frames.Length] / visual.Body.sprite.pixelsPerUnit
@@ -667,15 +1038,28 @@ namespace Fabula.Incrementant.AntFarm
             }
 
             // O nutriente que vai para a rainha, ou o que sai dela para a larva com fome.
-            bool delivering = ant.State == AntState.Delivering || ant.State == AntState.FeedingBrood && ant.HoldsFood;
+            // A dose da médica e o nutriente da obra da cama (REQ-142) saem da rainha do mesmo jeito.
+            bool delivering = ant.State == AntState.Delivering ||
+                              (ant.State == AntState.FeedingBrood || ant.State == AntState.Treating || ant.State == AntState.TendingBed) &&
+                              ant.HoldsFood;
             bool carryingEgg = ant.State == AntState.CarryingEgg || ant.State == AntState.MovingBrood;
             bool carryingWater = ant.State == AntState.CarryingWater ||
-                                 ant.State == AntState.FeedingAphid && ant.FarmItem == StoredItems.Water;
+                                 (ant.State == AntState.FeedingAphid || ant.State == AntState.TendingFurnace ||
+                                  ant.State == AntState.TendingAnvil) &&
+                                 ant.FarmItem == StoredItems.Water ||
+                                 // Água para a área de areia e água em terra fofa (REQ-120): vai na boca, sem nada na mão.
+                                 ant.State == AntState.CarryingWaste && ant.FarmItem == StoredItems.Water && ant.CarriedCount == 0;
             // Corpo de cupim (pedido do desenvolvedor em 2026-10-26): o corpo inteiro ou a fatia do sprite que ela tirou dele.
             Sprite corpseArt = null;
-            bool wholeCorpse = ant.CarriedCorpse != null;
-            bool corpseAphid = wholeCorpse ? ant.CarriedCorpse.Aphid : ant.CorpsePieceAphid;
-            if (wholeCorpse)
+            // Corpo de formiga indo para a rainha (REQ-141): a arte do papel dela, inteira, nas costas como o corpo de cupim.
+            AntCorpse fallen = ant.CarriedAntCorpse;
+            bool wholeCorpse = ant.CarriedCorpse != null || fallen != null;
+            bool corpseAphid = ant.CarriedCorpse != null ? ant.CarriedCorpse.Aphid : ant.CorpsePieceAphid;
+            if (fallen != null)
+            {
+                corpseArt = AntCorpseArt(fallen.Role);
+            }
+            else if (wholeCorpse)
             {
                 Sprite source = CorpseArt(corpseAphid);
                 corpseArt = source != null ? CorpseSprite(source, ant.CarriedCorpse) : null;
@@ -684,16 +1068,33 @@ namespace Fabula.Incrementant.AntFarm
             {
                 corpseArt = CorpseSlice(CorpseArt(corpseAphid), ant.CorpsePiece, 1, ant.CorpsePieces, true);
             }
+            // Peça do corpo do bicho-pau (REQ-138): a formiga leva a peça que arrancou, inteira e deitada sobre ela.
+            Sprite stickArt = ant.StickPiece >= 0 && ant.CarriedCount > 0
+                ? StickInsectRig.PieceSprite(_stickInsectArt, ant.StickPiece, ant.StickPieces)
+                : null;
             bool carrying = ant.CarriedCount > 0 || delivering || carryingEgg || carryingWater || wholeCorpse && corpseArt != null;
             if (visual.Carried.gameObject.activeSelf != carrying)
                 visual.Carried.gameObject.SetActive(carrying);
-            if (carrying && corpseArt != null)
+            if (carrying && stickArt != null)
+            {
+                visual.Carried.sprite = stickArt;
+                visual.Carried.flipX = visual.FlipX;
+                visual.Carried.flipY = false;
+                visual.Carried.transform.localScale = Vector3.one;
+                visual.Carried.color = Color.white;
+                // O giro da peça é a ponta de trás: desloca meia peça para ela ficar centrada sobre a formiga.
+                float half = stickArt.rect.width / stickArt.pixelsPerUnit * 0.5f;
+                Vector2 offset = topView ? _carriedOffsetTop : _carriedOffset;
+                float x = (visual.FlipX ? -offset.x : offset.x) + (visual.FlipX ? half : -half);
+                visual.Carried.transform.localPosition = new Vector3(x, offset.y + lift, 0f);
+            }
+            else if (carrying && corpseArt != null)
             {
                 visual.Carried.sprite = corpseArt;
                 visual.Carried.flipX = visual.FlipX;
                 visual.Carried.flipY = true; // de barriga para cima, como o corpo no chão
                 visual.Carried.transform.localScale = Vector3.one;
-                visual.Carried.color = CorpseColor(corpseAphid);
+                visual.Carried.color = fallen != null ? AntCorpseColor(fallen.Role) : CorpseColor(corpseAphid);
                 Vector2 offset = wholeCorpse ? (topView ? _carriedCorpseOffsetTop : _carriedCorpseOffset)
                     : topView ? _carriedOffsetTop : _carriedOffset;
                 visual.Carried.transform.localPosition = new Vector3(visual.FlipX ? -offset.x : offset.x, offset.y + lift, 0f);
@@ -717,7 +1118,11 @@ namespace Fabula.Incrementant.AntFarm
                     broodArt = _broodView.FrameOf(carriedBrood);
                 bool block = broodArt == null && !carryingEgg && !delivering && !carryingWater && _carriedAsBlock;
                 // Nutriente e água com a arte da paleta (etapa 9); sem ela, o quadrado tingido de antes.
-                Sprite item = broodArt == null && !carryingEgg ? (delivering ? _nutrientSprite : carryingWater ? _waterSprite : OreSprite(ant.Carried)) : null;
+                // Nutriente melhor da cozinha (REQ-118): sprite próprio, que pulsa na cor.
+                bool rich = delivering && ant.RichLoad > 0 && _richNutrientSprite != null;
+                Sprite item = broodArt == null && !carryingEgg
+                    ? (rich ? _richNutrientSprite : delivering ? _nutrientSprite : carryingWater ? _waterSprite : OreSprite(ant.Carried))
+                    : null;
                 visual.Carried.sprite = broodArt != null ? broodArt
                     : item != null ? item
                     : block ? BlockSprite(ant.Carried, ant.CarriedShade, ant.CarriedFrom >= 0 ? ant.CarriedFrom % grid.Width : ant.X,
@@ -727,7 +1132,10 @@ namespace Fabula.Incrementant.AntFarm
                 visual.Carried.transform.localScale = broodArt != null
                     ? Vector3.one
                     : new Vector3(_carriedSize, _carriedSize, 1f);
-                if (broodArt != null || block || item != null)
+                if (rich && item == _richNutrientSprite)
+                    visual.Carried.color = Color.Lerp(_richNutrientDim, Color.white,
+                        0.5f - 0.5f * Mathf.Cos(time * _richNutrientPulseRate * 2f * Mathf.PI));
+                else if (broodArt != null || block || item != null)
                     visual.Carried.color = Color.white;
                 else if (carryingEgg)
                     visual.Carried.color = _eggColor;
@@ -748,6 +1156,29 @@ namespace Fabula.Incrementant.AntFarm
                     visual.Carried.transform.position = Vector3.Lerp(from, mouth, eased) + new Vector3(0f, _pickArc * 4f * u * (1f - u), 0f);
                 }
             }
+
+            // Rainha na diagonal: o quadro já vem girado 45°, então o corpo gira só o múltiplo de 90° que falta. O item
+            // na boca foi posto pelo ângulo de verdade e fica onde está.
+            if (diagonalTurn != 0f)
+            {
+                Transform carried = visual.Carried.transform;
+                carried.GetPositionAndRotation(out Vector3 at, out Quaternion facing);
+                visual.Transform.rotation = Quaternion.Euler(0f, 0f, visual.Angle + diagonalTurn);
+                carried.SetPositionAndRotation(at, facing);
+            }
+        }
+
+        bool QueenHasDiagonal => HasAll(_queenWalkDiagFrames) && HasAll(_queenTopDiagFrames);
+
+        /// <summary>
+        /// Giro que falta ao quadro de 45° da rainha para chegar ao ângulo dela: −45° (o quadro é o reto girado 45°
+        /// anti-horário) ou +45° espelhada (o espelho inverte o giro do quadro). 0 = ângulo reto ou sem a arte diagonal.
+        /// </summary>
+        float DiagonalTurn(AntVisual visual)
+        {
+            if (!visual.IsQueen || !QueenHasDiagonal || Mathf.Abs(Mathf.Repeat(visual.Angle, 90f) - 45f) > 1f)
+                return 0f;
+            return visual.FlipX ? 45f : -45f;
         }
 
         /// <summary>
@@ -782,7 +1213,7 @@ namespace Fabula.Incrementant.AntFarm
 
         static bool IsCareState(AntState state) =>
             state == AntState.Tending || state == AntState.Gardening || state == AntState.TendingDew || state == AntState.TendingAphid ||
-            state == AntState.TendingLeaves;
+            state == AntState.TendingLeaves || state == AntState.TendingCorpse;
 
         /// <summary>Curva do golpe de 0 a 1: recua um pouco (negativo), bate (1) e volta a 0.</summary>
         static float Strike(float p)
@@ -968,6 +1399,10 @@ namespace Fabula.Incrementant.AntFarm
                 case AntRole.Spitter: return new Color32(0xB3, 0xCF, 0x51, 255);
                 case AntRole.Midden: return new Color32(0x7D, 0x76, 0x76, 255);
                 case AntRole.Farmer: return new Color32(0x9E, 0x65, 0x34, 255);
+                case AntRole.Smelter: return new Color32(0xC5, 0x83, 0x3E, 255);
+                case AntRole.Smith: return new Color32(0x9A, 0x9A, 0xA8, 255);
+                case AntRole.Cook: return new Color32(0xD9, 0x8C, 0x2B, 255);
+                case AntRole.Medic: return new Color32(0xCF, 0xB6, 0x91, 255); // REQ-145: o creme da médica (Art/Ants/Medica)
                 default: return new Color32(0x9E, 0x31, 0x1E, 255);
             }
         }
@@ -975,11 +1410,12 @@ namespace Fabula.Incrementant.AntFarm
         static float Snap45(float degrees) => Mathf.Round(degrees / 45f) * 45f;
 
         /// <summary>
-        /// Degraus de 45°, ou de 90° na rainha: girar pixel art 45° com filtro de ponto apaga as patas de 1 pixel dela
-        /// (quadros ficam sem pernas em quina e rampa); a 90° nenhum pixel se perde.
+        /// Degraus de 45°. A rainha sem os quadros diagonais fica em degraus de 90°: girar a pixel art dela 45° com filtro
+        /// de ponto apaga as patas (quadros sem pernas em quina e rampa). Com eles, a 45° ela usa o quadro desenhado
+        /// (<see cref="DiagonalTurn"/>) e o sprite só gira múltiplos de 90°, que não perdem pixel.
         /// </summary>
-        static float SnapAngle(AntVisual visual, float degrees) =>
-            visual.IsQueen ? Mathf.Round(degrees / 90f) * 90f : Snap45(degrees);
+        float SnapAngle(AntVisual visual, float degrees) =>
+            visual.IsQueen && !QueenHasDiagonal ? Mathf.Round(degrees / 90f) * 90f : Snap45(degrees);
 
         AntVisual CreateVisual(string objectName, float scale, int sortingOrder)
         {
@@ -1009,6 +1445,25 @@ namespace Fabula.Incrementant.AntFarm
         }
 
         Color CorpseColor(bool aphid) => aphid ? _termiteCorpseColor * _blackAphidColor : _termiteCorpseColor;
+
+        /// <summary>Quadro do corpo de formiga: o primeiro da vista de cima do papel (sem arte própria, o da operária).</summary>
+        Sprite AntCorpseArt(AntRole role)
+        {
+            Sprite[] walk = _walkFrames, top = _topFrames;
+            int[] lift = null;
+            ApplyRoleArt(role, ref walk, ref top, ref lift);
+            return HasAll(top) ? top[0] : HasAll(walk) ? walk[0] : null;
+        }
+
+        /// <summary>Cor do corpo de formiga: a do corpo de cupim sobre o tom do papel (o mesmo tingimento de quem não tem arte própria).</summary>
+        Color AntCorpseColor(AntRole role)
+        {
+            Sprite[] walk = _walkFrames, top = _topFrames;
+            int[] lift = null;
+            bool tinted = role != AntRole.Worker && !ApplyRoleArt(role, ref walk, ref top, ref lift);
+            Color tint = tinted ? Color.Lerp(Color.white, RoleColor(role), _placeholderTint) : Color.white;
+            return _termiteCorpseColor * tint;
+        }
 
         /// <summary>O corpo sem as partes já tiradas: as fatias do sprite que sobraram, no mesmo lugar do corpo inteiro.</summary>
         Sprite CorpseSprite(Sprite source, Termite corpse)

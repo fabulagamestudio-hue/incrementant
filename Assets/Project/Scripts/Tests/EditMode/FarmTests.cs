@@ -16,14 +16,14 @@ namespace Fabula.Incrementant.Tests
     public sealed class FarmTests
     {
         const float Dt = 0.1f;
-        const int FarmMinX = 12, FarmMaxX = 31;
+        internal const int FarmMinX = 12, FarmMaxX = 31;
         static readonly TerrainLayout Layout = new TerrainLayout(50, new Vector2Int(50, 2), 60, 70);
 
         /// <summary>
         /// Solo de terra até y = 20, corredor de x 10 a 100 com 3 linhas (y 1 a 3), poço em x 50..51 até a superfície,
-        /// fazenda em x 12..31 (chão de 20 células: 5 baias) e sala da rainha em x 88..98.
+        /// fazenda em x 12..31 (60 células: 5 lugares de baia 3 × 2, com a boca em y = 2) e sala da rainha em x 88..98.
         /// </summary>
-        static PixelGrid MakeWorld(bool farm = true)
+        internal static PixelGrid MakeWorld(bool farm = true)
         {
             var grid = new PixelGrid(120, 40);
             for (int x = 0; x < grid.Width; x++)
@@ -51,21 +51,40 @@ namespace Fabula.Incrementant.Tests
             return grid;
         }
 
-        static AntColony MakeColony(PixelGrid grid)
+        /// <param name="stalls">Com fazenda pintada, os lugares das baias já voltam prontos (<see cref="BuildStalls"/>); os testes
+        /// da obra das baias (StallTests) passam <c>false</c>.</param>
+        internal static AntColony MakeColony(PixelGrid grid, bool stalls = true)
         {
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5) { RaidsEnabled = false };
             colony.RestoreQueen(95, 2, 1);
+            if (stalls && grid.FarmRoomCount > 0)
+                BuildStalls(colony);
             return colony;
         }
 
-        static void PaintDepot(PixelGrid grid, StorageKind kind, int minX)
+        /// <summary>Primeiro passo (os lugares aparecem) e as baias restauradas prontas, como <c>DeskTests.BuildDesks</c>.</summary>
+        internal static void BuildStalls(AntColony colony)
+        {
+            colony.Tick(Dt);
+            var records = new System.Collections.Generic.List<AntColony.StallRecord>();
+            foreach (AphidStall s in colony.StallSites)
+                records.Add(AntColony.StallRecord.Built(s.MouthX, s.MouthY));
+            colony.RestoreStalls(records);
+            colony.Tick(Dt);
+        }
+
+        /// <summary>A baia pronta de um pulgão (pelo cocho de areia, <see cref="Aphid.Stall"/>).</summary>
+        internal static AphidStall StallOf(AntColony colony, PixelGrid grid, Aphid aphid) =>
+            colony.StallSites.First(s => grid.ToIndex(s.SandTrough.x, s.SandTrough.y) == aphid.Stall);
+
+        internal static void PaintDepot(PixelGrid grid, StorageKind kind, int minX)
         {
             for (int x = minX; x <= minX + 6; x++)
             for (int y = 1; y <= 3; y++)
                 Assert.IsTrue(grid.SetStorageRoom(x, y, kind, true));
         }
 
-        static bool TickUntil(AntColony colony, System.Func<bool> condition, float maxSeconds)
+        internal static bool TickUntil(AntColony colony, System.Func<bool> condition, float maxSeconds)
         {
             for (float t = 0f; t < maxSeconds; t += Dt)
             {
@@ -92,6 +111,25 @@ namespace Fabula.Incrementant.Tests
             return n;
         }
 
+        /// <summary>
+        /// REQ-158: o item do cocho e a dona do pulgão não vão para o save. Restaurada no meio da tarefa, a fazendeira ficava
+        /// "levando nada" ao lado de um cocho para sempre; agora volta ociosa.
+        /// </summary>
+        [Test]
+        public void FarmerLoadedMidTask_ComesBackIdle()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            var feeding = new Ant { Role = AntRole.Farmer, X = 30, Y = 1, FacingX = 1, State = AntState.FeedingAphid, TargetX = 31, TargetY = 1 };
+            var tending = new Ant { Role = AntRole.Farmer, X = 32, Y = 1, FacingX = 1, State = AntState.TendingAphid, EggId = 7 };
+            colony.RestoreState(0, 0, 0f, new[] { feeding, tending });
+
+            Assert.AreEqual(AntState.Idle, feeding.State, "Sem o item (que não vai para o save), ela não leva nada a cocho nenhum.");
+            Assert.AreEqual(0, feeding.FarmItem);
+            Assert.AreEqual(AntState.Idle, tending.State, "A ordenha recomeça do zero.");
+            Assert.AreEqual(0, tending.EggId);
+        }
+
         [Test]
         public void FarmRoom_IsARoomOfItsOwn_ThatNeverOverlapsOtherRooms()
         {
@@ -109,12 +147,13 @@ namespace Fabula.Incrementant.Tests
 
         [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
         [Test]
-        public void Farm_SplitsTheFloorIntoStalls_AndBreedsAphidsUpToTheCap()
+        public void Farm_HasOneStallPer12Cells_AndBreedsAphidsUpToTheCap()
         {
             PixelGrid grid = MakeWorld();
             AntColony colony = MakeColony(grid);
             colony.Tick(Dt);
-            Assert.AreEqual((FarmMaxX - FarmMinX + 1) / AntColony.StallWidth, colony.StallCount, "Uma baia a cada 4 células do chão.");
+            Assert.AreEqual(grid.FarmRoomCount / AntColony.CellsPerStall, colony.StallSites.Count, "Um lugar de baia a cada 12 células.");
+            Assert.AreEqual(colony.StallSites.Count, colony.StallCount, "Prontas, todas recebem pulgão.");
             Assert.AreEqual(2, colony.AphidCap, "Sem upgrades, a fazenda cria 2 pulgões.");
 
             Assert.IsTrue(TickUntil(colony, () => colony.Aphids.Count == 2, 200f), "Os pulgões nascem um por vez.");
@@ -154,13 +193,14 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(offTheFloor, "Ele sobe pelas paredes e anda pelo teto também.");
             Assert.IsFalse(aphid.Fed);
 
-            int sandX = aphid.Stall % grid.Width, y = aphid.Stall / grid.Width;
-            Assert.IsTrue(grid.SetStored(sandX, y, StoredItems.Sand));
-            Assert.IsTrue(grid.SetStored(sandX + 1, y, StoredItems.Water));
+            AphidStall stall = StallOf(colony, grid, aphid);
+            Vector2Int sand = stall.SandTrough, water = stall.WaterTrough;
+            Assert.IsTrue(grid.SetStored(sand.x, sand.y, StoredItems.Sand));
+            Assert.IsTrue(grid.SetStored(water.x, water.y, StoredItems.Water));
             Assert.IsTrue(TickUntil(colony, () => aphid.Fed, 30f), "Com os dois cochos cheios, ele vai até eles e come.");
-            Assert.AreEqual(StoredItems.None, grid.GetStored(sandX, y), "Comeu a areia.");
-            Assert.AreEqual(StoredItems.None, grid.GetStored(sandX + 1, y), "Bebeu a água.");
-            Assert.AreEqual(sandX + 2, aphid.X, "Comeu ao lado dos cochos.");
+            Assert.AreEqual(StoredItems.None, grid.GetStored(sand.x, sand.y), "Comeu a areia.");
+            Assert.AreEqual(StoredItems.None, grid.GetStored(water.x, water.y), "Bebeu a água.");
+            Assert.AreEqual(stall.Mouth, new Vector2Int(aphid.X, aphid.Y), "Comeu no lugar dele, em cima dos cochos.");
 
             visited.Clear();
             for (float t = 0f; t < 30f; t += Dt)
@@ -172,29 +212,28 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
-        public void StallsWithAnAphid_KeepTheirPlace_WhenTheFloorBesideThemChanges()
+        public void BuiltStall_StaysWhileItsCellsAreFree_AndTheAphidOfABrokenStallMovesToAFreeOne()
         {
             PixelGrid grid = MakeWorld();
             AntColony colony = MakeColony(grid);
             colony.Tick(Dt);
             Aphid first = colony.SpawnAphid(FarmMinX + 6, 1);
-            Aphid second = colony.SpawnAphid(FarmMinX + 10, 1);
+            Aphid second = colony.SpawnAphid(FarmMinX + 14, 1);
             TickFor(colony, 2f);
             int firstStall = first.Stall, secondStall = second.Stall;
-            Assert.AreEqual(grid.ToIndex(FarmMinX + 4, 1), firstStall, "O pulgão fica com a baia mais perto de onde nasceu.");
-            Assert.AreEqual(grid.ToIndex(FarmMinX + 8, 1), secondStall);
+            Assert.GreaterOrEqual(firstStall, 0);
+            Assert.GreaterOrEqual(secondStall, 0);
+            Assert.AreNotEqual(firstStall, secondStall, "Um pulgão por baia.");
+            int sites = colony.StallSites.Count;
 
-            // O começo do chão muda (antes, todas as baias do trecho se deslocavam, com os cochos).
-            grid.Set(FarmMinX, 1, CellMaterial.Dirt);
+            // Terra numa célula da baia do primeiro: a baia cai; a do segundo fica no lugar.
+            Vector2Int broken = StallOf(colony, grid, first).Cell(4);
+            grid.Set(broken.x, broken.y, CellMaterial.Dirt);
             TickFor(colony, 10f);
-            Assert.AreEqual(firstStall, first.Stall, "A baia com pulgão não muda de lugar.");
-            Assert.AreEqual(secondStall, second.Stall);
-            Assert.AreEqual(4, colony.StallCount, "O resto do chão vira baias em volta das que têm pulgão.");
-
-            grid.Set(FarmMinX, 1, CellMaterial.Empty);
-            TickFor(colony, 10f);
-            Assert.AreEqual(firstStall, first.Stall, "Nem quando o chão volta.");
-            Assert.AreEqual(secondStall, second.Stall);
+            Assert.AreEqual(secondStall, second.Stall, "A baia que continua de pé não muda de lugar.");
+            Assert.AreNotEqual(firstStall, first.Stall, "O pulgão da baia caída perde a baia.");
+            Assert.Less(colony.StallSites.Count, sites, "A baia caída sai.");
+            Assert.AreEqual(colony.StallCount, colony.StallSites.Count(s => s.Built));
         }
 
         [Test]
@@ -212,6 +251,77 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(0, colony.AphidMilkings);
             Assert.AreEqual(0, CountItems(grid, StoredItems.Sand), "Sem ordenha, não sai areia.");
             Assert.AreEqual(0, CountItems(grid, StoredItems.Of(CellMaterial.PlantLeaf)), "Sem ordenha, não sai folha.");
+        }
+
+        /// <summary>
+        /// Relato de 2026-12-11: a fazenda pintada sobre itens deixava terra no cocho de areia e areia no de água, e ninguém os
+        /// tirava (tudo numa baia contava como preso). Agora só o item certo fica no cocho; o resto é levado embora.
+        /// </summary>
+        [Test]
+        public void WrongItemsInTheTroughs_AreCarriedAway()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            Aphid aphid = colony.SpawnAphid(FarmMinX + 2, 1);
+            colony.Tick(Dt);
+            AphidStall stall = StallOf(colony, grid, aphid);
+            Vector2Int sand = stall.SandTrough, water = stall.WaterTrough;
+            Assert.IsTrue(grid.SetStored(sand.x, sand.y, (byte)CellMaterial.Dirt, 128));
+            Assert.IsTrue(grid.SetStored(water.x, water.y, StoredItems.Sand, 128));
+
+            Assert.IsTrue(TickUntil(colony, () => grid.GetStored(sand.x, sand.y) != (byte)CellMaterial.Dirt &&
+                                                  grid.GetStored(water.x, water.y) != StoredItems.Sand, 180f),
+                          "A terra do cocho de areia e a areia do cocho de água deveriam ser levadas embora.");
+        }
+
+        /// <summary>
+        /// Relato de 2026-12-11: com a fazenda apagada e pintada em outro lugar, os pulgões ficavam parados do lado de fora.
+        /// Fora da fazenda, o pulgão volta andando até ela.
+        /// </summary>
+        [Test]
+        public void AphidOutsideTheFarm_WalksBackToIt()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            colony.Tick(Dt);
+            Aphid aphid = colony.SpawnAphid(70, 1);
+            Assert.IsFalse(grid.IsFarmRoom(aphid.X, aphid.Y));
+
+            Assert.IsTrue(TickUntil(colony, () => grid.IsFarmRoom(aphid.X, aphid.Y), 60f),
+                          $"O pulgão fora da fazenda deveria voltar a ela (parou em {aphid.X},{aphid.Y}).");
+            TickFor(colony, 20f);
+            Assert.IsTrue(grid.IsFarmRoom(aphid.X, aphid.Y), "Dentro dela, segue passeando sem sair.");
+        }
+
+        /// <summary>
+        /// Relato de 2026-12-11 (Aprendiz): a fazenda repunha água sem fim e as formigas a largavam pelo formigueiro. Com o
+        /// depósito de água cheio, o pulgão não pinga; cada vaga que abre deixa sair uma água, e a água largada fora do depósito
+        /// já ocupa a vaga dela.
+        /// </summary>
+        [Test]
+        public void WithTheWaterDepotFull_TheAphidStopsDripping()
+        {
+            PixelGrid grid = MakeWorld();
+            PaintDepot(grid, StorageKind.Water, 40);
+            for (int x = 40; x <= 46; x++)
+            for (int y = 1; y <= 3; y++)
+                Assert.IsTrue(grid.SetStored(x, y, StoredItems.Water, 128));
+            AntColony colony = MakeColony(grid);
+            colony.Tick(Dt);
+            colony.SpawnAphid(FarmMinX + 2, 1);
+
+            TickFor(colony, 100f);
+            Assert.AreEqual(0, colony.AphidDrips, "Depósito de água cheio: a água não tem onde ficar e não é produzida.");
+
+            // Abre 3 vagas e larga 1 água fora do depósito: sobram 2 para a fazenda.
+            grid.SetStored(46, 1, StoredItems.None);
+            grid.SetStored(46, 2, StoredItems.None);
+            grid.SetStored(46, 3, StoredItems.None);
+            Assert.IsTrue(grid.SetStored(60, 1, StoredItems.Water, 128));
+            TickFor(colony, 200f);
+
+            Assert.AreEqual(2, colony.AphidDrips, "Só pinga o que cabe nas vagas livres, descontada a água largada fora.");
+            Assert.AreEqual(21, CountItems(grid, StoredItems.Water), "As 18 guardadas, a largada e as 2 pingadas.");
         }
 
         [Test]
@@ -235,6 +345,30 @@ namespace Fabula.Incrementant.Tests
             Assert.GreaterOrEqual(CountItems(grid, StoredItems.Of(CellMaterial.PlantLeaf)), 1, "A ordenha solta folha.");
             Assert.Greater(CountItems(grid, StoredItems.Sand), 0, "A ordenha solta areia (o depósito a recebe de volta).");
             Assert.AreEqual(aphid, colony.Aphids[0]);
+        }
+
+        /// <summary>
+        /// Pedido do desenvolvedor em 2026-12-08: com duas fazendas, a fazendeira dentro de uma andava em linha reta até o
+        /// pulgão da outra, batia na parede e girava. Agora traça o caminho (pelo poço) até ele.
+        /// </summary>
+        [Test]
+        public void Farmer_InOneFarm_ReachesTheAphidInAnotherFarm()
+        {
+            PixelGrid grid = MakeWorld();
+            // Segunda galeria acima, ligada só pelo poço (x 50..51), com a outra fazenda nela.
+            for (int x = 15; x <= 51; x++)
+            for (int y = 10; y <= 12; y++)
+                grid.Set(x, y, CellMaterial.Empty);
+            for (int x = 20; x <= 39; x++)
+            for (int y = 10; y <= 12; y++)
+                Assert.IsTrue(grid.SetFarmRoom(x, y, true));
+            AntColony colony = MakeColony(grid);
+            colony.Tick(Dt);
+            colony.SpawnAphid(22, 10).Fed = true;
+            colony.SpawnAt(AntRole.Farmer, FarmMinX + 2, 1);
+
+            Assert.IsTrue(TickUntil(colony, () => colony.AphidMilkings >= 1, 90f),
+                          "A fazendeira sai da fazenda de baixo, sobe pelo poço e ordenha o pulgão da de cima.");
         }
 
         [Test]
@@ -342,10 +476,6 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(colony.FarmUnlocked, "A câmara A0 libera o pincel da fazenda.");
             Assert.AreEqual(BuyBlock.None, colony.TryBuy(QueenNode.Z0));
             Assert.IsTrue(colony.Tree.IsRoleUnlocked(AntRole.Farmer));
-            Assert.AreEqual(BuyBlock.NeedsDepth, colony.TryBuy(QueenNode.Z1), "Z1 fica no nível 2 do formigueiro.");
-            QueenTreeTests.OpenTierTwo(colony);
-            Assert.AreEqual(BuyBlock.None, colony.TryBuy(QueenNode.Z1));
-            Assert.AreEqual(1.5f, colony.Tree.MilkRate(AntRole.Farmer), 1e-5f, "Z1: ordenha 50% mais rápida.");
         }
 
         [Test]
@@ -354,9 +484,11 @@ namespace Fabula.Incrementant.Tests
             PixelGrid grid = MakeWorld();
             AntColony colony = MakeColony(grid);
             colony.Tick(Dt);
-            colony.SpawnAphid(FarmMinX + 2, 1);
+            Aphid hungry = colony.SpawnAphid(FarmMinX + 2, 1);
             colony.SpawnAphid(FarmMinX + 6, 1).Fed = true;
-            Assert.IsTrue(grid.SetStored(FarmMinX, 1, StoredItems.Sand));
+            colony.Tick(Dt);
+            Vector2Int trough = StallOf(colony, grid, hungry).SandTrough;
+            Assert.IsTrue(grid.SetStored(trough.x, trough.y, StoredItems.Sand));
             var rain = new RainSimulation(new RainSettings(), 3);
             var water = new WaterSimulation(new WaterSettings(), grid, 3);
             var stream = new MemoryStream();
@@ -372,9 +504,11 @@ namespace Fabula.Incrementant.Tests
             read.ApplyTo(loaded);
 
             Assert.AreEqual(grid.FarmRoomCount, loadedGrid.FarmRoomCount, "A fazenda pintada volta.");
-            Assert.AreEqual(StoredItems.Sand, loadedGrid.GetStored(FarmMinX, 1), "O cocho cheio volta cheio.");
+            Assert.AreEqual(StoredItems.Sand, loadedGrid.GetStored(trough.x, trough.y), "O cocho cheio volta cheio.");
+            Assert.AreEqual(colony.StallSites.Count, loaded.StallSites.Count, "As baias voltam (versão 60).");
+            Assert.IsTrue(loaded.StallSites.All(s => s.Built), "Prontas.");
             Assert.AreEqual(2, loaded.Aphids.Count, "Os pulgões voltam.");
-            Assert.AreEqual(FarmMinX + 6, loaded.Aphids[1].X);
+            Assert.AreEqual(colony.Aphids[1].X, loaded.Aphids[1].X);
             Assert.IsFalse(loaded.Aphids[0].Fed, "O pulgão com fome volta com fome.");
             Assert.IsTrue(loaded.Aphids[1].Fed, "O que já comeu volta alimentado.");
         }

@@ -115,6 +115,8 @@ namespace Fabula.Incrementant.Colony
             {
                 CollectFarmItems(StoredItems.Sand, _sources);
                 _repairSandItems = _sources.Count;
+                // A areia do monte de fora também serve (pedido do desenvolvedor em 2026-12-12; AntColony.PileItems.cs).
+                _repairSandItems += AddPileSources(m => m == CellMaterial.Sand, _sources);
             }
             if (_repairSandItems == 0)
             {
@@ -139,7 +141,7 @@ namespace Fabula.Incrementant.Colony
         bool TryStartRepairWork(Ant ant)
         {
             if (RepairOpen <= 0 || _repairSandItems - _repairTakers <= 0 || _repairSiteIdle || _repairSandIdle ||
-                !SectionAllows(WorkSection.Build, ant) || _repairSandField.Get(ant.X, ant.Y) == FlowField.Unreachable ||
+                !SectionAllows(WorkSection.Repair, ant) || _repairSandField.Get(ant.X, ant.Y) == FlowField.Unreachable ||
                 _repairSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable)
                 return false;
             ReleaseDumpSide(ant);
@@ -154,7 +156,7 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Areia recém-cavada na mão: se há bloco esperando areia ao alcance, vai repará-lo antes do depósito ou do despejo.</summary>
         bool TryStartRepairDelivery(Ant ant)
         {
-            if (_skipRepairDelivery || !IsSand(ant.Carried) || RepairOpen <= 0 || _repairSiteIdle || !SectionAllows(WorkSection.Build, ant) ||
+            if (_skipRepairDelivery || !IsSand(ant.Carried) || RepairOpen <= 0 || _repairSiteIdle || !SectionAllows(WorkSection.Repair, ant) ||
                 _repairSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable)
                 return false;
             ReleaseDumpSide(ant);

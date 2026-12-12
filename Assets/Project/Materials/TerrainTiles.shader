@@ -43,12 +43,20 @@
 // contorno _OutlineColor, desenhado sobre o fundo (parede do túnel ou fundo de sala): fica "na parede de fundo".
 // Valores a partir de ItemSpriteBase (200) apontam para um sprite de _ItemSprites (8 x 8 cada, lado a lado), desenhado na
 // célula inteira com o alfa dele: o minério solto usa o mesmo sprite da boca da formiga (Art/Ants/Item_*Ore).
+// Pulso (REQ-118): o sprite _PulseSprite (nutriente melhor da cozinha; -1 = nenhum) brilha sozinho, sem a luz do mapa, com
+// emissão de 1 a _PulseEmission (HDR, para o bloom) num seno de _PulseRate pulsos por segundo.
 // Rachadura (REQ-072, 2026-10-23): na célula sólida, o R de _CellItems é o estágio da rachadura dos golpes (0 = nenhuma,
 // PixelGrid.GetCrackStage). _CrackSprites tem uma máscara de 8 x 8 por estágio, lado a lado (CrackArt); o texel marcado sai em
 // _OutlineColor, como o contorno, e a máscara é espelhada por célula (hash da posição no mundo).
 // Preenchimento vertical (REQ-072, etapa 2): o G de _CellItems é quanto da altura da célula a pilha de itens ocupa (0..1; cada
 // item ocupa 1/capacidade do depósito, PixelGrid.GetStoredFill). O objeto do atlas cresce de baixo para cima até essa altura,
 // com o contorno no topo dela; o sprite próprio é cortado nela.
+// Água (REQ-173, variante B aprovada em 2026-12-09): o B de _CellItems é o tipo da água da célula (AntFarmView.ShaderWater:
+// 1 funda, 2 superfície, 3 guardada; + 4 com marca de coleta) e o A é o efeito da chuva do frame (1 cabeça do pingo, 2 rastro,
+// 3..5 quadros do respingo). _WaterArt (Art/Terrain/WaterArt.png, 64 x 120, faixas de 8 texels de cima para baixo: 8 quadros
+// da superfície, corpo fundo, respingo, 5 níveis da cuia da água guardada) é lida no x do mundo; alfa 255 = opaco (contorno, espuma, brilho), 128 = água com
+// _WaterOpacity. A superfície anima a _WaterFrameRate quadros por segundo; o corpo fundo deriva _WaterDrift texels por
+// segundo; a água guardada é uma cuia de casca de semente com 1 a 5 linhas de água pela altura da pilha (G), em 8 quadros. A água recebe a luz do vão (no céu, nenhuma).
 Shader "Incrementant/TerrainTiles"
 {
     Properties
@@ -58,6 +66,9 @@ Shader "Incrementant/TerrainTiles"
         _CellItems ("Item guardado das células (o AntFarmView sobrescreve)", 2D) = "black" {}
         _ItemSprites ("Sprites dos itens com arte própria, lado a lado (o AntFarmView sobrescreve)", 2D) = "clear" {}
         _ItemSpriteCount ("Quantos sprites há em _ItemSprites", Float) = 0
+        _PulseSprite ("Sprite de _ItemSprites que pulsa, -1 = nenhum (o AntFarmView sobrescreve)", Float) = -1
+        _PulseEmission ("Emissão máxima do sprite que pulsa (o AntFarmView sobrescreve)", Range(1, 8)) = 2.5
+        _PulseRate ("Pulsos por segundo (o AntFarmView sobrescreve)", Float) = 0.8
         _CrackSprites ("Máscaras da rachadura por estágio, lado a lado (o AntFarmView sobrescreve)", 2D) = "clear" {}
         _CrackStageCount ("Quantos estágios há em _CrackSprites", Float) = 0
         _TileAtlas ("Atlas RGB de materiais (o AntFarmView sobrescreve)", 2D) = "gray" {}
@@ -78,7 +89,7 @@ Shader "Incrementant/TerrainTiles"
         _LightFadeStart ("Luz: nível (0 a 1) em que ela chega a zero", Range(0, 0.5)) = 0.09375
         _GlowMaterialId ("Material emissivo: id no atlas (o AntFarmView sobrescreve)", Float) = 17
         _GlowEmission ("Emissão do material emissivo (o AntFarmView sobrescreve)", Range(1, 8)) = 2.5
-        _SoilGlowId ("Linha do atlas do cogumelo luminoso de terra, emissivo como o outro (o AntFarmView sobrescreve)", Float) = 59
+        _SoilGlowId ("Linha do atlas do cogumelo luminoso de terra, emissivo como o outro (o AntFarmView sobrescreve)", Float) = 64
         _SoilGlowEmission ("Emissão do cogumelo de terra (o AntFarmView sobrescreve)", Range(1, 8)) = 1.5
         _ShadowTint ("Cor da penumbra", Color) = (0.8, 0.85, 1, 1)
         _OverhangTex ("Transbordo da grama (o AntFarmView sobrescreve)", 2D) = "black" {}
@@ -103,6 +114,18 @@ Shader "Incrementant/TerrainTiles"
         _MergeRock ("Junção, pedra (ninguém avança nela): altura máxima, trecho, chance, 1 = lasca reta", Vector) = (3, 6, 0.6, 1)
         [Toggle] _OutlineEnabled ("Contorno: ligado", Float) = 1
         _OutlineColor ("Contorno: cor (preto da paleta mestra, índice 0)", Color) = (0.106, 0.094, 0.082, 1)
+        _WaterArt ("Água: superfície, corpo fundo e respingo (o AntFarmView sobrescreve)", 2D) = "clear" {}
+        _WaterEnabled ("Água desenhada aqui (o AntFarmView sobrescreve)", Float) = 0
+        _WaterOpacity ("Água: opacidade (o AntFarmView sobrescreve)", Range(0, 1)) = 0.7
+        _WaterFrameRate ("Água: quadros por segundo da superfície (o AntFarmView sobrescreve)", Float) = 6
+        _WaterDrift ("Água: texels por segundo da deriva do corpo fundo (o AntFarmView sobrescreve)", Float) = 1
+        _RainOpacity ("Chuva: opacidade do pingo (o AntFarmView sobrescreve)", Range(0, 1)) = 0.85
+        _RainHeadColor ("Chuva: ponta do pingo (paleta 31)", Color) = (0.431, 0.667, 0.863, 1)
+        _RainTailColor ("Chuva: rastro do pingo (paleta 30)", Color) = (0.204, 0.431, 0.706, 1)
+        _CollectMarkColor ("Marca de coleta sobre a água (o AntFarmView sobrescreve)", Color) = (0.3, 0.8, 1, 1)
+        _MarkStrength ("Força da marca sobre a água (o AntFarmView sobrescreve)", Range(0, 1)) = 0.5
+        _UnreachableColor ("Marca inalcançável sobre a água (o AntFarmView sobrescreve)", Color) = (0.78, 0.125, 0.125, 1)
+        _UnreachableStrength ("Força da marca inalcançável (o AntFarmView sobrescreve)", Range(0, 1)) = 0.8
         [Toggle] _DebugSignedDistance ("Depuração: distância com sinal", Float) = 0
     }
 
@@ -142,12 +165,16 @@ Shader "Incrementant/TerrainTiles"
             TEXTURE2D(_TileAtlas); SAMPLER(sampler_TileAtlas);
             TEXTURE2D(_MaterialColors); SAMPLER(sampler_MaterialColors);
             TEXTURE2D(_OverhangTex); SAMPLER(sampler_OverhangTex);
+            TEXTURE2D(_WaterArt); SAMPLER(sampler_WaterArt);
 
             CBUFFER_START(UnityPerMaterial)
                 float _TileCount;
                 float _TileSize;
                 float _TexelsPerCell;
                 float _ItemSpriteCount;
+                float _PulseSprite;
+                float _PulseEmission;
+                float _PulseRate;
                 float _CrackStageCount;
                 float4 _WindowOrigin;
                 float _DetailStrength;
@@ -187,6 +214,17 @@ Shader "Incrementant/TerrainTiles"
                 float4 _MergeSpoil;
                 float4 _MergeSand;
                 float4 _MergeRock;
+                float _WaterEnabled;
+                float _WaterOpacity;
+                float _WaterFrameRate;
+                float _WaterDrift;
+                float _RainOpacity;
+                half4 _RainHeadColor;
+                half4 _RainTailColor;
+                half4 _CollectMarkColor;
+                float _MarkStrength;
+                half4 _UnreachableColor;
+                float _UnreachableStrength;
             CBUFFER_END
 
             static const float SkyId = 255.0;
@@ -422,7 +460,7 @@ Shader "Incrementant/TerrainTiles"
                     style = MakeChipStyle(_ChipGrass, _ChipGrassStyle.x, _ChipGrassStyle.y);
                     return true;
                 }
-                if (id == 4 || (id >= 21 && id <= 23)) // Rock, minérios
+                if (id == 4 || (id >= 21 && id <= 23) || id == 36) // Rock, minérios, LooseRock
                 {
                     style = MakeChipStyle(_ChipRock, _ChipChance.w, _ChipSlope.w);
                     return true;
@@ -684,6 +722,99 @@ Shader "Incrementant/TerrainTiles"
                 return half4(rgb, a);
             }
 
+            // Tamanho de _WaterArt (water_art.py): 64 texels de largura, 10 faixas de 8 texels.
+            #define WaterArtWidth 64.0
+            #define WaterArtBands 15.0
+            #define WaterDeepBand 8.0
+            #define WaterSplashBand 9.0
+            #define WaterFrames 8.0
+            #define WaterCupBand 10.0
+            #define WaterCupLevels 5.0
+
+            // Texel de _WaterArt na faixa band (0 = em cima), coluna x (repete a cada WaterArtWidth) e linha py contada de cima.
+            half4 WaterTexel(float band, float x, float py)
+            {
+                float2 uv = float2((fmod(x, WaterArtWidth) + 0.5) / WaterArtWidth,
+                                   1.0 - (band * _TexelsPerCell + py + 0.5) / (WaterArtBands * _TexelsPerCell));
+                return SAMPLE_TEXTURE2D_LOD(_WaterArt, sampler_WaterArt, uv, 0);
+            }
+
+            // Água, pingo e respingo da célula por cima de base (REQ-173). sky: a célula é céu (sem a luz do mapa).
+            // from: na borda lascada, a direção da célula vazia de onde o texel entalhado vem (0 = a própria célula). O texel
+            // pega a água dela: ao lado, na mesma linha; embaixo dela (lasca no topo da terra), o corpo; em cima dela (lasca no
+            // fundo de um teto), nada, porque fica acima da superfície. Sem isso, a lasca mostrava o céu entre a terra e a água.
+            half4 ApplyWater(float2 cell, float2 inner, half4 base, bool sky, half fade, float2 from)
+            {
+                if (_WaterEnabled < 0.5 || from.y < -0.5)
+                    return base;
+                float2 data = round(SAMPLE_TEXTURE2D_LOD(_CellItems, sampler_CellItems, (cell + from + 0.5) / _WindowOrigin.zw, 0).ba * 255.0);
+                float kind = fmod(data.x, 4.0);
+                float fx = data.y;
+                if (kind == 0 && fx == 0)
+                    return base;
+                float worldX = (_WindowOrigin.x + cell.x) * _TexelsPerCell + inner.x;
+                float last = _TexelsPerCell - 1;
+                float py = from.y > 0.5 ? last : last - inner.y;
+                bool chip = any(from != 0);
+                if (chip)
+                    fx = 0;
+                half3 light = sky ? half3(1, 1, 1) : MapLight(cell, inner, false);
+                half4 result = base;
+                if (kind > 0)
+                {
+                    float frame = fmod(floor(_Time.y * _WaterFrameRate), WaterFrames);
+                    half4 art = half4(0, 0, 0, 0);
+                    if (kind == 1)
+                        art = WaterTexel(WaterDeepBand, worldX + floor(_Time.y * _WaterDrift), py);
+                    else if (kind == 3)
+                    {
+                        // Guardada (opção 2, 2026-12-09): a cuia de casca de semente com 1 a 5 linhas de água pela altura
+                        // da pilha, no quadro da célula (defasado por posição, para as cuias não piscarem juntas). A cuia
+                        // é um objeto da célula: a lasca da terra vizinha não a puxa.
+                        if (!chip)
+                        {
+                            float level = clamp(round(WaterCupLevels * FillAt(cell)), 1.0, WaterCupLevels);
+                            float cupFrame = fmod(frame + floor(Hash(_WindowOrigin.xy + cell) * WaterFrames), WaterFrames);
+                            art = WaterTexel(WaterCupBand + level - 1.0, cupFrame * _TexelsPerCell + inner.x, py);
+                        }
+                    }
+                    else
+                        art = WaterTexel(frame, worldX, fade > 0.5 ? py : last);
+                    if (art.a > 0)
+                    {
+                        half3 rgb = art.rgb * light;
+                        // B >= 8: marca inalcançável (REQ-179, AntFarmView.WaterUnreachableFlag); >= 4: marca de coleta.
+                        if (data.x >= 8.0)
+                            rgb = lerp(rgb, _UnreachableColor.rgb, _UnreachableStrength);
+                        else if (data.x >= 4.0)
+                            rgb = lerp(rgb, _CollectMarkColor.rgb, _MarkStrength);
+                        result = OverlayOn(half4(rgb, art.a > 0.75 ? 1.0 : _WaterOpacity), result);
+                    }
+                }
+                if (fx > 0 && fade > 0.5)
+                {
+                    if (fx >= 3)
+                    {
+                        // Respingo: quadro (fx - 3) da faixa do respingo, opaco, preso ao chão da célula.
+                        half4 art = WaterTexel(WaterSplashBand, (fx - 3) * _TexelsPerCell + inner.x, py);
+                        if (art.a > 0.5)
+                            result = OverlayOn(half4(art.rgb * light, 1), result);
+                    }
+                    else
+                    {
+                        // Pingo: coluna de 1 texel, a mesma em toda a queda (sorteada pela coluna do mundo). A cabeça tem 4
+                        // texels embaixo da célula (2 claros na ponta); o rastro ocupa a célula inteira, mais fraco.
+                        float column = 1.0 + floor(Hash(float2(_WindowOrigin.x + cell.x, 37.0)) * (_TexelsPerCell - 2.0));
+                        if (inner.x == column && (fx == 2 || inner.y < 4))
+                        {
+                            half3 rgb = (fx == 1 && inner.y < 2 ? _RainHeadColor.rgb : _RainTailColor.rgb) * light;
+                            result = OverlayOn(half4(rgb, fx == 1 ? _RainOpacity : _RainOpacity * 0.5), result);
+                        }
+                    }
+                }
+                return result;
+            }
+
             half4 frag(Varyings input) : SV_Target
             {
                 half4 cellColor = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
@@ -716,10 +847,11 @@ Shader "Incrementant/TerrainTiles"
                 if (outline && over.a <= 0 && (id == SkyId || id == EmptyId) && SignedDistanceAt(cell) >= -2.0 && LeafOutline(cell, inner))
                     return half4(_OutlineColor.rgb, 1);
                 if (id == SkyId)
-                    return over.a > 0 ? OverlayOn(over, cellColor) : cellColor;
+                    return ApplyWater(cell, inner, over.a > 0 ? OverlayOn(over, cellColor) : cellColor, true, fade, float2(0, 0));
                 // Borda lascada: o texel entalhado é desenhado como a vizinha vazia (céu, túnel ou fundo de sala), com a cor
                 // dela e a sombra de canto mais forte, porque encosta na terra.
                 bool chipped = false;
+                float2 chipFrom = float2(0, 0);
                 ChipStyle chipStyle;
                 // Só a célula encostada no vazio (distância 1) pode lascar: o miolo da terra sai com uma leitura só, sem as
                 // 4 vizinhas nem as mordidas (a borda lascada dobrava o custo do shader com a tela cheia de terra).
@@ -732,8 +864,9 @@ Shader "Incrementant/TerrainTiles"
                         cellColor = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, (voidCell + 0.5) / _WindowOrigin.zw, 0);
                         id = MaterialAt(voidCell);
                         if (id == SkyId)
-                            return cellColor;
+                            return ApplyWater(cell, inner, cellColor, true, fade, from);
                         chipped = true;
+                        chipFrom = from;
                     }
                 }
                 // Junção: nas células que a CPU marcou como fronteira entre famílias diferentes, cada uma das 4 fronteiras pode
@@ -772,8 +905,9 @@ Shader "Incrementant/TerrainTiles"
                         cellColor = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, (n + 0.5) / _WindowOrigin.zw, 0);
                     }
                 }
-                // Fundo de sala construída: linhas pares depois da parede de fundo (as ímpares são os blocos).
-                bool roomBack = id > _BackTileId && fmod(id - _BackTileId, 2.0) < 0.5;
+                // Fundo de sala construída: linhas pares depois da parede de fundo (as ímpares são os blocos), até o cogumelo
+                // de terra; as linhas da parede fortificada vêm depois dele e são sólidas.
+                bool roomBack = id > _BackTileId && id < _SoilGlowId && fmod(id - _BackTileId, 2.0) < 0.5;
                 bool solid = id != EmptyId && !roomBack && !chipped;
                 float row = solid || roomBack ? id : _BackTileId;
                 float3 texel = SAMPLE_TEXTURE2D_LOD(_TileAtlas, sampler_TileAtlas, AtlasUv(row, inner, cell), 0).rgb;
@@ -833,7 +967,16 @@ Shader "Incrementant/TerrainTiles"
                         half4 spriteTexel = SAMPLE_TEXTURE2D_LOD(_ItemSprites, sampler_ItemSprites, spriteUv, 0);
                         // Pilha mais baixa que a célula: o sprite só aparece até a altura dela.
                         if (spriteTexel.a > 0.5 && inner.y < round(_TexelsPerCell * fill))
-                            result.rgb = spriteTexel.rgb * (data.a < 0.75 ? MapLight(cell, inner, false) : half3(1, 1, 1));
+                        {
+                            if (abs(sprite - _PulseSprite) < 0.5)
+                            {
+                                // Brilha sozinho: sem a luz do mapa, emissão de 1 a _PulseEmission e de volta.
+                                half pulse = 0.5 - 0.5 * cos(_Time.y * _PulseRate * 6.2831853);
+                                result.rgb = spriteTexel.rgb * lerp(1.0, _PulseEmission, pulse);
+                            }
+                            else
+                                result.rgb = spriteTexel.rgb * (data.a < 0.75 ? MapLight(cell, inner, false) : half3(1, 1, 1));
+                        }
                     }
                     else if (item >= 0 && all(inner >= 1) && inner.x <= last - 1
                              && inner.y <= max(2.0, round((last - 1) * fill)))
@@ -851,7 +994,7 @@ Shader "Incrementant/TerrainTiles"
                         }
                     }
                 }
-                return over.a > 0 ? OverlayOn(over, result) : result;
+                return ApplyWater(cell, inner, over.a > 0 ? OverlayOn(over, result) : result, false, fade, chipFrom);
             }
             ENDHLSL
         }

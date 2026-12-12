@@ -37,6 +37,7 @@ namespace Fabula.Incrementant.Tests
             grid.SetWater(nest.x, nest.y + 2, true);
             WaterSimulation water = Water(grid);
             rain.Weather = Weather.LightRain;
+            rain.RestoreStormBag(2, true);
             for (int i = 0; i < 120; i++)
             {
                 rain.Step(grid, 1f / 60f);
@@ -83,6 +84,8 @@ namespace Fabula.Incrementant.Tests
                 Assert.AreEqual(grid.HasWater(x, y), grid2.HasWater(x, y), $"água em ({x},{y})");
             }
             Assert.AreEqual(Weather.LightRain, rain2.Weather);
+            Assert.AreEqual(2, rain2.StormBagDrawn, "A cesta das chuvas volta com o save.");
+            Assert.IsTrue(rain2.StormBagStormDrawn);
             Assert.AreEqual(colony.Ants.Count, colony2.Ants.Count);
             Assert.AreEqual(grid.NurseryRoomCount, grid2.NurseryRoomCount, "O berçário pintado volta com o save.");
             Assert.AreEqual(QueenMode.Specific, colony2.QueenMode);

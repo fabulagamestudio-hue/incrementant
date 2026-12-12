@@ -1,0 +1,38 @@
+﻿Timestamp: 2026-12-11 08:27:22
+Product: Incrementant
+Build Profile: StandaloneWindows64
+Version: v0.3.1
+Added: 2 | Modified: 24 | Removed: 0
+
+Added Scripts:
+- Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.AutoSave.cs
+- Assets/Project/Scripts/Runtime/Menu/GameDifficulty.cs
+
+Modified Scripts:
+- Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
+- Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
+- Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
+- Assets/Project/Scripts/Runtime/Audio/MusicPlayer.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Cultivation.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Raids.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Waste.cs
+- Assets/Project/Scripts/Runtime/Colony/BroodCycle.cs
+- Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs
+- Assets/Project/Scripts/Runtime/Menu/GameLaunch.cs
+- Assets/Project/Scripts/Runtime/Menu/MainMenu.cs
+- Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
+- Assets/Project/Scripts/Runtime/Save/SaveStorage.cs
+- Assets/Project/Scripts/Runtime/UI/PauseMenu.cs
+- Assets/Project/Scripts/Tests/EditMode/GameLaunchTests.cs
+- Assets/Project/Scripts/Tests/EditMode/LeafCareTests.cs
+- Assets/Project/Scripts/Tests/EditMode/RaidTests.cs
+- Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs
+
+Removed Scripts:
+- None

@@ -47,11 +47,15 @@ namespace Fabula.Incrementant.World
         readonly bool[] _dewRoom;
         // Fazenda de pulgões: lugar pintado (como as outras salas). Os pulgões vivem nas baias do chão dela.
         readonly bool[] _farmRoom;
+        // Escola (REQ-112): lugar pintado (como as outras salas). As alunas trocam de classe ali, cuidadas pelas cuidadoras.
+        readonly bool[] _schoolRoom;
         // Postos de vigia (pedido do desenvolvedor em 2026-10-26): lugar pintado na superfície, acima do solo original, onde o
         // soldado (1) ou a cuspideira (2) esperam o ataque com a câmara de prontidão; 0 = nenhum.
         readonly byte[] _guardPost;
         // Nutriente pronto: camada à parte, só em célula sem material. Não bloqueia a passagem (a célula continua vazia).
         readonly bool[] _nutrient;
+        /// <summary>O nutriente da célula é o melhor, feito na cozinha (REQ-117): subconjunto de <see cref="_nutrient"/>.</summary>
+        readonly bool[] _richNutrient;
         // Canteiro: etapa do cultivo de uma célula de terra fofa (Spoil) e segundos que faltam para ele brotar.
         readonly BedStage[] _bedStage;
         readonly float[] _bedGrow;
@@ -68,6 +72,9 @@ namespace Fabula.Incrementant.World
         readonly bool[] _backdrop;
         // Obra: sólido encaixado por uma formiga construindo. Some quando o material da célula muda.
         readonly bool[] _built;
+        // Ruína: terra/areia que veio de uma obra desfeita pela chuva ou pela água. Segue o grão; some quando o material muda
+        // por outro motivo (a chuva repõe a marca nas trocas da cadeia de desgaste, ver RainSimulation).
+        readonly bool[] _ruin;
         // Reboco de sala construída (REQ-058): terra em volta de uma sala que a formiga rebocou. Guarda o ambiente cujo bloco a
         // célula desenha (valor da colônia, 0 = nenhum) e some quando o material muda.
         readonly byte[] _lining;
@@ -84,6 +91,9 @@ namespace Fabula.Incrementant.World
         readonly bool[] _rowAwake;
         readonly bool[] _rowAwakeNext;
         readonly int[] _chunkVersion;
+        // Versão por bloco só das marcas de escavação e do reboco (A3: filtro da varredura do reboco, AntColony.Lining).
+        readonly int[] _chunkMarkLining;
+        int _markLiningCounter;
         // Versão visual do bloco: muda quando qualquer coisa que o render do terreno desenha numa célula dele muda.
         readonly int[] _chunkRender;
         int _renderCounter;
@@ -101,6 +111,7 @@ namespace Fabula.Incrementant.World
         readonly int[] _chunkWasteRoom;
         readonly int[] _chunkDewRoom;
         readonly int[] _chunkFarmRoom;
+        readonly int[] _chunkSchoolRoom;
         readonly int[] _chunkGuardPost;
         readonly int[] _guardPostCount = new int[GuardPostKinds];
         readonly int[] _chunkNutrient;
@@ -125,6 +136,14 @@ namespace Fabula.Incrementant.World
         /// <summary>Muda sempre que uma marcação (de escavação, de construção ou de sala da rainha) é criada ou removida.</summary>
         public int MarkVersion { get; private set; }
 
+        /// <summary>
+        /// Conta os alvos marcados que surgiram para cavar ou colher (marca nova, marca de coleta nova na grama marcada); o
+        /// pixel marcado que cai para outra célula não conta. Só diagnóstico (benchmark).
+        /// </summary>
+        public int MarkAddVersion { get; private set; }
+
+        void NoteMarkAdded(int index) => MarkAddVersion++;
+
         /// <summary>Células marcadas para escavar.</summary>
         public int MarkedCount { get; private set; }
 
@@ -147,7 +166,7 @@ namespace Fabula.Incrementant.World
         public int WasteRoomCount { get; private set; }
 
         // Células da área de resíduos por modo (índice = Colony.WasteMode como byte): cada modo tem o próprio limite de área.
-        const int WasteKinds = 4;
+        const int WasteKinds = 5;
         readonly int[] _wasteKindCount = new int[WasteKinds];
 
         /// <summary>Células da área de resíduos pintadas com o modo <paramref name="kind"/> (<c>Colony.WasteMode</c> como byte).</summary>
@@ -162,6 +181,9 @@ namespace Fabula.Incrementant.World
 
         /// <summary>Células pintadas como fazenda de pulgões.</summary>
         public int FarmRoomCount { get; private set; }
+
+        /// <summary>Células pintadas como Escola (REQ-112).</summary>
+        public int SchoolRoomCount { get; private set; }
 
         /// <summary>Tipos de posto de vigia mais o 0 (nenhum): 1 = soldado, 2 = cuspideira.</summary>
         public const int GuardPostKinds = 3;
@@ -209,8 +231,10 @@ namespace Fabula.Incrementant.World
             _wasteKind = new byte[width * height];
             _dewRoom = new bool[width * height];
             _farmRoom = new bool[width * height];
+            _schoolRoom = new bool[width * height];
             _guardPost = new byte[width * height];
             _nutrient = new bool[width * height];
+            _richNutrient = new bool[width * height];
             _bedStage = new BedStage[width * height];
             _bedGrow = new float[width * height];
             _wetness = new byte[width * height];
@@ -219,6 +243,7 @@ namespace Fabula.Incrementant.World
             _behindShades = new byte[width * height];
             _backdrop = new bool[width * height];
             _built = new bool[width * height];
+            _ruin = new bool[width * height];
             _lining = new byte[width * height];
             _roomFinished = new bool[width * height];
             _surfaceY = new int[width];
@@ -238,6 +263,7 @@ namespace Fabula.Incrementant.World
             _rowAwake = new bool[ChunkRows];
             _rowAwakeNext = new bool[ChunkRows];
             _chunkVersion = new int[chunks];
+            _chunkMarkLining = new int[chunks];
             _chunkRender = new int[chunks];
             _chunkMarked = new int[chunks];
             _chunkDebris = new int[chunks];
@@ -248,6 +274,7 @@ namespace Fabula.Incrementant.World
             _chunkWasteRoom = new int[chunks];
             _chunkDewRoom = new int[chunks];
             _chunkFarmRoom = new int[chunks];
+            _chunkSchoolRoom = new int[chunks];
             _chunkGuardPost = new int[chunks];
             _chunkNutrient = new int[chunks];
             _chunkWater = new int[chunks];
@@ -320,6 +347,57 @@ namespace Fabula.Incrementant.World
 
         /// <summary>Marca de obra do pincel Cogumelo luminoso: a formiga encaixa ali um <see cref="CellMaterial.GlowMushroom"/>.</summary>
         public bool IsGlowMushroomMarked(int x, int y) => InBounds(x, y) && _glowMushroomMarked[y * Width + x];
+
+        /// <summary>
+        /// A célula tem trabalho pedido por algum pincel: cavar ou coletar (marca comum), água marcada com água agora,
+        /// construir, cogumelo luminoso, reparar ou fortificar. Usado pela busca de marcas que ninguém alcança.
+        /// </summary>
+        public bool HasWorkMark(int x, int y) =>
+            IsMarked(x, y) || IsBuildMarked(x, y) || IsGlowMushroomMarked(x, y) || IsCollectWater(x, y) ||
+            IsRepairMarked(x, y) || IsFortifyMarked(x, y);
+
+        // Células que receberam alguma marca de trabalho (REQ-181): a busca das inalcançáveis percorre só elas, e não a área
+        // ativa inteira (2,8 milhões de células no quicksave do desenvolvedor, ~190 ms por varredura). Quem põe uma marca
+        // avisa (NoteWorkMark); a marca tirada sai na próxima leitura, então os caminhos que apagam não precisam avisar.
+        readonly HashSet<int> _workMarkCells = new HashSet<int>();
+        readonly List<int> _workMarkStale = new List<int>();
+
+        /// <summary>Muda quando alguma marca de trabalho é posta (qualquer pincel); tirar marca não muda.</summary>
+        public int WorkMarkAddVersion { get; private set; }
+
+        void NoteWorkMark(int index)
+        {
+            _workMarkCells.Add(index);
+            WorkMarkAddVersion++;
+        }
+
+        /// <summary>
+        /// Põe em <paramref name="into"/>, em ordem de índice, as células com alguma marca de trabalho agora (a de coleta conta
+        /// mesmo sem água; quem lê confere <see cref="HasWorkMark"/>). Tira da lista interna as que perderam a marca.
+        /// </summary>
+        public void GetWorkMarkCells(List<int> into)
+        {
+            into.Clear();
+            _workMarkStale.Clear();
+            foreach (int i in _workMarkCells)
+            {
+                if (HasWorkMarkFlag(i))
+                    into.Add(i);
+                else
+                    _workMarkStale.Add(i);
+            }
+            foreach (int i in _workMarkStale)
+                _workMarkCells.Remove(i);
+            into.Sort();
+        }
+
+        bool HasWorkMarkFlag(int i) =>
+            _marked[i] || _buildMarked[i] || _glowMushroomMarked[i] || _collectMarked != null && _collectMarked[i] ||
+            _repairMarked != null && _repairMarked[i] || _fortifyTarget != null && _fortifyTarget[i] != 0;
+
+        /// <summary>Há alguma marca de trabalho no mapa (descarte barato antes de procurar as inalcançáveis).</summary>
+        public bool AnyWorkMarks => MarkedCount > 0 || BuildMarkedCount > 0 || CollectMarkedCount > 0 || RepairMarkedCount > 0 ||
+                                    FortifyMarkedCount > 0;
 
         /// <summary>
         /// Onde o cogumelo luminoso pode ser marcado: célula vazia dentro do formigueiro (no solo original ou abaixo dele),
@@ -412,7 +490,7 @@ namespace Fabula.Incrementant.World
             if (!InBounds(x, y))
                 return false;
             int i = y * Width + x;
-            return _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i];
+            return _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i] || _schoolRoom[i];
         }
 
         /// <summary>Célula pintada como sala de nutrientes (vale o lugar, não o material).</summary>
@@ -439,6 +517,9 @@ namespace Fabula.Incrementant.World
         /// <summary>A célula está pintada como fazenda de pulgões.</summary>
         public bool IsFarmRoom(int x, int y) => InBounds(x, y) && _farmRoom[y * Width + x];
 
+        /// <summary>A célula está pintada como Escola (REQ-112).</summary>
+        public bool IsSchoolRoom(int x, int y) => InBounds(x, y) && _schoolRoom[y * Width + x];
+
         /// <summary>Posto de vigia pintado na célula (1 = soldado, 2 = cuspideira, 0 = nenhum).</summary>
         public byte GetGuardPost(int x, int y) => InBounds(x, y) ? _guardPost[y * Width + x] : (byte)0;
 
@@ -447,6 +528,15 @@ namespace Fabula.Incrementant.World
 
         /// <summary>A célula guarda um nutriente (só células sem material guardam).</summary>
         public bool HasNutrient(int x, int y) => InBounds(x, y) && _nutrient[y * Width + x];
+
+        /// <summary>
+        /// O nutriente da célula é o melhor, feito na cozinha (REQ-117): vale <c>AntColony.RichNutrientValue</c> quando a rainha
+        /// o come e não volta à cozinha. Sai junto com o nutriente (<see cref="SetNutrient"/> com false, material por cima).
+        /// </summary>
+        public bool IsRichNutrient(int x, int y) => InBounds(x, y) && _richNutrient[y * Width + x];
+
+        /// <summary>Nutrientes melhores no chão (parte de <see cref="NutrientCount"/>).</summary>
+        public int RichNutrientCount { get; private set; }
 
         /// <summary>Etapa do canteiro na célula (<see cref="BedStage.None"/> = não é canteiro).</summary>
         public BedStage GetBedStage(int x, int y) => InBounds(x, y) ? _bedStage[y * Width + x] : BedStage.None;
@@ -579,6 +669,25 @@ namespace Fabula.Incrementant.World
             return true;
         }
 
+        /// <summary>
+        /// Terra ou areia que veio de uma obra desfeita (pedido do desenvolvedor em 2026-12-09) ou resto que a formiga despejou
+        /// fora do formigueiro (REQ-177, 2026-12-10): só ela entra na cadeia de desgaste da água (pedra solta → terra → areia →
+        /// some, <see cref="RainSimulation.WornInto"/>). O terreno natural nunca tem a marca.
+        /// </summary>
+        public bool IsRuin(int x, int y) => InBounds(x, y) && _ruin[y * Width + x];
+
+        /// <summary>Marca/desmarca a ruína. Só célula sólida aceita a marca; <see cref="Set"/> a apaga. Devolve false se não aceitou.</summary>
+        public bool SetRuin(int x, int y, bool ruin)
+        {
+            if (!InBounds(x, y))
+                return false;
+            int i = y * Width + x;
+            if (ruin && _cells[i] == CellMaterial.Empty)
+                return false;
+            _ruin[i] = ruin;
+            return true;
+        }
+
         /// <summary>Muda quando uma célula ganha ou perde reboco de sala construída.</summary>
         public int LiningVersion { get; private set; }
 
@@ -600,14 +709,15 @@ namespace Fabula.Incrementant.World
                 return true;
             _lining[i] = kind;
             LiningVersion++;
+            TouchMarkLining(i);
             DirtyRender(i);
             return true;
         }
 
-        /// <summary>Célula de sala cujo trecho conectado está pronto (reboco completo): o vão desenha o fundo do ambiente.</summary>
+        /// <summary>Célula de sala cujo trecho conectado está pronto (reboco completo, entradas estreitas): o vão desenha o fundo do ambiente e a produção corre no ritmo normal (REQ-110).</summary>
         public bool IsRoomFinished(int x, int y) => InBounds(x, y) && _roomFinished[y * Width + x];
 
-        /// <summary>Marca a célula como de sala pronta (estado derivado, mantido pela colônia). Só muda o desenho.</summary>
+        /// <summary>Marca a célula como de sala pronta (estado derivado, mantido pela colônia): muda o desenho, o ritmo da produção e a capacidade do depósito.</summary>
         public void SetRoomFinished(int x, int y, bool finished)
         {
             if (!InBounds(x, y))
@@ -616,7 +726,11 @@ namespace Fabula.Incrementant.World
             if (_roomFinished[i] == finished)
                 return;
             _roomFinished[i] = finished;
+            TouchStoreChunk(ChunkOf(i));
             DirtyRender(i);
+            // A capacidade da célula de depósito muda com a sala pronta (REQ-110): a colônia recalcula as vagas.
+            if (_storageRoom[i] != 0)
+                StoreVersion++;
         }
 
         /// <summary>Grão pode cair na célula: vazia ou planta (que fica atrás dele).</summary>
@@ -636,6 +750,9 @@ namespace Fabula.Incrementant.World
         }
 
         internal bool IsMarkedAt(int index) => _marked[index];
+
+        /// <summary>Marcas cruas (índice = y * Width + x), só leitura, para as buscas em largura da colônia filtrarem vizinhos sem chamada.</summary>
+        internal bool[] MarkedRaw => _marked;
 
         // Arrays crus para o laço quente do cache de caminhabilidade (Colony/WalkabilityMap), só leitura: índice = y * Width + x.
         internal CellMaterial[] CellsRaw => _cells;
@@ -683,12 +800,15 @@ namespace Fabula.Incrementant.World
             // A obra é a peça encaixada: trocar o material (cavar, virar lama) desfaz a marca. Quem constrói marca de novo.
             bool wasBuilt = _built[i];
             _built[i] = false;
+            _ruin[i] = false;
             // O reboco é a terra posta pela formiga: cavada ou trocada (virar lama), a célula volta a ser slot.
             if (_lining[i] != 0)
             {
                 _lining[i] = 0;
                 LiningVersion++;
             }
+            // A fortificação (REQ-104) é da parede: some com o material. Cavada (vira vazio), o que estava encaixado volta abaixo.
+            byte fortify = ClearFortifyAt(i);
             // Material sólido por cima de um nutriente o destrói (terra caindo, obra).
             if (_nutrient[i] && material != CellMaterial.Empty)
                 SetNutrientAt(i, false);
@@ -719,6 +839,9 @@ namespace Fabula.Incrementant.World
                 DirtyShape(i);
             else
                 NoteRender(i);
+            // Parede fortificada cavada (decisão do desenvolvedor em 2026-12-03): o material encaixado fica como item solto.
+            if (fortify != 0 && material == CellMaterial.Empty && _cells[i] == CellMaterial.Empty)
+                SetStored(x, y, StoredItems.Of(Fortification.ItemOf(fortify)));
         }
 
         /// <summary>
@@ -738,9 +861,15 @@ namespace Fabula.Incrementant.World
 
             _marked[i] = marked;
             DirtyRender(i);
+            TouchMarkLining(i);
             MarkedCount += marked ? 1 : -1;
             _chunkMarked[ChunkOf(i)] += marked ? 1 : -1;
             MarkVersion++;
+            if (marked)
+            {
+                NoteMarkAdded(i);
+                NoteWorkMark(i);
+            }
             if (CellMaterials.IsPlant(_cells[i]))
                 Touch(x, y);
             return true;
@@ -768,6 +897,8 @@ namespace Fabula.Incrementant.World
             BuildMarkedCount += marked ? 1 : -1;
             _chunkBuildMarked[ChunkOf(i)] += marked ? 1 : -1;
             MarkVersion++;
+            if (marked)
+                NoteWorkMark(i);
             return true;
         }
 
@@ -783,10 +914,11 @@ namespace Fabula.Incrementant.World
             int i = y * Width + x;
             if (_queenRoom[i] == room)
                 return false;
-            if (room && (y > GetSurfaceY(x) || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i]))
+            if (room && (y > GetSurfaceY(x) || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i] || _schoolRoom[i]))
                 return false;
 
             _queenRoom[i] = room;
+            RoomPaintVersion++;
             DirtyRender(i);
             QueenRoomCount += room ? 1 : -1;
             _chunkQueenRoom[ChunkOf(i)] += room ? 1 : -1;
@@ -806,10 +938,11 @@ namespace Fabula.Incrementant.World
             int i = y * Width + x;
             if (_nurseryRoom[i] == room)
                 return false;
-            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _wasteRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i]))
+            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _wasteRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i] || _schoolRoom[i]))
                 return false;
 
             _nurseryRoom[i] = room;
+            RoomPaintVersion++;
             DirtyRender(i);
             NurseryRoomCount += room ? 1 : -1;
             _chunkNurseryRoom[ChunkOf(i)] += room ? 1 : -1;
@@ -835,16 +968,18 @@ namespace Fabula.Incrementant.World
                 CountWasteKind(_wasteKind[i], -1);
                 _wasteKind[i] = kind;
                 CountWasteKind(kind, 1);
+                RoomPaintVersion++;
                 DirtyRender(i);
                 WasteKindVersion++;
                 MarkVersion++;
                 return true;
             }
-            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i]))
+            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i] || _schoolRoom[i]))
                 return false;
 
             CountWasteKind(_wasteKind[i], room ? 0 : -1);
             _wasteRoom[i] = room;
+            RoomPaintVersion++;
             _wasteKind[i] = room ? kind : (byte)0;
             CountWasteKind(_wasteKind[i], room ? 1 : 0);
             WasteKindVersion++;
@@ -868,16 +1003,53 @@ namespace Fabula.Incrementant.World
             int i = y * Width + x;
             if (_dewRoom[i] == room)
                 return false;
-            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || IsStorageAt(i) || _farmRoom[i]))
+            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || IsStorageAt(i) || _farmRoom[i] || _schoolRoom[i]))
                 return false;
 
             _dewRoom[i] = room;
+            RoomPaintVersion++;
             DirtyRender(i);
             DewRoomCount += room ? 1 : -1;
             _chunkDewRoom[ChunkOf(i)] += room ? 1 : -1;
             MarkVersion++;
+            if (!room)
+                ReleaseDewLeaf(x, y);
             // A terra da célula passa a ter (ou deixa de ter) a física presa: acorda o bloco para a granular rever.
             Touch(x, y);
+            return true;
+        }
+
+        /// <summary>
+        /// Solta as folhas da sala Gotas de Orvalho que ficaram fora dela em saves antigos (a sala encolheu antes de
+        /// <see cref="SetDewRoom"/> soltar a folha da célula apagada). Folha em pé no formigueiro só vem da sala.
+        /// </summary>
+        public int ReleaseStrayDewLeaves()
+        {
+            int released = 0;
+            RectInt area = Active;
+            for (int y = area.yMin; y < area.yMax; y++)
+            for (int x = area.xMin; x < area.xMax; x++)
+            {
+                if (!_dewRoom[y * Width + x] && ReleaseDewLeaf(x, y))
+                    released++;
+            }
+            return released;
+        }
+
+        /// <summary>
+        /// Folha em pé (<see cref="CellMaterial.PlantLeaf"/>) no formigueiro, fora da sala de orvalho: vira pixel solto marcado
+        /// (<see cref="CellMaterial.FallenLeaf"/>), que cai e as formigas guardam. Sem isso ela ficava presa para sempre: a
+        /// colheita só corta as plantas da vegetação, que nascem acima do solo original.
+        /// </summary>
+        public bool ReleaseDewLeaf(int x, int y)
+        {
+            if (y > GetSurfaceY(x) || Get(x, y) != CellMaterial.PlantLeaf)
+                return false;
+            byte shade = GetShade(x, y);
+            // Passa por Empty: trocar planta por material não-planta guardaria a planta atrás da célula (PushBehindAt).
+            Set(x, y, CellMaterial.Empty, 0);
+            Set(x, y, CellMaterial.FallenLeaf, shade);
+            SetMarked(x, y, true);
             return true;
         }
 
@@ -895,13 +1067,39 @@ namespace Fabula.Incrementant.World
             if (_farmRoom[i] == room)
                 return false;
             if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] ||
-                         IsStorageAt(i)))
+                         IsStorageAt(i) || _schoolRoom[i]))
                 return false;
 
             _farmRoom[i] = room;
+            RoomPaintVersion++;
             DirtyRender(i);
             FarmRoomCount += room ? 1 : -1;
             _chunkFarmRoom[ChunkOf(i)] += room ? 1 : -1;
+            MarkVersion++;
+            return true;
+        }
+
+        /// <summary>
+        /// Pinta/apaga a Escola (REQ-112). Como o berçário: só células do formigueiro (no solo original ou abaixo), sólidas ou
+        /// não, e nunca por cima de outra sala.
+        /// </summary>
+        public bool SetSchoolRoom(int x, int y, bool room)
+        {
+            if (!InBounds(x, y))
+                return false;
+
+            int i = y * Width + x;
+            if (_schoolRoom[i] == room)
+                return false;
+            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] ||
+                         IsStorageAt(i) || _farmRoom[i]))
+                return false;
+
+            _schoolRoom[i] = room;
+            RoomPaintVersion++;
+            DirtyRender(i);
+            SchoolRoomCount += room ? 1 : -1;
+            _chunkSchoolRoom[ChunkOf(i)] += room ? 1 : -1;
             MarkVersion++;
             return true;
         }
@@ -949,10 +1147,11 @@ namespace Fabula.Incrementant.World
             int i = y * Width + x;
             if (_nutrientRoom[i] == room)
                 return false;
-            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i]))
+            if (room && (y > GetSurfaceY(x) || _queenRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] || IsStorageAt(i) || _farmRoom[i] || _schoolRoom[i]))
                 return false;
 
             _nutrientRoom[i] = room;
+            RoomPaintVersion++;
             DirtyRender(i);
             NutrientRoomCount += room ? 1 : -1;
             _chunkNutrientRoom[ChunkOf(i)] += room ? 1 : -1;
@@ -983,10 +1182,32 @@ namespace Fabula.Incrementant.World
             return true;
         }
 
+        /// <summary>
+        /// Põe um nutriente, comum ou melhor (<paramref name="rich"/>, REQ-117), na célula sem material, item nem nutriente.
+        /// Devolve false se não coube.
+        /// </summary>
+        public bool PutNutrient(int x, int y, bool rich)
+        {
+            if (!SetNutrient(x, y, true))
+                return false;
+            if (rich)
+            {
+                _richNutrient[y * Width + x] = true;
+                RichNutrientCount++;
+            }
+            return true;
+        }
+
         void SetNutrientAt(int index, bool nutrient)
         {
             DirtyRender(index);
+            if (!nutrient && _richNutrient[index])
+            {
+                _richNutrient[index] = false;
+                RichNutrientCount--;
+            }
             _nutrient[index] = nutrient;
+            TouchStoreChunk(ChunkOf(index));
             NutrientCount += nutrient ? 1 : -1;
             _chunkNutrient[ChunkOf(index)] += nutrient ? 1 : -1;
             NutrientVersion++;
@@ -1045,7 +1266,7 @@ namespace Fabula.Incrementant.World
         /// <see cref="BedStage.Soil"/>: a terra fica, a planta e a água se gastam (com <see cref="BedKeepPlantChance"/>, a
         /// planta pode ficar e ele volta a <see cref="BedStage.Planted"/>). Devolve quantos nutrientes nasceram.
         /// </summary>
-        public int AdvanceBedGrowth(float deltaTime, float rate = 1f)
+        public int AdvanceBedGrowth(float deltaTime, float rate = 1f, float unfinishedRate = 1f)
         {
             if (GrowingBedCount == 0 || deltaTime * rate <= 0f)
                 return 0;
@@ -1056,7 +1277,8 @@ namespace Fabula.Incrementant.World
                 int i = _beds[k];
                 if (_bedStage[i] != BedStage.Growing)
                     continue;
-                _bedGrow[i] -= deltaTime;
+                // Canteiro de sala incompleta cresce no corte (REQ-110).
+                _bedGrow[i] -= _roomFinished[i] ? deltaTime : deltaTime * unfinishedRate;
                 if (_bedGrow[i] <= 0f)
                     born += FinishBed(i);
             }
@@ -1170,8 +1392,12 @@ namespace Fabula.Incrementant.World
                 _chunkMarked[ChunkOf(to)]++;
             }
             _marked[to] = _marked[from];
+            if (_marked[to])
+                NoteWorkMark(to);
             _built[to] = _built[from];
             _built[from] = false;
+            _ruin[to] = _ruin[from];
+            _ruin[from] = false;
             if (_buildMarked[to])
                 ClearBuildMarkAt(to);
             if (_nutrient[to])
@@ -1239,7 +1465,9 @@ namespace Fabula.Incrementant.World
             int delta = water ? 1 : -1;
             WaterCount += delta;
             int y = index / Width;
-            _chunkWater[(y >> ChunkShift) * ChunkColumns + ((index % Width) >> ChunkShift)] += delta;
+            int chunk = (y >> ChunkShift) * ChunkColumns + ((index % Width) >> ChunkShift);
+            _chunkWater[chunk] += delta;
+            TouchStoreChunk(chunk);
             _rowWater[y >> ChunkShift] += delta;
             TouchWater(index % Width, y);
         }
@@ -1305,6 +1533,27 @@ namespace Fabula.Incrementant.World
         public int GetChunkVersion(int cx, int cy) => _chunkVersion[cy * ChunkColumns + cx];
 
         /// <summary>
+        /// Muda quando a marca de escavação ou o reboco de uma célula do bloco (ou encostada nele) muda. Com
+        /// <see cref="GetChunkVersion"/> e <see cref="RoomPaintVersion"/>, cobre tudo o que a varredura do reboco lê.
+        /// </summary>
+        public int GetChunkMarkLiningVersion(int cx, int cy) => _chunkMarkLining[cy * ChunkColumns + cx];
+
+        /// <summary>Muda quando a pintura de qualquer sala ou depósito (ou o modo da área de resíduos) muda.</summary>
+        public int RoomPaintVersion { get; private set; }
+
+        /// <summary>Toca a versão de marca e reboco dos blocos da célula, com 1 célula de folga (como <see cref="TouchRect"/>).</summary>
+        void TouchMarkLining(int index)
+        {
+            int x = index % Width, y = index / Width;
+            int cx0 = Math.Max(0, (x - 1) >> ChunkShift), cx1 = Math.Min(ChunkColumns - 1, (x + 1) >> ChunkShift);
+            int cy0 = Math.Max(0, (y - 1) >> ChunkShift), cy1 = Math.Min(ChunkRows - 1, (y + 1) >> ChunkShift);
+            int version = ++_markLiningCounter;
+            for (int cy = cy0; cy <= cy1; cy++)
+            for (int cx = cx0; cx <= cx1; cx++)
+                _chunkMarkLining[cy * ChunkColumns + cx] = version;
+        }
+
+        /// <summary>
         /// Versão visual do bloco (só cresce): muda quando o material, o tom, a umidade, as marcas, as salas, os depósitos,
         /// o nutriente ou a água de uma célula dele mudam. O render do terreno redesenha só os blocos que mudaram.
         /// </summary>
@@ -1358,6 +1607,8 @@ namespace Fabula.Incrementant.World
 
         public int GetChunkFarmRoomCount(int cx, int cy) => _chunkFarmRoom[cy * ChunkColumns + cx];
 
+        public int GetChunkSchoolRoomCount(int cx, int cy) => _chunkSchoolRoom[cy * ChunkColumns + cx];
+
         /// <summary>Células de posto de vigia (os dois tipos juntos) no bloco.</summary>
         public int GetChunkGuardPostCount(int cx, int cy) => _chunkGuardPost[cy * ChunkColumns + cx];
 
@@ -1366,7 +1617,7 @@ namespace Fabula.Incrementant.World
         {
             int c = cy * ChunkColumns + cx;
             return _chunkQueenRoom[c] + _chunkNutrientRoom[c] + _chunkNurseryRoom[c] + _chunkWasteRoom[c] + _chunkDewRoom[c] +
-                   _chunkFarmRoom[c] + _chunkStorageRoom[c];
+                   _chunkFarmRoom[c] + _chunkStorageRoom[c] + _chunkSchoolRoom[c];
         }
 
         /// <summary>Quantos nutrientes guardados há no bloco.</summary>
@@ -1446,6 +1697,7 @@ namespace Fabula.Incrementant.World
         {
             _marked[index] = false;
             DirtyRender(index);
+            TouchMarkLining(index);
             MarkedCount--;
             _chunkMarked[ChunkOf(index)]--;
             MarkVersion++;

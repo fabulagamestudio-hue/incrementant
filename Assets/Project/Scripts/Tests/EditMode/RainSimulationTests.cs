@@ -42,6 +42,166 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(CellMaterial.Rock, grid.Get(2, 0), "A rocha não é afetada pela chuva leve.");
         }
 
+        // Pedido do desenvolvedor em 2026-12-09: a gota que bate numa obra a danifica até desfazê-la, na chuva leve e na forte.
+        [TestCase(Weather.LightRain)]
+        [TestCase(Weather.HeavyRain)]
+        public void Rain_DamagesBuiltBlock_ThenTurnsItLoose(Weather weather)
+        {
+            PixelGrid grid = MakeColumnGrid(CellMaterial.PackedSpoil, 1);
+            Assert.IsTrue(grid.SetBuilt(2, 1, true));
+            var settings = new RainSettings
+            {
+                LightDropsPer100Columns = 2000f, HeavyDropsPer100Columns = 2000f, HeavyWaterChance = 0f,
+                LightBuiltDamagePerDrop = 0.25f, HeavyBuiltDamagePerDrop = 0.25f,
+            };
+            RainSimulation rain = Rain(weather, settings);
+
+            bool sawDamage = false;
+            for (int i = 0; i < 600 && grid.IsBuilt(2, 1); i++)
+            {
+                rain.Step(grid, Tick);
+                sawDamage |= grid.GetDamage(2, 1) > 0f;
+            }
+
+            Assert.IsTrue(sawDamage, "A obra deveria mostrar dano antes de se desfazer.");
+            Assert.IsFalse(grid.IsBuilt(2, 1), "A chuva deveria desfazer a obra.");
+            Assert.AreEqual(CellMaterial.Spoil, grid.Get(2, 1), "A obra de terra volta a ser terra solta.");
+            Assert.IsTrue(grid.IsRuin(2, 1), "A terra da obra desfeita fica marcada como ruína.");
+            Assert.AreEqual(1, rain.WashedBuiltCells);
+        }
+
+        // Pedido do desenvolvedor em 2026-12-09: a terra de obra desfeita segue se desgastando (batida → areia → some).
+        [Test]
+        public void Rain_WearsRuinChain_PackedToSandToNothing()
+        {
+            PixelGrid grid = MakeColumnGrid(CellMaterial.PackedSpoil, 1);
+            Assert.IsTrue(grid.SetRuin(2, 1, true));
+            var settings = new RainSettings { HeavyDropsPer100Columns = 2000f, HeavyWaterChance = 0f, HeavyBuiltDamagePerDrop = 0.25f };
+            RainSimulation rain = Rain(Weather.HeavyRain, settings);
+
+            bool sawSand = false;
+            for (int i = 0; i < 1200 && grid.Get(2, 1) != CellMaterial.Empty; i++)
+            {
+                rain.Step(grid, Tick);
+                if (grid.Get(2, 1) == CellMaterial.Sand)
+                {
+                    sawSand = true;
+                    Assert.IsTrue(grid.IsRuin(2, 1), "A areia que sobra continua ruína.");
+                }
+            }
+
+            Assert.IsTrue(sawSand, "A terra batida de ruína deveria virar areia antes de sumir.");
+            Assert.AreEqual(CellMaterial.Empty, grid.Get(2, 1), "A areia de ruína deveria sumir com a chuva.");
+            Assert.AreEqual(1, rain.WashedRuinCells);
+        }
+
+        // REQ-177 (2026-12-10): o resto que a formiga despeja (marcado como ruína) se desgasta pedra solta → terra → areia → some.
+        [Test]
+        public void LightRain_WearsDumpedRemains_RockToDirtToSandToNothing()
+        {
+            PixelGrid grid = MakeColumnGrid(CellMaterial.LooseRock, 1);
+            Assert.IsTrue(grid.SetRuin(2, 1, true));
+            var settings = new RainSettings { LightDropsPer100Columns = 2000f, LightBuiltDamagePerDrop = 0.25f };
+            RainSimulation rain = Rain(Weather.LightRain, settings);
+
+            bool sawSpoil = false, sawSand = false;
+            for (int i = 0; i < 2400 && grid.Get(2, 1) != CellMaterial.Empty; i++)
+            {
+                rain.Step(grid, Tick);
+                CellMaterial material = grid.Get(2, 1);
+                sawSpoil |= material == CellMaterial.Spoil;
+                Assert.IsFalse(sawSpoil && material == CellMaterial.LooseRock, "A terra não volta a ser pedra.");
+                if (material == CellMaterial.Sand)
+                {
+                    Assert.IsTrue(sawSpoil, "A pedra vira terra antes de virar areia.");
+                    sawSand = true;
+                }
+                if (material != CellMaterial.Empty)
+                    Assert.IsTrue(grid.IsRuin(2, 1), "Cada degrau continua ruína.");
+            }
+
+            Assert.IsTrue(sawSand, "A terra deveria virar areia antes de sumir.");
+            Assert.AreEqual(CellMaterial.Empty, grid.Get(2, 1));
+            Assert.AreEqual(1, rain.WashedRuinCells);
+            Assert.AreEqual(0, rain.DissolvedCells, "A terra despejada não se dissolve direto: passa pela areia.");
+        }
+
+        [Test]
+        public void HeavyRain_WearsDumpedSpoilInsteadOfPackingIt()
+        {
+            PixelGrid grid = MakeColumnGrid(CellMaterial.Spoil, 2);
+            Assert.IsTrue(grid.SetRuin(2, 1, true));
+            Assert.IsTrue(grid.SetRuin(2, 2, true));
+            var settings = new RainSettings { HeavyDropsPer100Columns = 2000f, HeavyWaterChance = 0f, HeavyBuiltDamagePerDrop = 0.25f };
+            RainSimulation rain = Rain(Weather.HeavyRain, settings);
+
+            for (int i = 0; i < 2400 && grid.Get(2, 1) != CellMaterial.Empty; i++)
+            {
+                rain.Step(grid, Tick);
+                Assert.AreNotEqual(CellMaterial.PackedSpoil, grid.Get(2, 1), "A tempestade não compacta o resto despejado.");
+                Assert.AreNotEqual(CellMaterial.PackedSpoil, grid.Get(2, 2));
+            }
+
+            Assert.AreEqual(CellMaterial.Empty, grid.Get(2, 1), "A coluna despejada deveria sumir inteira.");
+            Assert.AreEqual(0, rain.PackedCells);
+            Assert.AreEqual(2, rain.WashedRuinCells);
+        }
+
+        [Test]
+        public void Rain_DoesNotWearNaturalPackedOrSand()
+        {
+            PixelGrid grid = MakeColumnGrid(CellMaterial.PackedSand, 1);
+            grid.Set(1, 1, CellMaterial.PackedSpoil);
+            var settings = new RainSettings
+            {
+                LightDropsPer100Columns = 2000f, HeavyDropsPer100Columns = 2000f, HeavyWaterChance = 0f,
+                LightBuiltDamagePerDrop = 0.25f, HeavyBuiltDamagePerDrop = 0.25f,
+            };
+            RainSimulation rain = Rain(Weather.HeavyRain, settings);
+            for (int i = 0; i < 300; i++)
+                rain.Step(grid, Tick);
+            rain.Weather = Weather.LightRain;
+            for (int i = 0; i < 300; i++)
+                rain.Step(grid, Tick);
+
+            Assert.AreEqual(CellMaterial.PackedSand, grid.Get(2, 1));
+            Assert.AreEqual(CellMaterial.PackedSpoil, grid.Get(1, 1));
+            Assert.AreEqual(0f, grid.GetDamage(2, 1));
+        }
+
+        [Test]
+        public void DestroyedBuiltBlock_BecomesRuin_AndRuinFollowsFallingGrain()
+        {
+            var grid = new PixelGrid(3, 6);
+            for (int x = 0; x < grid.Width; x++)
+                grid.Set(x, 0, CellMaterial.Rock);
+            grid.Set(1, 3, CellMaterial.Spoil);
+            Assert.IsTrue(grid.SetRuin(1, 3, true));
+            var sim = new GranularSimulation();
+            for (int i = 0; i < 20; i++)
+                sim.Step(grid);
+            Assert.AreEqual(CellMaterial.Spoil, grid.Get(1, 1), "O grão deveria cair até o piso.");
+            Assert.IsTrue(grid.IsRuin(1, 1), "A marca de ruína segue o grão.");
+            Assert.IsFalse(grid.IsRuin(1, 3));
+        }
+
+        [Test]
+        public void Rain_DoesNotDamageFortifiedBuiltBlock()
+        {
+            PixelGrid grid = MakeColumnGrid(CellMaterial.PackedSpoil, 1);
+            Assert.IsTrue(grid.SetBuilt(2, 1, true));
+            grid.SetFortify(2, 1, 1);
+            Assume.That(grid.GetFortify(2, 1), Is.Not.EqualTo(0));
+            var settings = new RainSettings { HeavyDropsPer100Columns = 2000f, HeavyWaterChance = 0f, HeavyBuiltDamagePerDrop = 0.25f };
+            RainSimulation rain = Rain(Weather.HeavyRain, settings);
+
+            for (int i = 0; i < 300; i++)
+                rain.Step(grid, Tick);
+
+            Assert.IsTrue(grid.IsBuilt(2, 1));
+            Assert.AreEqual(0f, grid.GetDamage(2, 1));
+        }
+
         [Test]
         public void LightRain_DoesNotAffectNaturalDirtOrSand()
         {
@@ -131,9 +291,10 @@ namespace Fabula.Incrementant.Tests
                 Assert.Greater(drop.Y, 10);
         }
 
+        /// <summary>Chuva sorteada com a chance dada, sempre tempestade (o sorteio do tipo tem teste próprio).</summary>
         static RainSettings StormSettings(float chance) => new RainSettings
         {
-            StormChance = chance, StormMinIntervalMinutes = 1f, StormMaxIntervalMinutes = 10f, StormDurationMinutes = 1f,
+            RainChance = chance, StormBagSize = 1, StormMinIntervalMinutes = 1f, StormMaxIntervalMinutes = 10f, StormDurationMinutes = 1f,
             HeavyDropsPer100Columns = 0f,
         };
 
@@ -164,6 +325,73 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(Weather.Clear, rain.Weather);
             Assert.That(duration, Is.InRange(59f, 62f), "A tempestade dura 1 minuto de jogo.");
             Assert.IsFalse(rain.StormActive);
+        }
+
+        /// <summary>Tira a próxima chuva automática e espera ela acabar; devolve o tipo dela.</summary>
+        static Weather NextRain(RainSimulation rain, PixelGrid grid)
+        {
+            for (int i = 0; i < 1201 && rain.Weather == Weather.Clear; i++)
+                rain.Step(grid, 1f);
+            Weather kind = rain.Weather;
+            Assert.AreNotEqual(Weather.Clear, kind, "Com 100% de chance, todo sorteio chove.");
+            Assert.IsTrue(rain.StormActive, "A chuva leve sorteada também tem duração.");
+            for (int i = 0; i < 62; i++)
+                rain.Step(grid, 1f);
+            Assert.AreEqual(Weather.Clear, kind == Weather.Clear ? kind : rain.Weather, "Leve ou forte, a chuva sorteada acaba em 1 minuto.");
+            return kind;
+        }
+
+        static RainSettings BagSettings()
+        {
+            RainSettings settings = StormSettings(1f);
+            settings.StormBagSize = 4;
+            settings.LightDropsPer100Columns = 0f;
+            return settings;
+        }
+
+        [Test]
+        public void Bag_EachFourRainsHaveExactlyOneStorm_InRandomPosition()
+        {
+            var grid = new PixelGrid(5, 30);
+            var positions = new int[4];
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var rain = new RainSimulation(BagSettings(), seed);
+                for (int bag = 0; bag < 5; bag++)
+                {
+                    int storms = 0;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (NextRain(rain, grid) == Weather.HeavyRain)
+                        {
+                            storms++;
+                            positions[i]++;
+                        }
+                    }
+                    Assert.AreEqual(1, storms, $"Semente {seed}, cesta {bag}: uma tempestade a cada 4 chuvas.");
+                }
+            }
+            foreach (int count in positions)
+                Assert.Greater(count, 10, "A tempestade sai em qualquer posição da cesta.");
+        }
+
+        [Test]
+        public void Bag_RestoredFromSave_KeepsTheStormOutUntilTheBagEmpties()
+        {
+            var grid = new PixelGrid(5, 30);
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var rain = new RainSimulation(BagSettings(), seed);
+                rain.RestoreStormBag(1, true);
+                Assert.AreEqual(Weather.LightRain, NextRain(rain, grid));
+                Assert.AreEqual(Weather.LightRain, NextRain(rain, grid));
+                Assert.AreEqual(Weather.LightRain, NextRain(rain, grid));
+                Assert.AreEqual(0, rain.StormBagDrawn, "Vazia, a cesta é refeita.");
+
+                var last = new RainSimulation(BagSettings(), seed);
+                last.RestoreStormBag(3, false);
+                Assert.AreEqual(Weather.HeavyRain, NextRain(last, grid), "A última chuva da cesta sem tempestade é a tempestade.");
+            }
         }
 
         [Test]

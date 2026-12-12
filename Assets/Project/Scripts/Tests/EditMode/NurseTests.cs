@@ -50,8 +50,10 @@ namespace Fabula.Incrementant.Tests
             colony.Tree.Restore(QueenTree.LegacyMask | 1UL << (int)QueenNode.N0);
             colony.RestoreNutrients(nutrients, 0, 0);
             colony.SetQueenPolicy(QueenMode.Paused, AntRole.Worker);
+            CribTests.BuildCribs(colony); // REQ-196: sem berço pronto a rainha não põe
             Tick(colony, 1f);
             return colony;
+
         }
 
         static void Tick(AntColony colony, float seconds)

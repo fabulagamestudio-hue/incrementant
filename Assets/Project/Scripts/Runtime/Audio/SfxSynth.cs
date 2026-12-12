@@ -112,6 +112,77 @@ namespace Fabula.Incrementant.Audio
                 case SfxId.EmergencyBell:
                     EmergencyBell(b);
                     break;
+                case SfxId.NutrientGain:
+                    // "Moeda": dois blips de quadrada subindo.
+                    b.Tone(0f, 0.05f, 988f, 988f, Wave.Square, 0.7f, 0.002f, 30f);
+                    b.Tone(0.045f, 0.1f, 1319f, 1319f, Wave.Square, 0.7f, 0.002f, 22f);
+                    break;
+                case SfxId.NutrientGainRich:
+                    b.Tone(0f, 0.05f, 988f, 988f, Wave.Square, 0.7f, 0.002f, 30f);
+                    b.Tone(0.045f, 0.05f, 1319f, 1319f, Wave.Square, 0.7f, 0.002f, 30f);
+                    b.Tone(0.09f, 0.16f, 1976f, 1976f, Wave.Square, 0.7f, 0.002f, 14f);
+                    break;
+                case SfxId.Munch:
+                    // Mastigada: três estalos de ruído e um blip grave.
+                    for (int i = 0; i < 3; i++)
+                        b.Noise(i * 0.07f, 0.05f, 0.8f, 0.45f, 0.001f, 60f);
+                    b.Tone(0.2f, 0.1f, 196f, 147f, Wave.Triangle, 0.8f, 0.002f, 22f);
+                    break;
+                case SfxId.Equip:
+                    // "Clink" metálico: quadrada aguda com queda rápida e uma oitava por cima.
+                    b.Tone(0f, 0.09f, 1800f, 1800f, Wave.Square, 0.7f, 0.001f, 38f);
+                    b.Tone(0.012f, 0.1f, 2700f, 2700f, Wave.Triangle, 0.4f, 0.001f, 30f);
+                    break;
+                case SfxId.BroodLost:
+                    b.Tone(0f, 0.3f, 600f, 150f, Wave.Square, 0.7f, 0.002f, 9f);
+                    b.Noise(0f, 0.12f, 0.6f, 0.4f, 0.001f, 28f);
+                    break;
+                case SfxId.Escape:
+                    // Glissando subindo e sumindo: o inimigo foi embora.
+                    b.Tone(0f, 0.32f, 330f, 990f, Wave.Triangle, 0.8f, 0.02f, 7f);
+                    break;
+                case SfxId.Drip:
+                    b.Tone(0f, 0.05f, 1400f, 700f, Wave.Sine, 0.9f, 0.001f, 55f);
+                    break;
+                case SfxId.SweetDrip:
+                    // "Plip" mais grave e doce, com a quinta acima logo depois.
+                    b.Tone(0f, 0.06f, 880f, 660f, Wave.Sine, 0.9f, 0.001f, 45f);
+                    b.Tone(0.05f, 0.09f, 990f, 990f, Wave.Sine, 0.6f, 0.002f, 30f);
+                    break;
+                case SfxId.Bubble:
+                    b.Tone(0f, 0.05f, 300f, 520f, Wave.Triangle, 0.8f, 0.003f, 40f);
+                    b.Tone(0.06f, 0.06f, 420f, 760f, Wave.Triangle, 0.8f, 0.003f, 36f);
+                    break;
+                case SfxId.Rot:
+                    b.Noise(0f, 0.15f, 0.9f, 0.05f, 0.01f, 16f);
+                    b.Tone(0f, 0.12f, 90f, 60f, Wave.Sine, 0.4f, 0.01f, 20f);
+                    break;
+                case SfxId.LeafFall:
+                    b.Noise(0f, 0.07f, 0.8f, 0.8f, 0.012f, 40f);
+                    break;
+                case SfxId.OreFall:
+                    // "Toc" de pedra: quadrada grave e um estalo.
+                    b.Tone(0f, 0.06f, 180f, 110f, Wave.Square, 0.8f, 0.001f, 50f);
+                    b.Noise(0f, 0.025f, 0.5f, 0.5f, 0.001f, 90f);
+                    break;
+                case SfxId.RainStart:
+                    // Chuva chegando: pingos secos de ruído (sem nota) que vão fechando o intervalo, sobre um chiado que
+                    // cresce e some para emendar no laço da chuva. A versão com pingos afinados foi recusada em 2026-12-09.
+                    b.Noise(0f, 1.3f, 0.3f, 0.5f, 0.7f, 2.2f);
+                    float at = 0.02f;
+                    for (int i = 0; i < 16; i++)
+                    {
+                        b.Noise(at, 0.02f, 0.35f + b.Rand() * 0.5f, 0.6f + b.Rand() * 0.35f, 0.0005f, 180f);
+                        at += (0.16f - i * 0.008f) * (0.6f + b.Rand() * 0.8f);
+                    }
+                    break;
+                case SfxId.Thunder:
+                    // Estalo curto e o ronco grave que rola e some.
+                    b.Noise(0f, 0.12f, 0.9f, 0.5f, 0.001f, 22f);
+                    b.Noise(0.05f, 1.5f, 1f, 0.03f, 0.05f, 2.6f);
+                    b.Noise(0.45f, 1.1f, 0.6f, 0.02f, 0.15f, 3.2f);
+                    b.Tone(0f, 1.3f, 62f, 44f, Wave.Saw, 0.35f, 0.03f, 2.8f);
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, null);
             }
@@ -148,6 +219,20 @@ namespace Fabula.Incrementant.Audio
                 case SfxId.GameOver: return 1.5f;
                 case SfxId.Rain: return 2.5f;
                 case SfxId.EmergencyBell: return 4f;
+                case SfxId.NutrientGain: return 0.2f;
+                case SfxId.NutrientGainRich: return 0.32f;
+                case SfxId.Munch: return 0.36f;
+                case SfxId.Equip: return 0.16f;
+                case SfxId.BroodLost: return 0.4f;
+                case SfxId.Escape: return 0.4f;
+                case SfxId.Drip: return 0.08f;
+                case SfxId.SweetDrip: return 0.2f;
+                case SfxId.Bubble: return 0.16f;
+                case SfxId.Rot: return 0.22f;
+                case SfxId.LeafFall: return 0.1f;
+                case SfxId.OreFall: return 0.1f;
+                case SfxId.RainStart: return 1.4f;
+                case SfxId.Thunder: return 1.8f;
                 default: return 0.5f;
             }
         }

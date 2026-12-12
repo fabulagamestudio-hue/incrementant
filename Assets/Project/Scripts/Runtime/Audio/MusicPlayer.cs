@@ -8,7 +8,7 @@ namespace Fabula.Incrementant.Audio
     /// Serviço de música. Dois <see cref="AudioSource"/> num objeto que sobrevive às cenas se revezam: ao pedir outra faixa,
     /// a atual some e a nova entra ao mesmo tempo (crossfade), sem corte seco. Pedir a faixa que já toca não faz nada, então
     /// cada cena só declara a sua (<see cref="SceneMusic"/>). A faixa pode tocar em laço ou de vez em quando: toca uma vez,
-    /// fica um silêncio sorteado e volta, sorteando a próxima entre a faixa da cena e as extras (pedidos do desenvolvedor em
+    /// some com fade antes do fim, fica um silêncio sorteado e volta, sorteando a próxima entre a faixa da cena e as extras (pedidos do desenvolvedor em
     /// 2026-10-26). O volume final é
     /// <see cref="GameSettings.MusicVolume"/> por cima do nível do fade; o geral entra pelo <see cref="AudioListener.volume"/>.
     /// </summary>
@@ -153,14 +153,22 @@ namespace Fabula.Incrementant.Audio
 
                 Voice active = _voices[_active];
                 float now = Time.unscaledTime;
-                if (_nextStart < 0f)
+                if (_nextStart < 0f && active.Target > 0f)
                 {
-                    // A faixa chegou ao fim sozinha: começa o silêncio.
-                    if (active.Target > 0f && !active.Source.isPlaying)
+                    // Perto do fim, a faixa some no mesmo ritmo do crossfade, sem o corte seco do fim do arquivo
+                    // (as faixas são feitas para laço); o silêncio conta a partir do fim real.
+                    AudioClip clip = active.Source.clip;
+                    float remaining = clip != null ? clip.length - active.Source.time : 0f;
+                    if (!active.Source.isPlaying)
                     {
                         active.Target = 0f;
                         active.Level = 0f;
                         _nextStart = now + Random.Range(_minSilence, _maxSilence);
+                    }
+                    else if (remaining <= _fadeSeconds * active.Level)
+                    {
+                        active.Target = 0f;
+                        _nextStart = now + remaining + Random.Range(_minSilence, _maxSilence);
                     }
                 }
                 else if (now >= _nextStart)

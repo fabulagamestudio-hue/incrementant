@@ -133,7 +133,7 @@ namespace Fabula.Incrementant.Tests
             grid.SetStored(31, 1, Soil);
             grid.SetStored(31, 1, Soil);
             grid.SetStored(32, 1, Soil);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5) { RaidsEnabled = false };
             colony.RestoreQueen(95, 2, 1);
             var rain = new RainSimulation(new RainSettings(), 3);
             var water = new WaterSimulation(new WaterSettings(), grid, 3);
@@ -180,7 +180,7 @@ namespace Fabula.Incrementant.Tests
         {
             PixelGrid grid = MakeWorld();
             PaintDepot(grid, StorageKind.Food, 30);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5) { RaidsEnabled = false };
             Assert.AreEqual(1f, grid.CapacityFactor(StorageKind.Food));
             colony.RestoreGalleries(new[] { "D1" }, new[] { 1 });
             Assert.AreEqual(1.5f, grid.CapacityFactor(StorageKind.Food), 0.0001f);
@@ -201,7 +201,7 @@ namespace Fabula.Incrementant.Tests
             for (int y = 4; y <= 6; y++)
                 Assert.IsTrue(grid.SetMarked(x, y, true));
             RoomLiningTests.LineAllRooms(grid);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 5) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 5) { RaidsEnabled = false };
             colony.RestoreQueen(95, 2, 1);
 
             for (float t = 0f; t < 600f && grid.StoredCount(StorageKind.Blocks) < 30; t += Dt)

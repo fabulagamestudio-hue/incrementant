@@ -15,9 +15,9 @@ namespace Fabula.Incrementant.Colony
         [Tooltip("Formigas adultas que a colônia precisa ter alcançado uma vez para os ataques começarem.")]
         [SerializeField, Min(1)] int _minAnts = 15;
         [Tooltip("Intervalo mínimo (minutos de jogo) entre um ataque e o próximo, contado do fim do anterior. Minutos de jogo correm em tempo real a 1x: não aceleram com 3x/8x e não correm na pausa.")]
-        [SerializeField, Min(0.05f)] float _minIntervalMinutes = 2f;
+        [SerializeField, Min(0.05f)] float _minIntervalMinutes = 4f;
         [Tooltip("Intervalo máximo (minutos de jogo) entre um ataque e o próximo.")]
-        [SerializeField, Min(0.05f)] float _maxIntervalMinutes = 10f;
+        [SerializeField, Min(0.05f)] float _maxIntervalMinutes = 14f;
         [Tooltip("Segundos de aviso (alerta no topo da tela) antes de os cupins aparecerem no céu.")]
         [SerializeField, Min(0f)] float _warningSeconds = 8f;
         [Tooltip("Mínimo de cupins por formiga adulta (0,2 = 20%). Cada ataque sorteia entre este mínimo e o teto do momento; arredonda para cima, pelo menos 1.")]
@@ -75,13 +75,17 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(1f)] float _spitSpeed = 30f;
 
         [Header("Rainha e dedo")]
-        [Tooltip("Vida da rainha: se os cupins a levarem a zero, é game over.")]
+        [Tooltip("Vida da rainha: em zero ela morre, os ataques acabam e as formigas se sacrificam para trazê-la de volta (game over só sem formigas bastantes).")]
         [SerializeField, Min(1f)] float _queenHealth = 60f;
+        [Tooltip("Formigas adultas que a colônia precisa ter quando a rainha morre para trazê-la de volta; com menos, é game over (pedido do desenvolvedor em 2026-12-07).")]
+        [SerializeField, Min(1)] int _queenReviveMinAnts = 10;
+        [Tooltip("Fração das formigas adultas que vai até o corpo da rainha e se sacrifica para ela voltar à vida (0,5 = metade, arredondada para cima).")]
+        [SerializeField, Range(0.05f, 1f)] float _queenReviveShare = 0.5f;
         [Tooltip("Dano da rainha em múltiplos do dano do soldado.")]
         [SerializeField, Min(0f)] float _queenDamageFactor = 3f;
         [Tooltip("Depois das paredes, os cupins vão atrás da rainha (ela só morre se algum chegar até ela).")]
         [SerializeField] bool _huntQueen = true;
-        [Tooltip("Dano de cada clique do dedo num cupim.")]
+        [Tooltip("Dano de cada clique do dedo num cupim ou no bicho-pau.")]
         [SerializeField, Min(0f)] float _fingerDamage = 2f;
         [Tooltip("Distância (células, em xadrez) do clique até o cupim para acertá-lo.")]
         [SerializeField, Range(1, 5)] int _fingerReach = 2;
@@ -105,6 +109,50 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(0)] int _wholeCorpseYield = 4;
         [Tooltip("Células que o corpo inteiro ocupa na área de resíduos (largura × altura, o tamanho do desenho do cupim).")]
         [SerializeField] Vector2Int _wholeCorpseSize = new Vector2Int(3, 2);
+        [Tooltip("Ritmo a mais da decomposição do corpo inteiro deitado por lixeira mexendo nele (1 = cada uma soma o ritmo normal: uma lixeira dobra, duas triplicam). 0 = a lixeira não cuida dos corpos.")]
+        [SerializeField, Min(0f)] float _corpseTendBoost = 1f;
+        [Tooltip("Lixeiras que cuidam ao mesmo tempo de um corpo inteiro deitado (uma de cada lado).")]
+        [SerializeField, Min(1)] int _corpseTenders = 2;
+        [Tooltip("Formiga morta (REQ-141): fração do custo de uma cria do mesmo papel que a rainha recupera ao comer o corpo (0,5 = metade, decisão do desenvolvedor em 2026-12-07).")]
+        [SerializeField, Range(0f, 1f)] float _antCorpseNutrientShare = 0.5f;
+        [Tooltip("Formiga morta (REQ-141): segundos que a rainha leva para comer o corpo deixado junto dela.")]
+        [SerializeField, Min(0f)] float _antCorpseEatSeconds = 4f;
+        [Tooltip("Hospital (REQ-142): segundos de tratamento de uma formiga morta na cama, sem contar a espera pelas doses (suposição do agente).")]
+        [SerializeField, Min(1f)] float _hospitalTreatSeconds = 40f;
+        [Tooltip("Hospital (REQ-142): doses de 1 nutriente da rainha no tratamento, no começo, no meio e no fim (como as mamadas da larva).")]
+        [SerializeField, Range(1, 8)] int _hospitalDoses = 3;
+
+        [Header("Bicho-pau")]
+        [Tooltip("Intervalo mínimo (minutos de jogo) entre as vindas do bicho-pau, contado da morte do anterior. Relógio próprio, separado do dos cupins (REQ-137); corre como o deles: não acelera com 3x/8x.")]
+        [SerializeField, Min(0.05f)] float _stickInsectMinIntervalMinutes = 10f;
+        [Tooltip("Intervalo máximo (minutos de jogo) entre as vindas do bicho-pau.")]
+        [SerializeField, Min(0.05f)] float _stickInsectMaxIntervalMinutes = 25f;
+        [Tooltip("Ataques de cupins repelidos antes de o bicho-pau poder vir (2 = a partir do 3º ataque; o 1º libera o soldado).")]
+        [SerializeField, Min(0)] int _stickInsectAfterRaids = 2;
+        [Tooltip("Células por segundo da caminhada até o ponto de onde ele cava e da descida pelo túnel (desenvolvedor em 2026-12-06: 5, cruza as 640 células da área inicial em ~2 min; o documento 52 pedia 3).")]
+        [SerializeField, Min(0.1f)] float _stickInsectSpeed = 5f;
+        [Tooltip("Formigas adultas vivas que a colônia precisa ter para o bicho-pau vir (pedido do desenvolvedor em 2026-12-10: conta as vivas, não o espaço disponível). Abaixo disso o relógio dele para.")]
+        [SerializeField, Min(0)] int _stickInsectMinAnts = 100;
+        [Tooltip("Vida por formiga adulta da colônia quando ele aparece (documento 52 pedia 40; o desenvolvedor pediu um terço em 2026-12-07 e menos em 2026-12-10: metade, 20/3).")]
+        [SerializeField, Min(0f)] float _stickInsectHealthPerAnt = 20f / 3f;
+        [Tooltip("Vida mínima (era 600, depois 200; metade pedida pelo desenvolvedor em 2026-12-10).")]
+        [SerializeField, Min(1f)] float _stickInsectMinHealth = 100f;
+        [Tooltip("Tamanho do corpo em células (comprimento × altura acima do piso), usado pelo desenho provisório e para entrar no mapa.")]
+        [SerializeField] Vector2Int _stickInsectSize = new Vector2Int(30, 14);
+        [Tooltip("Segundos entre um golpe e o próximo no cerco, alternando as garras (pedido do desenvolvedor em 2026-12-06: 1 em 1 segundo, sem aviso; depois de jogar, 2 em 2).")]
+        [SerializeField, Min(0.1f)] float _stickInsectSiegeStrikeSeconds = 2f;
+        [Tooltip("Área de cada golpe em células (largura × altura), centrada num ponto do túnel até a rainha: dá a largura do túnel (desenvolvedor em 2026-12-06: 3 × 4 era apertado para o corpo e as patas; 6 × 6 abre ~8 células de largura no túnel de 55°).")]
+        [SerializeField] Vector2Int _stickInsectStrikeArea = new Vector2Int(6, 6);
+        [Tooltip("Inclinação do túnel do bicho-pau (graus abaixo da horizontal): ele para na superfície a essa distância da rainha e cava em linha reta até ela. 90 = poço reto; perto da borda do mapa o túnel fica mais em pé.")]
+        [SerializeField, Range(20f, 90f)] float _stickInsectTunnelAngle = 55f;
+        [Tooltip("Células que a garra avança pelo túnel a cada área aberta (a próxima área fica a essa distância da anterior, rumo à rainha).")]
+        [SerializeField, Min(1f)] float _stickInsectTunnelStep = 3f;
+        [Tooltip("Formigas em cima do bicho-pau (REQ-132): chance de cada passeio pelo corpo terminar na pata da garra, onde ela morre se ele estocar. O resto vai a outro ponto do corpo (60%) ou a uma das patas que andam.")]
+        [SerializeField, Range(0f, 1f)] float _stickInsectClawRiderChance = 0.05f;
+        [Tooltip("Serapilheira que o corpo do bicho-pau morto rende ao todo (REQ-133, documento 52: ~60, o tamanho do corpo deitado), repartida entre as peças. O nome do campo vem de quando o corpo eram células no chão.")]
+        [SerializeField, Min(0)] int _stickInsectLitterCells = 60;
+        [Tooltip("Peças em que as formigas desmontam o corpo do bicho-pau morto (REQ-138): cada mordida arranca uma, das pontas para o centro. 29 = as peças do desenho, uma por mordida.")]
+        [SerializeField, Min(0)] int _stickInsectCorpsePieces = 29;
 
         public int MinAnts => _minAnts;
         public float MinIntervalMinutes => _minIntervalMinutes;
@@ -140,6 +188,8 @@ namespace Fabula.Incrementant.Colony
         public float SpitDamage => _spitDamage;
         public float SpitSpeed => _spitSpeed;
         public float QueenHealth => _queenHealth;
+        public int QueenReviveMinAnts => Mathf.Max(1, _queenReviveMinAnts);
+        public float QueenReviveShare => Mathf.Clamp(_queenReviveShare, 0.05f, 1f);
         public float QueenDamageFactor => _queenDamageFactor;
         public bool HuntQueen { get => _huntQueen; set => _huntQueen = value; }
         public float FingerDamage => _fingerDamage;
@@ -154,6 +204,40 @@ namespace Fabula.Incrementant.Colony
         public int LandingSpread => _landingSpread;
         public int WholeCorpseYield { get => _wholeCorpseYield; set => _wholeCorpseYield = Mathf.Max(0, value); }
         public Vector2Int WholeCorpseSize => new Vector2Int(Mathf.Max(1, _wholeCorpseSize.x), Mathf.Max(1, _wholeCorpseSize.y));
+        public float CorpseTendBoost { get => _corpseTendBoost; set => _corpseTendBoost = Mathf.Max(0f, value); }
+        public int CorpseTenders => Mathf.Max(1, _corpseTenders);
+        public float AntCorpseNutrientShare { get => _antCorpseNutrientShare; set => _antCorpseNutrientShare = Mathf.Clamp01(value); }
+        public float AntCorpseEatSeconds { get => _antCorpseEatSeconds; set => _antCorpseEatSeconds = Mathf.Max(0f, value); }
+        public float HospitalTreatSeconds { get => _hospitalTreatSeconds; set => _hospitalTreatSeconds = Mathf.Max(1f, value); }
+        public int HospitalDoses { get => _hospitalDoses; set => _hospitalDoses = Mathf.Clamp(value, 1, 8); }
+        public float StickInsectMinIntervalMinutes
+        {
+            get => _stickInsectMinIntervalMinutes;
+            set => _stickInsectMinIntervalMinutes = Mathf.Max(0.001f, value);
+        }
+        public float StickInsectMaxIntervalMinutes
+        {
+            get => Mathf.Max(_stickInsectMinIntervalMinutes, _stickInsectMaxIntervalMinutes);
+            set => _stickInsectMaxIntervalMinutes = Mathf.Max(0.001f, value);
+        }
+        public float StickInsectMinIntervalSeconds => StickInsectMinIntervalMinutes * 60f;
+        public float StickInsectMaxIntervalSeconds => StickInsectMaxIntervalMinutes * 60f;
+        public int StickInsectMinAnts { get => _stickInsectMinAnts; set => _stickInsectMinAnts = Mathf.Max(0, value); }
+        public int StickInsectAfterRaids { get => _stickInsectAfterRaids; set => _stickInsectAfterRaids = Mathf.Max(0, value); }
+        public float StickInsectSpeed => _stickInsectSpeed;
+        public Vector2Int StickInsectSize => new Vector2Int(Mathf.Max(1, _stickInsectSize.x), Mathf.Max(1, _stickInsectSize.y));
+        public float StickInsectSiegeStrikeSeconds => Mathf.Max(0.1f, _stickInsectSiegeStrikeSeconds);
+        public float StickInsectTunnelAngle => Mathf.Clamp(_stickInsectTunnelAngle, 20f, 90f);
+        public float StickInsectTunnelStep => Mathf.Max(1f, _stickInsectTunnelStep);
+        public Vector2Int StickInsectStrikeArea =>
+            new Vector2Int(Mathf.Max(1, _stickInsectStrikeArea.x), Mathf.Max(1, _stickInsectStrikeArea.y));
+        public float StickInsectClawRiderChance => _stickInsectClawRiderChance;
+        public int StickInsectLitterCells => Mathf.Max(0, _stickInsectLitterCells);
+        public int StickInsectCorpsePieces => Mathf.Max(0, _stickInsectCorpsePieces);
+
+        /// <summary>Vida do bicho-pau numa colônia de <paramref name="adults"/> formigas adultas (documento 52).</summary>
+        public float StickInsectHealth(int adults) =>
+            Mathf.Max(_stickInsectMinHealth, _stickInsectHealthPerAnt * Mathf.Max(0, adults));
 
         /// <summary>Folhas que o corpo inteiro de um cupim rende ao se decompor na área de resíduos.</summary>
         public int WholeCorpseLeaves => _wholeCorpseYield * (_corpseLeaves + _corpseRemains * _remainsLeaves);

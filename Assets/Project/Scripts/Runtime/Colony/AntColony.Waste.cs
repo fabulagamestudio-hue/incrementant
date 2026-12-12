@@ -21,6 +21,11 @@ namespace Fabula.Incrementant.Colony
         DirtToWater = 2,
         /// <summary>Recebe as folhas das plantas cortadas: cada folha vira um nutriente depois de um tempo (1 folha → 1 nutriente, pedido de 2026-10-24).</summary>
         LeavesToNutrient = 3,
+        /// <summary>
+        /// Recebe areia e água: cada areia, com uma água da mesma área, vira 1 terra fofa solta depois de um tempo (1 areia + 1 água →
+        /// 1 terra fofa; REQ-120, pedido de 2026-12-06). O caminho de volta de <see cref="DirtToWater"/>.
+        /// </summary>
+        SandWaterToSoil = 4,
     }
 
     /// <summary>
@@ -35,14 +40,14 @@ namespace Fabula.Incrementant.Colony
     /// </summary>
     public sealed partial class AntColony
     {
-        const int WasteModeCount = 4;
+        const int WasteModeCount = 5;
         // Por modo: campo até as vagas livres das áreas daquele modo (criado no primeiro uso), vagas e quem leva para lá.
         readonly FlowField[] _wasteFields = new FlowField[WasteModeCount];
-        readonly bool[] _wasteFieldIdle = { true, true, true, true };
+        readonly bool[] _wasteFieldIdle = { true, true, true, true, true };
         readonly int[] _wasteSpots = new int[WasteModeCount];
         readonly int[] _wasteRoomCells = new int[WasteModeCount];
         readonly int[] _wasteCarriers = new int[WasteModeCount];
-        readonly List<int>[] _wasteSources = { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
+        readonly List<int>[] _wasteSources = { new List<int>(), new List<int>(), new List<int>(), new List<int>(), new List<int>() };
         // Terra esperando virar areia e água nas áreas de terra (contada na rodada dos campos): cada uma precisa de uma vaga para a areia.
         int _wasteDirt;
         // Células com resíduo guardado e o tempo que falta para cada uma se decompor (refeito pela grade ao carregar).
@@ -51,10 +56,11 @@ namespace Fabula.Incrementant.Colony
         int _trackedWasteKindVersion = -1;
 
         const int RemainsMode = (int)WasteMode.RemainsToLeaves, LeavesMode = (int)WasteMode.LeavesToWater, DirtMode = (int)WasteMode.DirtToWater,
-            LeafNutrientMode = (int)WasteMode.LeavesToNutrient;
+            LeafNutrientMode = (int)WasteMode.LeavesToNutrient, SoilMode = (int)WasteMode.SandWaterToSoil;
 
         /// <summary>Células das áreas de resíduos onde ainda cabe um resíduo (vazias, sem item, caminháveis), somando os modos.</summary>
-        public int WasteSpots => _wasteSpots[RemainsMode] + _wasteSpots[LeavesMode] + _wasteSpots[DirtMode] + _wasteSpots[LeafNutrientMode];
+        public int WasteSpots => _wasteSpots[RemainsMode] + _wasteSpots[LeavesMode] + _wasteSpots[DirtMode] + _wasteSpots[LeafNutrientMode] +
+                                 _wasteSpots[SoilMode];
 
         /// <summary>Vagas livres nas áreas do modo dado.</summary>
         public int WasteSpotsOf(WasteMode mode) => _wasteSpots[(int)mode];
@@ -99,7 +105,14 @@ namespace Fabula.Incrementant.Colony
                 int x = cell % w, y = cell / w;
                 // A folha da sala de folhas em nutrientes só anda com formiga cuidando da sala (2026-10-26): desconta só a
                 // parte do passo que o cuidado cobre.
-                _wasteTimes[i] -= IsConvertingLeaf(x, y) ? LeafCareStep(cell, deltaTime) : deltaTime;
+                // Área de resíduos incompleta decompõe e converte no corte (REQ-110).
+                // O resto solto anda mais depressa com lixeira mexendo nele (2026-12-06, RemainsTendRate).
+                // Aprendiz: conversão e decomposição instantâneas, sem esperar quem cuide da sala.
+                if (InstantProduction)
+                    _wasteTimes[i] = 0f;
+                else
+                    _wasteTimes[i] -= (IsConvertingLeaf(x, y) ? LeafCareStep(cell, deltaTime) : deltaTime) * RoomRate(x, y) *
+                                      RemainsTendRate(cell);
                 if (_wasteTimes[i] > 0f)
                     continue;
                 byte item = _grid.GetStored(x, y);
@@ -112,13 +125,16 @@ namespace Fabula.Incrementant.Colony
                 else if (IsConversionInput(x, y, item))
                 {
                     // Folha → água; terra → água na célula e areia numa vaga perto (sem vaga, espera).
-                    if (material == CellMaterial.PlantLeaf && _grid.GetWasteKind(x, y) == LeafNutrientMode)
+                    if (material == CellMaterial.Sand)
+                        retry = !TryMixSoil(x, y);
+                    else if (material == CellMaterial.PlantLeaf && _grid.GetWasteKind(x, y) == LeafNutrientMode)
                         retry = !TryMakeLeafNutrient(x, y, item);
                     else if (material == CellMaterial.PlantLeaf)
                     {
                         _grid.SetStored(x, y, StoredItems.None);
                         _grid.SetStored(x, y, StoredItems.Water);
                         LeavesWatered++;
+                        Emit(SfxId.Bubble, x, y);
                     }
                     else
                         retry = !TryConvertDirt(x, y);
@@ -127,14 +143,17 @@ namespace Fabula.Incrementant.Colony
                 if (retry)
                 {
                     _wasteTimes[i] = RemainsRetrySeconds;
+                    _wasteWaiting.Add(cell);
                     continue;
                 }
+                _wasteWaiting.Remove(cell);
                 int last = _wasteCells.Count - 1;
                 _wasteCells[i] = _wasteCells[last];
                 _wasteTimes[i] = _wasteTimes[last];
                 _wasteCells.RemoveAt(last);
                 _wasteTimes.RemoveAt(last);
             }
+            EmitPendingDirtSand(deltaTime);
         }
 
         /// <summary>
@@ -187,11 +206,14 @@ namespace Fabula.Incrementant.Colony
             _grid.TouchStore();
         }
 
-        /// <summary>Resíduo (entulho, resto) em qualquer lugar, ou folha/terra que a área da célula converte.</summary>
+        /// <summary>
+        /// Resíduo (entulho, resto) em qualquer lugar, ou folha/terra/areia que a área da célula converte. A água da área de
+        /// areia e água em terra fofa não conta o tempo: quem espera é a areia, que a gasta (<see cref="TryMixSoil"/>).
+        /// </summary>
         bool IsTrackedWaste(int x, int y)
         {
             byte item = _grid.GetStored(x, y);
-            return StoredItems.KindOf(item) == StorageKind.Waste || IsConversionInput(x, y, item);
+            return StoredItems.KindOf(item) == StorageKind.Waste || item != StoredItems.Water && IsConversionInput(x, y, item);
         }
 
         /// <summary>
@@ -203,6 +225,8 @@ namespace Fabula.Incrementant.Colony
             if (!_grid.IsWasteRoom(x, y))
                 return false;
             int kind = _grid.GetWasteKind(x, y);
+            if (kind == SoilMode)
+                return item == StoredItems.Sand || item == StoredItems.Water;
             return kind == LeavesMode || kind == LeafNutrientMode ? item == StoredItems.Of(CellMaterial.PlantLeaf)
                 : kind == DirtMode && item == StoredItems.Of(CellMaterial.Spoil);
         }
@@ -219,6 +243,15 @@ namespace Fabula.Incrementant.Colony
             if (_grid.SetNutrient(x, y, true))
             {
                 LeavesToNutrients++;
+                // REQ-185: no Fácil a folha rende 2 nutrientes; o segundo nasce num lado livre (sem lado livre, só 1).
+                for (int extra = YieldScale - 1, k = 0; extra > 0 && k < 4; k++)
+                {
+                    int nx = x + PixelGrid.SideDx[k], ny = y + PixelGrid.SideDy[k];
+                    if (_grid.InBounds(nx, ny) && _grid.Get(nx, ny) == CellMaterial.Empty && !_grid.HasNutrient(nx, ny) &&
+                        _grid.GetStored(nx, ny) == StoredItems.None && _grid.SetNutrient(nx, ny, true))
+                        extra--;
+                }
+                Emit(SfxId.Bubble, x, y);
                 return true;
             }
             _grid.SetStored(x, y, leaf, shade);
@@ -231,17 +264,65 @@ namespace Fabula.Incrementant.Colony
             CellMaterial material = StoredItems.MaterialOf(item);
             if (material == CellMaterial.Spoil)
                 return RaidSettings.DirtWaterSeconds * Effects.DirtWaterTime;
+            // Areia esperando água na área de terra fofa: o mesmo tempo da terra em areia e água, sem a melhoria dela.
+            if (material == CellMaterial.Sand)
+                return RaidSettings.DirtWaterSeconds;
             if (material == CellMaterial.PlantLeaf)
                 return _grid.GetWasteKind(x, y) == LeafNutrientMode
-                    ? _settings.LeafNutrientSeconds
+                    ? _settings.LeafNutrientSeconds * ProductionTimeScale
                     : RaidSettings.LeafWaterSeconds * Effects.WasteTime;
             return RaidSettings.WasteDecaySeconds * Effects.WasteTime;
         }
 
         void TrackWaste(int x, int y)
         {
-            _wasteCells.Add(_grid.ToIndex(x, y));
+            int cell = _grid.ToIndex(x, y);
+            _wasteCells.Add(cell);
             _wasteTimes.Add(WasteSeconds(x, y, _grid.GetStored(x, y)));
+            _wasteWaiting.Remove(cell);
+        }
+
+        // Células cujo tempo acabou mas a conversão não coube (esperando vaga): a barra fica cinza e cheia.
+        readonly HashSet<int> _wasteWaiting = new HashSet<int>();
+
+        /// <summary>Progresso de um item que se decompõe ou se converte numa área de resíduos, para a barra (KI-026, 2026-12-12).</summary>
+        public struct WasteProgress
+        {
+            public int X;
+            public int Y;
+            public float Progress;
+            public bool Blocked;
+            /// <summary>A conversão rende água (folhas em água, terra em areia e água).</summary>
+            public bool Water;
+        }
+
+        /// <summary>
+        /// Itens das áreas de resíduos com o tempo correndo (até <paramref name="max"/>): progresso de 0 a 1 contra o tempo
+        /// cheio de agora (<see cref="WasteSeconds"/>); cinza quando o tempo acabou e falta vaga para o que sai.
+        /// </summary>
+        public void GetWasteProgress(List<WasteProgress> into, int max)
+        {
+            into.Clear();
+            int w = _grid.Width;
+            for (int i = 0; i < _wasteCells.Count && into.Count < max; i++)
+            {
+                int cell = _wasteCells[i];
+                int x = cell % w, y = cell / w;
+                byte item = _grid.GetStored(x, y);
+                if (item == StoredItems.None)
+                    continue;
+                bool blocked = _wasteWaiting.Contains(cell);
+                float total = WasteSeconds(x, y, item);
+                int kind = _grid.GetWasteKind(x, y);
+                into.Add(new WasteProgress
+                {
+                    X = x,
+                    Y = y,
+                    Progress = blocked || total <= 0f ? 1f : Mathf.Clamp01(1f - _wasteTimes[i] / total),
+                    Blocked = blocked,
+                    Water = _grid.IsWasteRoom(x, y) && (kind == LeavesMode || kind == DirtMode),
+                });
+            }
         }
 
         /// <summary>
@@ -250,16 +331,98 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         bool TryConvertDirt(int x, int y)
         {
-            if (!FindLeafSpots(x, y, 1))
-                return false;
             byte shade = _grid.GetStoredShade(x, y);
             int w = _grid.Width;
-            int sand = _leafSpots[0];
+            bool spot = FindLeafSpots(x, y, 1);
+            int sand = spot ? _leafSpots[0] : -1;
             _grid.SetStored(x, y, StoredItems.None);
             _grid.SetStored(x, y, StoredItems.Water);
-            _grid.SetStored(sand % w, sand / w, StoredItems.Of(CellMaterial.Sand), shade);
+            if (spot)
+                _grid.SetStored(sand % w, sand / w, StoredItems.Of(CellMaterial.Sand), shade);
+            else
+            {
+                // Sem vaga para a areia (pedido do desenvolvedor em 2026-12-10): a terra converte mesmo assim e a areia fica
+                // oculta, à espera de vaga, como as folhas que sobram do corpo inteiro (EmitPendingDirtSand).
+                _pendingDirtSandCells.Add(_grid.ToIndex(x, y));
+                _pendingDirtSandShades.Add(shade);
+            }
             DirtConverted++;
+            Emit(SfxId.Bubble, x, y);
             return true;
+        }
+
+        // Areias de terra convertida sem vaga na área: a célula de origem (a da água) e o tom. Saem quando abre vaga perto.
+        readonly List<int> _pendingDirtSandCells = new List<int>();
+        readonly List<byte> _pendingDirtSandShades = new List<byte>();
+        float _pendingDirtSandTimer;
+
+        /// <summary>Areias ocultas à espera de vaga nas áreas de terra em areia e água.</summary>
+        public int PendingDirtSand => _pendingDirtSandCells.Count;
+
+        /// <summary>
+        /// Põe as areias ocultas nas vagas que abriram perto da origem, da mais antiga para a mais nova (a cada
+        /// <see cref="RemainsRetrySeconds"/>). A origem que deixou de ser área de terra (apagada ou com outro modo) perde a
+        /// areia, como o corpo inteiro perde as folhas que faltavam.
+        /// </summary>
+        void EmitPendingDirtSand(float deltaTime)
+        {
+            if (_pendingDirtSandCells.Count == 0)
+                return;
+            _pendingDirtSandTimer -= deltaTime;
+            if (_pendingDirtSandTimer > 0f)
+                return;
+            _pendingDirtSandTimer = RemainsRetrySeconds;
+            int w = _grid.Width, kept = 0;
+            bool placed = false;
+            for (int i = 0; i < _pendingDirtSandCells.Count; i++)
+            {
+                int cell = _pendingDirtSandCells[i];
+                int x = cell % w, y = cell / w;
+                if (!_grid.IsWasteRoom(x, y) || _grid.GetWasteKind(x, y) != DirtMode)
+                    continue;
+                int spot = IsLeafSpot(x, y) ? cell : FindLeafSpots(x, y, 1) ? _leafSpots[0] : -1;
+                if (spot >= 0)
+                {
+                    _grid.SetStored(spot % w, spot / w, StoredItems.Of(CellMaterial.Sand), _pendingDirtSandShades[i]);
+                    placed = true;
+                    continue;
+                }
+                _pendingDirtSandCells[kept] = cell;
+                _pendingDirtSandShades[kept] = _pendingDirtSandShades[i];
+                kept++;
+            }
+            _pendingDirtSandCells.RemoveRange(kept, _pendingDirtSandCells.Count - kept);
+            _pendingDirtSandShades.RemoveRange(kept, _pendingDirtSandShades.Count - kept);
+            if (placed)
+                _grid.TouchStore();
+        }
+
+        /// <summary>Areias ocultas das áreas de terra para o save (versão 54): x, y da origem e tom.</summary>
+        public void ExportPendingDirtSand(List<int> xs, List<int> ys, List<byte> shades)
+        {
+            int w = _grid.Width;
+            for (int i = 0; i < _pendingDirtSandCells.Count; i++)
+            {
+                xs.Add(_pendingDirtSandCells[i] % w);
+                ys.Add(_pendingDirtSandCells[i] / w);
+                shades.Add(_pendingDirtSandShades[i]);
+            }
+        }
+
+        /// <summary>Restaura as areias ocultas de um save (versão 54; depois de <see cref="RestoreState"/>).</summary>
+        public void RestorePendingDirtSand(int[] xs, int[] ys, byte[] shades)
+        {
+            _pendingDirtSandCells.Clear();
+            _pendingDirtSandShades.Clear();
+            _pendingDirtSandTimer = 0f;
+            int n = Mathf.Min(xs.Length, Mathf.Min(ys.Length, shades.Length));
+            for (int i = 0; i < n; i++)
+            {
+                if (!_grid.InBounds(xs[i], ys[i]))
+                    continue;
+                _pendingDirtSandCells.Add(_grid.ToIndex(xs[i], ys[i]));
+                _pendingDirtSandShades.Add(shades[i]);
+            }
         }
 
         /// <summary>
@@ -308,6 +471,7 @@ namespace Fabula.Incrementant.Colony
                     TrackWaste(lx, ly);
             }
             RemainsRotted++;
+            Emit(SfxId.Rot, x, y);
             return true;
         }
 
@@ -328,6 +492,10 @@ namespace Fabula.Incrementant.Colony
         {
             _wasteCells.Clear();
             _wasteTimes.Clear();
+            _wasteWaiting.Clear();
+            // As areias ocultas voltam do save depois (RestorePendingDirtSand).
+            _pendingDirtSandCells.Clear();
+            _pendingDirtSandShades.Clear();
             RectInt area = _grid.Active;
             for (int y = area.yMin; y < area.yMax; y++)
             for (int x = area.xMin; x < area.xMax; x++)
@@ -349,6 +517,8 @@ namespace Fabula.Incrementant.Colony
         void BuildWasteField()
         {
             _wasteDirt = 0;
+            _soilSand = 0;
+            _soilWater = 0;
             for (int m = 0; m < WasteModeCount; m++)
             {
                 _wasteSpots[m] = 0;
@@ -383,6 +553,8 @@ namespace Fabula.Incrementant.Colony
                             _wasteSources[kind].Add(_grid.ToIndex(x, y));
                         else if (kind == DirtMode && _grid.GetStored(x, y) == StoredItems.Of(CellMaterial.Spoil))
                             _wasteDirt++;
+                        else if (kind == SoilMode)
+                            CountSoilInput(_grid.GetStored(x, y));
                         if (corpseSites && (kind == RemainsMode || kind == LeavesMode) && IsCorpseSite(x, y))
                             _corpseSiteSources.Add(_grid.ToIndex(x, y));
                         if (kind == LeafNutrientMode)
@@ -409,6 +581,8 @@ namespace Fabula.Incrementant.Colony
             }
             BuildCorpseSiteField();
             BuildLeafCareField();
+            BuildCorpseTendField();
+            BuildSoilItemFields();
         }
 
         /// <summary>
@@ -430,6 +604,7 @@ namespace Fabula.Incrementant.Colony
                 case RemainsMode: return CellMaterials.IsWaste(material) || material == CellMaterial.PlantLeaf;
                 case LeavesMode: return material == CellMaterial.TermiteRemains || material == CellMaterial.PlantLeaf;
                 case LeafNutrientMode: return CellMaterials.IsPlant(material);
+                case SoilMode: return IsSand(material);
                 default: return IsBlockItem(material);
             }
         }
@@ -480,15 +655,10 @@ namespace Fabula.Incrementant.Colony
         }
 
         /// <summary>
-        /// Ainda cabe terra nas áreas de terra: cada terra guardada precisa de uma vaga livre para a areia ao se converter,
-        /// então a terra (guardada e a caminho) fica abaixo das vagas livres. Sem isso a área enche de terra sem lugar para a
-        /// areia e trava.
-        /// </summary>
-        /// <summary>
         /// Vagas livres nas salas de folhas que a colheita pode encher (0 com a seção de resíduos parada). Entram em
         /// <see cref="PlantSupplyDemand"/>: com a sala pintada, as formigas cortam planta mesmo sem canteiros nem depósito.
         /// </summary>
-        int LeafRoomSpots => Work.IsEnabled(WorkSection.WasteRoom) && _wasteSpots[LeafNutrientMode] > 0 ? _wasteSpots[LeafNutrientMode] : 0;
+        int LeafRoomSpots => Work.IsEnabled(WorkSection.LeafRoom) && _wasteSpots[LeafNutrientMode] > 0 ? _wasteSpots[LeafNutrientMode] : 0;
 
         /// <summary>Há sala de folhas com vaga e caminho a partir da célula.</summary>
         bool LeafRoomReachable(int x, int y) =>
@@ -500,7 +670,7 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         bool TryStartLeafRoom(Ant ant)
         {
-            if (!CellMaterials.IsPlant(ant.Carried) || !SectionAllows(WorkSection.WasteRoom, ant) ||
+            if (!CellMaterials.IsPlant(ant.Carried) || !SectionAllows(WorkSection.LeafRoom, ant) ||
                 _wasteSpots[LeafNutrientMode] - _wasteCarriers[LeafNutrientMode] <= 0 ||
                 WasteDistance(LeafNutrientMode, ant.X, ant.Y) == FlowField.Unreachable)
                 return false;
@@ -540,7 +710,13 @@ namespace Fabula.Incrementant.Colony
             return mode;
         }
 
-        bool DirtRoomLeft => _wasteDirt + _wasteCarriers[DirtMode] < _wasteSpots[DirtMode];
+        /// <summary>
+        /// Ainda cabe terra nas áreas de terra: cada terra guardada precisa de uma vaga livre para a areia ao se converter,
+        /// então a terra (guardada e a caminho) e as areias ocultas (<see cref="PendingDirtSand"/>) ficam abaixo das vagas livres.
+        /// Sem isso a área enche de terra sem lugar para a areia; desde 2026-12-10 a terra converte mesmo assim (a areia fica
+        /// oculta), mas a reserva evita que a pilha oculta cresça.
+        /// </summary>
+        bool DirtRoomLeft => _wasteDirt + _wasteCarriers[DirtMode] + PendingDirtSand < _wasteSpots[DirtMode];
 
         // Formigas indo buscar terra na pilha de fora para a área (recontadas a cada Tick).
         int _wasteDirtFetchers;
@@ -549,10 +725,10 @@ namespace Fabula.Incrementant.Colony
         /// Área de terra com lugar: a terra guardada, a que está a caminho e a que as formigas foram buscar ficam abaixo das
         /// vagas livres (cada uma precisa de uma vaga a mais para a areia, ver <see cref="DirtRoomLeft"/>).
         /// </summary>
-        bool WasteRestockOpen => _wasteDirt + _wasteCarriers[DirtMode] + _wasteDirtFetchers < _wasteSpots[DirtMode];
+        bool WasteRestockOpen => _wasteDirt + _wasteCarriers[DirtMode] + _wasteDirtFetchers + PendingDirtSand < _wasteSpots[DirtMode];
 
         /// <summary>Uma área de terra quer terra da pilha de fora (o campo da pilha é montado por ela).</summary>
-        bool WastePileWanted => _wasteDirt < _wasteSpots[DirtMode];
+        bool WastePileWanted => _wasteDirt + PendingDirtSand < _wasteSpots[DirtMode];
 
         // Valor de WastePileWanted na última montagem do campo da pilha.
         bool _builtWastePileWanted;
@@ -564,14 +740,17 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         bool TryStartWasteRestock(Ant ant)
         {
-            if (!WasteRestockOpen || !SectionAllows(WorkSection.WasteRoom, ant) || _builtSoilPileVersion < 0 ||
-                WasteDistance(DirtMode, ant.X, ant.Y) == FlowField.Unreachable ||
+            if (!WasteRestockOpen || !Routing.IsEnabled(RouteTarget.DirtRoom) || !SectionAllows(WorkSection.WasteRoom, ant) || _builtSoilPileVersion < 0 ||
+                !PileHasRoom || WasteDistance(DirtMode, ant.X, ant.Y) == FlowField.Unreachable ||
                 _soilPileField.Get(ant.X, ant.Y) == FlowField.Unreachable)
                 return false;
             ant.DewJob = false;
+            ant.CribJob = false;
             ant.StoreTarget = StorageKind.None;
             ant.WasteDirtJob = true;
+
             ant.State = AntState.FetchingSoil;
+            _pileFetchers++;
             _wasteDirtFetchers++;
             UpdateFetchingSoil(ant);
             return true;
@@ -588,19 +767,37 @@ namespace Fabula.Incrementant.Colony
         void CountWasteCarrier(Ant ant)
         {
             if (ant.State == AntState.CarryingWaste)
-                _wasteCarriers[Mathf.Min(ant.WasteTarget, WasteModeCount - 1)]++;
+            {
+                int mode = Mathf.Min(ant.WasteTarget, WasteModeCount - 1);
+                // Na área de terra fofa, cada areia ou água da carga ocupa uma vaga (a carregadora leva várias).
+                // Na área de terra, cada terra da carga também ocupa uma vaga (a carregadora traz várias da pilha; antes contava
+                // uma só e a área recebia terra demais, 2026-12-10).
+                _wasteCarriers[mode] += mode == SoilMode && ant.FarmItem != StoredItems.None
+                    ? (IsSoilWaterTrip(ant) ? Mathf.Max(1, ant.WaterLoad) : Mathf.Max(1, ant.CarriedCount))
+                    : mode == DirtMode ? Mathf.Max(1, ant.CarriedCount) : 1;
+            }
+            CountSoilCarrier(ant);
         }
 
         void ResetWasteCounts()
         {
             System.Array.Clear(_wasteCarriers, 0, WasteModeCount);
             _wasteDirtFetchers = 0;
+            _soilSandIncoming = 0;
+            _soilWaterIncoming = 0;
+            _soilTakers = 0;
         }
 
         /// <summary>Desce o campo das vagas da área escolhida e guarda o resíduo na própria célula ou numa vizinha. Sem caminho, entrega como terra.</summary>
         void UpdateCarryingWaste(Ant ant)
         {
             int mode = Mathf.Min(ant.WasteTarget, WasteModeCount - 1);
+            // Areia ou água para a área de terra fofa (REQ-120): a água vai na boca, então o caminho é outro.
+            if (mode == SoilMode)
+            {
+                UpdateCarryingSoilInput(ant);
+                return;
+            }
             // A área mudou de modo ou sumiu no caminho: tenta outra que receba a carga; senão, a entrega normal.
             if (!WasteAccepts(mode, ant.Carried))
             {
@@ -631,7 +828,7 @@ namespace Fabula.Incrementant.Colony
             }
             ant.State = AntState.Carrying;
             ant.StoreTarget = StorageKind.None;
-            if (BlockDepot ? IsBlockItem(ant.Carried) && TryStartStock(ant, StorageKind.Blocks) : TryStartBedSoil(ant))
+            if (BlockDepot ? BlockDepotRouted && IsBlockDepotItem(ant.Carried) && TryStartStock(ant, StorageKind.Blocks) : TryStartCribSoil(ant) || TryStartBedSoil(ant))
                 return;
             AssignDumpSide(ant);
         }

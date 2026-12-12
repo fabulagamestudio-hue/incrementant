@@ -40,6 +40,22 @@ namespace Fabula.Incrementant.EditorTools.UI
         };
         const string Sprites = UiSpriteImporter.SpritesFolder;
 
+        // Coluna única de navegação (REQ-206 etapa 7): largura, três grupos (FERRAMENTAS e AMBIENTES · COLÔNIA, RAINHA e
+        // EVOLUÇÃO · AVISOS) com um filete entre eles, e o X dos submenus logo à direita dela.
+        const float MenuWidth = 280f, MenuEntryStep = 50f, MenuTop = 24f, MenuGroupGap = 14f;
+        static readonly int[] MenuGroupStarts = { 2, 5 };
+        const float MenuHeight = MenuTop + 5 * MenuEntryStep + 2 * MenuGroupGap + 42f + 22f;
+        const float SubmenuX = 16f + MenuWidth + 10f;
+
+        static float MenuEntryY(int entry)
+        {
+            float y = MenuTop + entry * MenuEntryStep;
+            foreach (int start in MenuGroupStarts)
+                if (entry >= start)
+                    y += MenuGroupGap;
+            return y;
+        }
+
         static readonly Color Ink = new Color(0.23f, 0.13f, 0.07f);
         static readonly Color InkDisabled = new Color(0.36f, 0.33f, 0.30f);
         static readonly Color Cream = new Color(1f, 0.96f, 0.84f);
@@ -179,7 +195,7 @@ namespace Fabula.Incrementant.EditorTools.UI
 
             // --- cartões do topo
             BuildCard(root, "CardNutrientes", new Vector2(0, 1), new Vector2(16, -16), new Vector2(380, 100),
-                      "icons/leaf", "NUTRIENTES", out Text nv, out Text nd);
+                      "icons/nutrient", "NUTRIENTES", out Text nv, out Text nd);
             BuildCard(root, "CardFormigas", new Vector2(0.5f, 1), new Vector2(0, -16), new Vector2(560, 100),
                       "icons/ant", "FORMIGAS", out Text av, out Text ad);
             BuildCard(root, "CardRainha", new Vector2(1, 1), new Vector2(-16, -16), new Vector2(380, 100),
@@ -198,36 +214,55 @@ namespace Fabula.Incrementant.EditorTools.UI
             stats.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -1);
             SetText(refs, "_stats", stats);
 
-            // --- menu Colônia (esquerda)
-            Image menu = BuildPanelWithHeader(root, "MenuColonia", new Vector2(0, 1), new Vector2(16, -214), new Vector2(260, 316), "COLÔNIA");
-            string[] entries = { "FERRAMENTA", "EVOLUÇÃO", "RAINHA", "AMBIENTES", "AVISOS" };
-            string[] entryIcons = { "icons/shovel", "icons/leaf", "icons/crown", "icons/mushroom", "icons/warning" };
+            // --- menu (esquerda): a coluna única de navegação (REQ-206 etapa 7). Sem título: tudo o que abre uma tela mora aqui,
+            // em três grupos separados por um filete (construir · colônia · avisos); a barra de baixo guarda só os controles.
+            Image menu = BuildSprite(root, "MenuColonia", "panels/panel_header", new Vector2(0, 1), new Vector2(0, 1),
+                                     new Vector2(16, -214), new Vector2(MenuWidth, MenuHeight));
+            string[] entries = { "FERRAMENTAS", "AMBIENTES", "COLÔNIA", "RAINHA", "EVOLUÇÃO", "AVISOS" };
+            string[] entryIcons = { "icons/shovel", "icons/mushroom", "icons/ant", "icons/crown", "icons/leaf", "icons/warning" };
             for (int i = 0; i < entries.Length; i++)
             {
-                // Pintar, Evolução, Rainha e Ambientes existem no jogo; Avisos fica desativado até a tela dele ser feita.
-                bool exists = i <= 3;
-                Button b = BuildButton(menu.transform, entries[i], new Vector2(0.5f, 1), new Vector2(0, -56 - i * 50),
-                                       new Vector2(228, 42), entryIcons[i], entries[i], interactable: exists, out Image image);
-                if (i == 0)
+                Button b = BuildButton(menu.transform, entries[i], new Vector2(0.5f, 1), new Vector2(0, -MenuEntryY(i)),
+                                       new Vector2(MenuWidth - 32, 42), entryIcons[i], entries[i], interactable: true, out Image image);
+                switch (i)
                 {
-                    SetObject(refs, "_paintButton", b);
-                    SetObject(refs, "_paintButtonImage", image);
+                    case 0:
+                        SetObject(refs, "_paintButton", b);
+                        SetObject(refs, "_paintButtonImage", image);
+                        break;
+                    case 1:
+                        SetObject(refs, "_environmentButton", b);
+                        SetObject(refs, "_environmentButtonImage", image);
+                        break;
+                    case 2:
+                        SetObject(refs, "_colonyButton", b);
+                        SetObject(refs, "_colonyImage", image);
+                        break;
+                    case 3:
+                        SetObject(refs, "_queenButton", b);
+                        SetObject(refs, "_queenButtonImage", image);
+                        break;
+                    case 4:
+                        SetObject(refs, "_treeButton", b);
+                        SetObject(refs, "_treeButtonImage", image);
+                        break;
+                    default:
+                        // Janela de avisos (2026-12-06): o número de problemas fica no canto direito do botão.
+                        SetObject(refs, "_alertsButton", b);
+                        SetObject(refs, "_alertsButtonImage", image);
+                        SetText(refs, "_alertsBadge", BuildAlertsBadge(image.transform));
+                        break;
                 }
-                else if (i == 1)
-                {
-                    SetObject(refs, "_treeButton", b);
-                    SetObject(refs, "_treeButtonImage", image);
-                }
-                else if (i == 2)
-                {
-                    SetObject(refs, "_queenButton", b);
-                    SetObject(refs, "_queenButtonImage", image);
-                }
-                else if (i == 3)
-                {
-                    SetObject(refs, "_environmentButton", b);
-                    SetObject(refs, "_environmentButtonImage", image);
-                }
+            }
+            for (int g = 0; g < MenuGroupStarts.Length; g++)
+            {
+                Image rule = BuildPlain(menu.transform, "Filete" + g, QueenRule);
+                RectTransform rr = rule.rectTransform;
+                rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 1);
+                rr.pivot = new Vector2(0.5f, 0.5f);
+                rr.anchoredPosition = new Vector2(0, -(MenuEntryY(MenuGroupStarts[g]) - MenuGroupGap / 2f));
+                rr.sizeDelta = new Vector2(MenuWidth - 48, 2);
+                rule.raycastTarget = false;
             }
 
             // --- submenus de pincéis (ao lado do menu; escondidos até clicar em Pintar ou Ambientes). Os botões ficam num
@@ -235,24 +270,49 @@ namespace Fabula.Incrementant.EditorTools.UI
             int brushCount = AntFarmGame.BrushCount;
             string[] brushIcons =
             {
-                "icons/shovel", "icons/crate", "icons/crown", "icons/mushroom", "icons/egg", "icons/leaf", "icons/hand_index_up", "icons/leaf",
+                "icons/shovel", "icons/crate", "icons/crown", "icons/nutrient", "icons/egg", "icons/leaf", "icons/hand_index_up", "icons/leaf",
                 "icons/leaf", "icons/crate", "icons/arrow_down", "icons/mushroom", "icons/ant", "icons/crate", "icons/mushroom",
                 "icons/leaf", "icons/crate", "icons/equip_ore", "icons/equip_smelter", "icons/equip_forge", "icons/equip_armory", "icons/equip_wardrobe",
                 "icons/arrow_down", "icons/shovel", "icons/leaf", "icons/leaf", "icons/warning", "icons/warning", "icons/plus",
+                // Fortificar (REQ-104): o recorte da linha de cada material no atlas (Art/UI/Source~/fortify_icons.py).
+                "icons/fortify_earth", "icons/fortify_stone", "icons/fortify_copper", "icons/fortify_iron", "icons/fortify_gold",
+                // Escola (REQ-112).
+                "icons/ant",
+                // Depósito de nutrientes (REQ-115).
+                "icons/nutrient",
+                // Cozinha (REQ-117): provisório até a arte do REQ-118.
+                "icons/nutrient",
+                // Areia e água em terra fofa (REQ-120): a pá, como a terra em areia e água.
+                "icons/shovel",
+                // Hospital (REQ-142): a cama com a cruz (REQ-145, Art/UI/Source~/hud_equip_icons.py).
+                "icons/hospital",
             };
-            int[] paintBrushes = { 0, 1, 25, 28, 11, 6 };   // Cavar, Construir, Coletar, Reparar, Cogumelo luminoso, Dedo
+            // Cavar, Construir, Coletar, Reparar, Cogumelo luminoso, Dedo; a última linha, FORTIFICAR, abre o submenu dos materiais.
+            int[] paintBrushes = { 0, 1, 25, 28, 11, 6 };
+            // Terra batida, pedra e placas de cobre, ferro e ouro (submenu FORTIFICAR, REQ-104)
+            int[] fortifyBrushes = { 29, 30, 31, 32, 33 };
             // Sala da rainha, Sala de nutrientes, Berçário, Gotas de orvalho, Fazenda de pulgões, Fundição, Forja e os postos de
-            // vigia do soldado e da cuspideira (2026-10-26, pintados na superfície)
-            int[] environmentBrushes = { 2, 3, 4, 7, 12, 18, 19, 26, 27 };
-            // Restos em folhas, folhas em água e terra em areia e água (submenu RESÍDUOS, cada um com a própria área)
-            int[] wasteBrushes = { 5, 22, 23, 24 };
-            // Depósitos de alimentos, construção, água, areia, cogumelos, serapilheira, néctar e minério e os armazéns de
-            // ferramentas e armas e de roupas e armaduras (submenu DEPÓSITO)
-            int[] depotBrushes = { 8, 9, 10, 13, 14, 15, 16, 17, 20, 21 };
+            // vigia do soldado e da cuspideira (2026-10-26, pintados na superfície), a Escola (REQ-112, logo depois do berçário)
+            // e a Cozinha (REQ-117, logo depois da fazenda) e o Hospital (REQ-142, logo depois da Escola)
+            int[] environmentBrushes = { 2, 3, 4, 34, 38, 7, 12, 36, 18, 19, 26, 27 };
+            // Restos em folhas, folhas em água, terra em areia e água, folhas em nutrientes e areia e água em terra fofa (REQ-120)
+            // (submenu RESÍDUOS, cada um com a própria área)
+            int[] wasteBrushes = { 5, 22, 23, 24, 37 };
+            // Depósitos de alimentos, construção, nutrientes (REQ-115), água, areia, cogumelos, serapilheira, néctar e minério e
+            // os armazéns de ferramentas e armas e de roupas e armaduras (submenu DEPÓSITO)
+            int[] depotBrushes = { 8, 9, 35, 10, 13, 14, 15, 16, 17, 20, 21 };
             var brushButtons = new Button[brushCount];
             var brushImages = new Image[brushCount];
             var brushFills = new Image[brushCount];
-            Image paint = BuildBrushPanel(root, "SubmenuFerramenta", "FERRAMENTA", paintBrushes, brushIcons, brushButtons, brushImages, brushFills);
+            Image paint = BuildBrushPanel(root, "SubmenuFerramenta", "FERRAMENTAS", paintBrushes, brushIcons, brushButtons, brushImages, brushFills,
+                                          extraRows: 1);
+            // Mesmo ícone do pincel de terra batida (decisão do desenvolvedor em 2026-12-03).
+            Button fortifyButton = BuildButton(paint.transform, "Fortificar", new Vector2(0.5f, 1),
+                                               new Vector2(0, -56 - paintBrushes.Length * 50), new Vector2(368, 42), "icons/fortify_earth",
+                                               "FORTIFICAR", interactable: true, out Image fortifyImage);
+            Image fortify = BuildBrushPanel(root, "SubmenuFortificar", "FORTIFICAR", fortifyBrushes, brushIcons, brushButtons, brushImages,
+                                            brushFills);
+            fortify.rectTransform.anchoredPosition = new Vector2(696, FitTop(-214 - paintBrushes.Length * 50, fortify));
             Image environment = BuildBrushPanel(root, "SubmenuAmbientes", "AMBIENTES", environmentBrushes, brushIcons, brushButtons, brushImages,
                                                 brushFills, extraRows: 2);
             // Últimas linhas do Ambientes: RESÍDUOS e DEPÓSITO abrem os submenus, à direita do painel (um por vez).
@@ -262,14 +322,17 @@ namespace Fabula.Incrementant.EditorTools.UI
             Button depotButton = BuildButton(environment.transform, "Deposito", new Vector2(0.5f, 1),
                                              new Vector2(0, -56 - (environmentBrushes.Length + 1) * 50), new Vector2(368, 42), "icons/crate",
                                              "DEPÓSITO", interactable: true, out Image depotImage);
-            // Mais largo: "DEPÓSITO DE CONSTRUÇÃO" tem 22 letras de 16 px (e "TERRA EM AREIA E ÁGUA", 21).
+            // Mais largo: "DEPÓSITO DE CONSTRUÇÃO" tem 22 letras de 16 px e "AREIA E ÁGUA EM TERRA FOFA" (REQ-120), 26.
             Image waste = BuildBrushPanel(root, "SubmenuResiduos", "RESÍDUOS", wasteBrushes, brushIcons, brushButtons, brushImages,
-                                          brushFills, width: 456);
+                                          brushFills, width: 536);
             waste.rectTransform.anchoredPosition = new Vector2(696, FitTop(-214 - environmentBrushes.Length * 50, waste));
             Image depot = BuildBrushPanel(root, "SubmenuDeposito", "DEPÓSITO", depotBrushes, brushIcons, brushButtons, brushImages,
                                           brushFills, width: 456);
             depot.rectTransform.anchoredPosition = new Vector2(696, FitTop(-214 - (environmentBrushes.Length + 1) * 50, depot));
             SetObject(refs, "_paintPanel", paint.gameObject);
+            SetObject(refs, "_fortifyButton", fortifyButton);
+            SetObject(refs, "_fortifyButtonImage", fortifyImage);
+            SetObject(refs, "_fortifyPanel", fortify.gameObject);
             SetObject(refs, "_environmentPanel", environment.gameObject);
             SetObject(refs, "_wasteButton", wasteButton);
             SetObject(refs, "_wasteButtonImage", wasteImage);
@@ -281,29 +344,28 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetArray(refs, "_brushImages", brushImages);
             SetArray(refs, "_brushFills", brushFills);
 
-            BuildQueenPanel(root, refs);
-            BuildRaidAlert(root, refs);
+            BuildQueenPanel(root, refs, game);
+            BuildSandboxPanel(root, refs);
 
-            // --- canto inferior esquerdo, num cartão só: pausa, painel da colônia (estatísticas), sino (recolhe as formigas
+            // --- canto inferior esquerdo, num cartão só (controles, não telas; o painel da colônia foi para a coluna): pausa, sino (recolhe as formigas
             // ao formigueiro / manda de volta ao trabalho), mostrar ambientes e glossário. Sem botões de acelerar o tempo (as teclas
             // 1/2/3 são só cheat de teste).
             Image bottomBar = BuildSprite(root, "BarraInferior", "panels/hud_card", new Vector2(0, 0), new Vector2(0, 0),
-                                          new Vector2(16, 16), new Vector2(14 + 5 * 64 - 8 + 14, 76));
+                                          new Vector2(16, 16), new Vector2(14 + 4 * 64 - 8 + 14, 76));
             Sprite iconIdle = Load("buttons/icon_button");
             Button pause = BuildIconButton(bottomBar.transform, "Pausa", 0, "icons/pause", null, out Image pauseImage);
             SetObject(refs, "_pauseButton", pause);
             SetObject(refs, "_pauseImage", pauseImage);
 
-            BuildColonyButton(bottomBar.transform, 1, refs);
-            Button recall = BuildIconButton(bottomBar.transform, "Sino", 2, "icons/bell", null, out Image recallImage);
+            Button recall = BuildIconButton(bottomBar.transform, "Sino", 1, "icons/bell", null, out Image recallImage);
             SetObject(refs, "_recallButton", recall);
             SetObject(refs, "_recallImage", recallImage);
-            // Mesmo ícone do menu AMBIENTES; aceso enquanto a pintura das salas aparece no terreno.
-            Button rooms = BuildIconButton(bottomBar.transform, "Ambientes", 3, "icons/mushroom", null, out Image roomsImage);
+            // Olho (REQ-206 etapa 7; antes o cogumelo do menu AMBIENTES): aceso enquanto a pintura das salas aparece no terreno.
+            Button rooms = BuildIconButton(bottomBar.transform, "MostrarSalas", 2, "icons/eye", null, out Image roomsImage);
             SetObject(refs, "_roomsButton", rooms);
             SetObject(refs, "_roomsImage", roomsImage);
             // Glossário: sem ícone de livro no kit, o botão leva um "?" na fonte do HUD.
-            Button glossaryButton = BuildIconButton(bottomBar.transform, "Glossario", 4, null, "?", out _);
+            Button glossaryButton = BuildIconButton(bottomBar.transform, "Glossario", 3, null, "?", out _);
             SetObject(refs, "_glossaryButton", glossaryButton);
 
             // --- dica no rodapé
@@ -317,10 +379,16 @@ namespace Fabula.Incrementant.EditorTools.UI
             hint.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -1);
             SetText(refs, "_hint", hint);
 
+            // Ficha da sala (REQ-206 etapa 7): sob os painéis centrais, que a cobrem quando abrem.
+            SetObject(refs, "_roomSheet", BuildRoomSheet(root, game, brushIcons));
             // O painel da colônia fica sob a tela de evolução, o tutorial e o menu do ESC.
             SetObject(refs, "_colonyPanel", BuildColonyPanel(root, game));
+            SetObject(refs, "_alertsPanel", BuildAlertsPanel(root, game));
             // A tela de evolução vai por último: cobre o resto do HUD e fica escondida até o botão EVOLUÇÃO.
             SetObject(refs, "_treePanel", BuildTreeScreen(root, game));
+            // O alerta dos cupins fica acima dos painéis e da tela de evolução (REQ-206: um ataque não pode passar
+            // despercebido com uma janela aberta), mas abaixo do tutorial, do game over e do menu do ESC.
+            BuildRaidAlert(root, refs);
             // O tutorial fica acima da tela de evolução (ele a explica) e abaixo do menu do ESC.
             SetObject(refs, "_tutorial", BuildTutorial(root, game, hud));
             // O game over cobre o HUD inteiro, mas o menu do ESC ainda abre por cima dele.
@@ -344,13 +412,14 @@ namespace Fabula.Incrementant.EditorTools.UI
         // ---------------------------------------------------------------- blocos
 
         /// <summary>
-        /// Alerta dos ataques de cupins: faixa no centro do topo, logo abaixo do cartão Formigas. Escondida fora do ataque; não
-        /// bloqueia o pincel (sem raycast).
+        /// Alerta dos ataques de cupins: faixa no centro do topo, logo abaixo do cartão Formigas e acima do título dos painéis
+        /// (que começam em y 163). Escondida fora do ataque; não bloqueia o pincel (sem raycast). Com a tela de evolução aberta,
+        /// o <see cref="AntFarmHud"/> a desce para baixo da árvore.
         /// </summary>
         static void BuildRaidAlert(Transform root, SerializedObject refs)
         {
             Image panel = BuildSprite(root, "AlertaCupins", "panels/notification", new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                                      new Vector2(0, -128), new Vector2(1000, 60));
+                                      new Vector2(0, -116), new Vector2(1000, 52));
             panel.raycastTarget = false;
             Image icon = BuildSprite(panel.transform, "Icone", "icons/warning", new Vector2(0, 0.5f), new Vector2(0, 0.5f),
                                      new Vector2(18, 0), new Vector2(36, 36));
@@ -372,7 +441,9 @@ namespace Fabula.Incrementant.EditorTools.UI
         /// Topo do submenu ao lado do botão que o abre, subido o quanto for preciso para o painel inteiro caber na tela de
         /// referência (1080 de altura, 16 de margem): com os postos de vigia no AMBIENTES, o DEPÓSITO passava do pé da tela.
         /// </summary>
-        static float FitTop(float top, Image panel) => Mathf.Max(top, -1080f + 16f + panel.rectTransform.sizeDelta.y);
+        // 72 de folga no pé (16 até 2026-12-05): o submenu DEPÓSITO, com o de nutrientes (REQ-115), descia até a linha de
+        // dicas de controle no pé da tela.
+        static float FitTop(float top, Image panel) => Mathf.Max(top, -1080f + 72f + panel.rectTransform.sizeDelta.y);
 
         /// <summary>Painel de pincéis ao lado do menu Colônia, com um botão por índice de <paramref name="brushes"/>; começa escondido.</summary>
         /// <param name="extraRows">Linhas a mais no fim do painel para botões que não são pincel (quem chama os põe).</param>
@@ -380,7 +451,7 @@ namespace Fabula.Incrementant.EditorTools.UI
         static Image BuildBrushPanel(Transform root, string name, string title, int[] brushes, string[] icons, Button[] buttons, Image[] images,
                                      Image[] fills, int extraRows = 0, int width = 400)
         {
-            Image panel = BuildPanelWithHeader(root, name, new Vector2(0, 1), new Vector2(286, -214),
+            Image panel = BuildPanelWithHeader(root, name, new Vector2(0, 1), new Vector2(SubmenuX, -214),
                                                new Vector2(width, 62 + (brushes.Length + extraRows) * 50 + 12), title);
             for (int row = 0; row < brushes.Length; row++)
             {
@@ -416,88 +487,279 @@ namespace Fabula.Incrementant.EditorTools.UI
             return fill;
         }
 
-        /// <summary>Submenu da rainha: modo (automático, específico, pausado), tipo, o que vem a seguir e o botão de criar.</summary>
-        static void BuildQueenPanel(Transform root, SerializedObject refs)
+        // Rótulos apagados (mesmo tom do painel da colônia, REQ-206) e o traço sob os cabeçalhos do submenu Rainha.
+        static readonly Color QueenMuted = new Color(0.549f, 0.478f, 0.392f);
+        static readonly Color QueenRule = new Color(0.23f, 0.13f, 0.07f, 0.22f);
+
+        /// <summary>
+        /// Submenu da rainha (REQ-206, etapa 4): Ocupação, Reprodução e Postura como seletores, a grade de classes (só no
+        /// Tipo específico) e, embaixo, o próximo ovo e a conta das vagas. Medidas em <see cref="QueenPanel"/>; quem mostra,
+        /// esconde e reposiciona é ele.
+        /// </summary>
+        static void BuildQueenPanel(Transform root, SerializedObject refs, AntFarmGame game)
         {
-            Image panel = BuildPanelWithHeader(root, "SubmenuRainha", new Vector2(0, 1), new Vector2(286, -214),
-                                               new Vector2(560, 62 + 3 * 50 + 16 + 2 * 50 + 16 + AntFarmHud.CreatableRoles.Length * 50 + 4 * 24 + 20), "RAINHA");
-            QueenMode[] modes = { QueenMode.Automatic, QueenMode.Specific, QueenMode.Paused };
-            string[] modeIcons = { "icons/gear", "icons/ant", "icons/pause" };
-            var modeButtons = new Button[modes.Length];
-            var modeImages = new Image[modes.Length];
-            for (int i = 0; i < modes.Length; i++)
-                modeButtons[i] = BuildButton(panel.transform, "Modo" + i, new Vector2(0.5f, 1), new Vector2(0, -56 - i * 50),
-                                             new Vector2(528, 42), modeIcons[i], LocalizationCatalog.Pt(AntFarmHud.ModeKey(modes[i])), true, out modeImages[i]);
+            Image panel = BuildPanelWithHeader(root, "SubmenuRainha", new Vector2(0, 1), new Vector2(SubmenuX, -214),
+                                               new Vector2(QueenPanel.Width, QueenPanel.ShortHeight), "RAINHA");
+            var view = panel.gameObject.AddComponent<QueenPanel>();
+            var so = new SerializedObject(view);
+            SetObject(so, "_game", game);
+            SetObject(so, "_buttonIdle", Load("buttons/button_normal"));
+            SetObject(so, "_buttonActive", Load("buttons/button_focus"));
 
-            var typeButtons = new Button[AntFarmHud.CreatableRoles.Length];
-            var typeImages = new Image[typeButtons.Length];
-            var typeLabels = new Text[typeButtons.Length];
-            // Postura diante dos cupins: defensiva e ofensiva.
-            QueenStance[] stances = { QueenStance.Defensive, QueenStance.Offensive };
-            string[] stanceIcons = { "icons/lock", "icons/warning" };
-            var stanceButtons = new Button[stances.Length];
-            var stanceImages = new Image[stances.Length];
-            int stancesTop = 56 + modes.Length * 50 + 16;
-            for (int i = 0; i < stances.Length; i++)
-                stanceButtons[i] = BuildButton(panel.transform, "Postura" + i, new Vector2(0.5f, 1), new Vector2(0, -stancesTop - i * 50),
-                                               new Vector2(528, 42), stanceIcons[i], LocalizationCatalog.Pt(AntFarmHud.StanceKey(stances[i])), true, out stanceImages[i]);
+            BuildQueenField(panel.transform, so, "_job", "queen.field.job", QueenPanel.JobTop);
+            BuildQueenField(panel.transform, so, "_mode", "queen.field.mode", QueenPanel.ModeTop);
 
-            int typesTop = stancesTop + stances.Length * 50 + 16;
-            for (int i = 0; i < typeButtons.Length; i++)
+            // Grade em duas colunas (KI-084); o QueenPanel a esconde fora do Tipo específico.
+            RectTransform grid = BuildQueenGroup(panel.transform, "GradeClasses", QueenPanel.GridTop, QueenPanel.TypeRows * QueenPanel.TypeStep);
+            AntRole[] roles = AntFarmHud.CreatableRoles;
+            var typeButtons = new Button[roles.Length];
+            var typeImages = new Image[roles.Length];
+            var typeLabels = new Text[roles.Length];
+            const float inner = QueenPanel.Width - 2 * QueenPanel.LabelX;
+            for (int i = 0; i < roles.Length; i++)
             {
-                typeButtons[i] = BuildButton(panel.transform, "Tipo" + i, new Vector2(0.5f, 1), new Vector2(0, -typesTop - i * 50),
-                                             new Vector2(528, 42), "icons/ant", LocalizationCatalog.Pt(AntFarmHud.RoleKey(AntFarmHud.CreatableRoles[i])).ToUpperInvariant(),
-                                             true, out typeImages[i]);
+                float x = QueenPanel.LabelX + (i % 2 == 0 ? QueenPanel.TypeWidth / 2 : inner - QueenPanel.TypeWidth / 2);
+                typeButtons[i] = BuildButton(grid, "Tipo" + i, new Vector2(0, 1), new Vector2(x, -(i / 2) * QueenPanel.TypeStep),
+                                             new Vector2(QueenPanel.TypeWidth, 42), "icons/ant", "", true, out typeImages[i]);
                 // O ícone é a própria arte da classe (já colorida); sem ela, cai no ícone genérico tingido.
                 Image roleIcon = typeImages[i].transform.Find("Icone").GetComponent<Image>();
-                Sprite roleArt = Setup.AntFarmSceneSetup.RoleIcon(AntFarmHud.CreatableRoles[i]);
+                Sprite roleArt = Setup.AntFarmSceneSetup.RoleIcon(roles[i]);
                 if (roleArt != null)
                     roleIcon.sprite = roleArt;
-                roleIcon.color = roleArt != null ? Color.white : AntSwarmView.RoleColor(AntFarmHud.CreatableRoles[i]);
+                roleIcon.color = roleArt != null ? Color.white : AntSwarmView.RoleColor(roles[i]);
+                // Duas linhas: o nome em cima e, apagado, "adultas · custo" ou "Bloq. (nó)"; número grande encolhe até 10.
                 typeLabels[i] = typeButtons[i].transform.Find("Texto").GetComponent<Text>();
-                typeLabels[i].fontSize = TextSmall;
+                typeLabels[i].fontSize = 12;
+                typeLabels[i].horizontalOverflow = HorizontalWrapMode.Wrap;
+                typeLabels[i].verticalOverflow = VerticalWrapMode.Truncate;
+                typeLabels[i].lineSpacing = 1.4f;
+                typeLabels[i].resizeTextForBestFit = true;
+                typeLabels[i].resizeTextMinSize = 10;
+                typeLabels[i].resizeTextMaxSize = 12;
             }
+            grid.gameObject.SetActive(false);
+            SetObject(so, "_typeGrid", grid.gameObject);
+            SetArray(so, "_typeButtons", typeButtons);
+            SetArray(so, "_typeImages", typeImages);
+            SetArray(so, "_typeLabels", typeLabels);
 
-            int infoTop = typesTop + typeButtons.Length * 50 + 4;
-            Text state = BuildText(panel.transform, "Estado", "", TextSmall, Ink, TextAnchor.MiddleCenter);
-            Place(state.rectTransform, new Vector2(16, -infoTop), new Vector2(528, 24));
-            Text next = BuildText(panel.transform, "Proximo", "", TextSmall, Ink, TextAnchor.MiddleCenter);
-            Place(next.rectTransform, new Vector2(16, -infoTop - 24), new Vector2(528, 24));
-            Text brood = BuildText(panel.transform, "Crias", "", TextSmall, Ink, TextAnchor.MiddleCenter);
-            Place(brood.rectTransform, new Vector2(16, -infoTop - 48), new Vector2(528, 24));
-            Text space = BuildText(panel.transform, "Espaco", "", TextSmall, Ink, TextAnchor.MiddleCenter);
-            Place(space.rectTransform, new Vector2(16, -infoTop - 72), new Vector2(528, 24));
+            // Parte de baixo: desce com a grade.
+            RectTransform lower = BuildQueenGroup(panel.transform, "Baixo", QueenPanel.GridTop, QueenPanel.NurseryTop + 26);
+            SetObject(so, "_lower", lower);
+            BuildQueenField(lower, so, "_stance", "queen.field.stance", QueenPanel.StanceTop);
 
+            BuildQueenHeader(lower, "queen.section.next", QueenPanel.NextHeaderTop);
+            SetText(so, "_nextRole", BuildQueenText(lower, "ProximoTipo", QueenPanel.NextRowTop, 26, TextAnchor.MiddleLeft, QueenMuted));
+            SetText(so, "_nextCost", BuildQueenText(lower, "ProximoCusto", QueenPanel.NextRowTop, 26, TextAnchor.MiddleRight, Ink));
+            Image track = BuildPlain(lower, "BarraOvo", new Color(0.23f, 0.13f, 0.07f, 0.15f));
+            Place(track.rectTransform, new Vector2(QueenPanel.LabelX, -QueenPanel.BarTop), new Vector2(inner, 10));
+            Image fill = BuildPlain(track.transform, "Preenchimento", Green);
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = new Vector2(0, 1);
+            fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+            SetObject(so, "_nextBar", fill.rectTransform);
+            Text breeding = BuildQueenText(lower, "EstadoReproducao", QueenPanel.BreedingTop, 22, TextAnchor.MiddleRight, QueenMuted);
+            breeding.fontSize = 12;
+            SetText(so, "_breeding", breeding);
+            Text inline = BuildQueenText(lower, "VagasResumo", QueenPanel.InlineTop, 22, TextAnchor.MiddleRight, QueenMuted);
+            inline.fontSize = 12;
+            inline.gameObject.SetActive(false);
+            SetText(so, "_slotsInline", inline);
+
+            // Colônia (fora do Tipo específico): vagas, adultas + crias, crias por fase e berçário.
+            RectTransform colony = BuildQueenGroup(lower, "Colonia", 0, QueenPanel.NurseryTop + 26);
+            BuildQueenHeader(colony, "ui.colony", QueenPanel.ColonyHeaderTop);
+            BuildQueenRowLabel(colony, "queen.slots", QueenPanel.SlotsTop);
+            Text slots = BuildQueenText(colony, "Vagas", QueenPanel.SlotsTop, 28, TextAnchor.MiddleRight, Ink);
+            slots.fontSize = TextMedium;
+            SetText(so, "_slots", slots);
+            Text split = BuildQueenText(colony, "AdultasMaisCrias", QueenPanel.SplitTop, 22, TextAnchor.MiddleRight, QueenMuted);
+            split.fontSize = 12;
+            SetText(so, "_slotsSplit", split);
+            BuildQueenRowLabel(colony, "colony.stats.brood", QueenPanel.BroodTop);
+            string[] broodIcons = { "icons/egg", "icons/larva", "icons/pupa" };
+            var brood = new Text[broodIcons.Length];
+            for (int i = 0; i < broodIcons.Length; i++)
+            {
+                float x = QueenPanel.Width - QueenPanel.LabelX - (broodIcons.Length - i) * 72;
+                Image icon = BuildSprite(colony, "IconeCria" + i, broodIcons[i], new Vector2(0, 1), new Vector2(0, 1),
+                                         new Vector2(x, -(QueenPanel.BroodTop + 4)), new Vector2(18, 18));
+                icon.type = Image.Type.Simple;
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                brood[i] = BuildText(colony, "Cria" + i, "", TextSmall, Ink, TextAnchor.MiddleLeft);
+                Place(brood[i].rectTransform, new Vector2(x + 24, -QueenPanel.BroodTop), new Vector2(46, 26));
+            }
+            SetArray(so, "_brood", brood);
+            BuildQueenRowLabel(colony, "brush.nursery", QueenPanel.NurseryTop);
+            SetText(so, "_nursery", BuildQueenText(colony, "Bercario", QueenPanel.NurseryTop, 26, TextAnchor.MiddleRight, Ink));
+            SetObject(so, "_colonyBlock", colony.gameObject);
+
+            // Por último: o fundo que fecha as listas e as listas, desenhadas por cima de tudo.
+            Image blocker = BuildPlain(panel.transform, "FecharListas", Color.clear);
+            Stretch(blocker.rectTransform);
+            blocker.raycastTarget = true;
+            var blockerButton = blocker.gameObject.AddComponent<Button>();
+            blockerButton.targetGraphic = blocker;
+            blockerButton.transition = Selectable.Transition.None;
+            blocker.gameObject.SetActive(false);
+            SetObject(so, "_blocker", blockerButton);
+
+            int jobs = QueenJobs.All.Length;
+            var jobIcons = new string[jobs];
+            var jobArt = new Sprite[jobs];
+            var jobTint = new Color[jobs];
+            for (int i = 0; i < jobs; i++)
+            {
+                jobIcons[i] = "icons/egg";
+                jobTint[i] = Color.white;
+                if (!QueenJobs.TryGetRole(QueenJobs.All[i], out AntRole role))
+                    continue;
+                jobIcons[i] = "icons/ant";
+                jobArt[i] = Setup.AntFarmSceneSetup.RoleIcon(role);
+                jobTint[i] = jobArt[i] != null ? Color.white : AntSwarmView.RoleColor(role);
+            }
+            BuildQueenList(panel.transform, so, "_job", "ListaOcupacao", jobIcons, jobArt, jobTint, QueenPanel.OptionHeight);
+            BuildQueenList(panel.transform, so, "_mode", "ListaReproducao", new[] { "icons/gear", "icons/ant", "icons/pause" },
+                           null, null, QueenPanel.TallOptionHeight);
+            BuildQueenList(panel.transform, so, "_stance", "ListaPostura", new[] { "icons/lock", "icons/warning" },
+                           null, null, QueenPanel.TallOptionHeight);
+
+            so.ApplyModifiedPropertiesWithoutUndo();
             panel.gameObject.SetActive(false);
             SetObject(refs, "_queenPanel", panel.gameObject);
-            SetArray(refs, "_modeButtons", modeButtons);
-            SetArray(refs, "_modeImages", modeImages);
-            SetArray(refs, "_stanceButtons", stanceButtons);
-            SetArray(refs, "_stanceImages", stanceImages);
-            SetArray(refs, "_typeButtons", typeButtons);
-            SetArray(refs, "_typeImages", typeImages);
-            SetArray(refs, "_typeLabels", typeLabels);
-            SetText(refs, "_queenState", state);
-            SetText(refs, "_queenNext", next);
-            SetText(refs, "_queenBrood", brood);
-            SetText(refs, "_queenSpace", space);
+            SetObject(refs, "_queenView", view);
+        }
+
+        /// <summary>Grupo vazio pelo canto superior esquerdo do pai, com a largura do painel.</summary>
+        static RectTransform BuildQueenGroup(Transform parent, string name, float top, float height)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = LayerMask.NameToLayer("UI");
+            go.transform.SetParent(parent, false);
+            var rect = (RectTransform)go.transform;
+            Place(rect, new Vector2(0, -top), new Vector2(QueenPanel.Width, height));
+            return rect;
+        }
+
+        /// <summary>Rótulo apagado à esquerda, seletor (escolha de agora e seta) e a descrição embaixo dele.</summary>
+        static void BuildQueenField(Transform parent, SerializedObject so, string picker, string labelKey, float top)
+        {
+            Text label = BuildText(parent, "Rotulo", LocalizationCatalog.Pt(labelKey), TextSmall, QueenMuted, TextAnchor.MiddleLeft);
+            label.fontSize = 14;
+            Place(label.rectTransform, new Vector2(QueenPanel.LabelX, -top), new Vector2(QueenPanel.LabelWidth, QueenPanel.FieldHeight));
+            Button toggle = BuildButton(parent, "Seletor", new Vector2(0, 1), new Vector2(QueenPanel.FieldX + QueenPanel.FieldWidth / 2, -top),
+                                        new Vector2(QueenPanel.FieldWidth, QueenPanel.FieldHeight), "icons/egg", "", true, out Image image);
+            Image arrow = BuildSprite(image.transform, "Seta", "icons/arrow_down", new Vector2(1, 0.5f), new Vector2(1, 0.5f),
+                                      new Vector2(-12, 0), new Vector2(18, 18));
+            arrow.type = Image.Type.Simple;
+            arrow.preserveAspect = true;
+            arrow.raycastTarget = false;
+            arrow.rectTransform.pivot = new Vector2(1, 0.5f);
+            Text value = toggle.transform.Find("Texto").GetComponent<Text>();
+            value.rectTransform.offsetMax = new Vector2(-36, 0);
+            value.horizontalOverflow = HorizontalWrapMode.Wrap;
+            value.verticalOverflow = VerticalWrapMode.Truncate;
+            value.resizeTextForBestFit = true;
+            value.resizeTextMinSize = 10;
+            value.resizeTextMaxSize = TextSmall;
+            Text description = BuildText(parent, "Descricao", "", TextSmall, QueenMuted, TextAnchor.UpperLeft);
+            description.fontSize = 12;
+            description.lineSpacing = 1.3f;
+            description.horizontalOverflow = HorizontalWrapMode.Wrap;
+            description.verticalOverflow = VerticalWrapMode.Truncate;
+            description.resizeTextForBestFit = true;
+            description.resizeTextMinSize = 8;
+            description.resizeTextMaxSize = 12;
+            Place(description.rectTransform, new Vector2(QueenPanel.FieldX, -(top + QueenPanel.FieldHeight + QueenPanel.DescriptionGap)),
+                  new Vector2(QueenPanel.FieldWidth, QueenPanel.DescriptionHeight));
+            SetObject(so, picker + ".Toggle", toggle);
+            SetText(so, picker + ".Label", value);
+            SetObject(so, picker + ".Icon", toggle.transform.Find("Icone").GetComponent<Image>());
+            SetText(so, picker + ".Description", description);
+        }
+
+        /// <summary>Lista do seletor, fechada; o <see cref="QueenPanel"/> a põe logo abaixo do seletor ao abrir.</summary>
+        static void BuildQueenList(Transform panel, SerializedObject so, string picker, string name, string[] icons, Sprite[] art,
+                                   Color[] tint, float optionHeight)
+        {
+            int n = icons.Length;
+            const float pad = QueenPanel.ListPadding;
+            Image list = BuildSprite(panel, name, "panels/hud_card", new Vector2(0, 1), new Vector2(0, 1), Vector2.zero,
+                                     new Vector2(QueenPanel.FieldWidth + 2 * pad, QueenPanel.ListHeight(n, optionHeight)));
+            list.rectTransform.pivot = new Vector2(0, 1);
+            var options = new Button[n];
+            var images = new Image[n];
+            var labels = new Text[n];
+            var optionIcons = new Image[n];
+            for (int i = 0; i < n; i++)
+            {
+                options[i] = BuildButton(list.transform, "Opcao" + i, new Vector2(0, 1),
+                                         new Vector2(pad + QueenPanel.FieldWidth / 2, -(pad + i * (optionHeight + QueenPanel.OptionGap))),
+                                         new Vector2(QueenPanel.FieldWidth, optionHeight), icons[i], "", true, out images[i]);
+                labels[i] = options[i].transform.Find("Texto").GetComponent<Text>();
+                // Nas listas de duas linhas, a descrição (menor) quebra dentro do botão em vez de vazar.
+                labels[i].lineSpacing = 1.15f;
+                labels[i].horizontalOverflow = HorizontalWrapMode.Wrap;
+                optionIcons[i] = options[i].transform.Find("Icone").GetComponent<Image>();
+                if (art != null && art[i] != null)
+                    optionIcons[i].sprite = art[i];
+                if (tint != null)
+                    optionIcons[i].color = tint[i];
+            }
+            list.gameObject.SetActive(false);
+            SetObject(so, picker + ".List", list.rectTransform);
+            SetArray(so, picker + ".Options", options);
+            SetArray(so, picker + ".OptionImages", images);
+            SetArray(so, picker + ".OptionLabels", labels);
+            SetArray(so, picker + ".OptionIcons", optionIcons);
+        }
+
+        /// <summary>Cabeçalho de seção em caixa alta com o traço embaixo.</summary>
+        static void BuildQueenHeader(Transform parent, string key, float top)
+        {
+            Text header = BuildText(parent, "Cabecalho", LocalizationCatalog.Pt(key), TextSmall, Ink, TextAnchor.MiddleLeft);
+            Place(header.rectTransform, new Vector2(QueenPanel.LabelX, -top), new Vector2(QueenPanel.Width - 2 * QueenPanel.LabelX, 24));
+            Image rule = BuildPlain(parent, "Traco", QueenRule);
+            Place(rule.rectTransform, new Vector2(QueenPanel.LabelX, -(top + 24)), new Vector2(QueenPanel.Width - 2 * QueenPanel.LabelX, 2));
+        }
+
+        static void BuildQueenRowLabel(Transform parent, string key, float top)
+        {
+            Text label = BuildText(parent, "Rotulo", LocalizationCatalog.Pt(key), TextSmall, QueenMuted, TextAnchor.MiddleLeft);
+            Place(label.rectTransform, new Vector2(QueenPanel.LabelX, -top), new Vector2(200, 26));
+        }
+
+        /// <summary>Texto da largura útil do painel (preenchido pelo <see cref="QueenPanel"/>).</summary>
+        static Text BuildQueenText(Transform parent, string name, float top, float height, TextAnchor alignment, Color color)
+        {
+            Text text = BuildText(parent, name, "", TextSmall, color, alignment);
+            Place(text.rectTransform, new Vector2(QueenPanel.LabelX, -top), new Vector2(QueenPanel.Width - 2 * QueenPanel.LabelX, height));
+            return text;
         }
 
 
         // ---------------------------------------------------------------- tutorial
 
         /// <summary>
-        /// Pop-ups do tutorial de todo jogo novo (tour da interface): central (boas-vindas e despedida, com fundo que bloqueia
-        /// cliques), lateral (título, texto, contador e os botões Voltar e Próximo, sem fundo: o HUD segue clicável) e o botão
+        /// Pop-ups do tutorial guiado do Novo jogo (REQ-182): central (boas-vindas e despedida, com fundo que bloqueia
+        /// cliques), lateral (título, texto, contador e o botão Ver objetivo, sem fundo: o HUD segue clicável) e o botão
         /// "Pular tutorial". Tudo começa escondido; o <see cref="TutorialDirector"/> posiciona, preenche e liga conforme o
-        /// roteiro. A moldura de destaque o diretor cria em código.
+        /// etapa. A moldura de destaque o diretor cria em código.
         /// </summary>
+        const int TutorialSortingOrder = 500;
+
         static TutorialDirector BuildTutorial(Transform root, AntFarmGame game, AntFarmHud hud)
         {
-            var go = new GameObject("Tutorial", typeof(RectTransform), typeof(TutorialDirector));
+            var go = new GameObject("Tutorial", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(TutorialDirector));
             go.layer = LayerMask.NameToLayer("UI");
             go.transform.SetParent(root, false);
             Stretch((RectTransform)go.transform);
+            // Canvas próprio acima do HUD e das telas dele (submenus, painéis, glossário), abaixo só das dicas (1000):
+            // a moldura de destaque e os pop-ups do tutorial nunca ficam escondidos (REQ-182).
+            Canvas canvas = go.GetComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = TutorialSortingOrder;
             var so = new SerializedObject(go.GetComponent<TutorialDirector>());
             SetObject(so, "_game", game);
             SetObject(so, "_hud", hud);
@@ -525,7 +787,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetObject(so, "_modalButton", modalButton);
             SetText(so, "_modalButtonLabel", modalLabel);
 
-            // --- pop-up lateral: título e contador na primeira linha, texto, Voltar e Próximo embaixo.
+            // --- pop-up lateral: título e contador na primeira linha, texto e o botão Ver objetivo embaixo (REQ-182).
             Image sidePanel = BuildSprite(go.transform, "PopupLateral", "panels/panel_plain", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                                           Vector2.zero, new Vector2(600, 260));
             sidePanel.rectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -537,24 +799,18 @@ namespace Fabula.Incrementant.EditorTools.UI
             sideText.horizontalOverflow = HorizontalWrapMode.Wrap;
             sideText.lineSpacing = 1.5f;
             PlaceStretchTop(sideText.rectTransform, 68, 400, 28);
-            Button back = BuildActionButton(sidePanel.transform, "Voltar", new Vector2(200, 48), TextSmall, out Text backLabel);
-            LocalizationSetup.Bind(backLabel, "Voltar");
-            var backRect = (RectTransform)back.transform;
-            backRect.anchorMin = backRect.anchorMax = backRect.pivot = new Vector2(0f, 0f);
-            backRect.anchoredPosition = new Vector2(28f, 28f);
-            Button next = BuildActionButton(sidePanel.transform, "Proximo", new Vector2(240, 48), TextSmall, out Text nextLabel);
-            var nextRect = (RectTransform)next.transform;
-            nextRect.anchorMin = nextRect.anchorMax = nextRect.pivot = new Vector2(1f, 0f);
-            nextRect.anchoredPosition = new Vector2(-28f, 28f);
+            Button objective = BuildActionButton(sidePanel.transform, "VerObjetivo", new Vector2(260, 48), TextSmall, out Text objectiveLabel);
+            var objectiveRect = (RectTransform)objective.transform;
+            objectiveRect.anchorMin = objectiveRect.anchorMax = objectiveRect.pivot = new Vector2(1f, 0f);
+            objectiveRect.anchoredPosition = new Vector2(-28f, 28f);
             sidePanel.gameObject.SetActive(false);
             SetObject(so, "_side", sidePanel.gameObject);
             SetObject(so, "_sidePanel", sidePanel.rectTransform);
             SetText(so, "_sideTitle", sideTitle);
             SetText(so, "_sideText", sideText);
             SetText(so, "_sideCounter", counter);
-            SetObject(so, "_nextButton", next);
-            SetText(so, "_nextLabel", nextLabel);
-            SetObject(so, "_backButton", back);
+            SetObject(so, "_objectiveButton", objective);
+            SetText(so, "_objectiveLabel", objectiveLabel);
 
             // --- "Pular tutorial" (canto inferior direito)
             Image skipImage = BuildSprite(go.transform, "Pular", "buttons/button_normal", new Vector2(1, 0), new Vector2(1, 0),
@@ -633,9 +889,9 @@ namespace Fabula.Incrementant.EditorTools.UI
             PlaceStretchTop(body.rectTransform, 140, 56, 16);
 
             Button load = BuildButton(panel.transform, "Carregar", new Vector2(0.5f, 1), new Vector2(0, -216), new Vector2(width - 48, 46),
-                                      "icons/arrow_up", "Carregar o último save  [F9]", true, out _);
+                                      "icons/arrow_up", "Carregar o último save", true, out _);
             Button newMap = BuildButton(panel.transform, "NovoMapa", new Vector2(0.5f, 1), new Vector2(0, -272), new Vector2(width - 48, 46),
-                                        "icons/play", "Novo mapa  [R]", true, out _);
+                                        "icons/play", "Novo mapa", true, out _);
             Text status = BuildText(panel.transform, "Aviso", "", TextSmall, Ink, TextAnchor.MiddleCenter);
             Place(status.rectTransform, new Vector2(16, -330), new Vector2(width - 32, 32));
 
@@ -713,7 +969,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             {
                 "VOLUME GERAL", "MÚSICA", "EFEITOS SONOROS", "EFEITOS VISUAIS", "BRILHO (BLOOM)", "TELA CHEIA", "RESOLUÇÃO", "VSYNC",
                 "LIMITE DE FPS", "MOSTRAR FPS E TEMPO",
-                "IDIOMA", "BLOQUEAR OBRA EM SALAS",
+                "IDIOMA", "BLOQUEAR OBRA EM SALAS", "DESTACAR INALCANÇÁVEIS",
             };
             Image panel = BuildPanelWithHeader(parent, "TelaConfiguracoes", new Vector2(0.5f, 0.5f), Vector2.zero,
                                                new Vector2(SettingsWidth, SettingsTop + rows.Length * SettingsRow + 84), "CONFIGURAÇÕES");
@@ -745,12 +1001,13 @@ namespace Fabula.Incrementant.EditorTools.UI
             BuildToggleRow(t, 9, so, "_showStats", "_showStatsImage");
             BuildCyclerRow(t, 10, so, "_languagePrevious", "_languageNext", "_languageValue");
             BuildToggleRow(t, 11, so, "_blockBuild", "_blockBuildImage");
+            BuildToggleRow(t, 12, so, "_showUnreachable", "_showUnreachableImage");
 
             float footer = RowTop(rows.Length) + 16;
             Button defaults = BuildButton(t, "Padrao", new Vector2(0.5f, 1), new Vector2(-150, -footer), new Vector2(280, 48),
                                           "icons/gear", "PADRÃO", true, out _);
             Button back = BuildButton(t, "Voltar", new Vector2(0.5f, 1), new Vector2(150, -footer), new Vector2(280, 48),
-                                      "icons/arrow_left", "[ESC] VOLTAR", true, out Image backImage);
+                                      "icons/arrow_left", "VOLTAR", true, out Image backImage);
             backImage.sprite = Load("buttons/button_action");
             SetObject(so, "_defaults", defaults);
             SetObject(so, "_back", back);
@@ -961,19 +1218,21 @@ namespace Fabula.Incrementant.EditorTools.UI
             PlaceTop(nutrients.rectTransform, new Vector2(1224, 40), new Vector2(280, 48));
             SetText(so, "_nutrients", nutrients);
             Text depth = BuildText(screen, "Profundidade", "", TextMedium, Green, TextAnchor.MiddleLeft);
-            PlaceTop(depth.rectTransform, new Vector2(900, 136), new Vector2(560, 36));
+            PlaceTop(depth.rectTransform, new Vector2(1240, 136), new Vector2(560, 36));
             SetText(so, "_depth", depth);
-            Text controls = BuildText(screen, "Controles", "ARRASTE OU WASD PARA MOVER  ·  RODA OU Q/E PARA ZOOM", TextSmall, Muted, TextAnchor.MiddleLeft);
-            PlaceTop(controls.rectTransform, new Vector2(900, 174), new Vector2(900, 26));
+            BuildTreeTabs(screen, so);
+            BuildTreeSearch(screen, so);
             Button back = BuildKitButton(screen, "Voltar", "Buttons/button_back", new Vector2(1920 - 70 - 270, 34), new Vector2(270, 64),
-                                         "[ESC] VOLTAR", Ink, TextSmall, out _);
+                                         "VOLTAR", Ink, TextSmall, out _);
             SetObject(so, "_backButton", back);
             Image rule = BuildPlain(screen, "Linha", new Color(0.45f, 0.36f, 0.26f, 0.9f));
             PlaceTop(rule.rectTransform, new Vector2(70, 118), new Vector2(1780, 2));
 
-            // --- o formigueiro (documento 46: uma tela só, sem abas)
+            // --- EXPLORAR: o formigueiro (documento 46); MELHORIAS: filtros e lista dos compráveis (REQ-206, etapa 5)
             Transform page = BuildPage(screen, "PaginaFormigueiro");
             BuildAnthillPage(page, so, "_tree");
+            SetObject(so, "_explorePage", page.gameObject);
+            BuildUpgradesPage(screen, so);
 
             // --- detalhe do nó escolhido (canto inferior direito)
             Image detail = BuildKitImage(screen, "Detalhe", "Panels/skill_details_panel", new Vector2(1, 0), new Vector2(1, 0),
@@ -1007,23 +1266,12 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetObject(so, "_buyImage", buyImage);
             SetText(so, "_buyLabel", buy.transform.Find("Texto").GetComponent<Text>());
 
-            // Seletor ×1 / ×10 / MÁX das galerias, logo acima do botão.
-            var amountRoot = new GameObject("Quantidade", typeof(RectTransform));
-            amountRoot.layer = LayerMask.NameToLayer("UI");
-            amountRoot.transform.SetParent(detail.transform, false);
-            Place((RectTransform)amountRoot.transform, new Vector2(24, -292), new Vector2(592, 40));
-            string[] amountLabels = { "×1", "×10", "MÁX" };
-            var amountButtons = new Button[amountLabels.Length];
-            var amountImages = new Image[amountLabels.Length];
-            for (int i = 0; i < amountLabels.Length; i++)
-                amountButtons[i] = BuildKitButton(amountRoot.transform, "Quantidade" + i, "Buttons/button_unlock", new Vector2(i * 200, 0),
-                                                  new Vector2(192, 40), amountLabels[i], Cream, TextSmall, out amountImages[i]);
-            SetObject(so, "_amountRoot", amountRoot);
-            SetArray(so, "_amountButtons", amountButtons);
-            SetArray(so, "_amountImages", amountImages);
+            // Sem o seletor ×1 / ×10 / MÁX desde a etapa 5 do REQ-206: comprar é sempre um nível.
+            BuildDetailModes(detail, so);
 
-            BuildLegend(screen, so);
             AvoidWithEdgeMarkers(page.GetComponentInChildren<TreeEdgeMarkers>(true), detail.rectTransform);
+            // A lista da busca fica por cima de tudo (árvore e detalhe).
+            BuildTreeSearchList(screen, so);
 
             SetObject(so, "_diamondComplete", LoadKit("Nodes/diamond_complete"));
             SetObject(so, "_diamondAcquired", LoadKit("Nodes/diamond_acquired"));
@@ -1035,31 +1283,52 @@ namespace Fabula.Incrementant.EditorTools.UI
             return go;
         }
 
-        // ---------------------------------------------------------------- ícones da rainha
-
-        static string QueenIcon(QueenBranch branch)
-        {
-            switch (branch)
-            {
-                case QueenBranch.Queen: return "icons/egg";
-                case QueenBranch.Common: return "icons/ant";
-                case QueenBranch.Carrier: return "icons/crate";
-                case QueenBranch.Cutter: return "icons/leaf";
-                case QueenBranch.Digger: return "icons/shovel";
-                case QueenBranch.Gardener: return "icons/mushroom";
-                case QueenBranch.Nurse: return "icons/larva";
-                default: return "icons/warning";
-            }
-        }
-
         // ---------------------------------------------------------------- peças
 
         /// <summary>
         /// Nó em camadas (losango, ícone, cadeado, anel de seleção, rótulo) com o botão num filho transparente de 76x76.
         /// <paramref name="position"/> está no sistema da tela (origem no canto superior esquerdo, y para baixo).
         /// </summary>
+        static readonly Color SearchMarkColor = new Color(1f, 0.82f, 0.3f, 1f);
+
+        /// <summary>
+        /// Busca da tela Evolução (pedido do desenvolvedor em 2026-12-05): campo à direita das abas MELHORIAS e EXPLORAR
+        /// (REQ-206, etapa 5); a contagem dos achados virou o cabeçalho da lista da busca. InputField legado, como o resto do
+        /// HUD (Text com a Press Start 2P).
+        /// </summary>
+        static void BuildTreeSearch(Transform screen, SerializedObject so)
+        {
+            Image box = BuildSprite(screen, "Busca", "panels/panel_plain", new Vector2(0, 1), new Vector2(0, 1), Vector2.zero,
+                                    SearchBoxSize);
+            PlaceTop(box.rectTransform, SearchBoxTop, SearchBoxSize);
+            var field = box.gameObject.AddComponent<InputField>();
+            field.targetGraphic = box;
+            field.transition = Selectable.Transition.None;
+            Text placeholder = BuildText(box.transform, "Dica", "BUSCAR: NOME OU EFEITO", TextSmall, Muted, TextAnchor.MiddleLeft);
+            Text typed = BuildText(box.transform, "Texto", "", TextSmall, Ink, TextAnchor.MiddleLeft);
+            typed.supportRichText = false;
+            foreach (Text t in new[] { placeholder, typed })
+            {
+                RectTransform r = t.rectTransform;
+                r.anchorMin = Vector2.zero;
+                r.anchorMax = Vector2.one;
+                r.offsetMin = new Vector2(16, 4);
+                r.offsetMax = new Vector2(-16, -4);
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
+            field.textComponent = typed;
+            field.placeholder = placeholder;
+            field.lineType = InputField.LineType.SingleLine;
+            field.characterLimit = 32;
+            field.caretColor = Ink;
+            field.customCaretColor = true;
+            field.caretWidth = 2;
+            field.selectionColor = new Color(0.55f, 0.75f, 0.35f, 0.6f);
+            SetObject(so, "_search", field);
+        }
+
         static SkillNodeWidget BuildNode(Transform parent, string name, string label, Vector2 position, string icon, string iconLocked,
-                                         float iconSize, bool isRoot, out Button button, bool kitIcon = false)
+                                         float iconSize, bool isRoot, out Button button, bool kitIcon = false, string badge = null)
         {
             var go = new GameObject("No" + name, typeof(RectTransform), typeof(SkillNodeWidget));
             go.layer = LayerMask.NameToLayer("UI");
@@ -1091,10 +1360,41 @@ namespace Fabula.Incrementant.EditorTools.UI
             Image padlock = BuildKitImage(go.transform, "Cadeado", "UI/icon_lock_small", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                                           new Vector2(34, -26), PixelScale);
             padlock.enabled = !isRoot; // o centro nunca é bloqueado
+            // Selo do tipo de efeito (REQ-162): círculo escuro com anel claro e o desenho do selo, no canto inferior esquerdo.
+            Image badgeBack = null, badgeIcon = null;
+            if (badge != null)
+            {
+                badgeBack = BuildSprite(go.transform, "SeloFundo", BadgeBack, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                                        BadgeOffset, Vector2.one);
+                badgeIcon = BuildSprite(go.transform, "Selo", badge, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                                        BadgeOffset, Vector2.one);
+                foreach (Image part in new[] { badgeBack, badgeIcon })
+                {
+                    part.type = Image.Type.Simple;
+                    part.raycastTarget = false;
+                    part.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                    part.rectTransform.sizeDelta = part.sprite != null ? part.sprite.rect.size * PixelScale : Vector2.zero;
+                }
+            }
             Image ring = BuildKitImage(go.transform, "Selecao", "Effects/selection_ring", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                                        Vector2.zero, PixelScale);
             ring.rectTransform.sizeDelta = rect.sizeDelta;
             ring.enabled = false;
+            // O anel fica atrás do selo: a quina inferior esquerda cobria o selo do nó selecionado.
+            if (badgeBack != null)
+                ring.transform.SetSiblingIndex(badgeBack.transform.GetSiblingIndex());
+            // Marca da busca da tela Evolução: o anel de seleção maior e dourado, atrás do losango.
+            Image searchMark = null;
+            if (!isRoot)
+            {
+                searchMark = BuildKitImage(go.transform, "Busca", "Effects/selection_ring", new Vector2(0.5f, 0.5f),
+                                           new Vector2(0.5f, 0.5f), Vector2.zero, PixelScale);
+                searchMark.rectTransform.sizeDelta = rect.sizeDelta * 1.35f;
+                searchMark.color = SearchMarkColor;
+                searchMark.raycastTarget = false;
+                searchMark.enabled = false;
+                searchMark.transform.SetAsFirstSibling();
+            }
             Text text = null;
             if (!string.IsNullOrEmpty(label))
             {
@@ -1131,7 +1431,10 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetObject(so, "_fill", fill);
             SetObject(so, "_icon", iconImage);
             SetObject(so, "_ring", ring);
+            SetObject(so, "_searchMark", searchMark);
             SetObject(so, "_lock", padlock);
+            SetObject(so, "_badge", badgeIcon);
+            SetObject(so, "_badgeBack", badgeBack);
             SetObject(so, "_label", text);
             SetObject(so, "_iconNormal", iconImage.sprite);
             SetObject(so, "_iconLocked", iconLocked == null ? null : LoadKit(iconLocked));
@@ -1154,30 +1457,6 @@ namespace Fabula.Incrementant.EditorTools.UI
                 element.FindPropertyRelative("Cross").boolValue = links[i].cross;
                 element.FindPropertyRelative("Label").objectReferenceValue = links[i].label;
             }
-        }
-
-        /// <summary>
-        /// Legenda das linhas do nó selecionado (rodapé): requisito que o jogador tem, que falta e o que o nó libera. As amostras
-        /// são trechos de <see cref="TunnelPathGraphic"/> que a tela pinta e pulsa com as mesmas cores das linhas.
-        /// </summary>
-        static void BuildLegend(Transform screen, SerializedObject so)
-        {
-            string[] keys = { "tree.legend.met", "tree.legend.missing", "tree.legend.unlocks" };
-            var lines = new TunnelPathGraphic[keys.Length];
-            for (int i = 0; i < keys.Length; i++)
-            {
-                float x = 90 + i * 400;
-                var go = new GameObject("Legenda" + i, typeof(RectTransform), typeof(TunnelPathGraphic));
-                go.layer = LayerMask.NameToLayer("UI");
-                go.transform.SetParent(screen, false);
-                PlaceCentered((RectTransform)go.transform, new Vector2(x, 1030), new Vector2(56, 20));
-                lines[i] = go.GetComponent<TunnelPathGraphic>();
-                lines[i].raycastTarget = false;
-                lines[i].SetPoints(new[] { new Vector2(-28f, 0f), new Vector2(28f, 0f) });
-                Text text = BuildText(screen, "LegendaTexto" + i, LocalizationCatalog.Pt(keys[i]), TextSmall, Green, TextAnchor.MiddleLeft);
-                PlaceCentered(text.rectTransform, new Vector2(x + 44 + 160, 1030), new Vector2(320, 30));
-            }
-            SetArray(so, "_legendLines", lines);
         }
 
         static Transform BuildPage(Transform parent, string name)

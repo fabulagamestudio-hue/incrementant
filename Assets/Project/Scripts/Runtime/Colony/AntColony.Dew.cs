@@ -63,6 +63,11 @@ namespace Fabula.Incrementant.Colony
         // Pôs terra ou folha: os pontos e as etapas da sala pedem outra rodada (nem toda peça muda a caminhabilidade).
         bool _dewDirty;
         float _dewTimer;
+        // Ritmo do relógio no último passo (1 = DewDropSeconds por gota) e o próximo exame da água com a sala cheia: cheia, a gota
+        // fica pronta (barra cheia e cinza) e cai assim que houver lugar, em vez de esperar outro intervalo inteiro.
+        float _dewRate = 1f;
+        float _dewFullRecheck;
+        const float DewFullRecheckSeconds = 1f;
 
         /// <summary>Pontos da sala onde ainda cabe terra fofa (etapa 1).</summary>
         public int DewSoilSpots => _dewSoilSpots;
@@ -76,8 +81,51 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Gotas que caíram da sala desde o começo do mapa (não vai para o save).</summary>
         public int DewDrops { get; private set; }
 
-        /// <summary>Demanda de pixels de planta: canteiros esperando e pontos de folha da sala Gotas de Orvalho.</summary>
-        int PlantDemand => _bedsAwaitingPlant + _dewLeafSpots;
+        /// <summary>
+        /// O que a sala está fazendo ou esperando, em ordem de etapa (pedido do desenvolvedor em 2026-12-11: o jogador não sabia
+        /// quando a sala ia produzir nem o que a travava). Lido pela dica do ambiente e pela aba de avisos.
+        /// </summary>
+        public DewRoomState DewState
+        {
+            get
+            {
+                if (_grid.DewRoomCount == 0)
+                    return DewRoomState.None;
+                if (_dewSoilSpots > 0)
+                    return DewRoomState.Soil;
+                if (_dewLeafSpots > 0)
+                    return DewRoomState.Leaf;
+                if (_dewStale > 0)
+                    return DewRoomState.Stale;
+                if (!_dewActive)
+                    return DewRoomState.NoSpot;
+                if (!Work.IsEnabled(WorkSection.Dew))
+                    return DewRoomState.Paused;
+                return _dewBlocked ? DewRoomState.Full : DewRoomState.Dripping;
+            }
+        }
+
+        /// <summary>Peças (terra fofa ou folha) que a forma atual da sala não quer mais e as formigas ainda vão tirar.</summary>
+        public int DewStaleCount => _dewStale;
+
+        /// <summary>Pontos de queda (folhas postas): cada um solta uma gota por intervalo.</summary>
+        public int DewDropPoints => _dewDropCells.Count;
+
+        /// <summary>Segundos de jogo até a próxima gota no ritmo atual (jardineiras, melhorias e reboco); -1 se a sala não pinga.</summary>
+        public float DewSecondsToDrop
+        {
+            get
+            {
+                if (!DewDripping || _dewDropCells.Count == 0 || _dewBlocked)
+                    return -1f;
+                float left = _settings.DewDropSeconds * WorkshopTimeScale - _dewTimer;
+                return Mathf.Max(0f, left) / Mathf.Max(0.01f, _dewRate);
+            }
+        }
+
+        /// <summary>Demanda de pixels de planta: canteiros esperando, pontos de folha da sala Gotas de Orvalho e a folha do berço em obra sem folha guardada.</summary>
+        int PlantDemand => _bedsAwaitingPlant + _dewLeafSpots + _cribLeafDemand;
+
 
         /// <summary>
         /// Quantas formigas levando terra a sala chama: uma por ponto livre, como a escavação chama uma por pixel marcado. Cada
@@ -184,16 +232,7 @@ namespace Fabula.Incrementant.Colony
             if (_dewStaleLeaves.Count == 0)
                 return;
             foreach (int i in _dewStaleLeaves)
-            {
-                int x = i % _grid.Width, y = i / _grid.Width;
-                if (_grid.Get(x, y) != CellMaterial.PlantLeaf)
-                    continue;
-                byte shade = _grid.GetShade(x, y);
-                // Passa por Empty: trocar planta por material não-planta guardaria a planta atrás da célula (PushBehindAt).
-                _grid.Set(x, y, CellMaterial.Empty, 0);
-                _grid.Set(x, y, CellMaterial.FallenLeaf, shade);
-                _grid.SetMarked(x, y, true);
-            }
+                _grid.ReleaseDewLeaf(i % _grid.Width, i / _grid.Width);
             // O pixel solto cai e a sala é lida de novo: a folha não conta como posta nem a terra de baixo como coberta.
             _dewDirty = true;
         }
@@ -319,7 +358,7 @@ namespace Fabula.Incrementant.Colony
         // ---------------------------------------------------------------- gota
 
         /// <summary>Quanto falta (0 a 1) para a próxima gota; -1 sem sala pronta. Para a barra de progresso.</summary>
-        public float DewProgress => DewDripping && _dewDropCells.Count > 0 ? Mathf.Clamp01(_dewTimer / Mathf.Max(0.01f, _settings.DewDropSeconds)) : -1f;
+        public float DewProgress => DewDripping && _dewDropCells.Count > 0 ? Mathf.Clamp01(_dewTimer / Mathf.Max(0.01f, _settings.DewDropSeconds * WorkshopTimeScale)) : -1f;
 
         /// <summary>A sala está pronta e a seção Gotas de Orvalho está ligada no painel da colônia: só assim cai gota.</summary>
         bool DewDripping => _dewActive && Work.IsEnabled(WorkSection.Dew);
@@ -336,6 +375,20 @@ namespace Fabula.Incrementant.Colony
             return new Vector2Int(i % _grid.Width, i / _grid.Width);
         }
 
+        /// <summary>
+        /// Ritmo das gotas (REQ-110): a média do ritmo da sala nos pontos de queda (o relógio é um só para todos), então uma
+        /// sala só incompleta pinga a 25%.
+        /// </summary>
+        float DewRoomRate()
+        {
+            if (_dewDropCells.Count == 0)
+                return 1f;
+            float sum = 0f;
+            foreach (int i in _dewDropCells)
+                sum += RoomRate(i);
+            return sum / _dewDropCells.Count;
+        }
+
         /// <summary>Conta o tempo da sala pronta e solta uma gota a cada <see cref="ColonySettings.DewDropSeconds"/>.</summary>
         void TickDew(float deltaTime)
         {
@@ -344,15 +397,29 @@ namespace Fabula.Incrementant.Colony
             if (!DewDripping)
             {
                 _dewTimer = 0f;
+                _dewBlocked = false;
                 return;
             }
             // Os pontos de queda com jardineira ao lado somam DewTendBoost ao ritmo, na proporção da sala coberta (a gota cai mais cedo).
             float covered = _dewDropCells.Count > 0 ? Mathf.Min(1f, _dewTendedPoints / (float)_dewDropCells.Count) : 0f;
-            _dewTimer += deltaTime * (1f + covered * _settings.DewTendBoost * Effects.GardenerDewRate) / Effects.DewDropTime;
-            if (_dewTimer < _settings.DewDropSeconds)
-                return;
-            // Cheia ou sem ponto livre, a gota espera o próximo intervalo.
-            _dewTimer = 0f;
+            _dewRate = (1f + covered * _settings.DewTendBoost * Effects.GardenerDewRate) / Effects.DewDropTime * DewRoomRate();
+            float interval = _settings.DewDropSeconds * WorkshopTimeScale;
+            // Cheia: a gota já está pronta e só espera lugar (2026-12-11: antes o relógio zerava e a sala esperava outro intervalo
+            // inteiro, então a barra enchia e esvaziava sem gota e o jogador não via o que travava).
+            if (_dewBlocked)
+            {
+                _dewFullRecheck -= deltaTime;
+                if (_dewFullRecheck > 0f)
+                    return;
+                _dewFullRecheck = DewFullRecheckSeconds;
+                _dewTimer = interval;
+            }
+            else
+            {
+                _dewTimer += deltaTime * _dewRate;
+                if (_dewTimer < interval)
+                    return;
+            }
             // Teto por coluna com ponto de queda (pedido do desenvolvedor em 2026-10-20: antes só a altura contava, e a sala larga
             // enchia em dois intervalos e parava); acima dele, só as células livres da sala limitam a gota.
             // O teto vertical (_dewWaterCeiling, 40% da altura) vale por cima do bônus do G+2.
@@ -360,7 +427,12 @@ namespace Fabula.Incrementant.Colony
             int room = cap - (_dewDropCells.Count == 0 ? int.MaxValue : CountDewWater());
             _dewBlocked = room <= 0;
             if (_dewBlocked)
+            {
+                _dewTimer = interval;
+                _dewFullRecheck = DewFullRecheckSeconds;
                 return;
+            }
+            _dewTimer = 0f;
             // Cada ponto de queda solta a sua gota a cada intervalo (o tamanho da sala conta, como os canteiros da sala de
             // nutrientes); a partir de uma posição aleatória, para a trava da sala cheia não favorecer sempre o mesmo lado.
             // G1 (Folhas coletoras): cada ponto rende o dobro (a segunda gota cai na célula livre logo abaixo).
@@ -380,6 +452,7 @@ namespace Fabula.Incrementant.Colony
                         continue;
                     _grid.SetWater(x, yy, true);
                     DewDrops++;
+                    Emit(SfxId.Drip, x, yy);
                     room--;
                     d++;
                 }
@@ -484,7 +557,7 @@ namespace Fabula.Incrementant.Colony
             if (!NearCell(ant, cell))
             {
                 ant.Interacting = false;
-                WalkToCell(ant, cell, _dewTendField, _grid.IsDewRoom(ant.X, ant.Y));
+                WalkToCell(ant, cell, _dewTendField);
                 return;
             }
             ant.Interacting = true;
@@ -667,5 +740,26 @@ namespace Fabula.Incrementant.Colony
             }
             return false;
         }
+    }
+
+    /// <summary>Etapa ou trava da sala Gotas de Orvalho, na ordem em que o jogador as encontra (ver <see cref="AntColony.DewState"/>).</summary>
+    public enum DewRoomState : byte
+    {
+        /// <summary>Nenhuma sala pintada.</summary>
+        None,
+        /// <summary>Etapa 1: falta terra fofa no teto.</summary>
+        Soil,
+        /// <summary>Etapa 2: falta folha embaixo da terra.</summary>
+        Leaf,
+        /// <summary>A sala mudou de forma e as formigas tiram as peças fora do lugar.</summary>
+        Stale,
+        /// <summary>Nenhuma coluna alta o bastante para a terra fofa.</summary>
+        NoSpot,
+        /// <summary>Pronta, mas a seção Gotas de Orvalho está desligada no painel.</summary>
+        Paused,
+        /// <summary>Pronta e cheia: a gota espera as formigas levarem a água.</summary>
+        Full,
+        /// <summary>Pingando.</summary>
+        Dripping,
     }
 }

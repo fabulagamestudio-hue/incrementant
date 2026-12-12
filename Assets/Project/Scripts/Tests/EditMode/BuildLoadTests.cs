@@ -97,6 +97,24 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void TheLooseBlock_GoesToTheBuildBeforeTheDepot()
+        {
+            PixelGrid grid = MakeWorld();
+            MarkBuild(grid, 15);
+            // Bloco solto (o que o dedo deixa) mais longe da formiga que o depósito (pedido do desenvolvedor em 2026-12-03).
+            Assert.IsTrue(grid.SetStored(60, 1, StoredItems.Of(CellMaterial.Dirt)));
+            (AntColony colony, Ant worker) = OnlyOne(grid, AntRole.Worker);
+            int depot = StoredBlocks(grid);
+
+            for (float t = 0f; t < 60f && worker.State != AntState.Hauling; t += Dt)
+                colony.Tick(Dt);
+
+            Assert.AreEqual(AntState.Hauling, worker.State, "A operária leva bloco à obra.");
+            Assert.AreEqual(StoredItems.None, grid.GetStored(60, 1), "O bloco solto vai primeiro.");
+            Assert.AreEqual(depot, StoredBlocks(grid), "O depósito fica para depois.");
+        }
+
+        [Test]
         public void Worker_TakesItsFullSoilLoad_FromTheDepotToTheBuild()
         {
             PixelGrid grid = MakeWorld();

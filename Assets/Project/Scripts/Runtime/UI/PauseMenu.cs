@@ -118,9 +118,10 @@ namespace Fabula.Incrementant.UI
 
         void Load() => _game.LoadGame();
 
-        /// <summary>Volta ao menu principal sem salvar: a partida não gravada se perde (o aviso fica a cargo de quem salva antes).</summary>
+        /// <summary>Volta ao menu principal; a partida vai para o auto-save antes (o save rápido não muda).</summary>
         void GoToMainMenu()
         {
+            _game.SaveOnExit();
             GameSettings.Save();
             SceneManager.LoadScene(Menu.GameLaunch.MenuSceneName);
         }

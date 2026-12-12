@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.Upgrades;
 using Fabula.Incrementant.World;
@@ -87,8 +88,12 @@ namespace Fabula.Incrementant.Tests
         {
             var (grid, colony) = Make();
             PaintBudget budget = colony.PaintBudget;
-            Assert.AreEqual(2, budget.MaxRooms);
+            Assert.AreEqual(1, budget.MaxRooms, "começa com 1 sala por ambiente (pedido de 2026-12-06)");
             PaintRect(grid, 10, 10, 4, 4);
+            Assert.AreEqual(PaintBlock.NoRooms, budget.Check(PaintRoom.Nutrient, 30, 10), "a 2ª sala precisa da linha Mais salas");
+            colony.RestoreGalleries(new[] { UpgradeCatalog.RoomsLine + "1" }, new[] { 1 });
+            Assert.AreEqual(2, budget.MaxRooms);
+            PaintRect(grid, 30, 10, 4, 4);
             PaintRect(grid, 30, 10, 4, 4);
             int rooms = budget.Rooms(PaintRoom.Nutrient);
             Assert.AreEqual(2, rooms);
@@ -105,6 +110,7 @@ namespace Fabula.Incrementant.Tests
         {
             var (grid, colony) = Make();
             PaintBudget budget = colony.PaintBudget;
+            colony.RestoreGalleries(new[] { UpgradeCatalog.RoomsLine + "1" }, new[] { 1 }); // 2 salas
             PaintRect(grid, 10, 10, 4, 4);
             PaintRect(grid, 30, 10, 4, 4);
             // Raio 4 centrado a 5 células da sala (x 13): a borda do círculo encosta nela, então não abre sala nova.
@@ -123,25 +129,38 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(PaintBlock.None, budget.Check(PaintRoom.Nutrient, 50, 50, 4));
         }
 
-        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
+        /// <summary>Linha Mais salas (pedido de 2026-12-06): 1 sala no começo, +1 por etapa em todos os ambientes, até 5.</summary>
         [Test]
-        public void ExtraRoomsGalleryRaisesTheMaxRoomsOfEveryRoom()
+        public void RoomsLineRaisesTheMaxRoomsOfEveryRoomUpToFive()
         {
             var (grid, colony) = Make();
             PaintBudget budget = colony.PaintBudget;
-            UpgradeDef def = UpgradeCatalog.Get("T+3");
-            Assert.AreEqual(def.Base, budget.MaxRooms, "a base do catálogo é a mesma da cena");
+            Assert.AreEqual(UpgradeCatalog.Get(UpgradeCatalog.RoomsLine + "1").Base, budget.MaxRooms, "a base do catálogo é a mesma da cena");
             PaintRect(grid, 10, 10, 4, 4);
-            PaintRect(grid, 30, 10, 4, 4);
             Assert.AreEqual(PaintBlock.NoRooms, budget.Check(PaintRoom.Nutrient, 50, 50));
 
+            // A 1ª etapa é comprável no começo (nível 1, pela sala da rainha, que já vem adquirida).
             colony.RestoreNutrients(100000, 100000, 0);
-            Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(def, 1, out int bought));
+            UpgradeDef first = UpgradeCatalog.Get(UpgradeCatalog.RoomsLine + "1");
+            Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(first, 1, out int bought));
             Assert.AreEqual(1, bought);
-            Assert.AreEqual(def.Base + 1, budget.MaxRooms);
-            Assert.AreEqual(PaintBlock.None, budget.Check(PaintRoom.Nutrient, 50, 50), "a 3ª sala cabe");
-            Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(def, 0, out bought));
-            Assert.AreEqual(def.Base + def.Cap, budget.MaxRooms, "para no teto");
+            Assert.AreEqual(2, budget.MaxRooms);
+
+            // As outras abrem pela profundidade do formigueiro; aqui entram direto pelo save, etapa por etapa.
+            var ids = new List<string>();
+            var levels = new List<int>();
+            for (int k = 1; UpgradeCatalog.Find(UpgradeCatalog.RoomsLine + k) is UpgradeDef def; k++)
+            {
+                Assert.AreEqual(1, def.Cap, def.Id);
+                ids.Add(def.Id);
+                levels.Add(1);
+                colony.RestoreGalleries(ids.ToArray(), levels.ToArray());
+                Assert.AreEqual(1 + k, budget.MaxRooms, def.Id);
+            }
+            Assert.AreEqual(4, ids.Count, "4 etapas");
+            Assert.AreEqual(5, budget.MaxRooms, "teto de 5 salas");
+            Assert.AreEqual(PaintBlock.None, budget.Check(PaintRoom.Nutrient, 50, 50), "a 2ª sala cabe");
+            Assert.AreEqual(PaintBlock.None, budget.Check(PaintRoom.Queen, 50, 50), "vale para todos os ambientes");
         }
 
         [Test]
@@ -192,24 +211,46 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(PaintRoom.WasteLeaves, room);
         }
 
-        [Ignore("REQ-079 (documento 49): usa um nó do catálogo antigo, apagado na branch experimento/arvore-habilidades")]
-        [TestCase("C+4", PaintRoom.Nutrient)]
-        [TestCase("B+3", PaintRoom.Nursery)]
-        [TestCase("D+3", PaintRoom.WaterStore)]
-        [TestCase("R+1", PaintRoom.Waste)]
-        [TestCase("G+3", PaintRoom.Dew)]
-        [TestCase("Q+4", PaintRoom.Queen)]
-        public void AreaGalleriesRaiseTheLimit(string id, PaintRoom room)
+        /// <summary>
+        /// Linhas de área (REQ-124): cada ambiente tem a sua, de 5 etapas × 5 níveis × 50 células, e ela só mexe no limite dele
+        /// (os depósitos e os modos da área de resíduos são separados).
+        /// </summary>
+        [Test]
+        public void AreaLinesRaiseTheLimitOfTheirRoomOnly()
         {
             var (_, colony) = Make();
             PaintBudget budget = colony.PaintBudget;
-            UpgradeDef def = UpgradeCatalog.Get(id);
-            int before = budget.Limit(room);
-            Assert.AreEqual(def.Base, before, "a base do catálogo é a mesma da cena");
+
+            // A 1ª etapa da sala da rainha é comprável no começo (nível 1, pela câmara QR, que já vem adquirida).
+            int queenBefore = budget.Limit(PaintRoom.Queen), waterBefore = budget.Limit(PaintRoom.WaterStore);
             colony.RestoreNutrients(100000, 100000, 0);
-            Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(def, 2, out int bought));
+            UpgradeDef first = UpgradeCatalog.Get(UpgradeCatalog.AreaLineOf(PaintRoom.Queen) + "1");
+            Assert.AreEqual(BuyBlock.None, colony.TryBuyUpgrade(first, 2, out int bought));
             Assert.AreEqual(2, bought);
-            Assert.AreEqual(before + Mathf.RoundToInt(2 * def.PerLevel), budget.Limit(room));
+            Assert.AreEqual(queenBefore + 2 * UpgradeCatalog.AreaCellsPerLevel, budget.Limit(PaintRoom.Queen));
+            Assert.AreEqual(waterBefore, budget.Limit(PaintRoom.WaterStore), "outro ambiente não muda");
+
+            foreach (PaintRoom room in System.Enum.GetValues(typeof(PaintRoom)))
+            {
+                string line = UpgradeCatalog.AreaLineOf(room);
+                Assert.IsNotNull(line, room.ToString());
+                var (_, fresh) = Make();
+                int before = fresh.PaintBudget.Limit(room);
+                int other = fresh.PaintBudget.Limit(room == PaintRoom.Waste ? PaintRoom.WasteLeaves : PaintRoom.Waste);
+                var ids = new List<string>();
+                var levels = new List<int>();
+                for (int k = 1; k <= 5; k++)
+                {
+                    UpgradeDef def = UpgradeCatalog.Get(line + k);
+                    Assert.AreEqual(5, def.Cap, def.Id);
+                    ids.Add(def.Id);
+                    levels.Add(5);
+                }
+                fresh.RestoreGalleries(ids.ToArray(), levels.ToArray());
+                Assert.AreEqual(before + 25 * UpgradeCatalog.AreaCellsPerLevel, fresh.PaintBudget.Limit(room), line);
+                Assert.AreEqual(other, fresh.PaintBudget.Limit(room == PaintRoom.Waste ? PaintRoom.WasteLeaves : PaintRoom.Waste),
+                                line + " só mexe no próprio ambiente");
+            }
         }
     }
 }

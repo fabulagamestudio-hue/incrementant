@@ -56,17 +56,21 @@ namespace Fabula.Incrementant.Tests
                 .SetValue(settings, 18f);
             typeof(ColonySettings).GetField("_eggCostGrowth", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .SetValue(settings, 1f);
-            return settings;
+            // O ciclo não é sobre a sala pronta (REQ-110): sala sem reboco no ritmo normal.
+            return RoomFinishTests.WithoutRoomPenalty(settings);
         }
 
-        static AntColony MakeColony(int nurseryWidth, int nutrients, int corridorHeight = 8) =>
-            MakeColony(MakeWorld(nurseryWidth, corridorHeight), nutrients);
+        static AntColony MakeColony(int nurseryWidth, int nutrients, int corridorHeight = 8, bool cribs = true) =>
+            MakeColony(MakeWorld(nurseryWidth, corridorHeight), nutrients, cribs);
 
-        static AntColony MakeColony(PixelGrid grid, int nutrients)
+        /// <param name="cribs">Berços já prontos (REQ-196: sem eles a rainha não põe); estes testes são do ciclo, não da obra (ver CribTests).</param>
+        static AntColony MakeColony(PixelGrid grid, int nutrients, bool cribs = true)
         {
             var colony = new AntColony(grid, CycleSettings(), Layout, seed: 1);
             colony.Tree.Restore(QueenTree.LegacyMask | 1UL << (int)QueenNode.N0); // só as classes liberadas; estes testes são do ciclo, não da árvore (ver QueenTreeTests)
             colony.RestoreNutrients(nutrients, 0, 0);
+            if (cribs)
+                CribTests.BuildCribs(colony);
             Tick(colony, 1f); // monta os campos e conta o espaço
             return colony;
         }
@@ -128,8 +132,10 @@ namespace Fabula.Incrementant.Tests
         public void NurserySlots_CountOnlyReachableEmptyCells()
         {
             AntColony colony = MakeColony(21, 0);
-            // 21 x 3 = 63 células / 16 = 3 vagas.
+            // 21 x 3 = 63 células / 16 = 3 vagas (os berços prontos dariam mais: a área é o limite).
+            Assert.AreEqual(3, colony.NurseryAreaSlots);
             Assert.AreEqual(3, colony.NurserySlots);
+
             Assert.AreEqual(18, colony.AdultCapacity, "448 células úteis / 24 por vaga.");
         }
 
@@ -470,7 +476,8 @@ namespace Fabula.Incrementant.Tests
         [Test]
         public void NurserySpots_CoverTheWholeNursery_AWholeSpriteApart()
         {
-            AntColony colony = MakeColony(21, 0);
+            // Sem berço pronto, só os pontos do chão (os da cria de saves antigos; REQ-196).
+            AntColony colony = MakeColony(21, 0, cribs: false);
             // Berçário x 10..30, y 1..3: o chão (y = 1) e o alto (y = 3) recebem pontos, um a cada 3 células por linha e
             // 2 de altura; a linha y = 2 fica coberta pelos sprites de baixo.
             Assert.AreEqual(14, colony.NurserySpots.Count);
@@ -480,31 +487,52 @@ namespace Fabula.Incrementant.Tests
                 if (i > 0 && colony.NurserySpots[i].y == colony.NurserySpots[i - 1].y)
                     Assert.GreaterOrEqual(colony.NurserySpots[i].x - colony.NurserySpots[i - 1].x, AntColony.NurserySpotSpacing);
             }
-            Assert.AreEqual(0, MakeColony(0, 0).NurserySpots.Count, "Sem berçário não há onde desenhar.");
+            Assert.AreEqual(0, MakeColony(0, 0, cribs: false).NurserySpots.Count, "Sem berçário não há onde desenhar.");
         }
 
-        [Test]
-        public void Automatic_SpreadsTheBroodAcrossTheRoles()
+        static void SpawnAutomatic(AntColony colony, int count)
         {
-            AntColony colony = MakeColony(21, 100000);
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < count; i++)
             {
                 colony.Brood.Restore(new BroodRecord[0], 0f);
                 var role = colony.NextAntRole;
                 Assert.IsTrue(role.HasValue);
                 colony.Spawn(role.Value);
             }
+        }
+
+        [Test]
+        public void Automatic_MakesSpecialistsOnlyUpToTheNeed_AndTheRestWorkers()
+        {
+            // Pedido do desenvolvedor em 2026-12-03: berçário com espaço para 1 cuidadora gera 1, e o resto é comum.
+            AntColony colony = MakeColony(21, 100000);
+            int nurses = colony.AutomaticNeed(AntRole.Nurse);
+            Assert.Greater(nurses, 0, "O berçário do teste pede cuidadoras.");
+            Assert.AreEqual(Mathf.CeilToInt(colony.NurserySlots / (float)colony.CareCapacity(AntRole.Nurse)), nurses);
+
+            int workersBefore = colony.CountOf(AntRole.Worker);
+            SpawnAutomatic(colony, 30);
+            int specialists = 0;
             foreach (AntRole role in AntRoles.All)
             {
-                // O soldado só existe depois do primeiro ataque de cupins (não liberado aqui): o automático não o cria.
-                if (!colony.Tree.IsRoleUnlocked(role))
-                {
-                    Assert.AreEqual(0, colony.CountOf(role), $"{role} bloqueado não nasce.");
+                if (role == AntRole.Worker)
                     continue;
-                }
-                Assert.GreaterOrEqual(colony.CountOf(role), 2, $"O automático também cria {role}.");
+                int expected = colony.Tree.IsRoleUnlocked(role) ? Mathf.Min(colony.AutomaticNeed(role), 30) : 0;
+                Assert.AreEqual(expected, colony.CountOf(role), $"{role}: só a necessidade.");
+                specialists += expected;
             }
-            Assert.Greater(colony.CountOf(AntRole.Carrier), colony.CountOf(AntRole.Cutter), "Carregadoras têm parte maior que cortadeiras.");
+            foreach (AntRole role in new[] { AntRole.Carrier, AntRole.Cutter, AntRole.Digger, AntRole.Soldier, AntRole.Spitter })
+                Assert.AreEqual(0, colony.AutomaticNeed(role), $"{role} só nasce no modo específico.");
+            Assert.AreEqual(workersBefore + 30 - specialists, colony.CountOf(AntRole.Worker), "O resto é comum.");
+        }
+
+        [Test]
+        public void Automatic_WithoutANursery_MakesNoNurse()
+        {
+            AntColony colony = MakeColony(0, 100000);
+            Assert.AreEqual(0, colony.AutomaticNeed(AntRole.Nurse));
+            SpawnAutomatic(colony, 10);
+            Assert.AreEqual(0, colony.CountOf(AntRole.Nurse));
         }
 
         [Test]

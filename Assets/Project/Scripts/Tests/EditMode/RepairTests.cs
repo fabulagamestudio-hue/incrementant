@@ -60,6 +60,26 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(1, water.WashedBuiltCells);
         }
 
+        // REQ-177 (2026-12-10): a água parada desgasta também o resto despejado, um degrau por BuiltDamageSeconds.
+        [Test]
+        public void Water_WearsDumpedRemains_RockToDirtToSandToNothing()
+        {
+            PixelGrid grid = MakePuddleOnBuilt(built: false);
+            grid.Set(5, 3, CellMaterial.LooseRock);
+            Assert.IsTrue(grid.SetRuin(5, 3, true));
+            var water = new WaterSimulation(new WaterSettings { EvaporationSeconds = 0f, BuiltDamageSeconds = 8f }, grid, 1);
+
+            RunWater(water, grid, 8.5f);
+            Assert.AreEqual(CellMaterial.Spoil, grid.Get(5, 3), "8 s: a pedra solta vira terra.");
+            Assert.IsTrue(grid.IsRuin(5, 3));
+            RunWater(water, grid, 8f);
+            Assert.AreEqual(CellMaterial.Sand, grid.Get(5, 3), "16 s: a terra vira areia.");
+            Assert.IsTrue(grid.IsRuin(5, 3));
+            RunWater(water, grid, 8f);
+            Assert.AreEqual(CellMaterial.Empty, grid.Get(5, 3), "24 s: a areia some.");
+            Assert.AreEqual(1, water.WashedRuinCells);
+        }
+
         [Test]
         public void Water_DoesNotDamageBlocksThatAreNotBuilt()
         {

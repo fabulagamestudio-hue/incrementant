@@ -679,6 +679,44 @@ namespace Fabula.Incrementant.Tests
         }
 
         /// <summary>
+        /// Relato de 2026-12-11 (fazenda de pulgões): todas as livres corriam para o mesmo item solto. Cada item tem uma
+        /// formiga só (<see cref="Ant.LooseItem"/>); as outras vão a outro item.
+        /// </summary>
+        [Test]
+        public void LooseItems_EachItemIsReservedByOneAntOnly()
+        {
+            PixelGrid grid = MakeWorld();
+            PaintDepot(grid, StorageKind.Food, 20);
+            Assert.IsTrue(grid.SetStored(21, 1, StoredItems.Of(CellMaterial.PlantLeaf)));
+            Assert.IsTrue(grid.SetStored(23, 2, StoredItems.Of(CellMaterial.PlantGrass)));
+            Assert.IsTrue(grid.SetStored(25, 1, StoredItems.Of(CellMaterial.PlantLeaf)));
+            PaintDepot(grid, StorageKind.Food, 20, paint: false);
+            PaintDepot(grid, StorageKind.Food, 30);
+            AntColony colony = MakeColony(grid);
+            for (int i = 0; i < 12; i++)
+                colony.Spawn(AntRole.Worker);
+
+            int mostAtOnce = 0;
+            var owners = new System.Collections.Generic.Dictionary<int, int>();
+            Assert.IsTrue(TickUntil(colony, () =>
+            {
+                owners.Clear();
+                foreach (Ant ant in colony.Ants)
+                {
+                    if (ant.State != AntState.TakingStored || ant.StoreUse != StoreUse.Loose)
+                        continue;
+                    Assert.GreaterOrEqual(ant.LooseItem, 0, "Quem vai buscar item solto tem um item reservado.");
+                    owners.TryGetValue(ant.LooseItem, out int count);
+                    Assert.AreEqual(0, count, "Um item solto, uma formiga.");
+                    owners[ant.LooseItem] = count + 1;
+                }
+                mostAtOnce = Mathf.Max(mostAtOnce, owners.Count);
+                return CountStoredIn(grid, StorageKind.Food, 30) == 3;
+            }, 120f), "Os três itens soltos chegam ao depósito.");
+            Assert.GreaterOrEqual(mostAtOnce, 2, "Formigas diferentes buscam itens diferentes ao mesmo tempo.");
+        }
+
+        /// <summary>
         /// Relato de 2026-10-19: com centenas de folhas soltas fora do depósito e uma vaga só, cada folha chamava uma formiga;
         /// as que chegavam depois ficavam com a folha na mão para sempre. Só sai quem cabe no destino.
         /// </summary>

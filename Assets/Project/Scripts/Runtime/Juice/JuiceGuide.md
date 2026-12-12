@@ -73,7 +73,7 @@ Canvas Overlay próprio (ordem −1, abaixo do HUD), criado por `AntFarmHud.Awak
 
 | Texto | Cor | Quando | Origem |
 |---|---|---|---|
-| `+N` | dourado | a rainha consome nutrientes; soma numa janela de 0,5 s | `FxId.NutrientGain` em `AntColony.cs` (2 pontos), junto da rainha (`Gain`) |
+| `+N` | dourado | a rainha recebe nutrientes: o valor creditado no saldo (o poderoso vale 5); soma numa janela de 0,5 s | `AntColony.QueenNutrientsCredited` (2 pontos em `AntColony.cs`, um aviso por entrega) → `AntFarmGame.ColonyQueenNutrientsCredited` → `AntFarmHud` (`Gain`). Antes de 2026-12-07 cada `FxId.NutrientGain` virava "+1" (KI-093); o efeito continua emitido para partículas e som, e o da estação da cozinha não mostra mais número |
 | `-N` (dano) | claro (dano no cupim), vermelho-terra (dano na formiga ou na rainha), dourado e 1,3× maior (golpe que mata o cupim) | cada golpe de combate, com o dano real (1 casa decimal, vírgula em português); sai na hora e soma o próximo golpe no mesmo alvo nos primeiros 0,14 s | fato `AntColony.Damaged` (`DamageHit`) de `HitTermite` e `WoundAnt`, repassado por `AntFarmGame.ColonyDamaged` (`FloatingText.Damage`) |
 | `-N` | vermelho-terra | nutrientes gastos (compra na árvore, ovo posto ou forçado); soma numa janela de 0,5 s | `AntColony.NutrientsSpent(quantia)` em `TryBuy`, `ForceLay` e `TickBrood`; sai abaixo do cartão (`Spent`) |
 | `!` | vermelho-terra | clique recusado no mundo | `AntFarmGame.WorldDenied`, na célula |
@@ -83,6 +83,24 @@ Canvas Overlay próprio (ordem −1, abaixo do HUD), criado por `AntFarmHud.Awak
 **Barra de vida (2026-10-26).** Desenhada pelo `AntSwarmView` (não é efeito: aparece com os efeitos desligados): fundo escuro, preenchimento verde acima de metade, amarelo até um quarto e vermelho abaixo; no golpe o preenchimento pisca branco 0,08 s (só Completo) e o pedaço perdido fica creme por 0,25 s antes de esvaziar a 1,2 barra/s (Reduzido e Desligado: esvazia na hora). Só com a vida abaixo da cheia; cupim voando ou morto não tem. Tamanhos e cores no Inspector do `AntSwarmView` (Barra de vida).
 
 Cada número tem um canal com o próprio `FxAggregator` em `FloatingText`; a âncora é a do primeiro evento da janela (`FxAggregator.Open`). O gasto é um fato com quantia, não a diferença do contador: a diferença misturava ganho e gasto do mesmo intervalo. Os fatos chegam ao HUD por `AntFarmGame.ColonyFx` (repasse de `AntColony.Fx`), `AntFarmGame.ColonyNutrientsSpent` e `AntFarmGame.WorldDenied`; `AntFarmHud` se inscreve em `OnEnable`/`OnDisable`. Com os efeitos desligados não há número: os contadores do HUD continuam com a informação. `WorldFx` ignora os `FxId` sem receita de partícula (`NutrientGain`, `AntHurt`).
+
+## Compra na árvore (SkillTreeFx)
+
+Resposta à compra que deu certo na tela Evolução (REQ-211). O som `Buy` e o `-N` do gasto já saíam da colônia; o resto sai de `SkillTreeScreen.CelebrateBuy`, chamado por `Buy` só quando a compra passa (a recusa continua com `UiDeny` e `ButtonJuice.Deny`).
+
+| Parte | Efeito (Completo) | Onde |
+|---|---|---|
+| Botão de compra | 10 faíscas douradas | os dois modos (LISTA e GRÁFICO) |
+| Saldo e título | `Pulse` vermelho-terra no saldo, dourado (1,06) no título | os dois modos |
+| Nó comprado | estoura 1→1,35→1 em 0,38 s, 16 faíscas e anel dourado de 80 | GRÁFICO |
+| Compra grande (câmara, nó que fica completo, marco de galeria) | estoura até 1,6, 30 faíscas mais rápidas, anel de 130 e anel branco logo atrás | GRÁFICO |
+| Nós que a compra revelou | entram do zero com `OutBack` (0,42 s), um a cada 0,09 s depois de 0,22 s, cada um com 10 faíscas azuis (a cor de "o que o nó libera") se estiver na vista | entrada nos dois modos (aparece ao abrir o GRÁFICO logo depois); faíscas só no GRÁFICO |
+
+- `SkillTreeFx` é uma camada esticada sobre a tela, criada no `Awake` da tela (sobrevive a `Montar HUD da partida`), com pool fixo de 96 faíscas (quadrados de 8 a 16 unidades, encolhendo em degraus de 4) e 6 anéis (`RingGraphic`), sem alvo de raio, em tempo real. Vai para a frente dos irmãos a cada disparo. As posições são de mundo do Canvas no momento do disparo e não seguem o arraste da árvore.
+- O estouro e a entrada ficam dentro do `SkillNodeWidget` (fator multiplicado ao pulso da seleção, que também entra em `SelectionScale` para o clique), porque o widget reescreve a escala todo quadro. Na entrada o fator mínimo é 0,05, não zero, porque o `DiamondHitArea` divide por ele.
+- Reduzido: metade das faíscas, estouro com metade da força, sem anel. Desligado: nada; o losango, o saldo e o texto COMPRADO continuam informando.
+- Fechar a tela no meio apaga faíscas e anéis (`OnDisable`) e zera o estouro e a entrada dos nós.
+- Valores provisórios: constantes no topo de `SkillTreeFx.cs`, `SkillNodeWidget.cs` (`Pop*`, `Reveal*`) e perto de `CelebrateBuy` em `SkillTreeScreen.cs`.
 
 ## Pendências
 

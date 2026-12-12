@@ -61,11 +61,12 @@ Os caminhos desta seção são relativos a `Sprites/`.
 | `buttons/` | 9 | `button_normal`, `button_focus`, `button_pressed`, `button_disabled`: estados gerais; `button_action`: ação principal; `button_danger`: ação destrutiva; `icon_button`, `icon_button_focus`, `icon_button_disabled`: botões com ícone |
 | `controls/` | 4 | `checkbox_on/off` e `toggle_on/off`: opções de configuração |
 | `decor/` | 2 | `moss_corner` e `seedling`: acabamento visual |
-| `icons/` | 22 | `ant`, `crown`, `egg`, `larva`, `pupa`, `leaf`, `mushroom`, `crate`, `shovel`, `warning`, `lock`, `gear`, `speaker`, `play`, `pause`, `plus`, `minus`, `close` e quatro `arrow_*`; mais cinco `equip_*` (minério, fundição, forja, armazéns), gerados por `Source~/hud_equip_icons.py` |
+| `icons/` | 24 | `ant`, `crown`, `egg`, `larva`, `pupa`, `leaf`, `mushroom`, `nutrient` (bolinha amarela, a mesma de `Art/Ants/Item_Nutrient` ampliada, como o nutriente pronto no formigueiro; cartão NUTRIENTES e pincel Sala de nutrientes da HUD; gerado por `Source~/nutrient_icon.py`, que reusa o estilo de `hud_equip_icons.py`), `crate`, `shovel`, `warning`, `lock`, `gear`, `speaker`, `play`, `pause`, `plus`, `minus`, `close` e quatro `arrow_*`; mais cinco `equip_*` (minério, fundição, forja, armazéns) e `cook` (panela no fogo da cozinheira, ícone dos nós da coluna Cozinha na tela Evolução; REQ-119), `hospital` (cama com a cruz vermelha: pincel Hospital e câmara HO) e `medic` (touca da médica: M0 e os nós dela na coluna Hospital; REQ-145, [prancha](../../../../Docs/02_World_Art_UI/Icones_hospital_e_medica_2026-12-07.png)), gerados por `Source~/hud_equip_icons.py`, `eye` (olho do botão "mostrar ambientes" da barra de baixo, silhueta no estilo do sino; REQ-206 etapa 7, `Source~/eye_icon.py`), e cinco `fortify_*` (terra batida, pedra, placas de cobre, ferro e ouro; REQ-104), recortados das linhas da parede fortificada do atlas do terreno por `Source~/fortify_icons.py` (`python -I "Assets/Project/Art/UI/Source~/fortify_icons.py" Assets/Project/Art/Terrain/TerrainAtlas.png Assets/Project/Art/UI/Sprites/icons`) |
 | `indicators/` | 1 | `badge`: base de contador ou indicador de aviso; número composto como texto |
 | `panels/` | 7 | `hud_card`, `panel_plain`, `panel_moss`, `panel_header`, `notification`, `tooltip`, `tooltip_pointer` |
-| `progress/` | 3 | `progress_track`, `progress_green`, `progress_amber` |
+| `progress/` | 7 + 13 | `progress_track`, `progress_green`, `progress_amber` (kit antigo); `hud_track`, `hud_fill_green`, `hud_fill_amber`, `hud_fill_gold` (barra do HUD em trilho de madeira, REQ-200). Subpasta `world/` (16 px por célula, importada a 16 PPU e malha FullRect pelo `UiSpriteImporter`): `world_track`, `world_fill_{gold,magenta,teal,gray}`, `world_sprout`, `world_hp_track`, `world_hp_fill_{green,yellow,red}`, `world_drop_{frame,fill,fill_gray}`. Fonte: `Source~/ProgressBars/final_bars.py` (bordas em `final/borders.json`; prancha `final/validation.png`; proposta aprovada em `proposal/`) |
 | `scrollbar/` | 2 | `scrollbar_track`, `scrollbar_thumb` |
+| `skilltree/` | 61 | Ícones dos nós da tela Evolução (REQ-162): cópia de `Source~/SkillTreeIcons/pixel` (12 `class_*` e 6 `owner_*` de 16 px, 22 `room_*` de 22 px, 20 `badge_*` de 11 px) e `badge_back` (15 px, círculo escuro com anel claro, fundo do selo). Desenhados a PixelScale 2; a escolha por nó fica em `AntFarmHudSetup.SkillIcons.cs` |
 | `sliders/` | 3 | `slider_track`, `slider_fill`, `slider_handle` |
 | `tabs/` | 2 | `tab_active`, `tab_inactive` |
 
@@ -113,6 +114,16 @@ Base: `Sprites/FormigueiroSkillTree/Textures/`.
 | HUB | Centro visual da colônia | Não presumir custo ou compra apenas pela existência do sprite |
 
 Importação: `Incrementant/UI/Aplicar importação dos sprites da árvore` (`SkillTreeSpriteImporter`) configura esta pasta como sprite Point, sem compressão, e grava as bordas 9-slice (abas 12, painel e botões 8). A tela que usa o conjunto é a Evolução ([HudGuide](../../Scripts/Runtime/UI/HudGuide.md)), com os nós do formigueiro só em exibição.
+
+Fontes dos ícones de dono e dos selos de efeito dos nós (REQ-162; a cópia usada pela tela fica em `Sprites/skilltree/`; depois de regerar `pixel/`, copiar de novo) ficam em `Source~/SkillTreeIcons/`:
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `raw/` | 60 ícones brutos aprovados (1254 px): 12 `class_*`, 6 `owner_*`, 22 `room_*`, 20 `badge_*`; `raw_v1/` é a primeira leva |
+| `pixel/` | Os mesmos 60 em pixel perfect: 16 px (classe e dono), 22 px (sala), 11 px (selo), para PixelScale 2 |
+| `pixelize.py` | Gera `pixel/` a partir de `raw/` (redução, paleta do kit, contorno) e guarda os desenhos à mão (selos e ícones que a redução não resolve). Uso no cabeçalho do script |
+| `legibility_test.py` | Prancha dos ícones dentro do nó real nos zooms 0,3 / 0,8 / 1,25 |
+| `tests/` | Pranchas de legibilidade (`*_v2`) e da conversão (`pixel_final_*`) |
 
 Fonte dos requisitos: [Mapa da árvore do formigueiro](../../../../Docs/01_Design/17_Mapa_da_arvore_do_formigueiro.md). A geometria de uma conexão não define a regra de desbloqueio.
 

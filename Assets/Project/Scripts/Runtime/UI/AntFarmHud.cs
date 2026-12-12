@@ -36,6 +36,15 @@ namespace Fabula.Incrementant.UI
         [SerializeField] GameObject _raidAlert;
         [SerializeField] Text _raidAlertText;
 
+        [Header("Aprendiz: botões de sandbox (REQ-189)")]
+        [Tooltip("Painel abaixo do cartão de nutrientes, ligado só no Aprendiz. Opcional: cenas antigas não têm.")]
+        [SerializeField] GameObject _sandboxPanel;
+        [SerializeField] Button _sandboxNutrientsButton;
+        [SerializeField] Button _sandboxTermitesButton;
+        [SerializeField] Button _sandboxStickInsectButton;
+        [SerializeField] Button _sandboxRainButton;
+        [SerializeField] Button _sandboxStormButton;
+
         [Header("Canto: FPS e tempo jogado")]
         [SerializeField] Text _stats;
 
@@ -43,6 +52,10 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Button _paintButton;
         [SerializeField] Image _paintButtonImage;
         [SerializeField] GameObject _paintPanel;
+        [Tooltip("Botão FORTIFICAR (última linha do Ferramenta) e o submenu dos materiais da fortificação (REQ-104), aberto ao lado dele.")]
+        [SerializeField] Button _fortifyButton;
+        [SerializeField] Image _fortifyButtonImage;
+        [SerializeField] GameObject _fortifyPanel;
         [Tooltip("Todos os pincéis, na ordem de AntFarmGame; cada botão mora no painel Pintar ou no Ambientes.")]
         [SerializeField] Button[] _brushButtons;
         [SerializeField] Image[] _brushImages;
@@ -66,18 +79,8 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Button _queenButton;
         [SerializeField] Image _queenButtonImage;
         [SerializeField] GameObject _queenPanel;
-        [SerializeField] Button[] _modeButtons;
-        [SerializeField] Image[] _modeImages;
-        [SerializeField] Button[] _typeButtons;
-        [SerializeField] Image[] _typeImages;
-        [SerializeField] Text[] _typeLabels;
-        [Tooltip("Postura diante dos cupins: defensiva, ofensiva (ordem de QueenStance).")]
-        [SerializeField] Button[] _stanceButtons;
-        [SerializeField] Image[] _stanceImages;
-        [SerializeField] Text _queenState;
-        [SerializeField] Text _queenNext;
-        [SerializeField] Text _queenBrood;
-        [SerializeField] Text _queenSpace;
+        [Tooltip("Seletores, grade de classes e próximo ovo do submenu (REQ-206).")]
+        [SerializeField] QueenPanel _queenView;
 
         [Header("Menu Evolução (tela da árvore: SkillTreeScreen)")]
         [SerializeField] Button _treeButton;
@@ -100,6 +103,13 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Button _colonyButton;
         [SerializeField] Image _colonyImage;
         [SerializeField] ColonyPanel _colonyPanel;
+        [Tooltip("Botão AVISOS do menu Colônia, a contagem de problemas nele e a janela de avisos. Opcional: cenas antigas não têm.")]
+        [SerializeField] Button _alertsButton;
+        [SerializeField] Image _alertsButtonImage;
+        [SerializeField] Text _alertsBadge;
+        [SerializeField] AlertsPanel _alertsPanel;
+        [Tooltip("Ficha da sala (REQ-206 etapa 7): abre quando o Dedo clica numa sala pintada.")]
+        [SerializeField] RoomSheet _roomSheet;
         [Tooltip("Mostrar ambientes: liga e desliga a pintura das salas no terreno (GameSettingsData.ShowRooms). Opcional: cenas antigas não têm.")]
         [SerializeField] Button _roomsButton;
         [SerializeField] Image _roomsImage;
@@ -123,7 +133,6 @@ namespace Fabula.Incrementant.UI
         HudTooltips _tooltips;
         ColonyMenuDrawer _menuDrawer;
 
-        const string DefaultHintKey = "hud.hint";
         const float TextRefreshSeconds = 0.25f;
 
         /// <summary>Papéis que a rainha pode criar, na ordem dos botões de tipo.</summary>
@@ -147,19 +156,26 @@ namespace Fabula.Incrementant.UI
 
         public static string WasteModeKey(WasteMode mode) =>
             mode == WasteMode.LeavesToWater ? "waste.mode.leaves" : mode == WasteMode.DirtToWater ? "waste.mode.dirt"
-                : mode == WasteMode.LeavesToNutrient ? "waste.mode.nutrient" : "waste.mode.remains";
+                : mode == WasteMode.LeavesToNutrient ? "waste.mode.nutrient" : mode == WasteMode.SandWaterToSoil ? "waste.mode.soil"
+                : "waste.mode.remains";
 
-        enum Menu { None, Paint, Environment, Queen, Tree, Colony }
+        enum Menu { None, Paint, Environment, Queen, Tree, Colony, Alerts }
 
         /// <summary>Peças do HUD que o tutorial destaca.</summary>
         public enum Spot
         {
             PaintMenu, EnvironmentMenu, EvolutionMenu, NutrientsCard, AntsCard, QueenCard, QueenMenu,
             PauseButton, ColonyButton, RecallButton, RoomsButton, GlossaryButton,
+            // Dentro dos submenus: só visíveis com o menu (e o submenu RESÍDUOS) aberto.
+            WasteMenu, FingerBrush, DigBrush, CollectBrush, LeafNutrientBrush, QueenRoomBrush,
+            // Aba Trabalho do painel da colônia; seletor da Ocupação do submenu Rainha e a opção Operária da lista dele.
+            ColonyWorkTab, QueenJobSelector, QueenWorkerJob,
         }
 
         public bool TreeOpen => _treePanel != null && _treePanel.activeSelf;
         public bool ColonyPanelOpen => _colonyPanel != null && _colonyPanel.gameObject.activeSelf;
+        public bool AlertsPanelOpen => _alertsPanel != null && _alertsPanel.gameObject.activeSelf;
+        bool HasAlerts => _alertsButton != null && _alertsPanel != null;
 
         /// <summary>Retângulo da peça; null se a cena não a tem (botões opcionais de cenas antigas).</summary>
         public RectTransform SpotRect(Spot spot)
@@ -178,15 +194,21 @@ namespace Fabula.Incrementant.UI
                 case Spot.ColonyButton: c = _colonyButton; break;
                 case Spot.RecallButton: c = _recallButton; break;
                 case Spot.GlossaryButton: c = _glossaryButton; break;
+                case Spot.WasteMenu: c = _wasteButton; break;
+                case Spot.FingerBrush: c = _brushButtons[AntFarmGame.FingerBrushIndex]; break;
+                case Spot.DigBrush: c = _brushButtons[AntFarmGame.DigBrushIndex]; break;
+                case Spot.CollectBrush: c = _brushButtons[AntFarmGame.CollectBrushIndex]; break;
+                case Spot.LeafNutrientBrush: c = _brushButtons[AntFarmGame.LeafNutrientBrushIndex]; break;
+                case Spot.QueenRoomBrush: c = _brushButtons[AntFarmGame.QueenRoomBrushIndex]; break;
+                case Spot.ColonyWorkTab: return _colonyPanel != null ? _colonyPanel.WorkTabRect : null;
+                case Spot.QueenJobSelector: return _queenView != null ? _queenView.JobSelectorRect : null;
+                case Spot.QueenWorkerJob: return _queenView != null ? _queenView.JobOptionRect(QueenJob.Worker) : null;
                 default: c = _roomsButton; break;
             }
             return c != null ? (RectTransform)c.transform : null;
         }
 
         UnityAction[] _brushHandlers;
-        UnityAction[] _modeHandlers;
-        UnityAction[] _stanceHandlers;
-        UnityAction[] _typeHandlers;
         float _nextTextRefresh;
         float _playedSeconds;
         float _statsElapsed;
@@ -200,10 +222,8 @@ namespace Fabula.Incrementant.UI
                 _queenButton == null || _queenPanel == null || _environmentButton == null || _environmentPanel == null ||
                 _depotButton == null || _depotButtonImage == null || _depotPanel == null ||
                 _wasteButton == null || _wasteButtonImage == null || _wastePanel == null ||
-                _modeButtons == null || _modeButtons.Length != 3 ||
-                _stanceButtons == null || _stanceButtons.Length != 2 || _stanceImages == null || _stanceImages.Length != 2 ||
-                _typeButtons == null || _typeButtons.Length != CreatableRoles.Length || _typeLabels == null ||
-                _typeLabels.Length != CreatableRoles.Length ||
+                _fortifyButton == null || _fortifyButtonImage == null || _fortifyPanel == null ||
+                _queenView == null ||
                 _treeButton == null || _treePanel == null || _pauseMenu == null || _raidAlert == null || _raidAlertText == null)
             {
                 Debug.LogError($"{name}: AntFarmHud com referências faltando (rode Incrementant/Setup/Montar HUD da partida).", this);
@@ -216,28 +236,11 @@ namespace Fabula.Incrementant.UI
                 int index = i;
                 _brushHandlers[i] = () => _game.SetBrush(index);
             }
-            _modeHandlers = new UnityAction[_modeButtons.Length];
-            for (int i = 0; i < _modeHandlers.Length; i++)
-            {
-                int index = i;
-                _modeHandlers[i] = () => SetMode((QueenMode)index);
-            }
-            _stanceHandlers = new UnityAction[_stanceButtons.Length];
-            for (int i = 0; i < _stanceHandlers.Length; i++)
-            {
-                int index = i;
-                _stanceHandlers[i] = () => SetStance((QueenStance)index);
-            }
-            _typeHandlers = new UnityAction[_typeButtons.Length];
-            for (int i = 0; i < _typeHandlers.Length; i++)
-            {
-                int index = i;
-                _typeHandlers[i] = () => ChooseType(CreatableRoles[index]);
-            }
             _paintPanel.SetActive(false);
             _environmentPanel.SetActive(false);
             _depotPanel.SetActive(false);
             _wastePanel.SetActive(false);
+            _fortifyPanel.SetActive(false);
             _queenPanel.SetActive(false);
             _treePanel.SetActive(false);
             _pauseMenu.gameObject.SetActive(false);
@@ -247,11 +250,17 @@ namespace Fabula.Incrementant.UI
                 _colonyPanel.gameObject.SetActive(false);
                 PanelAnimator.Attach(_colonyPanel.gameObject, PanelAnimator.PanelStyle.Pop);
             }
+            if (_alertsPanel != null)
+            {
+                _alertsPanel.gameObject.SetActive(false);
+                PanelAnimator.Attach(_alertsPanel.gameObject, PanelAnimator.PanelStyle.Pop);
+            }
             // Entrada dos painéis: submenus e alerta com pop; telas cheias só com fade (têm fundo que não pode se mover).
             PanelAnimator.Attach(_paintPanel, PanelAnimator.PanelStyle.Pop);
             PanelAnimator.Attach(_environmentPanel, PanelAnimator.PanelStyle.Pop);
             PanelAnimator.Attach(_depotPanel, PanelAnimator.PanelStyle.Pop);
             PanelAnimator.Attach(_wastePanel, PanelAnimator.PanelStyle.Pop);
+            PanelAnimator.Attach(_fortifyPanel, PanelAnimator.PanelStyle.Pop);
             PanelAnimator.Attach(_queenPanel, PanelAnimator.PanelStyle.Pop);
             PanelAnimator.Attach(_raidAlert, PanelAnimator.PanelStyle.Pop);
             PanelAnimator.Attach(_treePanel, PanelAnimator.PanelStyle.Fade);
@@ -277,11 +286,21 @@ namespace Fabula.Incrementant.UI
 
         FloatingText _floatingText;
 
-        /// <summary>Fatos visuais da colônia que viram número flutuante: nutriente consumido pela rainha.</summary>
-        void OnColonyFx(FxId id, Vector2Int cell, CellMaterial material)
+        /// <summary>
+        /// A rainha recebeu nutrientes: o número sobe com o valor creditado no saldo (REQ-157). Antes cada efeito de ganho
+        /// virava "+1", e dois nutrientes poderosos (5 cada) apareciam como "+2".
+        /// </summary>
+        void OnQueenNutrientsCredited(int amount, Vector2Int cell)
         {
-            if (_floatingText != null && id == FxId.NutrientGain)
-                _floatingText.Gain(1, _game.CellToWorld(cell));
+            if (_floatingText != null)
+                _floatingText.Gain(amount, _game.CellToWorld(cell));
+        }
+
+        /// <summary>A rainha comeu o corpo de uma formiga (REQ-141): os nutrientes recuperados sobem sobre ela.</summary>
+        void OnAntCorpseEaten(int amount, Vector2Int cell)
+        {
+            if (_floatingText != null)
+                _floatingText.Gain(amount, _game.CellToWorld(cell));
         }
 
         /// <summary>
@@ -319,15 +338,18 @@ namespace Fabula.Incrementant.UI
             _tooltips.Attach(_environmentButton, () => Loc.T("tip.menu.environments"));
             _tooltips.Attach(_depotButton, () => Loc.T("tip.menu.depots"));
             _tooltips.Attach(_wasteButton, () => Loc.T("tip.brush.waste"));
+            _tooltips.Attach(_fortifyButton, () => _game.IsBrushUnlocked(AntFarmGame.FortifyBrushIndex)
+                ? Loc.T("tip.menu.fortify") : Loc.T("tip.brush.locked", Loc.UpgradeName("FT")));
             _tooltips.Attach(_queenButton, () => Loc.T("tip.menu.queen"));
             _tooltips.Attach(_treeButton, () => Loc.T("tip.menu.evolution"));
-            _tooltips.Attach(_pauseButton, () => Loc.T("tip.pause"));
+            if (HasAlerts)
+                _tooltips.Attach(_alertsButton, () => Loc.T("tip.menu.alerts"));
             if (_recallButton != null)
                 _tooltips.Attach(_recallButton, () => Loc.T(_game.Colony != null && _game.Colony.Recalled ? "tip.recall.off" : "tip.recall.on"));
             if (_colonyButton != null)
                 _tooltips.Attach(_colonyButton, () => Loc.T("tip.menu.colony"));
             if (_roomsButton != null)
-                _tooltips.Attach(_roomsButton, () => Loc.T(GameSettings.Current.ShowRooms ? "tip.rooms.hide" : "tip.rooms.show"));
+                _tooltips.Attach(_roomsButton, () => GameSettings.Current.ShowRooms ? Loc.T("tip.rooms.hide") : null);
             if (_glossaryButton != null)
                 _tooltips.Attach(_glossaryButton, () => Loc.T("tip.glossary"));
             for (int i = 0; i < _brushButtons.Length; i++)
@@ -335,24 +357,18 @@ namespace Fabula.Incrementant.UI
                 int index = i;
                 _tooltips.Attach(_brushButtons[i], () => HudTooltipTexts.Brush(_game, index));
             }
-            for (int i = 0; i < _modeButtons.Length; i++)
-            {
-                var mode = (QueenMode)i;
-                _tooltips.Attach(_modeButtons[i], () => HudTooltipTexts.Mode(mode));
-            }
-            for (int i = 0; i < _stanceButtons.Length; i++)
-            {
-                var stance = (QueenStance)i;
-                _tooltips.Attach(_stanceButtons[i], () => HudTooltipTexts.Stance(stance));
-            }
-            for (int i = 0; i < _typeButtons.Length; i++)
-            {
-                AntRole role = CreatableRoles[i];
-                _tooltips.Attach(_typeButtons[i], () => HudTooltipTexts.Role(_game.Colony, role));
-            }
+            _queenView.AttachTooltips(_tooltips);
             AttachCardTooltip(_nutrientsValue, () => HudTooltipTexts.NutrientsCard(_game.Colony, _game.Grid));
             AttachCardTooltip(_antsValue, () => HudTooltipTexts.AntsCard(_game.Colony));
             AttachCardTooltip(_queenValue, () => HudTooltipTexts.QueenCard(_game.Colony, _game.Grid));
+            if (HasSandbox)
+            {
+                _tooltips.Attach(_sandboxNutrientsButton, () => Loc.T("sandbox.nutrients.tip"));
+                _tooltips.Attach(_sandboxTermitesButton, () => Loc.T("sandbox.termites.tip"));
+                _tooltips.Attach(_sandboxStickInsectButton, () => Loc.T("sandbox.stickinsect.tip"));
+                _tooltips.Attach(_sandboxRainButton, () => Loc.T("sandbox.rain.tip"));
+                _tooltips.Attach(_sandboxStormButton, () => Loc.T("sandbox.storm.tip"));
+            }
             _tooltips.SetWorldSource(HoveredRoomKey, () => TryGetHoveredRoom(out PaintRoom room) ? HudTooltipTexts.PaintedRoom(_game, room) : null);
         }
 
@@ -360,7 +376,8 @@ namespace Fabula.Incrementant.UI
         bool TryGetHoveredRoom(out PaintRoom room)
         {
             room = default;
-            if (!GameSettings.Current.ShowRooms || !_game.PointerOverWorld || _game.Grid == null)
+            // A tela Evolução cobre o mapa: a dica da sala de baixo não fica por cima dela (REQ-206).
+            if (TreeOpen || !GameSettings.Current.ShowRooms || !_game.PointerOverWorld || _game.Grid == null)
                 return false;
             Vector2Int cell = _game.PointerCell;
             return PaintBudget.TryGetPaintedAt(_game.Grid, cell.x, cell.y, out room);
@@ -381,9 +398,10 @@ namespace Fabula.Incrementant.UI
 
         void OnEnable()
         {
-            _game.ColonyFx += OnColonyFx;
+            _game.ColonyQueenNutrientsCredited += OnQueenNutrientsCredited;
             _game.ColonyNutrientsSpent += OnNutrientsSpent;
             _game.ColonyDamaged += OnColonyDamaged;
+            _game.ColonyAntCorpseEaten += OnAntCorpseEaten;
             _game.WorldDenied += OnWorldDenied;
             _paintButton.onClick.AddListener(TogglePaint);
             _pauseButton.onClick.AddListener(TogglePause);
@@ -398,23 +416,41 @@ namespace Fabula.Incrementant.UI
             _environmentButton.onClick.AddListener(ToggleEnvironment);
             _depotButton.onClick.AddListener(ToggleDepot);
             _wasteButton.onClick.AddListener(ToggleWaste);
+            _fortifyButton.onClick.AddListener(ToggleFortify);
             _queenButton.onClick.AddListener(ToggleQueen);
             _treeButton.onClick.AddListener(ToggleTree);
-            for (int i = 0; i < _modeButtons.Length; i++)
-                _modeButtons[i].onClick.AddListener(_modeHandlers[i]);
-            for (int i = 0; i < _stanceButtons.Length; i++)
-                _stanceButtons[i].onClick.AddListener(_stanceHandlers[i]);
-            for (int i = 0; i < _typeButtons.Length; i++)
-                _typeButtons[i].onClick.AddListener(_typeHandlers[i]);
+            if (HasAlerts)
+            {
+                _alertsButton.onClick.AddListener(ToggleAlerts);
+                _alertsPanel.ActionRequested += RunAlertAction;
+            }
+            if (_colonyPanel != null)
+                _colonyPanel.ActionRequested += RunAlertAction;
+            if (_roomSheet != null)
+            {
+                _roomSheet.Hide();
+                _roomSheet.ActionRequested += RunRoomSheetAction;
+                _game.RoomInspected += ShowRoomSheet;
+                _game.RoomInspectCleared += _roomSheet.Hide;
+            }
             for (int i = 0; i < _brushButtons.Length; i++)
                 _brushButtons[i].onClick.AddListener(_brushHandlers[i]);
+            if (HasSandbox)
+            {
+                _sandboxNutrientsButton.onClick.AddListener(_game.SandboxAddNutrients);
+                _sandboxTermitesButton.onClick.AddListener(_game.SandboxTermiteRaid);
+                _sandboxStickInsectButton.onClick.AddListener(_game.SandboxStickInsect);
+                _sandboxRainButton.onClick.AddListener(SummonRain);
+                _sandboxStormButton.onClick.AddListener(SummonStorm);
+            }
         }
 
         void OnDisable()
         {
-            _game.ColonyFx -= OnColonyFx;
+            _game.ColonyQueenNutrientsCredited -= OnQueenNutrientsCredited;
             _game.ColonyNutrientsSpent -= OnNutrientsSpent;
             _game.ColonyDamaged -= OnColonyDamaged;
+            _game.ColonyAntCorpseEaten -= OnAntCorpseEaten;
             _game.WorldDenied -= OnWorldDenied;
             SetFingerCursor(false);
             _paintButton.onClick.RemoveListener(TogglePaint);
@@ -430,16 +466,71 @@ namespace Fabula.Incrementant.UI
             _environmentButton.onClick.RemoveListener(ToggleEnvironment);
             _depotButton.onClick.RemoveListener(ToggleDepot);
             _wasteButton.onClick.RemoveListener(ToggleWaste);
+            _fortifyButton.onClick.RemoveListener(ToggleFortify);
             _queenButton.onClick.RemoveListener(ToggleQueen);
             _treeButton.onClick.RemoveListener(ToggleTree);
-            for (int i = 0; i < _modeButtons.Length; i++)
-                _modeButtons[i].onClick.RemoveListener(_modeHandlers[i]);
-            for (int i = 0; i < _stanceButtons.Length; i++)
-                _stanceButtons[i].onClick.RemoveListener(_stanceHandlers[i]);
-            for (int i = 0; i < _typeButtons.Length; i++)
-                _typeButtons[i].onClick.RemoveListener(_typeHandlers[i]);
+            if (HasAlerts)
+            {
+                _alertsButton.onClick.RemoveListener(ToggleAlerts);
+                _alertsPanel.ActionRequested -= RunAlertAction;
+            }
+            if (_colonyPanel != null)
+                _colonyPanel.ActionRequested -= RunAlertAction;
+            if (_roomSheet != null)
+            {
+                _roomSheet.ActionRequested -= RunRoomSheetAction;
+                _game.RoomInspected -= ShowRoomSheet;
+                _game.RoomInspectCleared -= _roomSheet.Hide;
+            }
             for (int i = 0; i < _brushButtons.Length; i++)
                 _brushButtons[i].onClick.RemoveListener(_brushHandlers[i]);
+            if (HasSandbox)
+            {
+                _sandboxNutrientsButton.onClick.RemoveListener(_game.SandboxAddNutrients);
+                _sandboxTermitesButton.onClick.RemoveListener(_game.SandboxTermiteRaid);
+                _sandboxStickInsectButton.onClick.RemoveListener(_game.SandboxStickInsect);
+                _sandboxRainButton.onClick.RemoveListener(SummonRain);
+                _sandboxStormButton.onClick.RemoveListener(SummonStorm);
+            }
+        }
+
+        // ---------------------------------------------------------------- Aprendiz: sandbox (REQ-189)
+
+        bool HasSandbox => _sandboxPanel != null && _sandboxNutrientsButton != null && _sandboxTermitesButton != null &&
+                           _sandboxStickInsectButton != null && _sandboxRainButton != null && _sandboxStormButton != null;
+
+        void SummonRain() => _game.SandboxWeather(Weather.LightRain);
+
+        void SummonStorm() => _game.SandboxWeather(Weather.HeavyRain);
+
+        /// <summary>Painel só no Aprendiz; cada ataque fica bloqueado enquanto o dele está acontecendo (do alerta ao fim).</summary>
+        void RefreshSandbox()
+        {
+            if (!HasSandbox)
+                return;
+            bool show = _game.SandboxEnabled;
+            if (_sandboxPanel.activeSelf != show)
+                _sandboxPanel.SetActive(show);
+            if (!show)
+                return;
+            SetSandboxInteractable(_sandboxTermitesButton, !_game.TermiteRaidUnderway);
+            SetSandboxInteractable(_sandboxStickInsectButton, !_game.StickInsectUnderway);
+        }
+
+        /// <summary>Bloqueado, o botão troca para o sprite desabilitado e o texto e o ícone esmaecem.</summary>
+        static void SetSandboxInteractable(Button button, bool interactable)
+        {
+            if (button.interactable == interactable)
+                return;
+            button.interactable = interactable;
+            foreach (Graphic graphic in button.GetComponentsInChildren<Graphic>(true))
+            {
+                if (graphic == button.targetGraphic)
+                    continue;
+                Color c = graphic.color;
+                c.a = interactable ? 1f : 0.45f;
+                graphic.color = c;
+            }
         }
 
         void TogglePaint() => OpenMenu(_menu == Menu.Paint ? Menu.None : Menu.Paint);
@@ -464,15 +555,28 @@ namespace Fabula.Incrementant.UI
             RefreshBrushSubmenus();
         }
 
+        /// <summary>FORTIFICAR, dentro do Ferramenta: abre ou fecha o submenu dos materiais (terra batida, pedra e placas).</summary>
+        void ToggleFortify()
+        {
+            _fortifyOpen = !_fortifyOpen;
+            RefreshBrushSubmenus();
+        }
+
         // Submenus DEPÓSITO e RESÍDUOS abertos dentro do Ambientes (no máximo um). Ao abrir o Ambientes, volta aberto o do pincel atual.
         bool _depotOpen;
         bool _wasteOpen;
+        // Submenu FORTIFICAR aberto dentro do Ferramenta; ao abrir o Ferramenta, volta aberto se o pincel atual é de fortificar.
+        bool _fortifyOpen;
 
         void RefreshBrushSubmenus()
         {
             _depotPanel.SetActive(_menu == Menu.Environment && _depotOpen);
             _wastePanel.SetActive(_menu == Menu.Environment && _wasteOpen);
+            _fortifyPanel.SetActive(_menu == Menu.Paint && _fortifyOpen);
         }
+
+        /// <summary>O submenu FORTIFICAR está aberto.</summary>
+        public bool FortifyMenuOpen => _menu == Menu.Paint && _fortifyOpen;
 
         /// <summary>O submenu dos depósitos está aberto (para o tutorial e as dicas).</summary>
         public bool DepotMenuOpen => _menu == Menu.Environment && _depotOpen;
@@ -483,6 +587,59 @@ namespace Fabula.Incrementant.UI
         void ToggleTree() => OpenMenu(_menu == Menu.Tree ? Menu.None : Menu.Tree);
 
         void ToggleColony() => OpenMenu(_menu == Menu.Colony ? Menu.None : Menu.Colony);
+
+        void ToggleAlerts() => OpenMenu(_menu == Menu.Alerts ? Menu.None : Menu.Alerts);
+
+        /// <summary>
+        /// Botão de um aviso (REQ-206, etapa 6), da janela de avisos ou do painel da colônia: PINTAR escolhe o pincel da sala e
+        /// abre o menu Ambientes nele; as abas abrem o painel da colônia na página; RAINHA e EVOLUÇÃO abrem a tela delas.
+        /// </summary>
+        void ShowRoomSheet(PaintRoom room, Vector2Int cell) => _roomSheet.Show();
+
+        /// <summary>Botão da ficha da sala: fecha a ficha (a tela ou o pincel aberto toma o lugar dela) e segue como nos Avisos.</summary>
+        void RunRoomSheetAction(AlertAction action, PaintRoom target)
+        {
+            _game.ClearInspect();
+            RunAlertAction(action, target);
+        }
+
+        void RunAlertAction(AlertAction action, PaintRoom target)
+        {
+            switch (action)
+            {
+                case AlertAction.Paint:
+                    int brush = AntFarmGame.BrushIndexOf(target);
+                    if (brush >= 0 && _game.IsBrushUnlocked(brush))
+                    {
+                        _game.SetBrush(brush);
+                        OpenMenu(Menu.Environment);
+                    }
+                    else
+                        OpenMenu(Menu.None);
+                    break;
+                case AlertAction.Work:
+                case AlertAction.Depots:
+                case AlertAction.Routes:
+                case AlertAction.Production:
+                    if (_colonyPanel == null)
+                        break;
+                    OpenMenu(Menu.Colony);
+                    _colonyPanel.ShowTab(action);
+                    break;
+                case AlertAction.Queen:
+                    OpenMenu(Menu.Queen);
+                    break;
+                case AlertAction.Evolution:
+                    OpenMenu(Menu.Tree);
+                    break;
+                case AlertAction.EvolutionArea:
+                    // A tela abre já no nó de área do ambiente (o próximo a completar), no GRÁFICO.
+                    OpenMenu(Menu.Tree);
+                    if (_treePanel.TryGetComponent(out SkillTreeScreen tree))
+                        tree.ShowAreaOf(target);
+                    break;
+            }
+        }
 
         /// <summary>Um submenu por vez, ao lado do menu Colônia (a árvore abre no centro da tela).</summary>
         void OpenMenu(Menu menu)
@@ -495,34 +652,16 @@ namespace Fabula.Incrementant.UI
                 _depotOpen = AntFarmGame.IsDepotBrush(_game.BrushIndex);
                 _wasteOpen = AntFarmGame.IsWasteBrush(_game.BrushIndex);
             }
+            if (menu == Menu.Paint)
+                _fortifyOpen = AntFarmGame.IsFortifyBrush(_game.BrushIndex);
             RefreshBrushSubmenus();
             _queenPanel.SetActive(menu == Menu.Queen);
             _treePanel.SetActive(menu == Menu.Tree);
             if (_colonyPanel != null)
                 _colonyPanel.gameObject.SetActive(menu == Menu.Colony);
+            if (_alertsPanel != null)
+                _alertsPanel.gameObject.SetActive(menu == Menu.Alerts);
             _nextTextRefresh = 0f;
-        }
-
-        void SetMode(QueenMode mode)
-        {
-            AntColony colony = _game.Colony;
-            if (colony != null)
-                colony.SetQueenPolicy(mode, colony.QueenTarget);
-        }
-
-        void SetStance(QueenStance stance)
-        {
-            AntColony colony = _game.Colony;
-            if (colony != null)
-                colony.QueenStance = stance;
-        }
-
-        /// <summary>Escolher um tipo já põe a rainha no modo específico.</summary>
-        void ChooseType(AntRole role)
-        {
-            AntColony colony = _game.Colony;
-            if (colony != null && colony.Tree.IsRoleUnlocked(role))
-                colony.SetQueenPolicy(QueenMode.Specific, role);
         }
 
         void TogglePause() => _game.SetPaused(!_game.Paused);
@@ -561,8 +700,12 @@ namespace Fabula.Incrementant.UI
                 _glossary.Close(); // aberto pelo menu do ESC, volta para ele
             else if (_pauseMenu.IsOpen)
                 _pauseMenu.Back();
-            else if (_menu != Menu.None || _treePanel.activeSelf || ColonyPanelOpen)
+            else if (TreeOpen && _treePanel.TryGetComponent(out SkillTreeScreen tree) && tree.CloseSearchList())
+                return; // a lista da busca da Evolução fecha antes da tela (REQ-206)
+            else if (_menu != Menu.None || _treePanel.activeSelf || ColonyPanelOpen || AlertsPanelOpen)
                 OpenMenu(Menu.None);
+            else if (_game.Inspecting)
+                _game.ClearInspect(); // a ficha da sala fecha antes de abrir o menu do ESC (REQ-206 etapa 7)
             else
                 _pauseMenu.Open();
         }
@@ -611,12 +754,38 @@ namespace Fabula.Incrementant.UI
             // O painel da colônia também fecha sozinho (botão X).
             if (_menu == Menu.Colony && !ColonyPanelOpen)
                 _menu = Menu.None;
+            if (_menu == Menu.Alerts && !AlertsPanelOpen)
+                _menu = Menu.None;
             RefreshStates();
+            RefreshSandbox();
+            PlaceRaidAlert(TreeOpen);
             if (Time.unscaledTime < _nextTextRefresh)
                 return;
             _nextTextRefresh = Time.unscaledTime + TextRefreshSeconds;
             RefreshTexts(colony);
+            RefreshAlertsBadge(colony);
         }
+
+        /// <summary>
+        /// Número de problemas (parados + atenção) no botão AVISOS, vermelho com algo parado; some sem problema. Refeito a cada
+        /// segundo de relógio: a conta passa por todos os ambientes e formigas.
+        /// </summary>
+        void RefreshAlertsBadge(AntColony colony)
+        {
+            if (_alertsBadge == null || Time.unscaledTime < _nextAlertsRefresh)
+                return;
+            _nextAlertsRefresh = Time.unscaledTime + AlertsRefreshSeconds;
+            _alerts.Build(colony, _game.Grid);
+            int problems = _alerts.Problems;
+            _alertsBadge.text = problems > 0 ? problems.ToString() : "";
+            _alertsBadge.color = _alerts.AnyBlocked ? AlertsBlockedColor : AlertsWarningColor;
+        }
+
+        readonly ColonyAlerts _alerts = new ColonyAlerts();
+        float _nextAlertsRefresh;
+        const float AlertsRefreshSeconds = 1f;
+        static readonly Color AlertsBlockedColor = new Color(0.66f, 0.13f, 0.10f);
+        static readonly Color AlertsWarningColor = new Color(0.69f, 0.38f, 0.05f);
 
         static string FormatPlayTime(float seconds)
         {
@@ -634,21 +803,16 @@ namespace Fabula.Incrementant.UI
             bool wasteUnlocked = _game.Colony != null;
             if (_wasteButton.interactable != wasteUnlocked)
                 _wasteButton.interactable = wasteUnlocked;
+            _fortifyButtonImage.sprite = FortifyMenuOpen || AntFarmGame.IsFortifyBrush(_game.BrushIndex) ? _buttonActive : _buttonIdle;
+            // Sem a câmara FT o submenu inteiro fica travado (a dica diz qual câmara o libera).
+            bool fortifyUnlocked = _game.IsBrushUnlocked(AntFarmGame.FortifyBrushIndex);
+            if (_fortifyButton.interactable != fortifyUnlocked)
+                _fortifyButton.interactable = fortifyUnlocked;
             _queenButtonImage.sprite = _menu == Menu.Queen ? _buttonActive : _buttonIdle;
             _treeButtonImage.sprite = _menu == Menu.Tree ? _buttonActive : _buttonIdle;
+            if (_alertsButtonImage != null)
+                _alertsButtonImage.sprite = _menu == Menu.Alerts ? _buttonActive : _buttonIdle;
             AntColony colony = _game.Colony;
-
-            for (int i = 0; i < _modeImages.Length; i++)
-                _modeImages[i].sprite = i == (int)colony.QueenMode ? _buttonActive : _buttonIdle;
-            for (int i = 0; i < _stanceImages.Length; i++)
-                _stanceImages[i].sprite = i == (int)colony.QueenStance ? _buttonActive : _buttonIdle;
-            for (int i = 0; i < _typeImages.Length; i++)
-            {
-                AntRole role = CreatableRoles[i];
-                _typeImages[i].sprite = colony.QueenMode == QueenMode.Specific && colony.QueenTarget == role &&
-                                        colony.Tree.IsRoleUnlocked(role) ? _buttonActive : _buttonIdle;
-                _typeImages[i].color = colony.Tree.IsRoleUnlocked(role) ? Color.white : BlockedTint;
-            }
 
             for (int i = 0; i < _brushImages.Length; i++)
             {
@@ -663,12 +827,11 @@ namespace Fabula.Incrementant.UI
             if (_recallImage != null)
                 _recallImage.sprite = colony.Recalled ? _iconButtonActive : _iconButtonIdle;
             if (_colonyImage != null)
-                _colonyImage.sprite = _menu == Menu.Colony ? _iconButtonActive : _iconButtonIdle;
+                _colonyImage.sprite = _menu == Menu.Colony ? _buttonActive : _buttonIdle; // botão da coluna (REQ-206 etapa 7)
             if (_roomsImage != null)
                 _roomsImage.sprite = GameSettings.Current.ShowRooms ? _iconButtonActive : _iconButtonIdle;
         }
 
-        static readonly Color BlockedTint = new Color(0.62f, 0.62f, 0.62f);
         static readonly Color AreaFree = new Color(0.55f, 0.78f, 0.35f);
         static readonly Color AreaLow = new Color(0.93f, 0.64f, 0.22f);
         static readonly Color AreaTrack = new Color(0f, 0f, 0f, 0.35f);
@@ -731,27 +894,8 @@ namespace Fabula.Incrementant.UI
             _queenValue.text = QueenStatus(colony);
             _queenDetail.text = colony.QueenRoomSize > 0 ? Loc.T("hud.queen.room", colony.QueenRoomSize) : Loc.T("hud.queen.room.none");
 
-            AntRole? next = colony.NextAntRole;
-            _queenState.text = BreedingText(colony);
-            _queenNext.text = next.HasValue ? Loc.T("hud.queen.next", RoleLabel(next.Value), colony.CostOf(next.Value)) : Loc.T("hud.queen.next.none");
-            _queenBrood.text = Loc.T("hud.brood", colony.Brood.Eggs, colony.Brood.Larvae, colony.Brood.Pupae);
-            _queenSpace.text = Loc.T("hud.queen.space", colony.Ants.Count + colony.Brood.Count, colony.AdultCapacity, colony.Brood.Count, colony.NurserySlots);
-            for (int i = 0; i < _typeLabels.Length; i++)
-            {
-                AntRole role = CreatableRoles[i];
-                if (!colony.Tree.IsRoleUnlocked(role))
-                {
-                    QueenNode unlock = QueenTree.UnlockNodeOf(role).Value;
-                    _typeLabels[i].text = Loc.T("hud.type.locked", RoleLabel(role), unlock);
-                    continue;
-                }
-                int reserved = colony.Brood.CountOf(role);
-                string count = reserved > 0 ? $"×{colony.CountOf(role)}+{reserved}" : $"×{colony.CountOf(role)}";
-                _typeLabels[i].text = Loc.T("hud.type.count", RoleLabel(role), count, colony.CostOf(role));
-            }
-
             string status = _game.SaveStatus;
-            _hint.text = status.Length > 0 ? status.ToUpperInvariant() : Loc.T(DefaultHintKey);
+            _hint.text = status.ToUpperInvariant();
             RefreshRaidAlert(colony);
         }
 
@@ -759,6 +903,33 @@ namespace Fabula.Incrementant.UI
         float _raidOverUntil;
         bool _raidOverFirst;
         const float RaidOverSeconds = 6f;
+
+        // A faixa fica acima das janelas (REQ-206). Na tela de evolução o topo é dela (título, saldo e busca): a faixa desce
+        // para a tira livre sob a árvore, centrada à esquerda do painel de detalhe (que ocupa o canto inferior direito).
+        static readonly Vector2 RaidAlertTreePosition = new Vector2(-340f, 10f);
+        bool _raidAlertPlaced, _raidAlertInTree;
+        Vector2 _raidAlertAnchorMin, _raidAlertAnchorMax, _raidAlertPivot, _raidAlertPosition;
+
+        void PlaceRaidAlert(bool inTree)
+        {
+            var rect = (RectTransform)_raidAlert.transform;
+            if (!_raidAlertPlaced)
+            {
+                _raidAlertAnchorMin = rect.anchorMin;
+                _raidAlertAnchorMax = rect.anchorMax;
+                _raidAlertPivot = rect.pivot;
+                _raidAlertPosition = rect.anchoredPosition;
+                _raidAlertPlaced = true;
+            }
+            else if (inTree == _raidAlertInTree)
+                return;
+            _raidAlertInTree = inTree;
+            var bottom = new Vector2(0.5f, 0f);
+            rect.anchorMin = inTree ? bottom : _raidAlertAnchorMin;
+            rect.anchorMax = inTree ? bottom : _raidAlertAnchorMax;
+            rect.pivot = inTree ? bottom : _raidAlertPivot;
+            rect.anchoredPosition = inTree ? RaidAlertTreePosition : _raidAlertPosition;
+        }
 
         /// <summary>Alerta no topo: ataque iminente (contagem), cupins atacando (quantos e o que fazem) e o fim do ataque.</summary>
         void RefreshRaidAlert(AntColony colony)
@@ -771,21 +942,30 @@ namespace Fabula.Incrementant.UI
             }
             _seenRaids = colony.RaidsSurvived;
 
+            // Cupins e bicho-pau têm relógios próprios (REQ-137): o alerta curto do bicho-pau passa na frente; depois, o
+            // estado dos cupins; com os cupins calmos, a travessia.
             string text = null;
-            switch (colony.RaidState)
+            if (colony.StickInsectWarning)
+                text = Loc.T("stick.warning", Mathf.CeilToInt(colony.SecondsToStickInsect));
+            else
             {
-                case RaidState.Warning:
-                    text = colony.RaidHeldByStorm
-                        ? Loc.T("raid.storm")
-                        : Loc.T("raid.warning", Mathf.CeilToInt(colony.SecondsToNextRaid));
-                    break;
-                case RaidState.Active:
-                    text = Loc.T("raid.active", colony.LiveTermites, ObjectiveText(colony.RaidObjective));
-                    break;
-                default:
-                    if (Time.unscaledTime < _raidOverUntil)
-                        text = Loc.T(_raidOverFirst ? "raid.over.first" : "raid.over");
-                    break;
+                switch (colony.RaidState)
+                {
+                    case RaidState.Warning:
+                        text = colony.RaidHeldByStorm
+                            ? Loc.T("raid.storm")
+                            : Loc.T("raid.warning", Mathf.CeilToInt(colony.SecondsToNextRaid));
+                        break;
+                    case RaidState.Active:
+                        text = Loc.T("raid.active", colony.LiveTermites, ObjectiveText(colony.RaidObjective));
+                        break;
+                    default:
+                        if (colony.StickInsect != null)
+                            text = Loc.T("stick.active");
+                        else if (Time.unscaledTime < _raidOverUntil)
+                            text = Loc.T(_raidOverFirst ? "raid.over.first" : "raid.over");
+                        break;
+                }
             }
             bool show = text != null;
             if (_raidAlert.activeSelf != show)
@@ -809,7 +989,7 @@ namespace Fabula.Incrementant.UI
         }
 
         /// <summary>Estado da reprodução em palavras, sem sugerir defeito da rainha (seção 11 do design).</summary>
-        static string BreedingText(AntColony colony)
+        internal static string BreedingText(AntColony colony)
         {
             switch (colony.Breeding)
             {
@@ -818,7 +998,10 @@ namespace Fabula.Incrementant.UI
                 case BreedingState.WaitingQueenRoom:
                     return Loc.T(colony.QueenRoomSize == 0 ? "breed.noqueenroom" : "breed.queenout");
                 case BreedingState.WaitingNursery:
+                    if (colony.NurseryNeedsCrib)
+                        return Loc.T("breed.nocrib");
                     return Loc.T(colony.NurserySlots == 0 ? "breed.nonursery" : "breed.nurseryfull");
+
                 case BreedingState.WaitingExpansion:
                     return Loc.T("breed.expand");
                 case BreedingState.WaitingResources:

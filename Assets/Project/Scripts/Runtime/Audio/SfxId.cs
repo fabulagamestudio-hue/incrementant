@@ -34,6 +34,21 @@ namespace Fabula.Incrementant.Audio
         EmergencyBell,
         // Colônia: cada golpe da formiga num bloco (no fim da lista para não mudar o número dos que já existiam)
         BlockHit,
+        // Colônia e mundo: eventos que não tinham som (2026-12-09)
+        NutrientGain,
+        NutrientGainRich,
+        Munch,
+        Equip,
+        BroodLost,
+        Escape,
+        Drip,
+        SweetDrip,
+        Bubble,
+        Rot,
+        LeafFall,
+        OreFall,
+        RainStart,
+        Thunder,
         Count,
     }
 }

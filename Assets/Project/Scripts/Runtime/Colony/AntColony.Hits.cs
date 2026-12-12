@@ -71,7 +71,8 @@ namespace Fabula.Incrementant.Colony
         /// <summary>A cada passo da espera: os golpes já dados viram dano na célula.</summary>
         void UpdateHits(Ant ant)
         {
-            if (!IsHitting(ant.State) || ant.HitCell != _grid.ToIndex(ant.DigX, ant.DigY))
+            if (!(IsHitting(ant.State) || ant.PileDig >= 0 && ant.State == AntState.TakingStored) ||
+                ant.HitCell != _grid.ToIndex(ant.DigX, ant.DigY))
             {
                 ant.HitCell = -1;
                 return;

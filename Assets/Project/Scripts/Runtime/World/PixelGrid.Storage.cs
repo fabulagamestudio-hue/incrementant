@@ -41,6 +41,21 @@ namespace Fabula.Incrementant.World
         Armory = 12,
         /// <summary>Armazém de roupas e armaduras.</summary>
         Wardrobe = 13,
+        /// <summary>
+        /// Nutrientes prontos (REQ-115): a célula guarda o nutriente na camada dele (<see cref="PixelGrid.HasNutrient"/>), não
+        /// como item; um por célula, sem pilha.
+        /// </summary>
+        Nutrients = 14,
+        /// <summary>
+        /// Cozinha (REQ-117): sala pintada como a fundição. Só as estações construídas nela (<c>Stove</c>) cozinham areia, água e
+        /// nutriente no nutriente melhor; a sala não guarda item (um item solto nela é levado embora).
+        /// </summary>
+        Kitchen = 15,
+        /// <summary>
+        /// Hospital (REQ-142): sala pintada como a cozinha, com camas soltas no vão (<c>Bed</c>). As formigas mortas em combate
+        /// são deitadas nelas e a médica as trata até voltarem; a sala não guarda item.
+        /// </summary>
+        Hospital = 16,
     }
 
     /// <summary>Item guardado numa célula (<see cref="PixelGrid.GetStored"/>): o valor do material, ou <see cref="Water"/>.</summary>
@@ -107,7 +122,7 @@ namespace Fabula.Incrementant.World
     /// </summary>
     public sealed partial class PixelGrid
     {
-        const int StorageKinds = 14;
+        const int StorageKinds = 17; // até StorageKind.Hospital (REQ-142)
         /// <summary>Maior capacidade por célula (8 = um item por linha de texel da célula).</summary>
         public const int MaxItemsPerCell = 8;
         byte[] _storageRoom;
@@ -116,12 +131,15 @@ namespace Fabula.Incrementant.World
         // Itens da pilha da célula (0 sem item; o tom é o do primeiro).
         byte[] _storedAmount;
         // Fator de capacidade de cada depósito (índice = StorageKind; 0 = fora de depósito, sempre 1).
-        readonly float[] _capacityFactor = { 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };
+        readonly float[] _capacityFactor = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Repeat(1f, StorageKinds));
         const float CapacityEpsilon = 0.0001f;
         readonly int[] _storageRoomCount = new int[StorageKinds];
         readonly int[] _storedCount = new int[StorageKinds];
         int[] _chunkStorageRoom;
         int[] _chunkStored;
+        // Versão de depósito por bloco (GetChunkStoreVersion) e o contador que a alimenta.
+        int[] _chunkStore;
+        int _storeChunkCounter;
 
         void InitStorage(int cells, int chunks)
         {
@@ -131,7 +149,20 @@ namespace Fabula.Incrementant.World
             _storedAmount = new byte[cells];
             _chunkStorageRoom = new int[chunks];
             _chunkStored = new int[chunks];
+            _chunkStore = new int[chunks];
         }
+
+        /// <summary>
+        /// Muda quando, numa célula do bloco (sem folga), muda o item guardado, a pintura de depósito, o nutriente, a água ou
+        /// a sala pronta. Com <see cref="GetChunkVersion"/> (estrutura) e <see cref="StoreCapacityVersion"/>, cobre o que a
+        /// varredura das vagas e dos itens dos depósitos lê da grade (PerformanceGuide 0.5).
+        /// </summary>
+        public int GetChunkStoreVersion(int cx, int cy) => _chunkStore[cy * ChunkColumns + cx];
+
+        /// <summary>Muda quando a capacidade por célula de algum depósito muda (<see cref="SetCapacityFactor(StorageKind, float)"/>).</summary>
+        public int StoreCapacityVersion { get; private set; }
+
+        void TouchStoreChunk(int chunk) => _chunkStore[chunk] = ++_storeChunkCounter;
 
         /// <summary>Muda quando um depósito é pintado/apagado ou um item é guardado, retirado ou perdido.</summary>
         public int StoreVersion { get; private set; }
@@ -141,6 +172,9 @@ namespace Fabula.Incrementant.World
 
         /// <summary>Células pintadas como depósito do tipo dado.</summary>
         public int StorageRoomCount(StorageKind kind) => _storageRoomCount[(int)kind];
+
+        /// <summary>Tipo de depósito cru por célula (índice = y * Width + x), só leitura, para a varredura dos campos de depósito.</summary>
+        internal byte[] StorageRoomRaw => _storageRoom;
 
         /// <summary>Células pintadas como algum depósito no bloco.</summary>
         public int GetChunkStorageRoomCount(int cx, int cy) => _chunkStorageRoom[cy * ChunkColumns + cx];
@@ -153,6 +187,12 @@ namespace Fabula.Incrementant.World
             kind == StorageKind.Food || kind == StorageKind.Blocks || kind == StorageKind.Water || kind == StorageKind.Sand ||
             kind == StorageKind.Mushroom || kind == StorageKind.Litter || kind == StorageKind.Nectar || kind == StorageKind.Ore;
 
+        /// <summary>
+        /// Depósito fora de sala pronta perde o bônus de capacidade da árvore (REQ-110). Ligado pela colônia quando
+        /// <c>ColonySettings.UnfinishedRoomRate</c> é menor que 1; desligado, a grade sozinha (testes) não olha a sala.
+        /// </summary>
+        public bool UnfinishedRoomPenalty { get; set; }
+
         /// <summary>Maior quantidade de itens iguais que uma célula do depósito comporta (1 sem a melhoria de espaço).</summary>
         public int ItemsPerCell(StorageKind kind) => Mathf.Min(MaxItemsPerCell, Mathf.CeilToInt(_capacityFactor[(int)kind] - CapacityEpsilon));
 
@@ -162,12 +202,14 @@ namespace Fabula.Incrementant.World
         /// <summary>
         /// Itens que a célula (x, y) comporta num depósito do tipo dado. Com fator fracionário a capacidade varia de célula
         /// em célula, em diagonal, de modo que a média do depósito seja o fator: 1,5 alterna 1 e 2; 1,25 dá 2 em uma de
-        /// cada quatro. A conta depende só da posição, então não muda ao pintar ou apagar células vizinhas.
+        /// cada quatro. A conta depende só da posição, então não muda ao pintar ou apagar células vizinhas. Fora de sala pronta
+        /// (<see cref="IsRoomFinished"/>) o depósito fica sem o bônus da árvore e guarda um item por célula (REQ-110); a pilha
+        /// que já passava disso fica inteira e só não aceita mais.
         /// </summary>
         public int CellCapacity(int x, int y, StorageKind kind)
         {
             float factor = _capacityFactor[(int)kind];
-            if (factor <= 1f + CapacityEpsilon)
+            if (factor <= 1f + CapacityEpsilon || UnfinishedRoomPenalty && !IsRoomFinished(x, y))
                 return 1;
             int s = x + y;
             int capacity = Mathf.FloorToInt(factor * (s + 1) + CapacityEpsilon) - Mathf.FloorToInt(factor * s + CapacityEpsilon);
@@ -176,7 +218,7 @@ namespace Fabula.Incrementant.World
 
         /// <summary>
         /// Muda a capacidade por célula de todos os depósitos que empilham (<see cref="CanStack"/>): a melhoria de espaço
-        /// (nó D1, "Pilhas organizadas"). O que já está guardado não sai: a pilha só passa a ocupar outra altura. Devolve false
+        /// (nó D1, "Pilhas altas"). O que já está guardado não sai: a pilha só passa a ocupar outra altura. Devolve false
         /// se nada mudou.
         /// </summary>
         public bool SetCapacityFactor(float factor)
@@ -196,6 +238,7 @@ namespace Fabula.Incrementant.World
             if (Mathf.Abs(_capacityFactor[(int)kind] - value) < CapacityEpsilon)
                 return false;
             _capacityFactor[(int)kind] = value;
+            StoreCapacityVersion++;
             // A altura de cada item guardado nesse depósito muda: o render redesenha as células com item.
             for (int i = 0; i < _stored.Length; i++)
                 if (_stored[i] != StoredItems.None && _storageRoom[i] == (byte)kind)
@@ -280,7 +323,7 @@ namespace Fabula.Incrementant.World
                 ChangeStorageRoom(i, StorageKind.None);
                 return true;
             }
-            if (current != 0 || y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] || _farmRoom[i])
+            if (current != 0 || y > GetSurfaceY(x) || _queenRoom[i] || _nutrientRoom[i] || _nurseryRoom[i] || _wasteRoom[i] || _dewRoom[i] || _farmRoom[i] || _schoolRoom[i])
                 return false;
             ChangeStorageRoom(i, kind);
             return true;
@@ -295,6 +338,8 @@ namespace Fabula.Incrementant.World
                 _chunkStorageRoom[ChunkOf(index)]--;
             }
             _storageRoom[index] = (byte)kind;
+            TouchStoreChunk(ChunkOf(index));
+            RoomPaintVersion++;
             DirtyRender(index);
             if (kind != StorageKind.None)
             {
@@ -373,6 +418,7 @@ namespace Fabula.Incrementant.World
             }
             _stored[index] = item;
             _storedAmount[index] = (byte)amount;
+            TouchStoreChunk(ChunkOf(index));
             DirtyRender(index);
             _storedShade[index] = item == StoredItems.None ? (byte)0 : shade;
             if (item != StoredItems.None)

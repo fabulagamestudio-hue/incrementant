@@ -13,8 +13,8 @@ namespace Fabula.Incrementant.UI
     }
 
     /// <summary>
-    /// Um nó da tela de evolução, em camadas independentes: losango (estado), preenchimento dos níveis, ícone, anel de
-    /// seleção, cadeado e rótulo.
+    /// Um nó da tela de evolução, em camadas independentes: losango (estado), preenchimento dos níveis, ícone (quem ganha a
+    /// melhoria), selo (tipo de efeito), anel de seleção, cadeado e rótulo.
     /// O botão fica num filho transparente menor que o sprite, para os nós vizinhos não se cobrirem no clique.
     /// Montado pelo Editor (<c>AntFarmHudSetup</c>) e comandado por <see cref="SkillTreeScreen"/>.
     /// </summary>
@@ -27,6 +27,10 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Image _icon;
         [SerializeField] Image _ring;
         [SerializeField] Image _lock;
+        [Tooltip("Selo do tipo de efeito no canto inferior esquerdo (REQ-162); vazio no centro e nas entradas de grupo.")]
+        [SerializeField] Image _badge;
+        [Tooltip("Círculo escuro com anel claro atrás do selo.")]
+        [SerializeField] Image _badgeBack;
         [SerializeField] Text _label;
         [SerializeField] Sprite _iconNormal;
         [Tooltip("Variante apagada do ícone; vazia = o ícone normal escurecido.")]
@@ -37,24 +41,90 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Text _level;
         [Tooltip("Apaga o nó inteiro quando ele está num anel ainda fechado.")]
         [SerializeField] CanvasGroup _group;
+        [Tooltip("Anel dourado atrás do losango, aceso quando o nó bate com a busca da tela Evolução.")]
+        [SerializeField] Image _searchMark;
 
         static readonly Color Dim = new Color(0.55f, 0.55f, 0.55f, 0.85f);
         const float BuriedAlpha = 0.45f;
+        // Busca ativa: o nó que não bate fica bem apagado; a marca do que bate pulsa de leve.
+        const float SearchMissAlpha = 0.25f, SearchPulseSpeed = 4f;
         // Nó selecionado pulsa de leve entre estes fatores da escala montada, para se destacar dos vizinhos.
         const float SelectedScaleMin = 1.2f, SelectedScaleMax = 1.28f, SelectedPulseSpeed = 2.5f;
-        // Idle do nó disponível para compra (pedido do desenvolvedor em 2026-10-26): flutua e gira de leve, cada nó com fase
-        // e período próprios (como o idle dos botões, todos dessincronizados).
+        // Idle do nó disponível para compra (pedido do desenvolvedor em 2026-10-26): flutua e gira de leve, com fase e período
+        // próprios. Desde 2026-12-12 (REQ-206) só o nó selecionado flutua, para a árvore não ficar toda em movimento.
         const float FloatPixels = 4f, FloatDegrees = 4f, FloatPeriodMin = 1.6f, FloatPeriodMax = 2.6f, FloatFade = 0.3f;
+        // Dopamina da compra (2026-12-12, valores provisórios): o nó comprado estoura e volta; o nó que a compra revela entra
+        // crescendo do zero com OutBack. Metade da força no Reduzido; nada no Desligado.
+        const float PopSeconds = 0.38f, PopPeak = 0.35f, PopBigPeak = 0.6f, PopRise = 0.3f, RevealSeconds = 0.42f;
 
         Vector3 _baseScale;
         Vector2 _basePosition;
         bool _hasBase;
         bool _wasSelected;
+        bool _buried, _searchMiss;
         float _floatWeight, _floatPhase, _floatPeriod = 2f;
+        float _popT = 1f, _popPeak, _revealT = 1f, _revealDelay;
 
         public Button Button => _button;
-        /// <summary>Fator do pulso da seleção sobre a escala montada (1 sem seleção); o clique o desconta (<see cref="DiamondHitArea"/>).</summary>
+        /// <summary>Ícone do dono e selo do efeito (null sem selo): as linhas da tela Evolução repetem o losango do nó.</summary>
+        public Sprite IconSprite => _iconNormal;
+        public Sprite BadgeSprite => _badge != null ? _badge.sprite : null;
+        /// <summary>
+        /// Fator do pulso da seleção (e do estouro da compra) sobre a escala montada (1 parado); o clique o desconta
+        /// (<see cref="DiamondHitArea"/>).
+        /// </summary>
         public float SelectionScale { get; private set; } = 1f;
+
+        /// <summary>Compra deste nó: estoura e volta (<paramref name="big"/>: câmara, nó completo ou marco de galeria).</summary>
+        public void Celebrate(bool big)
+        {
+            if (!Vfx.Motion)
+                return;
+            _popT = 0f;
+            _popPeak = (big ? PopBigPeak : PopPeak) * (Vfx.Strong ? 1f : 0.5f);
+        }
+
+        /// <summary>Nó que uma compra acabou de mostrar: entra crescendo depois de <paramref name="delay"/> segundos.</summary>
+        public void Reveal(float delay)
+        {
+            if (!Vfx.Motion)
+                return;
+            _revealT = 0f;
+            _revealDelay = delay;
+        }
+
+        /// <summary>Fator de escala do estouro e da entrada (1 parado). Avança no tempo real a cada <see cref="Apply"/>.</summary>
+        float PurchaseScale()
+        {
+            float dt = Time.unscaledDeltaTime, factor = 1f;
+            if (_revealT < 1f)
+            {
+                if (_revealDelay > 0f)
+                {
+                    _revealDelay -= dt;
+                    factor = 0.05f; // escondido até a vez dele (não zero: o clique divide pelo fator)
+                }
+                else
+                {
+                    _revealT = Mathf.Min(1f, _revealT + dt / RevealSeconds);
+                    factor = Mathf.Max(0.05f, Easing.OutBack(_revealT));
+                }
+            }
+            if (_popT < 1f)
+            {
+                _popT = Mathf.Min(1f, _popT + dt / PopSeconds);
+                float shape = _popT < PopRise ? Easing.OutQuad(_popT / PopRise) : 1f - Easing.OutCubic((_popT - PopRise) / (1f - PopRise));
+                factor *= 1f + _popPeak * shape;
+            }
+            return factor;
+        }
+
+        void OnDisable()
+        {
+            // Fechar a tela no meio do efeito: a próxima abertura começa no tamanho montado.
+            _popT = 1f;
+            _revealT = 1f;
+        }
 
         /// <summary>Texto do selo de nível (só galerias).</summary>
         public void SetLevel(string text)
@@ -66,8 +136,35 @@ namespace Fabula.Incrementant.UI
         /// <summary>Nó dentro de um anel fechado (terra ainda não escavada) fica apagado, mas continua clicável.</summary>
         public void SetBuried(bool buried)
         {
+            _buried = buried;
+            ApplyAlpha();
+        }
+
+        /// <summary>
+        /// Busca da tela Evolução: com ela ativa, o nó que bate acende a marca (pulsando de leve, parada com efeitos
+        /// desligados) e o que não bate fica apagado; sem busca, nada muda.
+        /// </summary>
+        public void SetSearch(bool searching, bool match)
+        {
+            _searchMiss = searching && !match;
+            ApplyAlpha();
+            if (_searchMark == null)
+                return;
+            bool lit = searching && match;
+            if (_searchMark.enabled != lit)
+                _searchMark.enabled = lit;
+            if (!lit)
+                return;
+            float pulse = Vfx.Motion ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * SearchPulseSpeed) : 1f;
+            Color color = _searchMark.color;
+            color.a = Mathf.Lerp(0.55f, 1f, pulse);
+            _searchMark.color = color;
+        }
+
+        void ApplyAlpha()
+        {
             if (_group != null)
-                _group.alpha = buried ? BuriedAlpha : 1f;
+                _group.alpha = (_buried ? BuriedAlpha : 1f) * (_searchMiss ? SearchMissAlpha : 1f);
         }
 
         /// <summary>
@@ -101,10 +198,15 @@ namespace Fabula.Incrementant.UI
             _icon.sprite = dim && _iconLocked != null ? _iconLocked : _iconNormal;
             _icon.color = dim && _iconLocked == null ? Dim : Color.white;
             _lock.enabled = dim;
+            if (_badge != null)
+                _badge.color = dim ? Dim : Color.white;
+            if (_badgeBack != null)
+                _badgeBack.color = dim ? Dim : Color.white;
             _ring.enabled = selected;
             CaptureBase();
             PulseSelection(selected);
-            Float(state == SkillNodeState.Available && progress < 1f);
+            // Só o nó selecionado se mexe (REQ-206): os disponíveis parados deixam a árvore legível; o estado já aparece no losango.
+            Float(selected && state == SkillNodeState.Available && progress < 1f);
         }
 
         void CaptureBase()
@@ -151,6 +253,7 @@ namespace Fabula.Incrementant.UI
                 float pulse = Vfx.Motion ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * SelectedPulseSpeed) : 0.5f;
                 factor = Mathf.Lerp(SelectedScaleMin, SelectedScaleMax, pulse);
             }
+            factor *= PurchaseScale();
             SelectionScale = factor;
             transform.localScale = _baseScale * factor;
         }

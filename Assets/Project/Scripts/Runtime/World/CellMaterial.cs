@@ -84,6 +84,11 @@ namespace Fabula.Incrementant.World
         CopperArmor = 33,
         IronArmor = 34,
         GoldArmor = 35,
+        /// <summary>
+        /// Pedra solta: a pedra quebrada que a formiga despejou fora do formigueiro. Granular como a terra despejada (cai e faz
+        /// monte), escavável por qualquer formiga; cavada, volta à mão como pedra (<see cref="Rock"/>), nunca como terra.
+        /// </summary>
+        LooseRock = 36,
     }
 
     /// <summary>Regras e cores por material. Tabela fixa enquanto o protótipo não pede dados configuráveis.</summary>
@@ -94,7 +99,7 @@ namespace Fabula.Incrementant.World
         /// <summary>Materiais que caem e escorregam em diagonal (formam pilhas).</summary>
         public static bool IsGranular(CellMaterial material) =>
             material == CellMaterial.Sand || material == CellMaterial.Spoil || material == CellMaterial.Mud ||
-            material == CellMaterial.Rubble || IsPlantDebris(material);
+            material == CellMaterial.Rubble || material == CellMaterial.LooseRock || IsPlantDebris(material);
 
         /// <summary>Terra fixa que a água amolece (vira <see cref="CellMaterial.Mud"/>) dentro do formigueiro.</summary>
         public static bool IsErodible(CellMaterial material) =>
@@ -153,11 +158,14 @@ namespace Fabula.Incrementant.World
             material == CellMaterial.Sand || material == CellMaterial.Spoil ||
             material == CellMaterial.PackedSpoil || material == CellMaterial.PackedSand ||
             material == CellMaterial.Mud || material == CellMaterial.Rubble || material == CellMaterial.GlowMushroom ||
-            material == CellMaterial.Litter || material == CellMaterial.Compost || IsOre(material);
+            material == CellMaterial.Litter || material == CellMaterial.Compost || material == CellMaterial.LooseRock || IsOre(material);
 
-        /// <summary>O que a formiga leva na mão ao cavar a célula: o cogumelo luminoso volta a ser o substrato (terra solta).</summary>
+        /// <summary>
+        /// O que a formiga leva na mão ao cavar a célula: o cogumelo luminoso volta a ser o substrato (terra solta) e a pedra
+        /// solta volta a ser pedra.
+        /// </summary>
         public static CellMaterial ToCarried(CellMaterial dug) =>
-            dug == CellMaterial.GlowMushroom ? CellMaterial.Spoil : dug;
+            dug == CellMaterial.GlowMushroom ? CellMaterial.Spoil : dug == CellMaterial.LooseRock ? CellMaterial.Rock : dug;
 
         /// <summary>Segundos que uma formiga leva para soltar (ou colher) um pixel deste material.</summary>
         public static float DigSeconds(CellMaterial material)
@@ -172,6 +180,7 @@ namespace Fabula.Incrementant.World
                 case CellMaterial.PackedSand: return 0.2f;
                 case CellMaterial.Mud: return 0.1f;
                 case CellMaterial.Rubble: return 0.1f;
+                case CellMaterial.LooseRock: return 0.15f;
                 case CellMaterial.PlantGrass: return 0.15f;
                 case CellMaterial.PlantLeaf: return 0.2f;
                 case CellMaterial.FallenGrass: return 0.15f;
@@ -197,9 +206,14 @@ namespace Fabula.Incrementant.World
         public static bool IsDepositedWaste(CellMaterial material) =>
             material == CellMaterial.Refuse || material == CellMaterial.TermiteRemains;
 
-        /// <summary>No que um pixel carregado vira ao ser despejado fora do formigueiro (o que foi compactado volta a soltar).</summary>
+        /// <summary>
+        /// No que um pixel carregado vira ao ser despejado fora do formigueiro (o que foi compactado volta a soltar). A pedra
+        /// vira pedra solta, não terra (pedido do desenvolvedor em 2026-12-04).
+        /// </summary>
         public static CellMaterial ToDumped(CellMaterial carried) =>
-            carried == CellMaterial.Sand || carried == CellMaterial.PackedSand ? CellMaterial.Sand : CellMaterial.Spoil;
+            carried == CellMaterial.Sand || carried == CellMaterial.PackedSand ? CellMaterial.Sand
+            : carried == CellMaterial.Rock || carried == CellMaterial.LooseRock ? CellMaterial.LooseRock
+            : CellMaterial.Spoil;
 
         public static Color32 BaseColor(CellMaterial material)
         {
@@ -209,6 +223,7 @@ namespace Fabula.Incrementant.World
                 case CellMaterial.Grass: return new Color32(86, 122, 52, 255);
                 case CellMaterial.Sand: return new Color32(212, 186, 120, 255);
                 case CellMaterial.Rock: return new Color32(112, 110, 118, 255);
+                case CellMaterial.LooseRock: return new Color32(124, 122, 130, 255);
                 case CellMaterial.Spoil: return new Color32(156, 112, 70, 255);
                 case CellMaterial.Bedrock: return new Color32(46, 40, 40, 255);
                 case CellMaterial.PackedSpoil: return new Color32(124, 100, 84, 255);

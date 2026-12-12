@@ -47,6 +47,8 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Image _showStatsImage;
         [SerializeField] Button _blockBuild;
         [SerializeField] Image _blockBuildImage;
+        [SerializeField] Button _showUnreachable;
+        [SerializeField] Image _showUnreachableImage;
 
         [Header("Rodapé")]
         [SerializeField] Button _defaults;
@@ -72,6 +74,7 @@ namespace Fabula.Incrementant.UI
                      _fpsPrevious != null && _fpsNext != null && _fpsValue != null && _showStats != null &&
                      _showStatsImage != null && _defaults != null && _back != null && _languagePrevious != null &&
                      _languageNext != null && _languageValue != null && _blockBuild != null && _blockBuildImage != null &&
+                     _showUnreachable != null && _showUnreachableImage != null &&
                      _bloom != null && _bloomImage != null;
             if (!_valid)
             {
@@ -99,6 +102,7 @@ namespace Fabula.Incrementant.UI
             _fpsNext.onClick.AddListener(NextFps);
             _showStats.onClick.AddListener(ToggleShowStats);
             _blockBuild.onClick.AddListener(ToggleBlockBuild);
+            _showUnreachable.onClick.AddListener(ToggleShowUnreachable);
             _languagePrevious.onClick.AddListener(PreviousLanguage);
             _languageNext.onClick.AddListener(NextLanguage);
             Loc.LanguageChanged += Refresh;
@@ -125,6 +129,7 @@ namespace Fabula.Incrementant.UI
             _fpsNext.onClick.RemoveListener(NextFps);
             _showStats.onClick.RemoveListener(ToggleShowStats);
             _blockBuild.onClick.RemoveListener(ToggleBlockBuild);
+            _showUnreachable.onClick.RemoveListener(ToggleShowUnreachable);
             _languagePrevious.onClick.RemoveListener(PreviousLanguage);
             _languageNext.onClick.RemoveListener(NextLanguage);
             Loc.LanguageChanged -= Refresh;
@@ -192,6 +197,8 @@ namespace Fabula.Incrementant.UI
 
         void ToggleBlockBuild() { S.BlockBuildOnRooms = !S.BlockBuildOnRooms; Changed(); }
 
+        void ToggleShowUnreachable() { S.ShowUnreachable = !S.ShowUnreachable; Changed(); }
+
         void RestoreDefaults()
         {
             GameSettings.ResetToDefaults();
@@ -224,6 +231,7 @@ namespace Fabula.Incrementant.UI
             _vsyncImage.sprite = s.VSync ? _toggleOn : _toggleOff;
             _showStatsImage.sprite = s.ShowStats ? _toggleOn : _toggleOff;
             _blockBuildImage.sprite = s.BlockBuildOnRooms ? _toggleOn : _toggleOff;
+            _showUnreachableImage.sprite = s.ShowUnreachable ? _toggleOn : _toggleOff;
             Vector2Int resolution = _resolutions[ResolutionIndex()];
             _resolutionValue.text = resolution.x <= 0 ? Loc.T("settings.native") : $"{resolution.x}X{resolution.y}";
             _fpsValue.text = s.VSync ? "VSYNC" : s.FpsLimit <= 0 ? Loc.T("settings.nolimit") : s.FpsLimit.ToString();

@@ -54,6 +54,22 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void LooseOre_ReportsWhereItLands_OncePerFall()
+        {
+            PixelGrid grid = MakeHall();
+            var fall = new LooseOreFall(new OreFallSettings());
+            var landed = new System.Collections.Generic.List<UnityEngine.Vector2Int>();
+            fall.Landed += (x, y) => landed.Add(new UnityEngine.Vector2Int(x, y));
+            Assert.IsTrue(grid.SetStored(10, 9, (byte)CellMaterial.CopperOre));
+
+            Run(grid, fall);
+
+            // Oito células de queda, um aviso só: o som é do baque no chão, não de cada célula.
+            Assert.AreEqual(1, landed.Count);
+            Assert.AreEqual(new UnityEngine.Vector2Int(10, 1), landed[0]);
+        }
+
+        [Test]
         public void OreInItsDepotOrInTheSmelter_StaysOnTheBackWall()
         {
             PixelGrid grid = MakeHall();

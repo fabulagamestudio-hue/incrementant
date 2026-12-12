@@ -56,8 +56,13 @@ namespace Fabula.Incrementant.Tests
                 Assert.IsNull(layout.BranchOf(def.Id), def.Id);
             }
             Assert.Greater(hubs, 0);
+            // A coluna da rainha só tem fatia pelos nós dela fora do centro (linha Mais salas, REQ-123); o QR não entra nela.
             foreach (UpgradeRadialLayout.Branch branch in layout.Branches)
-                Assert.AreNotEqual(UpgradeDomain.Queen, branch.Domain, "QR não abre fatia vazia");
+                if (branch.Domain == UpgradeDomain.Queen)
+                {
+                    CollectionAssert.DoesNotContain(branch.Members, "QR", "QR fica no centro");
+                    Assert.IsNotEmpty(branch.Members, "QR não abre fatia vazia");
+                }
             Assert.AreEqual("FN", layout.Parent("RF"));
             Assert.AreEqual(UpgradeDomain.Waste, layout.BranchOf("RF").Domain);
         }
@@ -109,11 +114,9 @@ namespace Fabula.Incrementant.Tests
                 span += branch.Start - branch.End;
                 if (b > 0)
                     Assert.AreEqual(layout.Branches[b - 1].End, branch.Start, 1e-4f, branch.Domain.ToString());
+                // Cada anel se arruma sozinho (REQ-164/165): o nó pode passar da fatia do ramo, então só o dono é conferido.
                 foreach (string id in branch.Members)
                 {
-                    float a = layout.Angle(id);
-                    Assert.LessOrEqual(a, branch.Start + 1e-4f, id);
-                    Assert.GreaterOrEqual(a, branch.End - 1e-4f, id);
                     Assert.AreSame(branch, layout.BranchOf(id), id);
                 }
             }
@@ -124,13 +127,40 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void FirstRingStaysNearTheRoyalChamber()
+        {
+            // O anel central vazio (REQ-165): o nível 1 fica colado na Câmara real e só cresce se algum anel não couber.
+            // Desde 2026-12-09 cada nível tem o raio próprio e o anel 1 fica no mínimo (528): passar de 640 é sinal de anel
+            // apertado demais.
+            Assert.LessOrEqual(UpgradeRadialLayout.FirstRadius, 640f);
+        }
+
+        [Test]
         public void ALineIsARayOutward()
         {
             var layout = new UpgradeRadialLayout();
             for (int k = 2; k <= 5; k++)
             {
-                Assert.AreEqual(layout.Angle("OQF1"), layout.Angle("OQF" + k), 1e-4f, "OQF" + k);
+                // Quase um raio: com o nível 1 colado na Câmara real, o topo apertado empurra a linha para o lado (REQ-164/165,
+                // ~12° com RingFill 0,85).
+                Assert.AreEqual(layout.Angle("OQF1"), layout.Angle("OQF" + k), 15f * Mathf.Deg2Rad, "OQF" + k);
                 Assert.Greater(layout.Radius("OQF" + k), layout.Radius("OQF" + (k - 1)));
+            }
+        }
+
+        [Test]
+        public void LinesFollowTheirColumn()
+        {
+            // 2026-12-09: com os anéis 3 e 4 a 85% os filhos saíam até 59° do pai e as linhas atravessavam a árvore. Só a câmara
+            // abre em leque; de um nó de linha ao seguinte o desvio fica pequeno (~15° no pior, no topo).
+            var layout = new UpgradeRadialLayout();
+            foreach (UpgradeDef def in Nodes())
+            {
+                string parent = layout.Parent(def.Id);
+                if (parent == layout.RootId || UpgradeRadialLayout.IsHub(parent) || UpgradeCatalog.Get(parent).Kind == UpgradeKind.Chamber)
+                    continue;
+                float delta = Mathf.Abs(Mathf.DeltaAngle(layout.Angle(parent) * Mathf.Rad2Deg, layout.Angle(def.Id) * Mathf.Rad2Deg));
+                Assert.LessOrEqual(delta, 20f, $"{parent} → {def.Id}");
             }
         }
 
@@ -156,8 +186,8 @@ namespace Fabula.Incrementant.Tests
             Assert.IsNotNull(first);
             Assert.AreEqual("BL", first.Anchor);
             CollectionAssert.AreEquivalent(new[] { "BTE1", "BTS1", "BGR1", "BAR1", "BAD1" }, first.Members);
-            CollectionAssert.AreEqual(new[] { "BL" }, first.Sources, "um túnel só da câmara ao buraco");
-            CollectionAssert.AreEqual(new[] { first.Key }, second.Sources, "e um só de um buraco ao do nível seguinte");
+            Assert.IsNotNull(second);
+            Assert.AreNotSame(first, second, "um buraco por nível");
             Assert.IsNull(layout.GroupOf("BL"), "câmara tem o salão dela");
 
             var seen = new HashSet<string>();
@@ -172,12 +202,36 @@ namespace Fabula.Incrementant.Tests
                     Assert.AreSame(layout.BranchOf(group.Members[0]), layout.BranchOf(id), $"{id}: o grupo fica num ramo só");
                     Assert.IsTrue(seen.Add(id), $"{id} em dois grupos");
                 }
-                foreach (string source in group.Sources)
+            }
+        }
+
+        [Test]
+        public void GroupRoomsJoinOnlyNearbyNodes()
+        {
+            var layout = new UpgradeRadialLayout();
+            foreach (UpgradeRadialLayout.Group group in layout.Groups)
+            {
+                var edges = new HashSet<Vector2Int>(group.Edges);
+                foreach (Vector2Int e in group.Edges)
+                    Assert.LessOrEqual((layout.Positions[group.Members[e.x]] - layout.Positions[group.Members[e.y]]).magnitude,
+                                       UpgradeRadialLayout.GroupReach + 0.01f, group.Key);
+                foreach (Vector3Int t in group.Triangles)
                 {
-                    Vector2[] trunk = layout.GroupTunnel(group, source);
-                    Assert.Less((trunk[trunk.Length - 1] - group.Center).magnitude, 0.01f, group.Key);
+                    Assert.IsTrue(edges.Contains(new Vector2Int(t.x, t.y)) && edges.Contains(new Vector2Int(t.x, t.z)) &&
+                                  edges.Contains(new Vector2Int(t.y, t.z)), $"{group.Key}: trio sem os três lados");
                 }
             }
+            // A linha de aproveitamento da BL num anel: uma sala só, nó a nó.
+            UpgradeRadialLayout.Group bl = layout.GroupOf("BTE1");
+            var reached = new HashSet<int> { 0 };
+            for (bool grew = true; grew;)
+            {
+                grew = false;
+                foreach (Vector2Int e in bl.Edges)
+                    if (reached.Contains(e.x) != reached.Contains(e.y))
+                        grew |= reached.Add(e.x) | reached.Add(e.y);
+            }
+            Assert.AreEqual(bl.Members.Count, reached.Count, "BL@1 numa sala só");
         }
 
         [Test]
@@ -191,6 +245,9 @@ namespace Fabula.Incrementant.Tests
                     Vector2[] route = layout.LinkPoints(from, def.Id);
                     Assert.Less((route[0] - layout.Positions[from]).magnitude, 0.01f, $"{r.Id} → {def.Id}");
                     Assert.Less((route[route.Length - 1] - layout.Positions[def.Id]).magnitude, 0.01f, $"{r.Id} → {def.Id}");
+                    // REQ-166: nó a nó, sem passar por um ponto vazio (o centro do grupo, antes).
+                    if (layout.IsTunnel(from, def.Id))
+                        CollectionAssert.AreEqual(layout.TunnelPoints(from, def.Id), route, $"{r.Id} → {def.Id}");
                 }
         }
 

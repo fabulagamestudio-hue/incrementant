@@ -53,7 +53,7 @@ namespace Fabula.Incrementant.Tests
         /// <summary>Colônia sem formigas (só a rainha, longe), com os itens dados guardados e a lista dos resíduos refeita.</summary>
         static AntColony MakeColony(PixelGrid grid, params (int x, int y, CellMaterial material)[] items)
         {
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3) { RaidsEnabled = false };
             colony.RestoreQueen(95, 2, 1);
             foreach (var (x, y, material) in items)
                 Assert.IsTrue(grid.SetStored(x, y, StoredItems.Of(material)));
@@ -146,8 +146,12 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(1, fast.DirtConverted, "Com o R2, a terra vira areia e água na metade do tempo.");
         }
 
+        /// <summary>
+        /// Pedido do desenvolvedor em 2026-12-10: área cheia de terra travava (cada terra esperava uma vaga para a areia). Agora a
+        /// terra converte mesmo sem vaga; a água fica no lugar e a areia fica oculta até abrir vaga, como as folhas do corpo inteiro.
+        /// </summary>
         [Test]
-        public void DirtToWater_WaitsForAFreeCellForTheSand()
+        public void DirtToWater_WithoutAFreeCell_ConvertsAnyway_AndTheSandWaitsHidden()
         {
             PixelGrid grid = MakeWorld(WasteMode.DirtToWater);
             AntColony colony = MakeColony(grid, (12, 1, CellMaterial.Spoil));
@@ -157,13 +161,46 @@ namespace Fabula.Incrementant.Tests
                     grid.Set(x, y, CellMaterial.Rock);
 
             Tick(colony, colony.RaidSettings.DirtWaterSeconds + 5f);
-            Assert.AreEqual(0, colony.DirtConverted, "Sem vaga para a areia, a terra espera.");
-            Assert.AreEqual(StoredItems.Of(CellMaterial.Spoil), grid.GetStored(12, 1));
+            Assert.AreEqual(1, colony.DirtConverted, "Sem vaga para a areia, a terra converte mesmo assim.");
+            Assert.AreEqual(StoredItems.Water, grid.GetStored(12, 1), "A água fica no lugar da terra.");
+            Assert.AreEqual(1, colony.PendingDirtSand, "A areia fica oculta.");
+            Assert.AreEqual(0, CountStored(grid, StoredItems.Of(CellMaterial.Sand)));
 
             grid.Set(13, 1, CellMaterial.Empty);
             Tick(colony, 1.5f);
-            Assert.AreEqual(1, colony.DirtConverted);
-            Assert.AreEqual(StoredItems.Of(CellMaterial.Sand), grid.GetStored(13, 1));
+            Assert.AreEqual(0, colony.PendingDirtSand);
+            Assert.AreEqual(StoredItems.Of(CellMaterial.Sand), grid.GetStored(13, 1), "Abriu vaga: a areia aparece.");
+        }
+
+        [Test]
+        public void DirtToWater_TheHiddenSand_GoesToTheSave()
+        {
+            PixelGrid grid = MakeWorld(WasteMode.DirtToWater);
+            AntColony colony = MakeColony(grid, (12, 1, CellMaterial.Spoil));
+            for (int x = 10; x <= 16; x++)
+            for (int y = 1; y <= 3; y++)
+                if (x != 12 || y != 1)
+                    grid.Set(x, y, CellMaterial.Rock);
+            Tick(colony, colony.RaidSettings.DirtWaterSeconds + 5f);
+            Assert.AreEqual(1, colony.PendingDirtSand);
+
+            var rain = new RainSimulation(new RainSettings(), 3);
+            var water = new WaterSimulation(new WaterSettings(), grid, 3);
+            var stream = new MemoryStream();
+            GameSnapshot.Capture(grid, colony, rain, water, 0, 3, 10.0).Write(stream);
+            stream.Position = 0;
+            GameSnapshot read = GameSnapshot.Read(stream);
+            var loadedGrid = new PixelGrid(grid.Width, grid.Height);
+            for (int x = 0; x < grid.Width; x++)
+                loadedGrid.SetSurfaceY(x, grid.GetSurfaceY(x));
+            read.ApplyTo(loadedGrid);
+            var loaded = new AntColony(loadedGrid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3) { RaidsEnabled = false };
+            read.ApplyTo(loaded);
+            Assert.AreEqual(1, loaded.PendingDirtSand, "A areia oculta volta do save.");
+
+            loadedGrid.Set(13, 1, CellMaterial.Empty);
+            Tick(loaded, 1.5f);
+            Assert.AreEqual(StoredItems.Of(CellMaterial.Sand), loadedGrid.GetStored(13, 1));
         }
 
         [Test]
@@ -192,7 +229,7 @@ namespace Fabula.Incrementant.Tests
         public void DirtToWater_TheDiggersBringTheSoilToTheArea_InsteadOfTheDump()
         {
             PixelGrid grid = MakeWorld(WasteMode.DirtToWater);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3) { RaidsEnabled = false };
             colony.RestoreQueen(95, 2, 1);
             for (int i = 0; i < 4; i++)
                 colony.Spawn(AntRole.Digger);
@@ -217,7 +254,7 @@ namespace Fabula.Incrementant.Tests
                 grid.Set(x, y, CellMaterial.Spoil);
             // Salas já rebocadas: a construção vem antes das automatizações (decisão de 2026-10-22); o teste mede o que vem depois dela.
             RoomLiningTests.LineAllRooms(grid);
-            var colony = new AntColony(grid, new ColonySettings(), Layout, seed: 3) { RaidsEnabled = false };
+            var colony = new AntColony(grid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3) { RaidsEnabled = false };
             colony.RestoreQueen(95, 2, 1);
             for (int i = 0; i < 4; i++)
                 colony.Spawn(AntRole.Worker);
@@ -287,7 +324,7 @@ namespace Fabula.Incrementant.Tests
             for (int x = 0; x < grid.Width; x++)
                 loadedGrid.SetSurfaceY(x, grid.GetSurfaceY(x));
             read.ApplyTo(loadedGrid);
-            var loaded = new AntColony(loadedGrid, new ColonySettings(), Layout, seed: 3) { RaidsEnabled = false };
+            var loaded = new AntColony(loadedGrid, RoomFinishTests.WithoutRoomPenalty(), Layout, seed: 3) { RaidsEnabled = false };
             read.ApplyTo(loaded);
 
             Assert.AreEqual(WasteMode.DirtToWater, loaded.WasteModeAt(12, 1));

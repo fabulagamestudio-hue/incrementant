@@ -182,5 +182,57 @@ namespace Fabula.Incrementant.Tests
 
             Assert.AreNotEqual(target, far.SeekTarget, "A formiga que perdeu o pixel larga a reserva.");
         }
+
+        /// <summary>
+        /// Relato do desenvolvedor em 2026-12-07: marcou 3 blocos para cavar e o formigueiro inteiro foi coletá-los. Com o
+        /// mutirão ligado, cada bloco recebe no máximo a dona e <c>AssistMax</c> (3) ajudantes, contando quem ainda está a
+        /// caminho; o resto da colônia não sai para buscá-los.
+        /// </summary>
+        [Test]
+        public void ThreeMarkedBlocks_DoNotPullTheWholeColony()
+        {
+            var grid = new PixelGrid(160, 16);
+            for (int x = 0; x < grid.Width; x++)
+            {
+                grid.Set(x, 0, CellMaterial.Bedrock);
+                grid.SetSurfaceY(x, 0);
+            }
+            int[] columns = { 10, 20, 30 };
+            foreach (int x in columns)
+            {
+                grid.Set(x, 1, CellMaterial.Dirt);
+                Assert.IsTrue(grid.SetMarked(x, 1, true));
+            }
+            var settings = new ColonySettings();
+            JsonUtility.FromJsonOverwrite("{\"_digTimeMultiplier\":20,\"_assistDig\":true}", settings);
+            var colony = new AntColony(grid, settings, new TerrainLayout(80, new Vector2Int(80, 1), 90, 95), seed: 3);
+            for (int i = 0; i < 40; i++)
+                colony.Spawn(AntRole.Worker);
+            var sim = new GranularSimulation();
+            var perCell = new Dictionary<int, int>();
+            int worst = 0, worstTotal = 0;
+            for (int i = 0; i < 60 * 30 && grid.MarkedCount > 0; i++)
+            {
+                sim.Step(grid);
+                colony.Tick(Dt);
+                perCell.Clear();
+                int total = 0;
+                foreach (Ant ant in colony.Ants)
+                {
+                    int cell = ant.SeekTarget >= 0 ? ant.SeekTarget
+                        : ant.State == AntState.Digging ? grid.ToIndex(ant.DigX, ant.DigY) : -1;
+                    if (cell < 0)
+                        continue;
+                    perCell[cell] = perCell.TryGetValue(cell, out int n) ? n + 1 : 1;
+                    total++;
+                    worst = Mathf.Max(worst, perCell[cell]);
+                }
+                worstTotal = Mathf.Max(worstTotal, total);
+            }
+
+            Debug.Log($"[ThreeMarkedBlocks] pior bloco: {worst} formigas; pior total: {worstTotal} de 40.");
+            Assert.LessOrEqual(worst, 4, "Um bloco recebe no máximo a dona e 3 ajudantes, contando quem está a caminho.");
+            Assert.LessOrEqual(worstTotal, 12, "3 blocos ocupam no máximo 12 formigas.");
+        }
     }
 }

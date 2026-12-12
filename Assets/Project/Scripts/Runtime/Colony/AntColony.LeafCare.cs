@@ -74,17 +74,21 @@ namespace Fabula.Incrementant.Colony
         {
             const int food = (int)StorageKind.Food;
             if (!FoodDepot || !PlantGoesToLeafRoom || !AntRoles.TendsLeaves(ant.TaskRole) && ant.TaskRole != AntRole.Carrier ||
-                !SectionAllows(WorkSection.WasteRoom, ant) || _storeStock[food] - _storeOutgoing[food] <= 0 ||
+                !SectionAllows(WorkSection.LeafRoom, ant) || _storeStock[food] - _storeOutgoing[food] <= 0 ||
                 WasteDistance(LeafNutrientMode, ant.X, ant.Y) == FlowField.Unreachable)
                 return false;
             return TryStartTake(ant, StoreUse.LeafRoomPlant);
         }
 
-        /// <summary>Folhas que o papel cobre na sala: a lixeira 6, a comum 4 (como os canteiros da sala de nutrientes).</summary>
-        public static int LeafCareCapacity(AntRole role) => role == AntRole.Midden ? 6 : role == AntRole.Worker ? 4 : 0;
+        /// <summary>
+        /// Folhas que o papel cobre na sala: a lixeira 6 (+1 por etapa da WCF, REQ-102), a comum 4 (como os canteiros da sala
+        /// de nutrientes).
+        /// </summary>
+        public int LeafCareCapacity(AntRole role) =>
+            role == AntRole.Midden ? 6 + Effects.MiddenLeafCareBonus : role == AntRole.Worker ? 4 : 0;
 
-        /// <summary>Ritmo da folha que a formiga toca: a lixeira 4/3 da comum.</summary>
-        static float LeafCareRate(AntRole role) => role == AntRole.Midden ? 4f / 3f : 1f;
+        /// <summary>Ritmo da folha que a formiga toca: a lixeira 4/3 da comum, +10% por nível da WRT (REQ-102).</summary>
+        public float LeafCareRate(AntRole role) => role == AntRole.Midden ? 4f / 3f + Effects.MiddenCareRateBonus : 1f;
 
         /// <summary>A célula é da sala de folhas em nutrientes.</summary>
         bool IsLeafNutrientRoom(int x, int y) => _grid.IsWasteRoom(x, y) && _grid.GetWasteKind(x, y) == LeafNutrientMode;
@@ -257,7 +261,7 @@ namespace Fabula.Incrementant.Colony
             var cell = new Vector2Int(ant.TargetX, ant.TargetY);
             if (!NearCell(ant, cell))
             {
-                WalkToCell(ant, cell, _leafCareField, IsLeafNutrientRoom(ant.X, ant.Y));
+                WalkToCell(ant, cell, _leafCareField);
                 return;
             }
             ant.Interacting = true;

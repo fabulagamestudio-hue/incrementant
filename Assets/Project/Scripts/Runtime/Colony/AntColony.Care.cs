@@ -53,6 +53,10 @@ namespace Fabula.Incrementant.Colony
             _dewTendedPoints = 0;
             _dewTendCount = 0;
             _dewTendTargets.Clear();
+            _school = new RegionLoad { Blocks = CountStudentsInSchool() };
+            ResetCorpseTenders();
+            _schoolTargets.Clear();
+            _schoolBoosts.Clear();
         }
 
         void CountCare(Ant ant)
@@ -69,9 +73,19 @@ namespace Fabula.Incrementant.Colony
             }
             if (ant.TaskRole == AntRole.Worker)
                 _workerCount++;
+            if (ant.State == AntState.TendingCorpse)
+            {
+                CountCorpseTender(ant);
+                return;
+            }
             if (ant.State == AntState.TendingLeaves)
             {
                 CountLeafCare(ant);
+                return;
+            }
+            if (ant.State == AntState.Teaching)
+            {
+                CountTeaching(ant);
                 return;
             }
             bool nursery = ant.State == AntState.Tending || ant.State == AntState.MovingBrood || ant.State == AntState.FeedingBrood;
@@ -141,8 +155,24 @@ namespace Fabula.Incrementant.Colony
                            _nurseryField.Get(ant.X, ant.Y) != FlowField.Unreachable;
             bool garden = AntRoles.Gardens(ant.TaskRole) && SectionAllows(WorkSection.Garden, ant) && WantsTender(ant, _garden) &&
                           _curingField.Get(ant.X, ant.Y) != FlowField.Unreachable;
-            bool leaves = AntRoles.TendsLeaves(ant.TaskRole) && SectionAllows(WorkSection.WasteRoom, ant) && WantsTender(ant, _leafCare) &&
+            bool leaves = AntRoles.TendsLeaves(ant.TaskRole) && SectionAllows(WorkSection.LeafRoom, ant) && WantsTender(ant, _leafCare) &&
                           LeafCareReachable(ant);
+            // Escola (REQ-112): quem cuida do berçário cuida também das alunas, pela mesma seção do painel.
+            bool school = AntRoles.Tends(ant.TaskRole) && SectionAllows(WorkSection.Nursery, ant) && WantsTender(ant, _school) &&
+                          SchoolReachable(ant);
+            if (!nursery && !garden && !leaves && !school)
+                return false;
+            // A Escola só ganha das outras regiões quando é a mais carente; no empate, o berçário e as outras salas vêm antes.
+            if (school && (!nursery || Score(_school) > Score(_nursery)) && (!garden || Score(_school) > Score(_garden)) &&
+                (!leaves || Score(_school) > Score(_leafCare)))
+            {
+                ant.EggId = 0;
+                ant.Interacting = false;
+                ant.State = AntState.Teaching;
+                Join(ant, ref _school);
+                UpdateTeaching(ant);
+                return true;
+            }
             if (!nursery && !garden && !leaves)
                 return false;
             float best = nursery ? Score(_nursery) : garden ? Score(_garden) : Score(_leafCare);
@@ -230,24 +260,65 @@ namespace Fabula.Incrementant.Colony
 
         bool NearCell(Ant ant, Vector2Int cell) => Mathf.Abs(ant.X - cell.x) <= 1 && Mathf.Abs(ant.Y - cell.y) <= 1;
 
+        /// <summary>Células visitadas na busca do caminho de <see cref="WalkToCell"/> (a mesma folga da busca de trabalho livre).</summary>
+        const int WalkPathLimit = FreeWorkSearchLimit;
+
         /// <summary>
-        /// Um passo rumo à célula dentro da sala: entra nela pelo campo dado e, dentro, aproxima-se da célula. Ao entrar na
-        /// sala ou chegar ao fundo do campo, segue em linha reta até esse alvo, sem voltar ao campo: o campo leva ao ponto mais
-        /// perto de qualquer alvo (às vezes fora da sala, ao lado de outro canteiro), e alternar os dois a fazia ir e voltar
-        /// entre duas células (jardineira girando no começo do caminho, auto-save de 2026-10-28). Travada, volta ao campo.
+        /// Um passo rumo à célula: traça o caminho mais curto até ela (uma vez por alvo) e o segue. O campo da sala leva só à
+        /// sala mais perto do tipo, e a linha reta que vinha depois dele travava na parede quando o alvo estava em outra sala do
+        /// mesmo tipo: a lixeira e a fazendeira andavam em círculos entre as salas (pedido do desenvolvedor em 2026-12-08).
+        /// Sem caminho dentro do limite, desce o campo e, no fundo dele, vai em linha reta; travada, anda a esmo e traça de novo.
         /// </summary>
-        void WalkToCell(Ant ant, Vector2Int cell, FlowField entry, bool insideRoom)
+        void WalkToCell(Ant ant, Vector2Int cell, FlowField entry)
         {
-            int key = _grid.ToIndex(cell.x, cell.y) + 1;
+            int target = _grid.ToIndex(cell.x, cell.y);
+            int key = target + 1;
+            if (ant.DirectTo == key)
+            {
+                if (StepWalkPath(ant))
+                    return;
+                ant.DirectTo = 0;
+            }
+            if (ant.DirectTo != -key)
+            {
+                ant.ClearWalk();
+                int from = _grid.ToIndex(ant.X, ant.Y);
+                if (TracePathParents(from, target, WalkPathLimit))
+                {
+                    // O alvo fechado (cocho, lugar do corpo) fica fora do caminho: quem chama para ao lado dele.
+                    for (int c = _pathParent[from]; c >= 0; c = _pathParent[c])
+                    {
+                        if (c != target || _walkability.IsWalkableAt(target))
+                            ant.AddWalkStep(c);
+                    }
+                    ant.DirectTo = key;
+                    if (StepWalkPath(ant))
+                        return;
+                }
+                ant.DirectTo = -key;
+            }
             int d = entry.Get(ant.X, ant.Y);
-            if (insideRoom || d == 0)
-                ant.DirectTo = key;
-            if (ant.DirectTo != key && d != FlowField.Unreachable && d > 0 && StepDownhill(ant, entry))
+            if (d != FlowField.Unreachable && d > 0 && StepDownhill(ant, entry))
                 return;
             if (StepTowardsCell(ant, cell.x, cell.y, keepQueenRoom: false))
                 return;
             ant.DirectTo = 0;
             Wander(ant);
+        }
+
+        /// <summary>Um passo no caminho de <see cref="WalkToCell"/>; <c>false</c> = chegou ao fim ou o caminho foi cortado.</summary>
+        bool StepWalkPath(Ant ant)
+        {
+            if (ant.WalkArrived)
+                return false;
+            int w = _grid.Width;
+            int nx = ant.WalkNext % w, ny = ant.WalkNext / w;
+            int dx = nx - ant.X, dy = ny - ant.Y;
+            if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || dx == 0 && dy == 0 || !AntNavigation.IsWalkable(_grid, nx, ny))
+                return false;
+            ant.AdvanceWalk();
+            MoveTo(ant, DirectionOf(dx, dy));
+            return true;
         }
 
         // ---------------------------------------------------------------- berçário
@@ -326,7 +397,7 @@ namespace Fabula.Incrementant.Colony
             if (!NearCell(ant, spot))
             {
                 ant.Interacting = false;
-                WalkToCell(ant, spot, _nurseryField, _grid.IsNurseryRoom(ant.X, ant.Y));
+                WalkToCell(ant, spot, _nurseryField);
                 return;
             }
 
@@ -391,7 +462,7 @@ namespace Fabula.Incrementant.Colony
             if (!NearCell(ant, spot))
             {
                 ant.Interacting = false;
-                WalkToCell(ant, spot, _nurseryField, _grid.IsNurseryRoom(ant.X, ant.Y));
+                WalkToCell(ant, spot, _nurseryField);
                 return;
             }
             _brood.Feed(larva.Id);
@@ -417,7 +488,10 @@ namespace Fabula.Incrementant.Colony
         {
             int current = currentSlot % _nurserySpots.Count;
             int best = -1, ties = 0, bestLoad = int.MaxValue;
-            for (int i = 0; i < _nurserySpots.Count; i++)
+            // Só os pontos dos berços (REQ-196): a cria do chão (save antigo) vai para um berço; nunca volta ao chão.
+            int targets = NurseryTargetSpots;
+            for (int i = 0; i < targets; i++)
+
             {
                 if (i == current)
                     continue;
@@ -461,7 +535,7 @@ namespace Fabula.Incrementant.Colony
             ant.Interacting = true; // carregando a cria, é ela o bloco em interação
             if (!NearCell(ant, destination))
             {
-                WalkToCell(ant, destination, _nurseryField, _grid.IsNurseryRoom(ant.X, ant.Y));
+                WalkToCell(ant, destination, _nurseryField);
                 return;
             }
             // O destino foi escolhido vazio, mas no caminho outra cria pode ter sido largada nele (um ovo recém-trazido,
@@ -470,7 +544,7 @@ namespace Fabula.Incrementant.Colony
             if (better >= 0 && better != ant.DigX && _brood.PlacedAt(better) < _brood.PlacedAt(ant.DigX))
             {
                 ant.DigX = better;
-                WalkToCell(ant, _nurserySpots[better], _nurseryField, _grid.IsNurseryRoom(ant.X, ant.Y));
+                WalkToCell(ant, _nurserySpots[better], _nurseryField);
                 return;
             }
             _brood.EndMove(ant.EggId, ant.DigX);
@@ -509,7 +583,7 @@ namespace Fabula.Incrementant.Colony
                     continue;
                 float rate = Tree.GardenRate(ant.Role) * (ant.Role == AntRole.Gardener ? 1f / Effects.GardenerBedTime : 1f);
                 if (rate > 1f)
-                    GrownNutrients += _grid.ShaveBedGrowth(ant.TargetX, ant.TargetY, deltaTime * (rate - 1f));
+                    GrownNutrients += _grid.ShaveBedGrowth(ant.TargetX, ant.TargetY, deltaTime * (rate - 1f) * RoomRate(ant.TargetX, ant.TargetY));
             }
         }
 
@@ -588,7 +662,7 @@ namespace Fabula.Incrementant.Colony
             var cell = new Vector2Int(ant.TargetX, ant.TargetY);
             if (!NearCell(ant, cell))
             {
-                WalkToCell(ant, cell, _curingField, _grid.IsNutrientRoom(ant.X, ant.Y));
+                WalkToCell(ant, cell, _curingField);
                 return;
             }
 

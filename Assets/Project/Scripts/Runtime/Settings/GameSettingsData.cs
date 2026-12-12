@@ -48,6 +48,8 @@ namespace Fabula.Incrementant.Settings
         public bool BlockBuildOnRooms = true;
         /// <summary>Mostra a pintura das salas e depósitos no terreno; desligada, ela só aparece com um pincel de ambiente na mão.</summary>
         public bool ShowRooms = true;
+        /// <summary>Pinta de vermelho as marcas de trabalho que nenhuma formiga alcança (REQ-179); o aviso aparece com ela desligada.</summary>
+        public bool ShowUnreachable = true;
         /// <summary>Código do idioma (um de <c>Loc.Codes</c>); o padrão é o português do Brasil.</summary>
         public string Language = Texts.Loc.DefaultCode;
 
