@@ -901,13 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: "Pick up items job\nWork priority arrows\nNursery cribs\nSchool desks\nAphid farm stalls\nAphid farm work section\nWaste room and aphid farm progress bars"
     Removed: 
-    Modified: "One ant per loose item\nDew drops room status\nSeveral hospital beds built at once\nBuilding works use the loose pile outside\nCrib, desk and stall art\nProgress bar art\nProgress bar animations\nEvolution tree selection and node animation\nTermite alert above open windows\nText fitting in colony panel and Queen menu"
+    Modified: "One ant per loose item\nDew drops room status\nSeveral hospital beds built at once\nBuilding works use the loose pile outside\nCrib, desk and stall art\nProgress bar art\nProgress bar animations\nEvolution tree selection and node animation\nTermite alert above open windows\nText fitting in colony panel and Queen menu\nColony panel typography and exceptions"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Tarefa Pegar itens\nSetas de prioridade do trabalho\nBer\xE7os do ber\xE7\xE1rio\nCarteiras da escola\nBaias da fazenda de pulg\xF5es\nSe\xE7\xE3o de trabalho Fazenda de pulg\xF5es\nBarras de progresso das salas de res\xEDduos e da fazenda de pulg\xF5es"
       Removed: 
-      Modified: "Uma formiga por item solto\nStatus da sala Gotas de orvalho\nV\xE1rias camas do hospital em obra ao mesmo tempo\nObras usam o monte solto de fora\nArte dos ber\xE7os, carteiras e baias\nArte das barras de progresso\nAnima\xE7\xF5es das barras de progresso\nSele\xE7\xE3o e anima\xE7\xE3o dos n\xF3s da \xE1rvore de evolu\xE7\xE3o\nAlerta dos cupins acima das janelas abertas\nTextos dentro do painel da col\xF4nia e do menu Rainha"
+      Modified: "Uma formiga por item solto\nStatus da sala Gotas de orvalho\nV\xE1rias camas do hospital em obra ao mesmo tempo\nObras usam o monte solto de fora\nArte dos ber\xE7os, carteiras e baias\nArte das barras de progresso\nAnima\xE7\xF5es das barras de progresso\nSele\xE7\xE3o e anima\xE7\xE3o dos n\xF3s da \xE1rvore de evolu\xE7\xE3o\nAlerta dos cupins acima das janelas abertas\nTextos dentro do painel da col\xF4nia e do menu Rainha\nTipografia e exce\xE7\xF5es do painel da col\xF4nia"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
