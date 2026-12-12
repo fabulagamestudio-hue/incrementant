@@ -1,5 +1,5 @@
 ﻿{
-    "CreatedAt": "2026-12-11 16:50:04",
+    "CreatedAt": "2026-12-12 19:57:20",
     "Scripts": [
         {
             "Path": "Assets/Iung/Build Assistant/Editor/Menus/BuildAssistantMenu.cs",
@@ -243,15 +243,15 @@
         },
         {
             "Path": "Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs",
-            "Hash": "bf3018b5f4b3b450e0e00e8ec4dbec2b33e452c881e4c609a0c6672d38410ab6",
-            "Size": 160487,
-            "LastWriteTimeUtc": "2026-12-11T19:06:20.8153905Z"
+            "Hash": "148b848108d2c85aaffce98a89958cda0129c3243cb3ffa85dba65dfc5ceb90e",
+            "Size": 158782,
+            "LastWriteTimeUtc": "2026-12-12T21:43:52.4070119Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.Glossary.cs",
-            "Hash": "ba43b91c1aefdd35b29c38052192ee50ef8872a02290d46fb4fb83d23c922728",
-            "Size": 44485,
-            "LastWriteTimeUtc": "2026-12-10T18:20:57.0538888Z"
+            "Hash": "d339a7dedab98763efd3e34a0dd90b3eb42aa6865915cdc38e103f79abf70656",
+            "Size": 48362,
+            "LastWriteTimeUtc": "2026-12-12T21:43:36.1022485Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/Localization/LocalizationSetup.cs",
@@ -273,15 +273,21 @@
         },
         {
             "Path": "Assets/Project/Scripts/Editor/Setup/AntFarmSceneSetup.cs",
-            "Hash": "9e47e4899432d9a30ede79c2071ebfac4e050b265752cc25e190a43c17aa3170",
-            "Size": 30324,
-            "LastWriteTimeUtc": "2026-12-09T12:34:19.7051271Z"
+            "Hash": "1e511527fb8be5c59d098c787d6c38189ed61bf48b4fb2a6a75f10f97e2a050b",
+            "Size": 30509,
+            "LastWriteTimeUtc": "2026-12-12T13:02:31.2089009Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/Setup/PostProcessSetup.cs",
             "Hash": "fc487599f2560e91326f8efdead81670f0a79b02954626fe8140c9b93ee8d94e",
             "Size": 5257,
             "LastWriteTimeUtc": "2026-10-21T19:43:45.7193915Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Editor/Setup/ProgressBarArtSetup.cs",
+            "Hash": "06f6d088a7788f022de190ebc91cd49e9c59bee1f52d33012232a8a8e91aabe3",
+            "Size": 4089,
+            "LastWriteTimeUtc": "2026-12-12T13:02:25.1023664Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/Setup/TwigKitSetup.cs",
@@ -297,27 +303,33 @@
         },
         {
             "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Alerts.cs",
-            "Hash": "05d44e74746b11ce34a258a92db7cb9cb065ddddaf5854151fed533979772f9a",
-            "Size": 9362,
-            "LastWriteTimeUtc": "2026-12-10T14:17:48.7802565Z"
+            "Hash": "02c9d33221960327b5f570f252c50a0a9b1e8e7a7c9baa7cde03f265f4db318f",
+            "Size": 12974,
+            "LastWriteTimeUtc": "2026-12-12T18:51:48.6947203Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.ColonyPanel.cs",
-            "Hash": "e8f21643574c5f530aa8ed90e0b1e9e50a5fda7d08f99718fab3416eb3e8376f",
-            "Size": 40418,
-            "LastWriteTimeUtc": "2026-12-10T11:16:57.9140864Z"
+            "Hash": "699fac13e3029274316ad78953f4d43b93a89908978c3e354ea21de02938a15a",
+            "Size": 48061,
+            "LastWriteTimeUtc": "2026-12-12T19:32:19.1887331Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.cs",
-            "Hash": "e3bb0bf78b4862db5d1ca9a712c4902e38bc22aedcd8b5bcea1a21568e380322",
-            "Size": 94890,
-            "LastWriteTimeUtc": "2026-12-11T14:26:39.6598049Z"
+            "Hash": "05ae85121c17e522e058b8007650b11af9ac1615fcea02b2813e5f58b548171b",
+            "Size": 105311,
+            "LastWriteTimeUtc": "2026-12-12T20:35:59.2672132Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Evolution.cs",
-            "Hash": "92ccc4e1440a009eaf714c6a523ad74202ff4e795265f7b8de1d984cd4ac53d4",
-            "Size": 31538,
-            "LastWriteTimeUtc": "2026-12-09T10:49:07.4959688Z"
+            "Hash": "7f3daf7136a947afdb983dddbc6dd0fa1336a273ee8a00ea15e1e7e2e4e4c752",
+            "Size": 30997,
+            "LastWriteTimeUtc": "2026-12-12T20:35:59.3028722Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.EvolutionModes.cs",
+            "Hash": "dd0a92f42c31979ec71cf0a63d0f6b04191573c35a582522d09462eebe0a9f2a",
+            "Size": 18854,
+            "LastWriteTimeUtc": "2026-12-12T18:21:38.2442794Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Glossary.cs",
@@ -327,9 +339,15 @@
         },
         {
             "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs",
-            "Hash": "497eb6a3ca74cc02b1b93bb19db0721eb842b1840d441339f07f788f0f77b82d",
-            "Size": 32385,
-            "LastWriteTimeUtc": "2026-12-11T19:06:20.8163982Z"
+            "Hash": "e21e393cd4037c1271e20059beca9cc2a29d48fbdce64ec3ecd23fad125daec1",
+            "Size": 32117,
+            "LastWriteTimeUtc": "2026-12-12T20:36:54.1115845Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.RoomSheet.cs",
+            "Hash": "a042ba9c534f4cb137b8c6610b8a6451ded5d140323c8722a6ddcfef38a9aed1",
+            "Size": 8285,
+            "LastWriteTimeUtc": "2026-12-12T20:15:48.5370656Z"
         },
         {
             "Path": "Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Sandbox.cs",
@@ -387,9 +405,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Editor/UI/UiSpriteImporter.cs",
-            "Hash": "efff63da439f68ed174bbcbc0420ac82b63a199a3b80971aed1fe5af3887d7b9",
-            "Size": 5035,
-            "LastWriteTimeUtc": "2026-10-17T21:40:15.7371539Z"
+            "Hash": "c9b6a07dc1a217468978101af4962ef7d0ec03b86ca33a3eef4070ced3796eec",
+            "Size": 7005,
+            "LastWriteTimeUtc": "2026-12-12T13:02:08.3369966Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.AutoSave.cs",
@@ -399,9 +417,21 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs",
-            "Hash": "4d6c2e46c59e6a9e73ce6b98d29a852e930f7b4c0eb135faac50c8afed6a3550",
-            "Size": 104352,
-            "LastWriteTimeUtc": "2026-12-11T19:12:53.5237685Z"
+            "Hash": "7328d92a233ca6e57ad9b06faf14071f781322cb13c6630a6dd666d3597b95c0",
+            "Size": 111349,
+            "LastWriteTimeUtc": "2026-12-12T19:34:25.1729221Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Focus.cs",
+            "Hash": "54ebd2b5d00f0eba46f9083a8b0ed4e73251144a8a25a7d0927d4195ec92487e",
+            "Size": 4118,
+            "LastWriteTimeUtc": "2026-12-12T18:48:35.4709907Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Inspect.cs",
+            "Hash": "4cdaf4d9a36c21fcf6b532f22ab3f9d5f93156e5109b05f3bc1d5de4a1639eb4",
+            "Size": 4499,
+            "LastWriteTimeUtc": "2026-12-12T19:34:06.3537555Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Sandbox.cs",
@@ -411,9 +441,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs",
-            "Hash": "24e33c593ef25afb4534e3da08c78a4271f23c10b3b7a595bd387ecfc15ded68",
-            "Size": 94359,
-            "LastWriteTimeUtc": "2026-12-11T19:12:47.4282958Z"
+            "Hash": "0602662fb99c33a7f1a931787e995d5a90892a9bf35f2f535f1b6b886390bbca",
+            "Size": 94389,
+            "LastWriteTimeUtc": "2026-12-12T19:33:51.8433887Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.Light.cs",
@@ -422,10 +452,22 @@
             "LastWriteTimeUtc": "2026-10-21T19:43:45.7193915Z"
         },
         {
+            "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.Selection.cs",
+            "Hash": "fcf9b103f0d5070f23d0a5c721c028336d4103c4f67ff2b8ca9f95b9d1cc0dfb",
+            "Size": 2999,
+            "LastWriteTimeUtc": "2026-12-12T19:33:47.7339876Z"
+        },
+        {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/AntSwarmView.cs",
-            "Hash": "bdc910858190d954bd94c0f7f77ac20bb9319278f25702e5d23c1f3ac3edc79b",
-            "Size": 94275,
-            "LastWriteTimeUtc": "2026-12-09T12:18:55.7426256Z"
+            "Hash": "b1a76b2acf81cd251dffd365ee4ed0b2283484b4bf235f7d4198d0d47b1e8738",
+            "Size": 95499,
+            "LastWriteTimeUtc": "2026-12-12T13:28:03.4343722Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/AntFarm/BarFx.cs",
+            "Hash": "76d599d10d1192e5af02ae1d562fab036db7dbeed3ee5d29d46c5c38dcd75b18",
+            "Size": 6831,
+            "LastWriteTimeUtc": "2026-12-12T13:35:31.4449295Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/BroodView.cs",
@@ -488,10 +530,16 @@
             "LastWriteTimeUtc": "2026-10-23T14:41:30.7627351Z"
         },
         {
+            "Path": "Assets/Project/Scripts/Runtime/AntFarm/ProgressBarArt.cs",
+            "Hash": "3d6b68d5bfa9b6a7428cbf8d6f76e8ddacfe4cac88f4ffa149a1668cdd3f5d91",
+            "Size": 3528,
+            "LastWriteTimeUtc": "2026-12-12T12:59:53.3075586Z"
+        },
+        {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/ProgressBarsView.cs",
-            "Hash": "71dc9b2b2c3352bffa69b25fe72cb1474fd23297c19538146f17d9fd2482dc2c",
-            "Size": 5042,
-            "LastWriteTimeUtc": "2026-10-26T21:31:59.8030606Z"
+            "Hash": "f4a2e7be66adbff98d5108b0aeedd237f14a7bbf81d412fabdbd8ce36b649c50",
+            "Size": 6845,
+            "LastWriteTimeUtc": "2026-12-12T14:11:12.4060580Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/SceneryArtSet.cs",
@@ -555,9 +603,15 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/AntFarm/WorkshopView.cs",
-            "Hash": "93a5f5a2b2a77a1f00b7acd3714f9cfe8c16b978694931570f9d6091d71c4b00",
-            "Size": 17629,
-            "LastWriteTimeUtc": "2026-12-07T21:20:23.7787901Z"
+            "Hash": "cb729b57e183d7005b8df5367def1bdba7e13c7a9cc8f44bbb52634eafb3ee12",
+            "Size": 21214,
+            "LastWriteTimeUtc": "2026-12-12T12:31:13.0560259Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/AntFarm/WorldProgressBar.cs",
+            "Hash": "0e29711cf9d95a493c4a027d2ad0df5586fffd601a0bfdf2075a75e8ae617c97",
+            "Size": 18827,
+            "LastWriteTimeUtc": "2026-12-12T13:48:03.1898735Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Audio/ButtonSfx.cs",
@@ -597,9 +651,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/Ant.cs",
-            "Hash": "5bd2b86d7e2702b96f88da801eeb065d21b9be73615a27fd7b1809a8d2189da1",
-            "Size": 46580,
-            "LastWriteTimeUtc": "2026-12-10T11:50:59.8089206Z"
+            "Hash": "a11721b15513ce9ff3f4d92df767f78801caf5587146918cd0d21d199f7de907",
+            "Size": 49741,
+            "LastWriteTimeUtc": "2026-12-12T11:58:28.7501441Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Alerts.cs",
@@ -615,9 +669,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs",
-            "Hash": "d3712b861d06e763837f4e87cbfdacb59cfad68ca440a16f5380c67baf43115e",
-            "Size": 43820,
-            "LastWriteTimeUtc": "2026-12-11T13:10:57.4327222Z"
+            "Hash": "ed82d7f7d75978cbbcb65bc14af0f4a296cf0c631ed97eacff43220472b39063",
+            "Size": 45053,
+            "LastWriteTimeUtc": "2026-12-12T11:30:25.1008551Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Assist.cs",
@@ -639,39 +693,51 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Care.cs",
-            "Hash": "f8b3953941161b2147f855953629ac5c6426bec392f69b0daa5f607d355aa89e",
-            "Size": 28973,
-            "LastWriteTimeUtc": "2026-12-10T11:34:09.7985842Z"
+            "Hash": "31899b88fd53376df49c9b69835b6b56c30d0ebbb032cb241341771aa30a9338",
+            "Size": 29132,
+            "LastWriteTimeUtc": "2026-12-12T00:39:13.0894725Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Corpses.cs",
-            "Hash": "7c6444e642ec51ca5570bcc0925cb119c98511193cd90f4f4a1cb26ef8d5d6d9",
-            "Size": 27977,
-            "LastWriteTimeUtc": "2026-12-10T11:34:09.8000363Z"
+            "Hash": "f7c2347862b25a447e4f0ca93dcb66cd736bc1c5004015eb8a3fd06310f006f9",
+            "Size": 28752,
+            "LastWriteTimeUtc": "2026-12-12T14:11:01.9000849Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Cribs.cs",
+            "Hash": "aa2ba47413922a5c6962c6dc57dfcdff7e38b12f703e046ace3d55a5f24a44a4",
+            "Size": 30362,
+            "LastWriteTimeUtc": "2026-12-12T10:47:30.1110572Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.cs",
-            "Hash": "9f784fa7cad1d7162b6b30a9af4311a33f2c7cb40ea7a24ef2a5bc49860cbdfb",
-            "Size": 264964,
-            "LastWriteTimeUtc": "2026-12-11T19:33:19.1685740Z"
+            "Hash": "cb774fd3c898b2e3d89689a7eed2d1809528d05e76dabcd216ee4fca0d65fb05",
+            "Size": 268738,
+            "LastWriteTimeUtc": "2026-12-12T15:33:35.0682710Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Cultivation.cs",
-            "Hash": "0579a01b874cac93711c9fd3c3c64b758c60c5965748f013a37b2cac78c0a1af",
-            "Size": 68436,
-            "LastWriteTimeUtc": "2026-12-11T13:41:31.3871455Z"
+            "Hash": "224cc70d37b05b832d2b0fd4a795ad14ff281af5fb550b62b561e0cb791e450e",
+            "Size": 69500,
+            "LastWriteTimeUtc": "2026-12-12T12:04:44.7922678Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Desks.cs",
+            "Hash": "5db1e6107908c48554906c87b2896e87ddfc71c8d8209a362c1b10f30e27375b",
+            "Size": 27408,
+            "LastWriteTimeUtc": "2026-12-12T11:30:25.1019158Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Dew.cs",
-            "Hash": "3485ed3003405f0665bab92b08068973195266c278c88f875ef156ad58c6c188",
-            "Size": 33064,
-            "LastWriteTimeUtc": "2026-12-11T13:10:57.4386789Z"
+            "Hash": "5674c7421dc51c19a6597f1e7914392ef3828bd3fb5abf1aefe146aa71404c06",
+            "Size": 36974,
+            "LastWriteTimeUtc": "2026-12-12T10:47:09.5307978Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs",
-            "Hash": "a9045e2f758531e53d29873fc70ec26dec6c5f5f4e1fd492a4ddf188aeaf949b",
-            "Size": 62319,
-            "LastWriteTimeUtc": "2026-12-11T15:17:02.3888335Z"
+            "Hash": "f7e53d786c8722d7d758063afa325eedd4e30603f048ebb33e42afc246f6b1e6",
+            "Size": 62418,
+            "LastWriteTimeUtc": "2026-12-12T14:11:07.5033070Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs",
@@ -681,15 +747,15 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Fortify.cs",
-            "Hash": "f0677d67a5f9c4494256d6febe81a660952497b41c6f8e6d73bb57cf05391406",
-            "Size": 19287,
-            "LastWriteTimeUtc": "2026-12-10T11:15:30.0628938Z"
+            "Hash": "c1d75ddecb28848f02c95d22e99d84f8e7ee7d9c6a9efdd3ad10f6762560470a",
+            "Size": 20046,
+            "LastWriteTimeUtc": "2026-12-12T11:30:25.0998188Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs",
-            "Hash": "4a5cc84c2ad86a4c8cad7d2caba923f7ff8fefabbb666ec98ae1f806ec5e30ea",
-            "Size": 44624,
-            "LastWriteTimeUtc": "2026-12-11T13:10:57.4327222Z"
+            "Hash": "75bda14895ea832fba814c3ac42b67bc371890eed8997b30d72c9cf479e74b94",
+            "Size": 47159,
+            "LastWriteTimeUtc": "2026-12-12T12:04:04.9939994Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Fx.cs",
@@ -699,21 +765,21 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Hits.cs",
-            "Hash": "492060d8b7f6ef9b7e7a3db000792aeb7aaf760e4fc9dde35b8f24781c1fd00e",
-            "Size": 4032,
-            "LastWriteTimeUtc": "2026-10-26T23:30:54.2289889Z"
+            "Hash": "418e6ccc85eeab3e8675db5375cdf231e00e5a2d230a11d92a96d1c31ed87b59",
+            "Size": 4109,
+            "LastWriteTimeUtc": "2026-12-12T11:29:41.5618126Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Hospital.cs",
-            "Hash": "1868c925166ae8c893ce60b4f2ca47960f63335b2425072991de2ccd22732895",
-            "Size": 44528,
-            "LastWriteTimeUtc": "2026-12-11T13:41:31.3936343Z"
+            "Hash": "1fc9a48f07dfac836afdc73d59e5f840e8485924e7d776da5d5f6935db1aa189",
+            "Size": 46254,
+            "LastWriteTimeUtc": "2026-12-12T11:30:25.1019158Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs",
-            "Hash": "79c96a7317c1dd9b9bb41710ff4f19d47525750d8a6eeedd101dbcf2258c9015",
-            "Size": 65182,
-            "LastWriteTimeUtc": "2026-12-11T13:10:57.4327222Z"
+            "Hash": "ce475cfe036d9949f287629db75022585cafe05d22722d29fd82f08f2971a519",
+            "Size": 66813,
+            "LastWriteTimeUtc": "2026-12-12T11:30:25.1013811Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.LeafCare.cs",
@@ -732,6 +798,12 @@
             "Hash": "b17fba9d5a6f13a3e59120e0f16af21d8617f37b8f8d20c07bda9332e76bb9d2",
             "Size": 10819,
             "LastWriteTimeUtc": "2026-12-07T19:05:58.4934135Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.PileItems.cs",
+            "Hash": "f8f05512ed40e840173d473f0512a236530cffad4995a4db68e97a490996d5e6",
+            "Size": 9031,
+            "LastWriteTimeUtc": "2026-12-12T12:04:44.6334313Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.QueenRevival.cs",
@@ -753,27 +825,33 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Repair.cs",
-            "Hash": "6c109e12139e2b00f6bc1e5700fa3de92c9793e6bc1fe2b330f33594bb3e04dc",
-            "Size": 9847,
-            "LastWriteTimeUtc": "2026-12-10T11:15:30.0818937Z"
+            "Hash": "ca830cb386296cf7fae5a3f0aa455e69391b144ed5a07ec9b09dba560fa4da4b",
+            "Size": 10297,
+            "LastWriteTimeUtc": "2026-12-12T11:30:25.1003364Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Routing.cs",
-            "Hash": "8a5d14f3e47a29f8822570eeb50fca201df469414d2d147a6176ada36fbcd2dd",
-            "Size": 8593,
-            "LastWriteTimeUtc": "2026-12-10T00:42:45.9186904Z"
+            "Hash": "f1570b873f93e4d42a85caa4250e980a8568a42cf69bf523eebe982fde558bcc",
+            "Size": 8517,
+            "LastWriteTimeUtc": "2026-12-12T12:04:44.7120669Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.School.cs",
-            "Hash": "41082e22cb7af83cfeee497a7248c11ef61a7260c74021db4d42ee5f09de374a",
-            "Size": 30214,
-            "LastWriteTimeUtc": "2026-12-11T13:41:38.7007113Z"
+            "Hash": "59d3f399e9b8326d1fcfb31b403e9e6b0425211e11c4ec3f0cf178f40d456b6e",
+            "Size": 30858,
+            "LastWriteTimeUtc": "2026-12-12T11:02:23.2180214Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.SoilRoom.cs",
             "Hash": "441722e6181494089ad4c214c30af3a7a0f0c69aa483f7ca4cffbf2282db3aad",
             "Size": 18044,
             "LastWriteTimeUtc": "2026-12-10T11:34:09.7991345Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Stalls.cs",
+            "Hash": "7a39092c949dca3aa5623c6f0e1debc19def13a589233d909900fe3ecb675c5e",
+            "Size": 29880,
+            "LastWriteTimeUtc": "2026-12-12T12:00:59.0767936Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs",
@@ -795,21 +873,21 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Storage.cs",
-            "Hash": "d742dc4e93af6a79d0dd97e125512d78f134052a0d87691c801f6276eff5f276",
-            "Size": 82360,
-            "LastWriteTimeUtc": "2026-12-08T20:10:05.9037777Z"
+            "Hash": "617b12cbb50d147616ff0e03244e3f5001846510067386d1aaa2d2741f6dc93c",
+            "Size": 94629,
+            "LastWriteTimeUtc": "2026-12-12T12:04:44.5549229Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Waste.cs",
-            "Hash": "2c33016e55dd5eca89e97000f863c7c677134d85104a963d9d0677d5dc8b8147",
-            "Size": 42434,
-            "LastWriteTimeUtc": "2026-12-11T13:41:31.3866283Z"
+            "Hash": "e86f50beb3931c648ed17a8a2296fecc6db0be5c3ed4e965d026e64530f9cdbb",
+            "Size": 44627,
+            "LastWriteTimeUtc": "2026-12-12T14:10:57.3657401Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.Work.cs",
-            "Hash": "09c8a7a7dd143f777f8efb1834060983f8c0ad59e915d9a8cd55f80801012f36",
-            "Size": 30218,
-            "LastWriteTimeUtc": "2026-12-10T11:34:33.4061218Z"
+            "Hash": "4dd07405b992e78493aff22e4ca3784630df944997fd8ec1a7ed1e2f8742c419",
+            "Size": 34589,
+            "LastWriteTimeUtc": "2026-12-12T18:21:23.0444078Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/AntColony.WorkCall.cs",
@@ -837,9 +915,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/BroodCycle.cs",
-            "Hash": "93dd4423b488aa7ac72b9f1759a53f95a2701d3379dbfa6213fb5fad359854c9",
-            "Size": 26370,
-            "LastWriteTimeUtc": "2026-12-11T13:41:31.3861077Z"
+            "Hash": "42f2dbb2a388202d1a46cbb9474951cab3a05fe068f0082d2763c893c23b6c8a",
+            "Size": 26678,
+            "LastWriteTimeUtc": "2026-12-12T00:39:12.9896866Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/ColonySettings.cs",
@@ -849,9 +927,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/ColonyWork.cs",
-            "Hash": "116db73d09c4cb294d4e28bce2741b0e8a3a2a3de1a0a776e54ff195162da050",
-            "Size": 16375,
-            "LastWriteTimeUtc": "2026-12-10T11:34:09.8000363Z"
+            "Hash": "fef304546a6391126c5aeb3d633f94f799ca87f6066f33708b0723cd8b1d89a0",
+            "Size": 21298,
+            "LastWriteTimeUtc": "2026-12-12T12:04:44.8699485Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/FlowField.cs",
@@ -873,9 +951,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/QueenTree.cs",
-            "Hash": "69a2a144fb0e96739959a7228759215ff8573684abed9630594b59dd0c77700d",
-            "Size": 21733,
-            "LastWriteTimeUtc": "2026-12-11T12:09:13.8396209Z"
+            "Hash": "e9438f7e84324282a8a2bc2eb9a231e99de11a33a1bf4faadbe6d576e2f5b21e",
+            "Size": 21327,
+            "LastWriteTimeUtc": "2026-12-12T20:35:34.2919794Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs",
@@ -953,7 +1031,7 @@
             "Path": "Assets/Project/Scripts/Runtime/Juice/ButtonJuice.cs",
             "Hash": "04c9cbeed1364119100be20a068419830cddfa6fb2342632ee29f5e1e4485a9e",
             "Size": 9938,
-            "LastWriteTimeUtc": "2026-10-19T13:43:38.0305405Z"
+            "LastWriteTimeUtc": "2026-12-12T17:57:42.0310734Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Juice/Easing.cs",
@@ -1047,9 +1125,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs",
-            "Hash": "9a93731988cc73611629743044b7dee7fddc9174d371dcfed5bea26ce05b3d85",
-            "Size": 93429,
-            "LastWriteTimeUtc": "2026-12-11T13:37:16.1468875Z"
+            "Hash": "1132fd764c1a6cfa678b3bb3bdb803cbd31e04eafa4e1552f506db558f638fef",
+            "Size": 99006,
+            "LastWriteTimeUtc": "2026-12-12T18:21:23.0449239Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Save/SaveStorage.cs",
@@ -1083,9 +1161,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Tutorial/TutorialDirector.cs",
-            "Hash": "c99715ead7b60ef8df1c95bed1b95ab4101ed00db3641273c48ebfd512caebcd",
-            "Size": 21167,
-            "LastWriteTimeUtc": "2026-12-11T19:33:23.0331631Z"
+            "Hash": "502970de6082197a7f2b4a08337fc7eee429c56d60aa60524d1aa5d88cf312ef",
+            "Size": 21133,
+            "LastWriteTimeUtc": "2026-12-12T16:40:02.8187544Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/Tutorial/TutorialProgress.cs",
@@ -1095,15 +1173,15 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/AlertsPanel.cs",
-            "Hash": "7eefe7320e2bdf3f3b49e7b55d19da96b5867dc068fb5bcef8e2305469839e7d",
-            "Size": 15480,
-            "LastWriteTimeUtc": "2026-12-10T14:16:51.8530439Z"
+            "Hash": "eb0708c10a6eba97cbc8bc54deeaf254fbc66aa21609893485a1935241c2edd8",
+            "Size": 22939,
+            "LastWriteTimeUtc": "2026-12-12T20:03:03.6510618Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/AntFarmHud.cs",
-            "Hash": "dea630a3f6fe7cdec11ec882b77f98d83ce8f9974962651b3f44feb5b9bdad1b",
-            "Size": 52685,
-            "LastWriteTimeUtc": "2026-12-11T14:29:06.1960583Z"
+            "Hash": "57f8325d417e334ea8c525380600cb52be614a90f6d33b3aa7234d3f2789607f",
+            "Size": 51879,
+            "LastWriteTimeUtc": "2026-12-12T20:33:12.5992878Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/BuildVersionOverlay.cs",
@@ -1119,9 +1197,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/ColonyAlerts.cs",
-            "Hash": "4d301e1e630d0d1022f619d509fae47db248432477f0a3bc15ddc0ab53e5420c",
-            "Size": 34408,
-            "LastWriteTimeUtc": "2026-12-10T14:16:14.6171008Z"
+            "Hash": "f8a1b83afdcefcfd7299e032691cbafa65fc7b59fc962315e2fe918e140b4d7c",
+            "Size": 39176,
+            "LastWriteTimeUtc": "2026-12-12T20:03:03.6499045Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/ColonyMenuDrawer.cs",
@@ -1131,27 +1209,27 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/ColonyPanel.cs",
-            "Hash": "427d07a51972c62b7ac911f814408ce55868a5341ea9a07535a864153db397c8",
-            "Size": 39642,
-            "LastWriteTimeUtc": "2026-12-10T17:42:22.5658371Z"
+            "Hash": "e4d9b5d9858abd957c800678d150a2153da2f35ec07a4321276a080d316b34db",
+            "Size": 42003,
+            "LastWriteTimeUtc": "2026-12-12T20:33:12.6180717Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/ColonyPanel.Production.cs",
-            "Hash": "6dd6e4a3c3d23d14c32b79e7476f56bb16902f84f4c5c5d0b9f726dba99ee973",
-            "Size": 8637,
-            "LastWriteTimeUtc": "2026-12-07T20:55:09.8956352Z"
+            "Hash": "bf30033812722776b41bd9fd90d733ab85373bd40042b3fb0ecc0214b99a8459",
+            "Size": 16872,
+            "LastWriteTimeUtc": "2026-12-12T18:54:45.1109005Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/ColonyPanel.Routes.cs",
-            "Hash": "cba0038cbdac4dae4bd2b187f1025cff475d338e8baca54cdc20cb5adf1d204a",
-            "Size": 10270,
-            "LastWriteTimeUtc": "2026-12-10T00:43:12.3593819Z"
+            "Hash": "9d8cede5264d7192e45d3361aedeee2f68b33d7e17396174aa59a4d45af16224",
+            "Size": 13617,
+            "LastWriteTimeUtc": "2026-12-12T20:03:03.6505331Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/ColonyPanel.School.cs",
-            "Hash": "1d9408038b216a89e626b60900851c04c8710f5a36062ffc269df524f295d33f",
-            "Size": 17399,
-            "LastWriteTimeUtc": "2026-12-05T16:38:45.6953312Z"
+            "Hash": "88cf77ffd673e5acd851338850afc44802a802ce6ad4561955e1544c47ca3d19",
+            "Size": 17024,
+            "LastWriteTimeUtc": "2026-12-12T20:33:12.6185854Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/DiamondHitArea.cs",
@@ -1167,9 +1245,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/HiveTreeInfo.cs",
-            "Hash": "603fc1bf1547c8d2808fa2bbe2f861644d988c40c7c57238e4eda87e4934a114",
-            "Size": 3537,
-            "LastWriteTimeUtc": "2026-10-20T00:58:42.5880130Z"
+            "Hash": "cc858514bd044661e2cbda1933427c75eda9fdaff08e0ae777e822fb3d899ac5",
+            "Size": 3526,
+            "LastWriteTimeUtc": "2026-12-12T20:35:34.3149398Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/HudTooltips.cs",
@@ -1179,9 +1257,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/HudTooltipTexts.cs",
-            "Hash": "c350612ed3dda429e705509d638b18f6d1fb2a3f9177fa81ee7aa5b18ed95991",
-            "Size": 29091,
-            "LastWriteTimeUtc": "2026-12-11T19:06:20.8003184Z"
+            "Hash": "d5ebd4af88bbf9cf2d4865607d980e2afabde57b0a8be01c842241c23ad5651c",
+            "Size": 29298,
+            "LastWriteTimeUtc": "2026-12-12T21:43:58.2654392Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/PauseMenu.cs",
@@ -1190,10 +1268,22 @@
             "LastWriteTimeUtc": "2026-12-10T22:03:31.4643198Z"
         },
         {
+            "Path": "Assets/Project/Scripts/Runtime/UI/QueenPanel.cs",
+            "Hash": "4fa8e3798b9563c438c1ad9c8b80cbb6eeaec1c3b22042a0b66b05b6087860ee",
+            "Size": 21947,
+            "LastWriteTimeUtc": "2026-12-12T16:43:36.2866962Z"
+        },
+        {
             "Path": "Assets/Project/Scripts/Runtime/UI/RingGraphic.cs",
             "Hash": "59af4238ed7860b54134f3e60689c679a624713bcde935e64c9d8fddfc5b5a55",
             "Size": 1784,
             "LastWriteTimeUtc": "2026-10-26T11:07:02.2161199Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/UI/RoomSheet.cs",
+            "Hash": "f909d7094f19f0e1889b4bbc2359378ca28730e1c9228ade49d4cd8d93138e1a",
+            "Size": 10779,
+            "LastWriteTimeUtc": "2026-12-12T20:03:03.6515849Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/SettingsScreen.cs",
@@ -1202,16 +1292,40 @@
             "LastWriteTimeUtc": "2026-12-10T13:49:15.7739628Z"
         },
         {
+            "Path": "Assets/Project/Scripts/Runtime/UI/SkillListRow.cs",
+            "Hash": "8cc1292530f0607ab75ffc86e3c6d487cea264667e02ec4eeeb0aab6cf5a666e",
+            "Size": 2049,
+            "LastWriteTimeUtc": "2026-12-12T17:54:55.8031886Z"
+        },
+        {
             "Path": "Assets/Project/Scripts/Runtime/UI/SkillNodeWidget.cs",
-            "Hash": "36bf0cce24184e3928047652ed0a26be36e550b2fec16194473c8bcbaa942519",
-            "Size": 9259,
-            "LastWriteTimeUtc": "2026-12-08T21:57:01.4786491Z"
+            "Hash": "5be9f902a6a800fb2b2b26410ebec382a2be626b8dbb0ca4593fc7d169667924",
+            "Size": 12387,
+            "LastWriteTimeUtc": "2026-12-12T21:56:04.4003039Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/UI/SkillTreeFx.cs",
+            "Hash": "e772a9d4a88f66a94fcbc9db7575807118fe3dda0bb7c9e7f08a128148696796",
+            "Size": 9577,
+            "LastWriteTimeUtc": "2026-12-12T21:55:49.1948781Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/SkillTreeScreen.cs",
-            "Hash": "b65b5e702a33a8aa83eb8f46a6bc6942ee5d6d19d07eb83882685fe51a6dcfb5",
-            "Size": 38761,
-            "LastWriteTimeUtc": "2026-12-08T22:23:06.2413081Z"
+            "Hash": "183b4db7557d32610d5830ee7a78afa31fadcbb80dea24a962976fd952650775",
+            "Size": 41757,
+            "LastWriteTimeUtc": "2026-12-12T21:57:02.2180331Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/UI/SkillTreeScreen.SearchList.cs",
+            "Hash": "4df72659bff932440da1c39b4216fd0663ac523e2a4528ab668f2ce04a41b1a7",
+            "Size": 12551,
+            "LastWriteTimeUtc": "2026-12-12T18:03:09.9152619Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Runtime/UI/SkillTreeScreen.Upgrades.cs",
+            "Hash": "a1fa29126e566a6cf7ecb724decd5d32924e2a3838c3c540b0923eb4de330275",
+            "Size": 20151,
+            "LastWriteTimeUtc": "2026-12-12T20:03:14.1043174Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/UI/TermiteMarkers.cs",
@@ -1347,9 +1461,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/World/PixelGrid.Storage.cs",
-            "Hash": "625a673bb798717920f53deeb8878d877072fba2e2649bd3cc078e66bbf5ad7d",
-            "Size": 23046,
-            "LastWriteTimeUtc": "2026-12-08T14:59:22.2951076Z"
+            "Hash": "4f2b6efeb7d8b05b32f5581d7e3fac55991278ef87114a6bbb34bb721730aeea",
+            "Size": 22595,
+            "LastWriteTimeUtc": "2026-12-12T20:35:39.3972047Z"
         },
         {
             "Path": "Assets/Project/Scripts/Runtime/World/RainSimulation.cs",
@@ -1394,6 +1508,12 @@
             "LastWriteTimeUtc": "2026-10-18T00:03:06.5934998Z"
         },
         {
+            "Path": "Assets/Project/Scripts/Tests/EditMode/BarFxTests.cs",
+            "Hash": "56862a2bdaf04b7a16b57e6b0efcf386c8d635bfa4b3feb5dd0d5f0c90a64157",
+            "Size": 3851,
+            "LastWriteTimeUtc": "2026-12-12T13:35:31.4689231Z"
+        },
+        {
             "Path": "Assets/Project/Scripts/Tests/EditMode/BiomeTests.cs",
             "Hash": "28931d343c894260de60d21ff4f810dadfa5b29d72c05ffd1c9df712239fd7b5",
             "Size": 19975,
@@ -1407,9 +1527,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/BroodTests.cs",
-            "Hash": "ba51efa2f1a719e55889819c203a62c47d9a375bb8d536aa3322589dcd1ecd5f",
-            "Size": 26889,
-            "LastWriteTimeUtc": "2026-12-05T00:09:43.9147663Z"
+            "Hash": "2dfa265e2779ef9f8a7cbff76993781e8d290f27cfa5f5695ddb043901520c41",
+            "Size": 27398,
+            "LastWriteTimeUtc": "2026-12-12T00:44:20.1726916Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/BuildLoadTests.cs",
@@ -1460,16 +1580,28 @@
             "LastWriteTimeUtc": "2026-10-26T18:18:18.5898096Z"
         },
         {
+            "Path": "Assets/Project/Scripts/Tests/EditMode/CribTests.cs",
+            "Hash": "5f142db1718f7bbb8b7ef58be9b4c8b01e750d1c325673d3ba212a672a90fb8f",
+            "Size": 15105,
+            "LastWriteTimeUtc": "2026-12-12T10:49:36.4889662Z"
+        },
+        {
             "Path": "Assets/Project/Scripts/Tests/EditMode/CultivationTests.cs",
             "Hash": "4c060080ad4c2c93e0c9ec206f0361ec43ccfc4b3e690fdcacdf4f80d59d05f9",
             "Size": 22254,
             "LastWriteTimeUtc": "2026-10-26T16:03:41.8708480Z"
         },
         {
+            "Path": "Assets/Project/Scripts/Tests/EditMode/DeskTests.cs",
+            "Hash": "2cfe5e1441aa3c6a79263a811963ca68ac3a2faac2fef94e7c2497ed01bbfd54",
+            "Size": 15054,
+            "LastWriteTimeUtc": "2026-12-12T11:31:09.3308989Z"
+        },
+        {
             "Path": "Assets/Project/Scripts/Tests/EditMode/DewRoomTests.cs",
-            "Hash": "53caea4357db3e9da36243aeec2b2adc11c3ceebf7429d4eef88fa2b818adabd",
-            "Size": 33271,
-            "LastWriteTimeUtc": "2026-12-05T16:50:59.2508876Z"
+            "Hash": "cd25ba98b34dea4b5575d60b034cf3f413da87089a53c13114c255a4b503dc0d",
+            "Size": 35928,
+            "LastWriteTimeUtc": "2026-12-12T00:01:14.7993304Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/DigReservationTests.cs",
@@ -1491,9 +1623,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/FarmTests.cs",
-            "Hash": "8bf7329653cf1224f8e5038815ba823231801ff72ef07018bcefce60e92293bc",
-            "Size": 23734,
-            "LastWriteTimeUtc": "2026-12-11T15:17:13.9086077Z"
+            "Hash": "408ed7635b83109387bd4d47866ccd213572635ef49ef9df89f7e2475f0f8e07",
+            "Size": 25618,
+            "LastWriteTimeUtc": "2026-12-12T12:07:02.8239315Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/FieldRefreshDeferralTests.cs",
@@ -1545,9 +1677,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/HospitalTests.cs",
-            "Hash": "325b939b1ee0e4fe4c68cb997ea904ab924cdeff3efac0c2140a05ae57efc6e6",
-            "Size": 20909,
-            "LastWriteTimeUtc": "2026-12-10T11:53:29.3680865Z"
+            "Hash": "9e42771fc81d08e3e791156ea20276b70b66e14b30c030c1b7033cd7305f8feb",
+            "Size": 20923,
+            "LastWriteTimeUtc": "2026-12-12T10:49:36.5831135Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/JuiceTests.cs",
@@ -1605,9 +1737,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/NurseTests.cs",
-            "Hash": "4b3b399f47da6f6cf98aa2bebb653f6406bde39b5d303cd8d45c9b4f3ada5d47",
-            "Size": 11308,
-            "LastWriteTimeUtc": "2026-10-26T14:21:44.7242166Z"
+            "Hash": "fe8f37fe8885e474d41657de0e7c3564451e1aec57741e6394e0347ac6b17c7f",
+            "Size": 11400,
+            "LastWriteTimeUtc": "2026-12-12T00:44:20.2706943Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/NutrientDepotTests.cs",
@@ -1659,15 +1791,15 @@
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/QueenTreeTests.cs",
-            "Hash": "d0670fbf93674ceca178dbfc3b440d9d4c33e85664098215bd9d400bc245bc96",
-            "Size": 19336,
-            "LastWriteTimeUtc": "2026-12-07T14:03:02.9747247Z"
+            "Hash": "2561b8cd20c7a2e34078624348ff3f3f05ffeda83d3a776db030566c6e24a590",
+            "Size": 19428,
+            "LastWriteTimeUtc": "2026-12-12T00:44:20.3768754Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/RaidTests.cs",
-            "Hash": "d569adecdc49ffaaf5dcc3e769bc951900f08da8bc7c7a58bdf28b64b0f8f513",
-            "Size": 53665,
-            "LastWriteTimeUtc": "2026-12-11T00:32:51.0433761Z"
+            "Hash": "d438bfd6722fab2ef2f3d709c05a26ce8bfa1e8f1d716ccf0f923c9874714f61",
+            "Size": 53935,
+            "LastWriteTimeUtc": "2026-12-12T01:54:56.5541208Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/RainSimulationTests.cs",
@@ -1719,9 +1851,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/SchoolTests.cs",
-            "Hash": "1bf0667f977fddacdb6e1dbe3ce2e359eda54000881c1741418b38049cfd93e8",
-            "Size": 17909,
-            "LastWriteTimeUtc": "2026-12-05T15:07:04.4920122Z"
+            "Hash": "3330c38635c7013e0f0ca71ab5e8e20b418364efda4ffad00640c7d3d89fbf52",
+            "Size": 18017,
+            "LastWriteTimeUtc": "2026-12-12T11:03:47.4990035Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/SfxSynthTests.cs",
@@ -1731,9 +1863,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/SkillEffectTests.cs",
-            "Hash": "80973835432f13c0b88bf05e3126b740ee9f94adb69cec28fd799898b4745df8",
-            "Size": 99380,
-            "LastWriteTimeUtc": "2026-12-08T11:02:02.0752981Z"
+            "Hash": "c5eb15f1d699d874d7cbd199b18dea53fa7f8ce48ebd1b3c215b539f6db1283e",
+            "Size": 97921,
+            "LastWriteTimeUtc": "2026-12-12T00:56:58.1841647Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/SoilRoomTests.cs",
@@ -1746,6 +1878,12 @@
             "Hash": "d580c6642137ca06a090f466bb8e6c29a9d78c1666c4f3b0b3c2f94ab89fba51",
             "Size": 8114,
             "LastWriteTimeUtc": "2026-12-07T13:33:52.9497312Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Tests/EditMode/StallTests.cs",
+            "Hash": "a32950e435f3e81f2f37eb7094d6bc2966445aecd892260f23626a9b5ea1d227",
+            "Size": 8845,
+            "LastWriteTimeUtc": "2026-12-12T12:10:07.2219169Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/StickInsectCarcassTests.cs",
@@ -1779,9 +1917,9 @@
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/StorageTests.cs",
-            "Hash": "529785335ea308132418d1dda7a544795b766c44221399d8cca0c8bcac4f2ab2",
-            "Size": 39306,
-            "LastWriteTimeUtc": "2026-10-26T17:10:09.3021585Z"
+            "Hash": "6bb4ee848438160018106b5b8300729253c878bb6d7af9645830ff53d9c63eb6",
+            "Size": 41373,
+            "LastWriteTimeUtc": "2026-12-11T23:33:57.3540898Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/SurfaceSceneryTests.cs",
@@ -1866,6 +2004,12 @@
             "Hash": "72618db007cff3f18a2cb5a0c10b534d105822a60ac58a064d4a5589914893e2",
             "Size": 8265,
             "LastWriteTimeUtc": "2026-10-26T00:04:38.4237457Z"
+        },
+        {
+            "Path": "Assets/Project/Scripts/Tests/EditMode/WorkPriorityTests.cs",
+            "Hash": "022bf2153a746d9d4114d36b4674db4940296861fa6391882ac660af6fe8fba5",
+            "Size": 9209,
+            "LastWriteTimeUtc": "2026-12-11T22:49:24.1187041Z"
         },
         {
             "Path": "Assets/Project/Scripts/Tests/EditMode/WorkshopTests.cs",
