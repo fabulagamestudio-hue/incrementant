@@ -899,15 +899,15 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 4
     ManualVersionSuffix: 
-    Added: "Pick up items job\nWork priority arrows"
+    Added: "Pick up items job\nWork priority arrows\nNursery cribs"
     Removed: 
-    Modified: "One ant per loose item\nDew drops room status"
+    Modified: "One ant per loose item\nDew drops room status\nSeveral hospital beds built at once"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Tarefa Pegar itens\nSetas de prioridade do trabalho"
+      Added: "Tarefa Pegar itens\nSetas de prioridade do trabalho\nBer\xE7os do ber\xE7\xE1rio"
       Removed: 
-      Modified: "Uma formiga por item solto\nStatus da sala Gotas de orvalho"
+      Modified: "Uma formiga por item solto\nStatus da sala Gotas de orvalho\nV\xE1rias camas do hospital em obra ao mesmo tempo"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
