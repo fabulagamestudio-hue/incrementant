@@ -901,13 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: "Pick up items job\nWork priority arrows"
     Removed: 
-    Modified: One ant per loose item
+    Modified: "One ant per loose item\nDew drops room status"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Tarefa Pegar itens\nSetas de prioridade do trabalho"
       Removed: 
-      Modified: "Uma formiga por item solto"
+      Modified: "Uma formiga por item solto\nStatus da sala Gotas de orvalho"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
