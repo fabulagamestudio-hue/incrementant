@@ -55,8 +55,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1349787655
-    m_Localized: "Voc\xEA n\xE3o controla as formigas: marca onde cavar e para que
-      serve cada sala."
+    m_Localized: Marque onde cavar e o que cada sala vai ser. As formigas fazem o
+      resto.
     m_Metadata:
       m_Items: []
   - m_Id: 1349787656

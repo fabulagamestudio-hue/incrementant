@@ -55,8 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1349787655
-    m_Localized: 'You don''t control the ants: you mark where to dig and what each
-      room is for.'
+    m_Localized: Mark where to dig and what each room will be. The ants do the rest.
     m_Metadata:
       m_Items: []
   - m_Id: 1349787656

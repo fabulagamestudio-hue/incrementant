@@ -265,15 +265,19 @@ namespace Fabula.Incrementant.EditorTools.UI
             panel.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             Transform t = panel.transform;
 
+            // Textos com quebra de linha e margem lateral: sem isso a frase mais longa (e a versão en) vaza pela moldura.
+            const float textWidth = width - 2 * 72f;
             Text name = BuildText(t, "Nome", "INCREMENTANT", TextLarge, Ink, TextAnchor.UpperCenter);
-            Place(name.rectTransform, new Vector2(0, -92), new Vector2(width, 48));
+            Place(name.rectTransform, new Vector2(0, -92), new Vector2(textWidth, 48));
             Text tagline = BuildText(t, "Frase", "Um formigueiro que cresce pelo que você cava.", TextSmall, Ink, TextAnchor.UpperCenter);
-            Place(tagline.rectTransform, new Vector2(0, -150), new Vector2(width, 28));
+            tagline.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Place(tagline.rectTransform, new Vector2(0, -150), new Vector2(textWidth, 56));
             Text body = BuildText(t, "Texto",
-                                  "Você não controla as formigas: marca onde cavar e para que serve cada sala.",
+                                  "Marque onde cavar e o que cada sala vai ser. As formigas fazem o resto.",
                                   TextSmall, Ink, TextAnchor.UpperCenter);
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
             body.lineSpacing = 1.6f;
-            Place(body.rectTransform, new Vector2(0, -214), new Vector2(width, 240));
+            Place(body.rectTransform, new Vector2(0, -214), new Vector2(textWidth, 240));
 
             close = BuildButton(t, "Voltar", new Vector2(0.5f, 1), new Vector2(0, -(height - 84)), new Vector2(300, 48),
                                 "icons/arrow_left", "VOLTAR", true, out Image closeImage);

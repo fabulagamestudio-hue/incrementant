@@ -57,7 +57,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "menu.about", "SOBRE O JOGO", "ABOUT THE GAME");
             Add(l, "menu.quit", "SAIR", "QUIT");
             Add(l, "menu.name", "INCREMENTANT", "INCREMENTANT");
-            Add(l, "menu.about.body", "Você não controla as formigas: marca onde cavar e para que serve cada sala.", "You don't control the ants: you mark where to dig and what each room is for.");
+            Add(l, "menu.about.body", "Marque onde cavar e o que cada sala vai ser. As formigas fazem o resto.", "Mark where to dig and what each room will be. The ants do the rest.");
             Add(l, "menu.newcolony", "NOVA COLÔNIA", "NEW COLONY");
             Add(l, "menu.tutorial.ask", "Quer aprender o básico antes de começar?", "Want to learn the basics before you start?");
             Add(l, "menu.tutorial.hint", "O tutorial começa a colônia do zero.", "The tutorial starts the colony from scratch.");

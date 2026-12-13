@@ -142,7 +142,7 @@ Nenhuma ocorrência confirmada. Os `alerts.*` dizem o problema, o número e a sa
 |---|---|---|---|---|
 | `ui.back` | "[ESC] VOLTAR" / "[ESC] BACK" (glossário e histórico de versões) | REQ-207, 11 | "VOLTAR" / "BACK" | Nenhum: o ESC está em `glossary.tips`. |
 | `menu.tagline`, `menu.tagline.dot` | "Uma colônia em constante transformação" | 3 (frase serviria a qualquer jogo) | "Um formigueiro que cresce pelo que você cava." / "An anthill that grows as you dig." | Nenhum. Ver também o texto fixo em `AntFarmHudSetup.MainMenu.cs:270`. |
-| `menu.about.body` | "Cave, cultive e cuide da colônia.\nCada formiga tem o seu papel." | 6, 3 | "Você não controla as formigas: marca onde cavar e para que serve cada sala." / "You don't control the ants: you mark where to dig and what each room is for." | Nenhum. |
+| `menu.about.body` | "Cave, cultive e cuide da colônia.\nCada formiga tem o seu papel." | 6, 3 | "Você não controla as formigas: marca onde cavar e para que serve cada sala." / "You don't control the ants: you mark where to dig and what each room is for." | Nenhum. **Revisto em 2026-12-13:** a proposta caía no sinal 5 ("não X: Y") e vazava do painel; ficou "Marque onde cavar e o que cada sala vai ser. As formigas fazem o resto." / "Mark where to dig and what each room will be. The ants do the rest." |
 | `menu.difficulty.normal.body` | "O jogo como foi pensado: desafio e ritmo equilibrados." | 3 | "Ataques e produção no ritmo padrão." / "Raids and production at the standard pace." | Nenhum. |
 | `menu.difficulty.hard.body`, `menu.difficulty.easy.body` | "... Cada erro custa caro." / "... Para conhecer a colônia sem pressa." | 7 | Cortar a última frase de cada um. | Nenhum: os números ficam. |
 
