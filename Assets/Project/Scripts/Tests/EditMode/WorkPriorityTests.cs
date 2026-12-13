@@ -141,6 +141,66 @@ namespace Fabula.Incrementant.Tests
             Assert.IsTrue(sawTakers, "As formigas saem para buscar os itens soltos.");
         }
 
+        /// <summary>
+        /// Quicksave de 2026-12-13: Coleta acima de Pegar itens e Escavação, só grama do chão marcada para colher (nenhuma planta
+        /// em pé marcada) e terra marcada perto do formigueiro. A linha da Coleta só tentava o corte da planta em pé; sem
+        /// planta-alvo, a formiga descia a fila e a grama só saía pela busca da Escavação, depois da terra.
+        /// </summary>
+        [Test]
+        public void MarkedGrass_FollowsTheHarvestPriority()
+        {
+            var grid = new PixelGrid(400, 40);
+            for (int x = 0; x < grid.Width; x++)
+            {
+                grid.Set(x, 0, CellMaterial.Rock);
+                grid.SetSurfaceY(x, 20);
+                for (int y = 1; y <= 20; y++)
+                    grid.Set(x, y, CellMaterial.Dirt);
+            }
+            for (int x = 10; x <= 380; x++)
+            for (int y = 1; y <= 5; y++)
+                grid.Set(x, y, CellMaterial.Empty);
+            for (int x = 50; x <= 51; x++)
+            for (int y = 6; y <= 20; y++)
+                grid.Set(x, y, CellMaterial.Empty);
+            for (int x = 88; x <= 98; x++)
+            for (int y = 1; y <= 3; y++)
+                Assert.IsTrue(grid.SetQueenRoom(x, y, true));
+            for (int x = 20; x <= 30; x++)
+            for (int y = 1; y <= 3; y++)
+                Assert.IsTrue(grid.SetWasteRoom(x, y, true, (byte)WasteMode.LeavesToNutrient));
+            RoomLiningTests.LineAllRooms(grid);
+            for (int x = 36; x <= 47; x++)
+            for (int y = 6; y <= 10; y++)
+                Assert.IsTrue(grid.SetMarked(x, y, true));
+            for (int x = 140; x <= 151; x++)
+            {
+                grid.Set(x, 20, CellMaterial.Grass);
+                Assert.IsTrue(grid.SetMarked(x, 20, true));
+                Assert.IsTrue(grid.SetCollectMarked(x, 20, true));
+            }
+            AntColony colony = MakeColony(grid);
+            while (colony.Work.PriorityOf(WorkSection.Harvest) > colony.Work.PriorityOf(WorkSection.PickItems))
+                Assert.IsTrue(colony.Work.Move(WorkSection.Harvest, -1));
+
+            int Grass()
+            {
+                int n = 0;
+                for (int x = 140; x <= 151; x++)
+                    n += grid.IsTurfCollectMarked(x, 20) ? 1 : 0;
+                return n;
+            }
+            int markedDirt = grid.MarkedCount - Grass();
+            bool done = false;
+            for (float t = 0f; t < 300f && !done; t += Dt)
+            {
+                colony.Tick(Dt);
+                done = Grass() == 0;
+            }
+            Assert.IsTrue(done, "As formigas colhem a grama marcada.");
+            Assert.Greater(grid.MarkedCount, markedDirt / 2, "A grama veio antes da terra: a maior parte dela ainda estava marcada.");
+        }
+
         // Mundo de StorageTests: corredor de x 10 a 100 (y 1 a 3), poço em x 50, sala de nutrientes em x 60..80 e da rainha
         // em x 88..98; depósito de alimentos em x 20..26 e de construção em x 30..36.
         static PixelGrid MakeWorld()

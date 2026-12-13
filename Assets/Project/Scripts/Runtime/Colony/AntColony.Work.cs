@@ -415,7 +415,10 @@ namespace Fabula.Incrementant.Colony
                 case WorkSection.PickItems:
                     return TryPickItemsWork(ant);
                 case WorkSection.Harvest:
-                    return AntRoles.Harvests(ant.TaskRole) && TryCutWork(ant);
+                    // A folha do chão (pedaço solto e grama marcada) também é da Coleta, e vem antes do corte, como na
+                    // cortadeira. Antes só o corte da planta em pé contava aqui, e a grama marcada só saía pela busca da
+                    // Escavação, com a prioridade dela (quicksave de 2026-12-13).
+                    return AntRoles.Harvests(ant.TaskRole) && (TryGatherFallen(ant) || TryCutWork(ant));
                 case WorkSection.Dew:
                     // O cuidado da sala pronta não é da operária comum (só a jardineira, e quem empresta o papel, acelera as gotas).
                     return TryStartSoilFetch(ant, dewOnly: true) || ant.Role != AntRole.Worker && TryStartDewCare(ant);
