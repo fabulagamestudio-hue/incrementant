@@ -39,7 +39,7 @@ namespace Fabula.Incrementant.EditorTools.AntFarm
             // O tamanho de uma arte de células também pode ser múltiplo de oito.
             string relative = assetPath.Substring(SceneryFolder.Length);
             bool detailed = relative.StartsWith("Clovers/") || relative.StartsWith("DryLeaves/") ||
-                            relative.StartsWith("Flowers/") || relative.StartsWith("Grains/") ||
+                            relative.StartsWith("Grains/") ||
                             relative.StartsWith("Pebbles/");
             settings.spritePixelsPerUnit = detailed ? AntSpriteImporter.WorldPixelsPerCell : AntSpriteImporter.PixelsPerCell;
             // Durante a migração, os PNGs antigos conservam a importação anterior.

@@ -214,6 +214,7 @@
 | REQ-213 | 2026-12-13 | Plantas sem sobrepor laguinhos nem outras plantas no sorteio | PROGRAMMING | UNDEFINED | VERIFIED |
 | REQ-214 | 2026-12-13 | Corrigir o ponto de crescimento da planta (raiz no chão, na coluna certa) | PROGRAMMING | UNDEFINED | VERIFIED |
 | REQ-215 | 2026-12-13 | Corrigir a junção da planta com a terra e a água | PROGRAMMING, ART | UNDEFINED | VERIFIED |
+| REQ-216 | 2026-12-13 | Flores com um pixel por célula | ART | UNDEFINED | VERIFIED |
 
 ## Registros
 
@@ -267,6 +268,24 @@
   - 2026-12-13 — o desenvolvedor escolheu afundar a planta até o chão mais baixo sob a base (opção 1, entre esticar a base e barrar chão desnivelado).
   - 2026-12-13 — implementado: a linha da raiz é o chão mais baixo sob a base (`VegetationSimulation.GetRootY`), com o lado mais alto enterrado atrás do terreno; save versão 63 marca a regra e saves antigos mantêm a anterior. 75 testes direcionados passaram (`VegetationRootTests` novo) e, num mapa novo em Play Mode, a grama numa encosta de 3 células assentou sem vão. Falta a avaliação do desenvolvedor no jogo.
   - 2026-12-13 — aprovado pelo desenvolvedor no jogo.
+
+### REQ-216 — Flores com um pixel por célula
+
+- **Data de registro:** 2026-12-13
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** ART
+- **Descrição:** Pedido do desenvolvedor depois da grama (REQ-212): "vamos fazer as outras plantas que faltam, a flor etc". As 4 flores (`Art/Scenery/Flowers`) passam a uma célula por pixel, como a grama.
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** REQ-212
+- **Itens relacionados:** ART-054
+- **Referências:** [Cenário](../Assets/Project/Art/Scenery/README.md)
+- **Decisões pendentes:** a fibra do atlas continua só na grama; flores sem textura até o desenvolvedor pedir.
+- **Histórico:**
+  - 2026-12-13 — registrado na triagem (ordem 2/3, depois do commit da REQ-212); executado nesta sessão. `Source~/flower_hand.py` reduz os originais de 8 PPU (guardados em `Source~/Flowers8PPU/`) a uma célula por pixel e repinta sem contorno pintado; `SceneryArtImporter` passa `Flowers/` a 6 PPU; pivôs no centro da coluna da raiz. 40 testes EditMode de cenário, vegetação, biomas e caminhada passaram; captura em Play Mode com o quicksave.
+  - 2026-12-13 — primeira versão reprovada pelo desenvolvedor: a nervura do caule e as linhas e recortes entre pétalas deixavam a flor "metálica/pontiaguda". Caule redesenhado sobre a linha central suavizada, com largura constante e luz em tons vizinhos; pétalas lisas, claras no meio e um tom abaixo nas bordas. Aprovado ("ficou bom").
+  - 2026-12-13 — o desenvolvedor pediu as folhas da flor no mesmo estilo do caule: lisas, luz à esquerda e sombra à direita, sem nervura nem vinco. Falta ele conferir no jogo.
+  - 2026-12-13 — VERIFIED: o desenvolvedor aprovou as folhas novas ("aprovado"). Nota do Build Assistant registrada (7df798f).
 
 ### REQ-212 — Grama alta com um pixel por célula
 

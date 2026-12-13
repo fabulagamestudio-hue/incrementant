@@ -1,6 +1,6 @@
 # Elementos de cenário — pixel art
 
-> **Experimento 8x8 (branch `experimento/arte-8x8`, 2026-10-22):** os 38 PNGs refinados (Clovers, DryLeaves, Flowers, Grains, Pebbles) estão com metade do tamanho descrito abaixo, a 8 px por célula (`../Source~/halve_pixel_art.py`), e com contorno preto de 1 texel por dentro (`../Source~/outline_pixel_art.py`). Os legados de 6 PPU (Mushrooms, Tufts, Twigs) não mudaram: 1 pixel deles = 1 célula, e o shader `SceneryCells` desenha cada célula a 8 texels com o contorno preto (antes 16). Os exportadores ainda geram a 16. Ver `Scripts/Runtime/AntFarm/AntFarmGuide.md`, "Arte 8x8" e "Contorno preto". Desde 2026-10-23 os gravetos do jogo são montados por peças ([`../SceneryKits/`](../SceneryKits/README.md)); os PNGs de `Twigs/` só voltam se o campo **Twig Kit** do `SurfaceSceneryView` ficar vazio.
+> **Experimento 8x8 (branch `experimento/arte-8x8`, 2026-10-22):** os 38 PNGs refinados (Clovers, DryLeaves, Flowers, Grains, Pebbles; as flores saíram deste grupo em 2026-12-13, ver "Flores por células") estão com metade do tamanho descrito abaixo, a 8 px por célula (`../Source~/halve_pixel_art.py`), e com contorno preto de 1 texel por dentro (`../Source~/outline_pixel_art.py`). Os legados de 6 PPU (Mushrooms, Tufts, Twigs) não mudaram: 1 pixel deles = 1 célula, e o shader `SceneryCells` desenha cada célula a 8 texels com o contorno preto (antes 16). Os exportadores ainda geram a 16. Ver `Scripts/Runtime/AntFarm/AntFarmGuide.md`, "Arte 8x8" e "Contorno preto". Desde 2026-10-23 os gravetos do jogo são montados por peças ([`../SceneryKits/`](../SceneryKits/README.md)); os PNGs de `Twigs/` só voltam se o campo **Twig Kit** do `SurfaceSceneryView` ficar vazio.
 
 ## Grama alta por células (2026-12-13)
 
@@ -11,6 +11,10 @@ As 18 variantes de grama colhível (dez `Grass` e oito `Tufts`) são pintadas no
 - `python Source~/tuft_00_hand.py` refaz o `Tuft_00`, com as bordas de cada folha escolhidas à mão.
 - `python Source~/grass_hand.py [pasta_de_prévia]` repinta as outras 17 a partir dos originais de [Grass8PPU](Source~/Grass8PPU/) e [Tufts6PPU](Source~/Tufts6PPU/). Ele acompanha cada folha da ponta até a base (onde as folhas se juntam, as bordas seguem a inclinação que tinham) e põe na frente a mais clara do original. Mantém tamanho e pivô.
 - `Source~/grass_cells.py` só fornece a redução dos originais de 8 PPU a uma célula por pixel (`convert_cells`). Rodá-lo direto volta à conversão anterior, reprovada em 2026-12-13.
+
+## Flores por células (2026-12-13)
+
+Os quatro PNGs de `Flowers/` também usam 6 PPU e um pixel por célula, sem contorno pintado. `python Source~/flower_hand.py [pasta_de_prévia]` refaz as quatro a partir dos originais de [Flowers8PPU](Source~/Flowers8PPU/). O caule é redesenhado sobre a linha central do original suavizada, com largura constante; caule e folhas são lisos, com luz à esquerda e sombra à direita em tons vizinhos da rampa da grama. As pétalas são claras no meio e um tom abaixo nas bordas, as de trás um tom mais escuras, e o miolo é uma cúpula com luz no alto à esquerda. Nervura no caule, linhas escuras entre pétalas e recortes nas pontas foram reprovados em 2026-12-13 ("metálica/pontiaguda"). O pivô fica no centro da coluna da raiz.
 
 ## Atualização de 2026-10-21 — Pebbles
 
