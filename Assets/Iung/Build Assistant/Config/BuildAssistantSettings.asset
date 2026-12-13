@@ -901,23 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: 
     Removed: 
-    Modified: 'Plant spacing
-
-      New tall grass art
-
-      New flower art
-
-      New
-      clover art
-
-      Bug fixes'
+    Modified: 'Fix: gaps at grass steps'
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: 
       Removed: 
-      Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
-        flores\nNova arte dos trevos\nCorre\xE7\xF5es de bugs"
+      Modified: "Corre\xE7\xE3o: buracos nos degraus da grama"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
