@@ -899,92 +899,15 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 4
     ManualVersionSuffix: 
-    Added: 'Pick up items job
-
-      Work priority arrows
-
-      Nursery cribs
-
-      School
-      desks
-
-      Aphid farm stalls
-
-      Aphid farm work section
-
-      Waste
-      room and aphid farm progress bars
-
-      Collect, Repair and Fortify glossary
-      entries
-
-      Evolution purchase effects'
-    Removed: Mouse instructions in tooltips and the room card
-    Modified: 'One ant per loose item
-
-      Dew drops room status
-
-      Several
-      hospital beds built at once
-
-      Building works use the loose pile outside
-
-      Crib,
-      desk and stall art
-
-      Progress bar art
-
-      Progress bar animations
-
-      Evolution
-      tree selection and node animation
-
-      Termite alert above open windows
-
-      Text
-      fitting in colony panel and Queen menu
-
-      Colony panel typography and exceptions
-
-      Unified
-      Queen panel
-
-      Evolution screen list and graph modes
-
-      Alert actions,
-      production cards and destination grid
-
-      Single navigation menu and room
-      card
-
-      Mouse controls in the glossary and tutorial
-
-      Shorter interface
-      texts
-
-      Upgrade names
-
-      Glossary and tutorial terms'
+    Added: 
+    Removed: 
+    Modified: "Plant spacing\nFix: tall grass root"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Tarefa Pegar itens\nSetas de prioridade do trabalho\nBer\xE7os do ber\xE7\xE1rio\nCarteiras
-        da escola\nBaias da fazenda de pulg\xF5es\nSe\xE7\xE3o de trabalho Fazenda
-        de pulg\xF5es\nBarras de progresso das salas de res\xEDduos e da fazenda
-        de pulg\xF5es\nEntradas Coletar, Reparar e Fortificar no gloss\xE1rio\nEfeitos
-        na compra de evolu\xE7\xE3o"
-      Removed: "Instru\xE7\xF5es de mouse nas dicas e na ficha da sala"
-      Modified: "Uma formiga por item solto\nStatus da sala Gotas de orvalho\nV\xE1rias
-        camas do hospital em obra ao mesmo tempo\nObras usam o monte solto de fora\nArte
-        dos ber\xE7os, carteiras e baias\nArte das barras de progresso\nAnima\xE7\xF5es
-        das barras de progresso\nSele\xE7\xE3o e anima\xE7\xE3o dos n\xF3s da \xE1rvore
-        de evolu\xE7\xE3o\nAlerta dos cupins acima das janelas abertas\nTextos dentro
-        do painel da col\xF4nia e do menu Rainha\nTipografia e exce\xE7\xF5es do
-        painel da col\xF4nia\nPainel da Rainha unificado\nModos lista e gr\xE1fico
-        da tela Evolu\xE7\xE3o\nA\xE7\xF5es nos avisos, cart\xF5es da produ\xE7\xE3o
-        e grade de destinos\nMenu de navega\xE7\xE3o \xFAnico e ficha da sala\nControles
-        do mouse no gloss\xE1rio e no tutorial\nTextos da interface mais curtos\nNomes
-        das melhorias\nTermos do gloss\xE1rio e dos tutoriais"
+      Added: 
+      Removed: 
+      Modified: "Espa\xE7amento das plantas\nCorre\xE7\xE3o: raiz da grama alta"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
