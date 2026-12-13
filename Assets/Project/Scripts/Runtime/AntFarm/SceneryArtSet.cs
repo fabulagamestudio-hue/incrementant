@@ -61,6 +61,15 @@ namespace Fabula.Incrementant.AntFarm
                     if (sprite == null)
                         continue;
                     SceneryStamp stamp = SceneryStamp.FromSprite(sprite);
+                    // A colheita mede x a partir do centro da coluna da raiz. Um pivô na
+                    // borda dividiria cada pixel da folha entre duas células colhíveis.
+                    if (stamp != null && element == SceneryElement.Grass && stamp.VisualSprite == null)
+                    {
+                        int scale = SceneryStamp.ArtScale;
+                        int column = Mathf.Clamp(Mathf.FloorToInt(sprite.pivot.x), 0, stamp.Width / scale - 1);
+                        stamp = new SceneryStamp(stamp.Width, stamp.Height, stamp.Pixels,
+                                                 column * scale + scale / 2, stamp.PivotY);
+                    }
                     if (stamp == null)
                         Debug.LogError($"{name}: o sprite '{sprite.name}' precisa de Read/Write ligado no import (PNGs em Art/Scenery recebem isso sozinhos; reimporte).", sprite);
                     else

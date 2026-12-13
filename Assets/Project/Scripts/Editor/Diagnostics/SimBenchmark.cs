@@ -56,7 +56,7 @@ namespace Fabula.Incrementant.EditorTools.Diagnostics
             var litter = new LitterFall(Field<LitterSettings>("_litterSettings"), seed);
             var nectar = new NectarDrip(Field<NectarSettings>("_nectarSettings"), seed);
             var oreFall = new LooseOreFall(Field<OreFallSettings>("_oreFallSettings"));
-            vegetation.MarkPopulated(grid.Active);
+            vegetation.MarkPopulated(grid.Active, grid);
             snap.ApplyTo(vegetation);
             var colony = new AntColony(grid, colonySettings, layout, seed)
             {

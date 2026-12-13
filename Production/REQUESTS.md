@@ -1,7 +1,7 @@
 # Solicitações do desenvolvedor
 
 **Projeto:** Incrementant
-**Última atualização:** 2026-12-12
+**Última atualização:** 2026-12-13
 
 ## Índice
 
@@ -210,8 +210,81 @@
 | REQ-209 | 2026-12-12 | Auditar a interface do jogo com o checklist de sinais de IA (relatório, sem editar) | GAME_DESIGN, ART | UNDEFINED | VERIFIED |
 | REQ-210 | 2026-12-12 | Aplicar as correções aprovadas da auditoria de sinais de IA | PROGRAMMING | UNDEFINED | VERIFIED |
 | REQ-211 | 2026-12-12 | Dopamina na compra de habilidade da árvore de evolução | PROGRAMMING | UNDEFINED | VERIFIED |
+| REQ-212 | 2026-12-13 | Grama alta com um pixel por célula | ART, PROGRAMMING | UNDEFINED | VERIFIED |
+| REQ-213 | 2026-12-13 | Plantas sem sobrepor laguinhos nem outras plantas no sorteio | PROGRAMMING | UNDEFINED | VERIFIED |
+| REQ-214 | 2026-12-13 | Corrigir o ponto de crescimento da planta (raiz no chão, na coluna certa) | PROGRAMMING | UNDEFINED | VERIFIED |
+| REQ-215 | 2026-12-13 | Corrigir a junção da planta com a terra e a água | PROGRAMMING, ART | UNDEFINED | VERIFIED |
 
 ## Registros
+
+### REQ-213 — Plantas sem sobrepor laguinhos nem outras plantas no sorteio
+
+- **Data de registro:** 2026-12-13
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor: "o spawn aleatório das poças e plantas não devem intercalar para as plantas nunca ficarem lutando por prioridade de crescimento".
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** PRG-198
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md) ("Plantas", espaçamento)
+- **Decisões pendentes:** folga de 2 células (`Spacing`) assumida pelo agente; o desenvolvedor não respondeu se a regra entre plantas vizinhas também era desejada (aplicada).
+- **Histórico:**
+  - 2026-12-13 — registrado na triagem (ordem 1/3) e IMPLEMENTED: `VegetationSimulation.Crowded` barra a planta cuja forma, com folga, passa sobre laguinho ou encosta na vizinha da esquerda (ou na da entrada); save versão 62 aplica a regra só a saves novos. Unity compilou sem erros; `VegetationSpacingTests` (4) e `BiomeTests` passaram; suíte EditMode 927 passaram, 8 falharam (as mesmas 8 de antes da mudança: KI-082, StickInsect e SkillEffect), 63 ignorados. Não visto em Play Mode. Falta o desenvolvedor ver num mapa novo.
+  - 2026-12-13 — VERIFIED: o desenvolvedor abriu um mapa novo e confirmou ("funcionou!").
+
+### REQ-214 — Corrigir o ponto de crescimento da planta
+
+- **Data de registro:** 2026-12-13
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor (captura da grama sobre a beira do laguinho): corrigir o ponto de crescimento da planta.
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** REQ-212, PRG-199
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md)
+- **Decisões pendentes:** nenhuma
+- **Histórico:**
+  - 2026-12-13 — registrado na triagem; sugestão: Opus, ordem 2/3. Suspeita inicial: pivô da grama ajustado em `SceneryArtSet` na REQ-212.
+  - 2026-12-13 — causa: o sprite e a grade estavam alinhados entre si, mas o pivô herdado da arte de 8 PPU punha a raiz numa ponta da base (ex.: Grass_08 na coluna 5 de uma base 4–15), e a base de 9 a 19 células ficava pendurada para um lado. Pivô das dez gramas movido para o centro da base, na linha do chão (só os `.meta`). `SurfaceSceneryTests.Grass_ImportedVariantsAlignWithHarvestCells` agora confere o centro; 17 testes direcionados passaram e, num mapa novo em Play Mode, raiz, células e sprite coincidiram. Falta a avaliação do desenvolvedor no jogo.
+  - 2026-12-13 — aprovado pelo desenvolvedor no jogo.
+
+### REQ-215 — Corrigir a junção da planta com a terra e a água
+
+- **Data de registro:** 2026-12-13
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, ART
+- **Descrição:** Pedido do desenvolvedor (mesma captura): corrigir a junção da planta com a terra e a água.
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** REQ-213, REQ-214
+- **Itens relacionados:** REQ-212, PRG-200
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md)
+- **Decisões pendentes:** nenhuma
+- **Histórico:**
+  - 2026-12-13 — registrado na triagem; sugestão: Opus, ordem 3/3.
+  - 2026-12-13 — o desenvolvedor escolheu afundar a planta até o chão mais baixo sob a base (opção 1, entre esticar a base e barrar chão desnivelado).
+  - 2026-12-13 — implementado: a linha da raiz é o chão mais baixo sob a base (`VegetationSimulation.GetRootY`), com o lado mais alto enterrado atrás do terreno; save versão 63 marca a regra e saves antigos mantêm a anterior. 75 testes direcionados passaram (`VegetationRootTests` novo) e, num mapa novo em Play Mode, a grama numa encosta de 3 células assentou sem vão. Falta a avaliação do desenvolvedor no jogo.
+  - 2026-12-13 — aprovado pelo desenvolvedor no jogo.
+
+### REQ-212 — Grama alta com um pixel por célula
+
+- **Data de registro:** 2026-12-13
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** ART, PROGRAMMING
+- **Descrição:** Desenhar as folhas de grama alta na grade do jogo, como os tufos.
+- **Critérios de aceitação:** Cada pixel da arte ocupa uma célula de 8 × 8 texels, exibida a 16 × 16 pixels no zoom inicial.
+- **Dependências:** nenhuma
+- **Itens relacionados:** ART-053, PRG-197, PRG-201
+- **Referências:** [Cenário](../Assets/Project/Art/Scenery/README.md)
+- **Decisões pendentes:** nenhuma.
+- **Histórico:**
+  - 2026-12-13 — Convertidas dez variantes e ajustados o importador e o pivô. A Unity compilou e os 25 testes de cenário, coleta e desconexão passaram. Na Game view, a marcação e a remoção direta de 22 células respeitaram a grade. A suíte completa registrou nove falhas, duas em TerrainRenderCacheTests. Falta a avaliação do desenvolvedor.
+  - 2026-12-13 — Na primeira avaliação, o desenvolvedor apontou que as células de contorno pintadas na arte ficavam grossas ao lado da linha fina do shader. `grass_cells.py` passou a trocar essas células por cores vizinhas, e as dez variantes foram regeradas com o mesmo tamanho e o mesmo pivô. A troca também vale para os oito `Tufts`, que entram como grama colhível. Os 13 `SurfaceSceneryTests` passaram, e as capturas em Play, de longe e de perto, mostram só o contorno fino. Falta uma nova avaliação.
+  - 2026-12-13 — O desenvolvedor reprovou a conversão ("parece imagem reduzida") e aprovou o Tuft_00 redesenhado à mão: nervura diagonal, sombra em dois tons, fio de luz e sombra de contato só na base. Pediu textura nas células, como a terra: o shader `SceneryCells` ganhou a fibra da linha `PlantGrass` do atlas do terreno, ligada só na grama colhível (`PlantSprites.SetFiber`, força 0,6 no `SurfaceSceneryView`). As outras 17 variantes foram repintadas no mesmo padrão por `Art/Scenery/Source~/grass_hand.py`, com o mesmo tamanho e o mesmo pivô. Os 63 testes EditMode de cenário e vegetação passaram, e as capturas em Play de Tuft_00, Grass_05 e Tuft_06 mostram a fibra e o contorno do shader. Falta a avaliação do conjunto pelo desenvolvedor.
+  - 2026-12-13 — Conjunto aprovado pelo desenvolvedor no jogo.
 
 ### REQ-001 — Protótipo de viabilidade do formigário em pixels
 

@@ -19,6 +19,8 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] SurfaceScenerySettings _settings = new SurfaceScenerySettings();
         [Tooltip("Material com o shader Incrementant/SceneryCells (etapa 10): desenha cada célula da arte em 16x16, com contorno, realce e sombra. Usado nas camadas de perto e da frente e nas plantas colhíveis. Vazio: o pixel da arte chapado, como antes.")]
         [SerializeField] Material _cellMaterial;
+        [Tooltip("Força da fibra da linha PlantGrass do atlas do terreno sobre a grama colhível (shader SceneryCells, \"Fibra\"). 0 = desligada.")]
+        [SerializeField, Range(0f, 1.5f)] float _plantFiberStrength = 0.6f;
         [SerializeField] Color32 _skyTop = new Color32(120, 170, 215, 255);
         [SerializeField] Color32 _skyBottom = new Color32(190, 220, 235, 255);
         [Tooltip("Ordem de desenho: terreno = 0, formigas = 10.")]
@@ -168,6 +170,9 @@ namespace Fabula.Incrementant.AntFarm
             }
             library.Set(SceneryElement.Twig, stamps.ToArray());
         }
+
+        /// <summary>Repassa o atlas do terreno para a fibra da grama colhível (<see cref="PlantSprites.SetFiber"/>).</summary>
+        public void SetTileAtlas(TerrainTileAtlas atlas) => Plants().SetFiber(atlas, _plantFiberStrength);
 
         PlantSprites Plants()
         {

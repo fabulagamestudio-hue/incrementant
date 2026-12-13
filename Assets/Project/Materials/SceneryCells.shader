@@ -9,6 +9,9 @@
 // granulado em manchas de 2x2 texels. A posição é presa à grade de _DetailTexels, então
 // os grãos menores que uma célula (desenhados a 1/6) também caem nela. As cores vêm da paleta mestra nos PNGs; realce,
 // sombra e granulado só clareiam ou escurecem, como a luz do terreno.
+// Fibra (REQ-212, 2026-12-13): com _FiberStrength > 0, a cor de cada texel é multiplicada por (texel do atlas / média da
+// linha), como a terra faz com o _TileAtlas. O atlas é lido em coordenadas de mundo (8 texels por célula), na linha
+// _FiberRow; o PlantSprites liga só na grama colhível, numa cópia do material. Vem antes do contorno, que não muda.
 Shader "Incrementant/SceneryCells"
 {
     Properties
@@ -23,6 +26,10 @@ Shader "Incrementant/SceneryCells"
         _BevelTexels ("Largura do realce e da sombra, em texels", Range(1, 4)) = 1
         _Grain ("Granulado (manchas de 2x2 texels)", Range(0, 0.3)) = 0.08
         _BlendWidth ("Pontilhado entre células: largura (0 = desligado, 1 = gradiente na célula toda)", Range(0, 1)) = 0
+        _FiberAtlas ("Atlas do terreno para a fibra (o PlantSprites sobrescreve)", 2D) = "gray" {}
+        _FiberRow ("Linha do atlas da fibra (-1 = desligada)", Float) = -1
+        _FiberMean ("Média da linha da fibra", Color) = (0.5, 0.5, 0.5, 1)
+        _FiberStrength ("Força da fibra (0 = desligada)", Range(0, 1.5)) = 0
     }
 
     SubShader
@@ -51,9 +58,11 @@ Shader "Incrementant/SceneryCells"
                 float4 positionCS : SV_POSITION;
                 float4 color : COLOR;
                 float2 uv : TEXCOORD0;
+                float2 positionWS : TEXCOORD1;
             };
 
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
+            TEXTURE2D(_FiberAtlas); SAMPLER(sampler_FiberAtlas);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _MainTex_TexelSize;
@@ -66,6 +75,10 @@ Shader "Incrementant/SceneryCells"
                 float _BevelTexels;
                 float _Grain;
                 float _BlendWidth;
+                float4 _FiberAtlas_TexelSize;
+                float _FiberRow;
+                float4 _FiberMean;
+                float _FiberStrength;
             CBUFFER_END
 
             Varyings vert(Attributes input)
@@ -74,6 +87,7 @@ Shader "Incrementant/SceneryCells"
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.uv = input.uv;
                 output.color = input.color;
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz).xy;
                 return output;
             }
 
@@ -140,6 +154,18 @@ Shader "Incrementant/SceneryCells"
                 return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0;
             }
 
+            // Fator da fibra no texel d: o texel de mundo é d mais o deslocamento inteiro do sprite (arredondado, para não
+            // oscilar na borda do texel), dentro da linha _FiberRow do atlas (linhas quadradas, de baixo para cima).
+            half3 Fiber(float2 d, float2 positionWS)
+            {
+                float2 world = d + round(positionWS * _DetailTexels - (d + 0.5));
+                float size = _FiberAtlas_TexelSize.z;
+                float2 t = world - size * floor(world / size);
+                float2 uv = float2((t.x + 0.5) / size, (_FiberRow * size + t.y + 0.5) * _FiberAtlas_TexelSize.y);
+                half3 texel = SAMPLE_TEXTURE2D_LOD(_FiberAtlas, sampler_FiberAtlas, uv, 0).rgb;
+                return lerp(half3(1, 1, 1), texel / max(_FiberMean.rgb, 0.001), _FiberStrength);
+            }
+
             half4 frag(Varyings input) : SV_Target
             {
                 // Texel de detalhe (grade de _DetailTexels por célula) sob o fragmento.
@@ -158,6 +184,8 @@ Shader "Incrementant/SceneryCells"
                 c *= input.color;
                 if (c.a < 0.5)
                     return c;   // alfa parcial (sombras compostas): sem relevo
+                if (_FiberStrength > 0.0 && _FiberRow >= 0.0)
+                    c.rgb *= Fiber(d, input.positionWS);
 
                 // Contorno: algum vizinho direto é vazio.
                 float edge = (1.0 - Opaque(d + float2(1, 0))) + (1.0 - Opaque(d - float2(1, 0)))

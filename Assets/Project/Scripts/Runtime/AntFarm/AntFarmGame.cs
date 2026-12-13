@@ -717,7 +717,8 @@ namespace Fabula.Incrementant.AntFarm
             }
             if (snapshot != null)
             {
-                _vegetation.MarkPopulated(_grid.Active);
+                _vegetation.RootOnLowestBase = snapshot.PlantRootOnLowestBase;
+                _vegetation.MarkPopulated(_grid.Active, snapshot.PlantSpacing ? _grid : null);
                 snapshot.ApplyTo(_vegetation);
             }
             if (_colony != null)
@@ -776,6 +777,7 @@ namespace Fabula.Incrementant.AntFarm
                 _antsView.SetTileAtlas(_view.TileAtlas, _view.TileToneStrength);
             if (_scenery != null)
             {
+                _scenery.SetTileAtlas(_view.TileAtlas);
                 // Laguinhos: no procedural vêm do gerador (inclusive os ainda não gerados); na imagem, da água pintada.
                 TerrainGenerator generator = _generator;
                 PixelGrid grid = _grid;

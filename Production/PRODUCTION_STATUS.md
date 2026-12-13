@@ -7,9 +7,13 @@
 - **Engine:** Unity 6000.3.11f1, URP 17.3.0
 - **Plataformas-alvo:** Pendente de definição
 - **Marco atual:** Pendente de definição
-- **Última avaliação:** 2026-12-12
+- **Última avaliação:** 2026-12-13
 
 ## Resumo executivo
+
+A grama colhível usa um pixel por célula nas 18 variantes, pintadas no padrão do Tuft_00 desenhado à mão, com a fibra do atlas do terreno nas células (REQ-212 VERIFIED, ART-053, PRG-197 e PRG-201). Os 63 testes de cenário e vegetação passaram, as capturas em Play Mode conferem a arte e o desenvolvedor aprovou o conjunto no jogo em 2026-12-13.
+
+No jogo, o desenvolvedor pediu três ajustes (2026-12-13). O primeiro foi aprovado pelo desenvolvedor num mapa novo: plantas não nascem sobre laguinhos nem encostadas na vizinha (REQ-213 VERIFIED, PRG-198; save versão 62; suíte sem falha nova). O ponto de crescimento foi corrigido: a raiz da grama passou para o centro da base (REQ-214 VERIFIED, PRG-199; testes, Play Mode e aprovação do desenvolvedor no jogo). A junção com terra e água foi implementada: a planta nasce no chão mais baixo sob a base, com o lado mais alto enterrado (REQ-215 VERIFIED, PRG-200; save versão 63; testes, Play Mode e aprovação do desenvolvedor no jogo).
 
 Dopamina da compra na árvore em 2026-12-12 (REQ-211; PRG-196): comprar uma habilidade solta faíscas e anel dourados no nó, o nó estoura (mais forte em câmara, nó completo e marco de galeria), os nós liberados entram com pop e faíscas azuis, e o botão, o saldo e o título reagem; respeita Efeitos visuais. Aprovado pelo desenvolvedor no jogo (REQ-211 VERIFIED). Última pendência antes da build 0.3.4, segundo o desenvolvedor.
 
@@ -550,6 +554,9 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | REQ-208 | Checklist de sinais de interface feita por IA a partir da "Signs of AI writing" da Wikipedia | VERIFIED | UNDEFINED |
 | REQ-209 | Auditar a interface do jogo com o checklist de sinais de IA (relatório, sem editar) | VERIFIED | UNDEFINED |
 | REQ-210 | Aplicar as correções aprovadas da auditoria de sinais de IA | VERIFIED | UNDEFINED |
+| REQ-212 | Grama alta com um pixel por célula | VERIFIED | UNDEFINED |
+| REQ-214 | Corrigir o ponto de crescimento da planta (raiz no chão, na coluna certa) | VERIFIED | UNDEFINED |
+| REQ-215 | Corrigir a junção da planta com a terra e a água | VERIFIED | UNDEFINED |
 | REQ-211 | Dopamina na compra de habilidade da árvore de evolução | VERIFIED | UNDEFINED |
 
 Registro completo: [REQUESTS.md](REQUESTS.md)

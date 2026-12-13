@@ -13,6 +13,55 @@ namespace Fabula.Incrementant.Tests
         const int Detail = CellTileArt.TexelsPerCell;
 
         [Test]
+        public void Grass_ImportedVariantsAlignWithHarvestCells()
+        {
+            var set = ScriptableObject.CreateInstance<SceneryArtSet>();
+            try
+            {
+                var sprites = new Sprite[10];
+                for (int i = 0; i < sprites.Length; i++)
+                {
+                    sprites[i] = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(
+                        $"Assets/Project/Art/Scenery/Grass/Grass_{i:00}.png");
+                    Assert.IsNotNull(sprites[i]);
+                    Assert.AreEqual(6f, sprites[i].pixelsPerUnit);
+                    Assert.AreEqual(FilterMode.Point, sprites[i].texture.filterMode);
+                }
+                set.Set(SceneryElement.Grass, sprites);
+                var stamps = set.CreateLibrary().Get(SceneryElement.Grass);
+                Assert.AreEqual(sprites.Length, stamps.Length);
+                int scale = SurfaceSceneryPainter.PixelsPerCell;
+                for (int i = 0; i < stamps.Length; i++)
+                {
+                    var stamp = stamps[i];
+                    Assert.IsNull(stamp.VisualSprite);
+                    Assert.AreEqual(sprites[i].texture.width * scale, stamp.Width);
+                    Assert.AreEqual(128 * scale, stamp.Height);
+                    Assert.AreEqual(scale / 2, stamp.PivotX % scale);
+                    Assert.AreEqual(0, stamp.PivotY % scale);
+                    // A raiz (ponto de crescimento) fica no centro da base, na linha do chão (REQ-214).
+                    Texture2D texture = sprites[i].texture;
+                    Color32[] pixels = texture.GetPixels32();
+                    int row = stamp.PivotY / scale, left = -1, right = -1;
+                    for (int x = 0; x < texture.width; x++)
+                    {
+                        if (pixels[row * texture.width + x].a < 128)
+                            continue;
+                        if (left < 0)
+                            left = x;
+                        right = x;
+                    }
+                    Assert.GreaterOrEqual(left, 0, $"Grass_{i:00}: linha do chão vazia");
+                    Assert.AreEqual((left + right) / 2, stamp.PivotX / scale, $"Grass_{i:00}: raiz fora do centro da base");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(set);
+            }
+        }
+
+        [Test]
         public void PlantMask_AlignsFractionalPivotToArtPixelWithoutChangingSprite()
         {
             var texture = new Texture2D(64, 32, TextureFormat.RGBA32, false);

@@ -146,8 +146,11 @@ namespace Fabula.Incrementant.Save
         /// (<see cref="LegacyStalls"/>) e os outros aparecem em obra.
         /// 61: modo em que a tela Evolução abre (<see cref="TreeListMode"/>, REQ-206), no fim do arquivo. Saves anteriores
         /// abrem no GRÁFICO.
+        /// 62: sem mudança no arquivo; marca os saves feitos com o espaçamento das plantas (<see cref="PlantSpacing"/>, REQ-213).
+        /// 63: sem mudança no arquivo; marca os saves em que a planta nasce no chão mais baixo da base
+        /// (<see cref="PlantRootOnLowestBase"/>, REQ-215).
         /// </summary>
-        public const int CurrentVersion = 61;
+        public const int CurrentVersion = 63;
         /// <summary>
         /// Versão mais antiga que ainda carrega (a 2 volta sem sala pintada e com a rainha no ninho; a 2 e a 3 voltam sem
         /// sala de nutrientes e com 0 nutrientes).
@@ -237,6 +240,16 @@ namespace Fabula.Incrementant.Save
         /// anteriores à versão 5: as plantas voltam todas para fora (a que só tiver a linha do chão reinicia).
         /// </summary>
         public byte[] PlantSunk = Array.Empty<byte>();
+        /// <summary>
+        /// O save é da versão 62 ou mais nova: as plantas dele nasceram com o espaçamento de laguinhos e vizinhas
+        /// (<see cref="VegetationSimulation.MarkPopulated"/>). Antes, toda planta sorteada da área estava no mapa. Não é gravado.
+        /// </summary>
+        public bool PlantSpacing = true;
+        /// <summary>
+        /// O save é da versão 63 ou mais nova: a linha da raiz das plantas dele é o chão mais baixo sob a base
+        /// (<see cref="VegetationSimulation.RootOnLowestBase"/>). Antes, era a de cima do chão da coluna da raiz. Não é gravado.
+        /// </summary>
+        public bool PlantRootOnLowestBase = true;
         /// <summary>Por célula: planta atrás do material (material como byte, 0 = nenhuma) e o tom dela. Vazios antes da versão 6.</summary>
         public byte[] Behind = Array.Empty<byte>();
         public byte[] BehindShades = Array.Empty<byte>();
@@ -1114,6 +1127,8 @@ namespace Fabula.Incrementant.Save
                         Seed = r.ReadInt32(),
                         GridWidth = r.ReadInt32(),
                         GridHeight = r.ReadInt32(),
+                        PlantSpacing = version >= 62,
+                        PlantRootOnLowestBase = version >= 63,
                     };
                     s.Active = new RectInt(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
                     if (s.GridWidth < 3 || s.GridHeight < 3 || s.Active.width < 0 || s.Active.height < 0 ||

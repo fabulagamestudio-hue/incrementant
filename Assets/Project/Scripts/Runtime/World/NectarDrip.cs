@@ -89,7 +89,7 @@ namespace Fabula.Incrementant.World
             if (!vegetation.TryGetPlant(root, out PlantKind kind, out PlantShape shape, out _) || kind != PlantKind.Flower ||
                 vegetation.GetSunkRows(root) != 0)
                 return false;
-            int rootY = grid.GetSurfaceY(root) + 1;
+            int rootY = vegetation.GetRootY(grid, root);
             foreach (Vector2Int c in shape.Cells)
                 if (c.y == shape.Height - 1 && CellMaterials.IsPlant(grid.Get(root + c.x, rootY + c.y)))
                     return true;

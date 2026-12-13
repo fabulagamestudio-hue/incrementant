@@ -22,8 +22,8 @@ namespace Fabula.Incrementant.World
     public sealed class VegetationSettings
     {
         [Tooltip("Largura (em células) de cada faixa da superfície onde nasce no máximo uma planta (a raiz dela). As " +
-                 "touceiras de grama têm de 90 a 200 células de largura (arte 6x), então vizinhas se sobrepõem um pouco (a célula " +
-                 "comum é de quem cresceu primeiro). Toda a vegetação da superfície vem daqui: o cenário perto não pinta plantas.")]
+                 "touceiras de grama são largas, então a planta cuja forma encostaria na vizinha da esquerda (ou num laguinho) " +
+                 "não nasce (Spacing). Toda a vegetação da superfície vem daqui: o cenário perto não pinta plantas.")]
         [SerializeField, Min(4)] int _slotWidth = 100;
         [Tooltip("Chance de cada faixa ter uma planta.")]
         [SerializeField, Range(0f, 1f)] float _density = 0.85f;
@@ -46,6 +46,9 @@ namespace Fabula.Incrementant.World
         [SerializeField, Range(0.05f, 1f)] float _minHarvestGrowth = 1f;
         [Tooltip("Largura (em células) da faixa de cada flor no Canteiro de flores (documento 44): o canteiro é mais cheio que o gramado.")]
         [SerializeField, Min(4)] int _flowerSlotWidth = 50;
+        [Tooltip("Células livres entre as formas de duas plantas e entre uma planta e as colunas de um laguinho. A planta " +
+                 "sorteada que ficaria mais perto que isso não nasce, para nenhuma disputar célula com a vizinha ou com a água.")]
+        [SerializeField, Min(0)] int _spacing = 2;
 
         public int SlotWidth => Mathf.Max(4, _slotWidth);
         public float Density => _density;
@@ -57,6 +60,7 @@ namespace Fabula.Incrementant.World
         public int Clearance => _clearance;
         public float MinHarvestGrowth => _minHarvestGrowth;
         public int FlowerSlotWidth => Mathf.Max(4, _flowerSlotWidth);
+        public int Spacing => _spacing;
     }
 
     /// <summary>
@@ -181,8 +185,39 @@ namespace Fabula.Incrementant.World
         /// <summary>Plantas na área ativa.</summary>
         public int PlantCount => _plants.Count;
 
-        /// <summary>Colunas da raiz das plantas já nascidas (a linha da raiz é <c>GetSurfaceY(x) + 1</c>).</summary>
+        /// <summary>Colunas da raiz das plantas já nascidas (a linha da raiz é <see cref="GetRootY"/>).</summary>
         public IReadOnlyList<int> Plants => _plants;
+
+        /// <summary>
+        /// A planta nasce no chão mais baixo sob a linha da base da forma (REQ-215): onde o chão é mais alto, a base fica
+        /// enterrada atrás do terreno, e nunca sobra vão embaixo dela. Desligado (saves anteriores à versão 63), a linha
+        /// da raiz é a de cima do chão da própria coluna da raiz, como as plantas desses saves cresceram.
+        /// </summary>
+        public bool RootOnLowestBase { get; set; } = true;
+
+        /// <summary>
+        /// Linha da grade onde fica a linha 0 da forma da planta com raiz em <paramref name="x"/> (com nenhuma linha
+        /// enterrada). Depende só do solo original (<see cref="PixelGrid.GetSurfaceY"/>), então não muda com a escavação.
+        /// </summary>
+        public int GetRootY(PixelGrid grid, int x) =>
+            TryGetPlant(x, out _, out PlantShape shape, out _) ? RootY(grid, x, shape) : grid.GetSurfaceY(x) + 1;
+
+        int RootY(PixelGrid grid, int x, PlantShape shape)
+        {
+            int rootY = grid.GetSurfaceY(x) + 1;
+            if (!RootOnLowestBase)
+                return rootY;
+            // Cells vem de baixo para cima: as da linha 0 são as primeiras.
+            foreach (Vector2Int c in shape.Cells)
+            {
+                if (c.y > 0)
+                    break;
+                int cx = x + c.x;
+                if (cx >= 0 && cx < grid.Width)
+                    rootY = Mathf.Min(rootY, grid.GetSurfaceY(cx) + 1);
+            }
+            return rootY;
+        }
 
         /// <param name="grassShapes">
         /// Forma de cada variante de arte da grama (a silhueta do sprite, <see cref="PlantShape.FromPixels"/>); a planta
@@ -255,7 +290,7 @@ namespace Fabula.Incrementant.World
             row = minX = maxX = 0;
             if (!TryGetPlant(rootX, out _, out PlantShape shape, out _))
                 return false;
-            int rootY = grid.GetSurfaceY(rootX) + 1;
+            int rootY = RootY(grid, rootX, shape);
             for (int y = Mathf.Min(grid.Height - 1, rootY + shape.Height - 1); y >= rootY; y--)
             {
                 bool found = false;
@@ -510,16 +545,16 @@ namespace Fabula.Incrementant.World
             {
                 if (_populated[x])
                     continue;
-                int root = grid.GetSurfaceY(x) + 1;
+                bool hasPlant = TryGetPlant(x, out PlantKind kind, out PlantShape shape, out _);
+                int root = hasPlant ? RootY(grid, x, shape) : grid.GetSurfaceY(x) + 1;
                 if (root < area.yMin || root >= area.yMax)
                     continue; // o solo desta coluna ainda não foi gerado
-                bool hasPlant = TryGetPlant(x, out PlantKind kind, out PlantShape shape, out _);
                 // Planta que passa da borda da área gerada espera: fora dela as células não existem (IsOpen é falso) e a
                 // planta nasceria cortada ali para sempre. Sem marcar a coluna, é tentada de novo quando a área crescer.
                 if (hasPlant && !Fits(area, x, shape))
                     continue;
                 _populated[x] = true;
-                if (!hasPlant)
+                if (!hasPlant || Crowded(grid, x, shape))
                     continue;
                 _plants.Add(x);
                 Vector2 growth = _settings.InitialGrowth;
@@ -529,6 +564,67 @@ namespace Fabula.Incrementant.World
             }
         }
 
+        /// <summary>
+        /// A planta sorteada em <paramref name="x"/> não nasce: a forma, com <see cref="VegetationSettings.Spacing"/> de folga,
+        /// passa sobre um laguinho (<see cref="PixelGrid.GetLakeLevelY"/>) ou encosta na forma de uma planta sorteada à
+        /// esquerda (ou na da entrada, que tem preferência). Só olha a seed e os laguinhos, então dá o mesmo resultado em
+        /// qualquer ordem de geração. A vizinha que também não nasce por causa de outra ainda conta (regra conservadora).
+        /// </summary>
+        bool Crowded(PixelGrid grid, int x, PlantShape shape)
+        {
+            int gap = _settings.Spacing;
+            if (OverLake(grid, x, shape, gap))
+                return true;
+            if (x == AnchorX)
+                return false;
+            for (int o = Mathf.Max(0, x + shape.MinDx - gap - MaxReach()); o < x; o++)
+            {
+                if (Touches(grid, o, x, shape, gap))
+                    return true;
+            }
+            return AnchorX > x && Touches(grid, AnchorX, x, shape, gap);
+        }
+
+        static bool OverLake(PixelGrid grid, int x, PlantShape shape, int gap)
+        {
+            for (int cx = x + shape.MinDx - gap; cx <= x + shape.MaxDx + gap; cx++)
+            {
+                if (grid.GetLakeLevelY(cx) >= 0)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>A planta sorteada em <paramref name="other"/> (fora de laguinho) fica a menos de <paramref name="gap"/> da forma em <paramref name="x"/>.</summary>
+        bool Touches(PixelGrid grid, int other, int x, PlantShape shape, int gap)
+        {
+            if (!TryGetPlant(other, out _, out PlantShape s, out _) || OverLake(grid, other, s, gap))
+                return false;
+            return other + s.MaxDx + gap >= x + shape.MinDx && x + shape.MaxDx + gap >= other + s.MinDx;
+        }
+
+        /// <summary>Maior distância entre a raiz e a ponta lateral de qualquer forma possível (alcance da busca de vizinhas).</summary>
+        int MaxReach()
+        {
+            if (_maxReach >= 0)
+                return _maxReach;
+            int reach = 0;
+            foreach (PlantShape[] shapes in new[] { _grassShapes, _leafyShapes, _flowerShapes })
+            foreach (PlantShape s in shapes)
+                reach = Mathf.Max(reach, Mathf.Max(-s.MinDx, s.MaxDx));
+            // Sem arte, a forma é procedural: a mais alta de cada tipo é a mais larga.
+            int tallest = Mathf.Max(2, Mathf.Max(Mathf.Max(_settings.GrassHeight.x, _settings.GrassHeight.y),
+                                                 Mathf.Max(_settings.LeafyHeight.x, _settings.LeafyHeight.y)));
+            foreach (PlantKind kind in new[] { PlantKind.Grass, PlantKind.Leafy, PlantKind.Flower })
+            {
+                PlantShape s = PlantShape.Procedural(kind, tallest);
+                reach = Mathf.Max(reach, Mathf.Max(-s.MinDx, s.MaxDx));
+            }
+            return _maxReach = reach;
+        }
+
+        int _maxReach = -1;
+
         /// <summary>A forma da planta com raiz em <paramref name="x"/> cabe inteira (com folga de 1 coluna) na área gerada.</summary>
         static bool Fits(RectInt area, int x, PlantShape shape) =>
             x + shape.MinDx > area.xMin && x + shape.MaxDx < area.xMax - 1;
@@ -537,7 +633,12 @@ namespace Fabula.Incrementant.World
         /// Dá as colunas de <paramref name="area"/> por vistas sem mexer na grade (ao carregar um save, as plantas
         /// salvas já estão nas células e não podem nascer de novo).
         /// </summary>
-        public void MarkPopulated(RectInt area)
+        /// <param name="spacingGrid">
+        /// Grade de um save feito com o espaçamento (GameSnapshot.PlantSpacing): a planta barrada por
+        /// <see cref="Crowded"/> não estava nele e não entra. Null (save mais antigo): toda planta sorteada da área entra,
+        /// porque todas já estavam no mapa.
+        /// </param>
+        public void MarkPopulated(RectInt area, PixelGrid spacingGrid = null)
         {
             for (int x = Mathf.Max(area.xMin + 1, 0); x < Mathf.Min(area.xMax - 1, _populated.Length); x++)
             {
@@ -547,7 +648,7 @@ namespace Fabula.Incrementant.World
                 if (hasPlant && !Fits(area, x, shape))
                     continue; // não estava no save (não coube na área): nasce quando a área crescer
                 _populated[x] = true;
-                if (hasPlant)
+                if (hasPlant && (spacingGrid == null || !Crowded(spacingGrid, x, shape)))
                     _plants.Add(x);
             }
             _populatedArea = default; // o próximo Populate confere a área ativa de novo
@@ -628,9 +729,10 @@ namespace Fabula.Incrementant.World
         /// </summary>
         int Grow(PixelGrid grid, int x, PlantShape shape, CellMaterial material)
         {
-            int rootY = grid.GetSurfaceY(x) + 1;
-            if (!grid.IsSolid(x, rootY - 1))
+            // Chão firme no topo do solo da coluna da raiz (cavado, a planta para de crescer).
+            if (!grid.IsSolid(x, grid.GetSurfaceY(x)))
                 return 0;
+            int rootY = RootY(grid, x, shape);
 
             int sunk = Mathf.Min(_sunk[x], shape.Height);
             Vector2Int[] cells = shape.Cells;
@@ -741,7 +843,7 @@ namespace Fabula.Incrementant.World
         /// </summary>
         int Sprout(PixelGrid grid, int x, PlantShape shape, CellMaterial material, int sunk)
         {
-            int rootY = grid.GetSurfaceY(x) + 1;
+            int rootY = RootY(grid, x, shape);
             int oldSunk = Mathf.Min(_sunk[x], shape.Height);
             int removed = 0;
             foreach (Vector2Int c in shape.Cells)

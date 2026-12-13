@@ -19,6 +19,8 @@ namespace Fabula.Incrementant.AntFarm
         readonly int _sortingOrder;
         readonly Material _material;
         Material _detailedMaterial;
+        /// <summary>Cópia de _material com a fibra do atlas ligada (<see cref="SetFiber"/>); só a grama usa.</summary>
+        Material _fiberMaterial;
         readonly SceneryStamp[][] _stamps = new SceneryStamp[3][];
         readonly PlantShape[][] _shapes = new PlantShape[3][];
         readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
@@ -32,6 +34,7 @@ namespace Fabula.Incrementant.AntFarm
             public Texture2D Texture;
             public Sprite Sprite;
             public SceneryStamp Stamp;
+            public PlantKind Kind;
             public PlantShape Shape;
             public Color32[] Pixels;
             /// <summary>Por célula da forma: 0 = colhida, 1 = presente, 2 = presente e marcada.</summary>
@@ -77,6 +80,37 @@ namespace Fabula.Incrementant.AntFarm
             _shapes[(int)kind] = shapes;
         }
 
+        /// <summary>
+        /// Liga na grama a textura de fibra da linha <see cref="CellMaterial.PlantGrass"/> do atlas do terreno (shader
+        /// SceneryCells, "Fibra"), como a terra usa o atlas. Sem atlas, sem material de células ou com força 0, desliga.
+        /// </summary>
+        public void SetFiber(TerrainTileAtlas atlas, float strength)
+        {
+            Texture2D texture = atlas?.Texture;
+            if (_material == null || texture == null || strength <= 0f || texture.width <= 0)
+            {
+                if (_fiberMaterial != null)
+                {
+                    Object.Destroy(_fiberMaterial);
+                    _fiberMaterial = null;
+                }
+            }
+            else
+            {
+                _fiberMaterial ??= new Material(_material) { name = "PlantFiber", hideFlags = HideFlags.DontSave };
+                int row = (int)CellMaterial.PlantGrass;
+                _fiberMaterial.SetTexture("_FiberAtlas", texture);
+                _fiberMaterial.SetFloat("_FiberRow", row);
+                _fiberMaterial.SetColor("_FiberMean", atlas.Mean(row));
+                _fiberMaterial.SetFloat("_FiberStrength", strength);
+            }
+            foreach (Entry entry in _entries.Values)
+                if (entry.Mask == null && entry.Renderer != null && _material != null)
+                    entry.Renderer.sharedMaterial = MaterialFor(entry.Kind);
+        }
+
+        Material MaterialFor(PlantKind kind) => kind == PlantKind.Grass && _fiberMaterial != null ? _fiberMaterial : _material;
+
         /// <summary>Some com os sprites do mapa anterior (as plantas do mapa novo nascem em outras colunas).</summary>
         public void Clear()
         {
@@ -98,12 +132,13 @@ namespace Fabula.Incrementant.AntFarm
 
             foreach (int x in plants)
             {
+                int rootY = vegetation.GetRootY(grid, x);
                 if (!_entries.TryGetValue(x, out Entry entry))
                 {
                     if (!vegetation.TryGetPlant(x, out PlantKind kind, out PlantShape shape, out int variant))
                         continue;
                     SceneryStamp[] stamps = _stamps[(int)kind];
-                    entry = Create(x, stamps[Mathf.Min(variant, stamps.Length - 1)], shape, grid, mapOrigin);
+                    entry = Create(x, kind, stamps[Mathf.Min(variant, stamps.Length - 1)], shape, rootY, mapOrigin);
                     _entries.Add(x, entry);
                 }
                 int sunk = vegetation.GetSunkRows(x);
@@ -114,18 +149,24 @@ namespace Fabula.Incrementant.AntFarm
                     Vector3 position = entry.Renderer.transform.position;
                     entry.Renderer.transform.position = new Vector3(position.x, entry.BaseY - sunk, position.z);
                 }
-                Refresh(entry, grid, x, markTint, markStrength);
+                Refresh(entry, grid, x, rootY, markTint, markStrength);
             }
         }
 
-        Entry Create(int x, SceneryStamp stamp, PlantShape shape, PixelGrid grid, Vector3 mapOrigin)
+        /// <param name="rootY">Linha da raiz (<see cref="VegetationSimulation.GetRootY"/>).</param>
+        Entry Create(int x, PlantKind kind, SceneryStamp stamp, PlantShape shape, int rootY, Vector3 mapOrigin)
         {
             if (stamp.VisualSprite != null)
-                return CreateDetailed(x, stamp, shape, grid, mapOrigin);
+            {
+                Entry detailed = CreateDetailed(x, stamp, shape, rootY, mapOrigin);
+                detailed.Kind = kind;
+                return detailed;
+            }
             int ppc = SurfaceSceneryPainter.PixelsPerCell;
             var entry = new Entry
             {
                 Stamp = stamp,
+                Kind = kind,
                 Shape = shape,
                 Pixels = new Color32[stamp.Pixels.Length],
                 State = new byte[shape.Cells.Length],
@@ -150,10 +191,10 @@ namespace Fabula.Incrementant.AntFarm
             entry.Renderer = go.AddComponent<SpriteRenderer>();
             entry.Renderer.sortingOrder = _sortingOrder;
             if (_material != null)
-                entry.Renderer.sharedMaterial = _material;
+                entry.Renderer.sharedMaterial = MaterialFor(kind);
             entry.Renderer.sprite = entry.Sprite;
-            // Pivô no centro da coluna da raiz, no topo do chão: as células da forma caem sobre as da grade.
-            entry.BaseY = mapOrigin.y + grid.GetSurfaceY(x) + 1;
+            // Pivô no centro da coluna da raiz, na linha da raiz: as células da forma caem sobre as da grade.
+            entry.BaseY = mapOrigin.y + rootY;
             go.transform.position = new Vector3(mapOrigin.x + x + 0.5f, entry.BaseY, mapOrigin.z);
             // Força o primeiro desenho de todas as células.
             for (int i = 0; i < entry.State.Length; i++)
@@ -161,7 +202,7 @@ namespace Fabula.Incrementant.AntFarm
             return entry;
         }
 
-        Entry CreateDetailed(int x, SceneryStamp stamp, PlantShape shape, PixelGrid grid, Vector3 mapOrigin)
+        Entry CreateDetailed(int x, SceneryStamp stamp, PlantShape shape, int rootY, Vector3 mapOrigin)
         {
             if (_detailedMaterial == null)
             {
@@ -175,7 +216,7 @@ namespace Fabula.Incrementant.AntFarm
             {
                 Stamp = stamp, Shape = shape, Sprite = stamp.VisualSprite, Mask = mask,
                 Pixels = mask.Pixels, State = new byte[shape.Cells.Length], Properties = new MaterialPropertyBlock(),
-                BaseY = mapOrigin.y + grid.GetSurfaceY(x) + 1 + mask.VisualOffset.y,
+                BaseY = mapOrigin.y + rootY + mask.VisualOffset.y,
                 Texture = new Texture2D(mask.Width, mask.Height, TextureFormat.RGBA32, false, true)
                 { name = $"PlantMask_{x}", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp },
             };
@@ -197,9 +238,8 @@ namespace Fabula.Incrementant.AntFarm
             return entry;
         }
 
-        static void Refresh(Entry entry, PixelGrid grid, int x, Color32 markTint, float markStrength)
+        static void Refresh(Entry entry, PixelGrid grid, int x, int rootY, Color32 markTint, float markStrength)
         {
-            int rootY = grid.GetSurfaceY(x) + 1;
             bool changed = false;
             Vector2Int[] cells = entry.Shape.Cells;
             for (int i = 0; i < cells.Length; i++)
@@ -268,6 +308,8 @@ namespace Fabula.Incrementant.AntFarm
             Clear();
             if (_detailedMaterial != null)
                 Object.Destroy(_detailedMaterial);
+            if (_fiberMaterial != null)
+                Object.Destroy(_fiberMaterial);
         }
     }
 }

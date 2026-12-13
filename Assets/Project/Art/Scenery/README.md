@@ -1,6 +1,16 @@
 # Elementos de cenário — pixel art
 
-> **Experimento 8x8 (branch `experimento/arte-8x8`, 2026-10-22):** os 48 PNGs refinados (Clovers, DryLeaves, Flowers, Grains, Grass, Pebbles) estão com metade do tamanho descrito abaixo, a 8 px por célula (`../Source~/halve_pixel_art.py`), e com contorno preto de 1 texel por dentro (`../Source~/outline_pixel_art.py`). Os legados de 6 PPU (Mushrooms, Tufts, Twigs) não mudaram: 1 pixel deles = 1 célula, e o shader `SceneryCells` desenha cada célula a 8 texels com o contorno preto (antes 16). Os exportadores ainda geram a 16. Ver `Scripts/Runtime/AntFarm/AntFarmGuide.md`, "Arte 8x8" e "Contorno preto". Desde 2026-10-23 os gravetos do jogo são montados por peças ([`../SceneryKits/`](../SceneryKits/README.md)); os PNGs de `Twigs/` só voltam se o campo **Twig Kit** do `SurfaceSceneryView` ficar vazio.
+> **Experimento 8x8 (branch `experimento/arte-8x8`, 2026-10-22):** os 38 PNGs refinados (Clovers, DryLeaves, Flowers, Grains, Pebbles) estão com metade do tamanho descrito abaixo, a 8 px por célula (`../Source~/halve_pixel_art.py`), e com contorno preto de 1 texel por dentro (`../Source~/outline_pixel_art.py`). Os legados de 6 PPU (Mushrooms, Tufts, Twigs) não mudaram: 1 pixel deles = 1 célula, e o shader `SceneryCells` desenha cada célula a 8 texels com o contorno preto (antes 16). Os exportadores ainda geram a 16. Ver `Scripts/Runtime/AntFarm/AntFarmGuide.md`, "Arte 8x8" e "Contorno preto". Desde 2026-10-23 os gravetos do jogo são montados por peças ([`../SceneryKits/`](../SceneryKits/README.md)); os PNGs de `Twigs/` só voltam se o campo **Twig Kit** do `SurfaceSceneryView` ficar vazio.
+
+## Grama alta por células (2026-12-13)
+
+Os dez PNGs de `Grass/` e os oito de `Tufts/` usam 6 PPU e um pixel por célula. Mantenha o fundo transparente e deixe o contorno para o shader. O pivô fica no centro da base, na linha do chão: é a coluna de onde a planta cresce. O importador escolhe a escala pela pasta, inclusive em imagens de 64 × 128 pixels.
+
+As 18 variantes de grama colhível (dez `Grass` e oito `Tufts`) são pintadas no padrão do `Tuft_00` desenhado à mão, aprovado em 2026-12-13: fio de luz na borda esquerda, nervura clara que cruza a folha em diagonal, vinco escuro logo depois, lado escuro em dois tons e sombra de contato só nas três linhas de baixo. A textura de fibra não está no PNG: o shader `SceneryCells` a lê da linha `PlantGrass` do atlas do terreno (`AntFarmGuide.md`, "Fibra da grama colhível").
+
+- `python Source~/tuft_00_hand.py` refaz o `Tuft_00`, com as bordas de cada folha escolhidas à mão.
+- `python Source~/grass_hand.py [pasta_de_prévia]` repinta as outras 17 a partir dos originais de [Grass8PPU](Source~/Grass8PPU/) e [Tufts6PPU](Source~/Tufts6PPU/). Ele acompanha cada folha da ponta até a base (onde as folhas se juntam, as bordas seguem a inclinação que tinham) e põe na frente a mais clara do original. Mantém tamanho e pivô.
+- `Source~/grass_cells.py` só fornece a redução dos originais de 8 PPU a uma célula por pixel (`convert_cells`). Rodá-lo direto volta à conversão anterior, reprovada em 2026-12-13.
 
 ## Atualização de 2026-10-21 — Pebbles
 

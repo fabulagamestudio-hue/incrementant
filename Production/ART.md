@@ -2,7 +2,7 @@
 
 **Projeto:** Incrementant
 **Setor:** ART
-**Última avaliação:** 2026-12-12
+**Última avaliação:** 2026-12-13
 
 ## Resumo
 
@@ -48,6 +48,7 @@ Caminhada das formigas refeita em 2026-10-24 (ART-031, REQ-076): 6 quadros por v
 
 | ID | Título | Estado | Prioridade | Evidência | Dependências | Verificado em |
 |---|---|---|---|---|---|---|
+| ART-053 | 18 variantes de grama colhível (Grass e Tufts) com um pixel por célula, pintadas no padrão do Tuft_00 desenhado à mão (`Source~/tuft_00_hand.py`, `grass_hand.py`) | VERIFIED | UNDEFINED | [Guia](../Assets/Project/Art/Scenery/README.md); aprovação do desenvolvedor no jogo (2026-12-13); 63 testes EditMode; Play Mode | REQ-212 | 2026-12-13 |
 | ART-052 | Barras de progresso em trilho de madeira (REQ-200): direção A da prancha do Codex Astra 6.3, uma cor por função, gota do orvalho, broto só a partir de 3 células, barra do HUD mais grossa; 17 PNGs em `Art/UI/Sprites/progress` (`world/` a 16 PPU) | VERIFIED | UNDEFINED | [final_bars.py](../Assets/Project/Art/UI/Source~/ProgressBars/final_bars.py), [prancha de validação](../Assets/Project/Art/UI/Source~/ProgressBars/final/validation.png) aprovada pelo desenvolvedor em 2026-12-12; importados com 9-slice pelo `UiSpriteImporter`; barras do mundo vistas em Play Mode pelo agente em 2026-12-12; as do HUD ainda não aplicadas (REQ-202, em espera pela reformulação da HUD); aprovado pelo desenvolvedor em 2026-12-12 | REQ-200 | 2026-12-12 |
 | ART-051 | Arte dos postos das salas antigas (REQ-197): berço (banheira acolchoada com ninhos forrados de folha), carteira (mesa de pedra com lousinha e banco de serapilheira) e baia (cerca de palha com cochos de miolo transparente) nos quadros de piso 13 a 15 de `Art/Workshop/WorkshopStructures.png`, desenhados pelo `WorkshopView` | VERIFIED | UNDEFINED | [workshop_structures.py](../Assets/Project/Art/Workshop/Source~/workshop_structures.py), [README da folha](../Assets/Project/Art/Workshop/README.md), [prévia](../Docs/02_World_Art_UI/Postos_bercario_escola_fazenda_2026-12-12.png); compilado na Unity sem erros; Play Mode pelo agente em 2026-12-12 no quicksave do desenvolvedor (15 berços, 7 carteiras e 21 baias prontas): berço legível com os ninhos, carteira com lousinha e banco, baia com os cochos mostrando a areia e a água guardadas (a cerca passou de verde a palha depois da primeira captura, por contraste com o musgo); aprovado pelo desenvolvedor em 2026-12-12 | REQ-196, ART-043 | 2026-12-12 |
 | ART-050 | Retrato do Aprendiz (REQ-186): ovo (`Ants/Egg_Idle_0.png`, 12×) sobre a sala iluminada do glossário, 640 × 360 | VERIFIED | UNDEFINED | [Apprentice.png](../Assets/Project/Art/UI/Difficulty/Apprentice.png), [difficulty_portraits.py](../Assets/Project/Art/UI/Difficulty/Source~/difficulty_portraits.py); falta o desenvolvedor ver no painel | ART-049 | 2026-12-11 |
