@@ -120,15 +120,15 @@ namespace Fabula.Incrementant.Tests
         public void Health_FollowsTheAdultAnts_WithTheMinimum()
         {
             var settings = new RaidSettings();
-            // Um terço dos valores do documento 52 (600 e 40 por adulta), pedido em 2026-12-07.
-            Assert.AreEqual(200f, settings.StickInsectHealth(0), 1e-3f);
-            Assert.AreEqual(200f, settings.StickInsectHealth(15), 1e-3f);
-            Assert.AreEqual(400f, settings.StickInsectHealth(30), 1e-3f);
-            Assert.AreEqual(800f, settings.StickInsectHealth(60), 1e-3f);
+            // Um sexto dos valores do documento 52 (600 e 40 por adulta): um terço em 2026-12-07, metade disso em 2026-12-10.
+            Assert.AreEqual(100f, settings.StickInsectHealth(0), 1e-3f);
+            Assert.AreEqual(100f, settings.StickInsectHealth(15), 1e-3f);
+            Assert.AreEqual(200f, settings.StickInsectHealth(30), 1e-3f);
+            Assert.AreEqual(400f, settings.StickInsectHealth(60), 1e-3f);
 
             AntColony colony = MakeColony(MakeWorld());
             StickInsect insect = colony.SpawnStickInsect(1);
-            Assert.AreEqual(200f, insect.MaxHealth, 1e-3f);
+            Assert.AreEqual(100f, insect.MaxHealth, 1e-3f);
             Assert.AreEqual(insect.MaxHealth, insect.Health, 1e-3f);
             Assert.AreSame(insect, colony.SpawnStickInsect(-1), "Só um bicho-pau por vez.");
         }
@@ -170,8 +170,8 @@ namespace Fabula.Incrementant.Tests
         }
 
         /// <summary>
-        /// Colônia com os ataques liberados e no mínimo de formigas: o relógio dos cupins a <paramref name="raidSeconds"/> do
-        /// alerta e o do bicho-pau sorteando sempre meio segundo.
+        /// Colônia com os ataques liberados e no mínimo de formigas que o bicho-pau pede (<see cref="RaidSettings.StickInsectMinAnts"/>):
+        /// o relógio dos cupins a <paramref name="raidSeconds"/> do alerta e o do bicho-pau sorteando sempre meio segundo.
         /// </summary>
         static AntColony MakeRaidColony(int raidsSurvived, float raidSeconds = 1000f)
         {
@@ -180,9 +180,10 @@ namespace Fabula.Incrementant.Tests
             colony.RaidSettings.HuntQueen = false;
             colony.RaidSettings.StickInsectMinIntervalMinutes = 0.5f / 60f;
             colony.RaidSettings.StickInsectMaxIntervalMinutes = 0.5f / 60f;
-            for (int i = 0; i < 100 && colony.Ants.Count < colony.RaidSettings.MinAnts; i++)
+            int needed = Mathf.Max(colony.RaidSettings.MinAnts, colony.RaidSettings.StickInsectMinAnts);
+            for (int i = 0; i < needed * 2 && colony.Ants.Count < needed; i++)
                 colony.Spawn(AntRole.Worker);
-            Assert.GreaterOrEqual(colony.Ants.Count, colony.RaidSettings.MinAnts);
+            Assert.GreaterOrEqual(colony.Ants.Count, needed);
             colony.RestoreRaids(true, raidsSurvived, raidSeconds);
             return colony;
         }
@@ -201,6 +202,16 @@ namespace Fabula.Incrementant.Tests
             Assert.IsFalse(colony.StickInsectWarning);
             Assert.IsNull(colony.StickInsect);
             Assert.Less(colony.SecondsToStickInsect, 0f, "Relógio ainda não sorteado.");
+        }
+
+        [Test]
+        public void BelowTheMinimumOfLiveAnts_TheStickInsectClockStops()
+        {
+            AntColony colony = MakeRaidColony(raidsSurvived: 2);
+            colony.RaidSettings.StickInsectMinAnts = colony.Ants.Count + 1;
+            Tick(colony, colony.RaidSettings.WarningSeconds + 2f);
+            Assert.IsFalse(colony.StickInsectWarning);
+            Assert.IsNull(colony.StickInsect, "Só vem com a colônia grande (pedido de 2026-12-10).");
         }
 
         [Test]
