@@ -1160,6 +1160,7 @@ namespace Fabula.Incrementant.Colony
                 if (_grid.IsSolid(x, y) && IsTunnelDiggable(_grid.Get(x, y)))
                 {
                     _grid.Set(x, y, CellMaterial.Empty, 0);
+                    _grid.NoteDug(x, y); // a passagem do cupim até o ninho também é boca do formigueiro
                     TunnelCellsDug++;
                 }
                 _raidDirty = true;

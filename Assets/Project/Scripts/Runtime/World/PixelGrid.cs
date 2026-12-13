@@ -83,6 +83,9 @@ namespace Fabula.Incrementant.World
         readonly int[] _surfaceY;
         // Nível da água do laguinho original por coluna (-1 = sem laguinho). Água acima do solo fora dele evapora.
         readonly int[] _lakeLevelY;
+        // Coluna cuja célula do solo original foi aberta pela colônia (ou pelo poço do gerador). Só essas contam como boca do
+        // formigueiro: a covinha que a água ou a areia abrem no chão fica de fora (vai para o save, versão 64).
+        readonly bool[] _colonyOpening;
 
         // Blocos de ChunkSize x ChunkSize células. Toda mudança de célula "toca" o bloco dela e os vizinhos que
         // encostam na célula: acorda o bloco para a simulação granular e muda a versão do bloco (caches de navegação).
@@ -252,6 +255,7 @@ namespace Fabula.Incrementant.World
             _lakeLevelY = new int[width];
             for (int x = 0; x < width; x++)
                 _lakeLevelY[x] = -1;
+            _colonyOpening = new bool[width];
             _maxX = width;
             _maxY = height;
 
@@ -1691,6 +1695,45 @@ namespace Fabula.Incrementant.World
         {
             if ((uint)x < (uint)Width)
                 _lakeLevelY[x] = y;
+        }
+
+        /// <summary>
+        /// A colônia (formiga, Dedo, sala pronta), o ataque ao formigueiro ou o poço do gerador acabou de abrir a célula
+        /// (<paramref name="x"/>, <paramref name="y"/>): se ela é a do solo original, a coluna vira boca do formigueiro.
+        /// </summary>
+        public void NoteDug(int x, int y)
+        {
+            if ((uint)x < (uint)Width && y == _surfaceY[x])
+                _colonyOpening[x] = true;
+        }
+
+        /// <summary>Boca do formigueiro: a célula do solo original da coluna está vazia e foi aberta por <see cref="NoteDug"/>.</summary>
+        public bool IsColonyOpening(int x)
+        {
+            if ((uint)x >= (uint)Width || !_colonyOpening[x])
+                return false;
+            int y = _surfaceY[x];
+            return y >= 0 && y < Height && _cells[y * Width + x] == CellMaterial.Empty;
+        }
+
+        /// <summary>A coluna foi aberta pela colônia alguma vez (para o save), esteja a célula vazia agora ou não.</summary>
+        public bool WasOpenedByColony(int x) => (uint)x < (uint)Width && _colonyOpening[x];
+
+        public void SetOpenedByColony(int x, bool opened)
+        {
+            if ((uint)x < (uint)Width)
+                _colonyOpening[x] = opened;
+        }
+
+        /// <summary>Marca como boca toda coluna de <paramref name="area"/> com a célula do solo original vazia (poço gerado, mapa por imagem).</summary>
+        public void NoteOpenSurfaces(RectInt area)
+        {
+            for (int x = Mathf.Max(0, area.xMin); x < Mathf.Min(Width, area.xMax); x++)
+            {
+                int y = _surfaceY[x];
+                if (y >= area.yMin && y < area.yMax && y < Height && _cells[y * Width + x] == CellMaterial.Empty)
+                    _colonyOpening[x] = true;
+            }
         }
 
         void ClearMarkAt(int index)

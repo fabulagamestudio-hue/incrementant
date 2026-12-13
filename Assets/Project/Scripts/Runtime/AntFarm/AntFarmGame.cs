@@ -681,6 +681,7 @@ namespace Fabula.Incrementant.AntFarm
                 _layout = LayoutFromMarkers();
                 _generator = null;
                 _startArea = new RectInt(0, 0, _grid.Width, _grid.Height);
+                _grid.NoteOpenSurfaces(_startArea); // o mapa desenhado já vem com as bocas do formigueiro
             }
             else
             {

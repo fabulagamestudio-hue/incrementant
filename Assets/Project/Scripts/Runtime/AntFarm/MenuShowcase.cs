@@ -167,6 +167,7 @@ namespace Fabula.Incrementant.AntFarm
             if (!_grid.InBounds(x, y) || _grid.Get(x, y) == CellMaterial.Bedrock)
                 return;
             _grid.Set(x, y, CellMaterial.Empty, 0);
+            _grid.NoteDug(x, y);
             if (seen.Add(_grid.ToIndex(x, y)))
                 open.Add(new Vector2Int(x, y));
         }

@@ -380,6 +380,7 @@ namespace Fabula.Incrementant.Colony
                 // Planta atrás da terra volta quando ela sai: mais de uma volta até a célula ficar vazia.
                 for (int guard = 0; guard < 3 && _grid.IsSolid(x, y) && _grid.Get(x, y) != CellMaterial.Bedrock; guard++)
                     _grid.Set(x, y, CellMaterial.Empty);
+                _grid.NoteDug(x, y);
                 _grid.SetMarked(x, y, false);
             }
 

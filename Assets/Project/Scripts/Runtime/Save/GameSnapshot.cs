@@ -149,8 +149,10 @@ namespace Fabula.Incrementant.Save
         /// 62: sem mudança no arquivo; marca os saves feitos com o espaçamento das plantas (<see cref="PlantSpacing"/>, REQ-213).
         /// 63: sem mudança no arquivo; marca os saves em que a planta nasce no chão mais baixo da base
         /// (<see cref="PlantRootOnLowestBase"/>, REQ-215).
+        /// 64: colunas abertas pela colônia (<see cref="ColonyOpenings"/>, KI-111), no fim do arquivo. Saves anteriores
+        /// (<see cref="LegacyOpenings"/>) contam como boca só o buraco no solo original ligado ao ninho, à rainha ou a uma formiga.
         /// </summary>
-        public const int CurrentVersion = 63;
+        public const int CurrentVersion = 64;
         /// <summary>
         /// Versão mais antiga que ainda carrega (a 2 volta sem sala pintada e com a rainha no ninho; a 2 e a 3 voltam sem
         /// sala de nutrientes e com 0 nutrientes).
@@ -343,6 +345,10 @@ namespace Fabula.Incrementant.Save
         public bool LegacyStalls;
         /// <summary>Versão 61: a tela Evolução abre na LISTA (<c>AntColony.TreeListMode</c>). Antes dela, no GRÁFICO.</summary>
         public bool TreeListMode;
+        /// <summary>Versão 64: colunas cuja célula do solo original a colônia abriu (<c>PixelGrid.WasOpenedByColony</c>).</summary>
+        public int[] ColonyOpenings = Array.Empty<int>();
+        /// <summary>Lido de um save anterior à versão 64 (não vai para o arquivo): as bocas saem da ligação com o ninho.</summary>
+        public bool LegacyOpenings;
         /// <summary>
         /// Versão 32: marcas de fortificação, uma por célula marcada: índice na área ativa × 8 + material escolhido
         /// (<c>PixelGrid.GetFortifyTarget</c>). Saves anteriores: montadas do bit 3 de <see cref="Water"/> ao ler.
@@ -469,6 +475,13 @@ namespace Fabula.Incrementant.Save
                 SecondsToNextRaid = colony.RaidState == RaidState.Calm ? colony.SecondsToNextRaid : 0f,
                 TreeListMode = colony.TreeListMode,
             };
+            var openings = new List<int>();
+            for (int x = 0; x < grid.Width; x++)
+            {
+                if (grid.WasOpenedByColony(x))
+                    openings.Add(x);
+            }
+            snapshot.ColonyOpenings = openings.ToArray();
             colony.Work.CopyTo(snapshot.WorkEnabled, snapshot.WorkLimits);
             colony.Work.CopyOrderTo(snapshot.WorkJobOrder, snapshot.WorkDepotOrder);
             var cribs = new List<AntColony.CribRecord>();
@@ -752,6 +765,12 @@ namespace Fabula.Incrementant.Save
                 if (index >= 0 && index < cells)
                     grid.SetFortifyTarget(Active.xMin + index % width, Active.yMin + index / width, (byte)(entry & 7));
             }
+            // Bocas do formigueiro: as do save trocam as do gerador (o poço pode ter sido tapado). Save antigo: a colônia
+            // refaz pela ligação com o ninho (AntColony.NoteConnectedOpenings, chamado em ApplyTo(colony)).
+            for (int x = 0; x < grid.Width; x++)
+                grid.SetOpenedByColony(x, false);
+            foreach (int x in ColonyOpenings)
+                grid.SetOpenedByColony(x, true);
             // Saves de antes da folha solta ao apagar a sala: as folhas que ficaram fora dela voltam a ser recolhidas.
             grid.ReleaseStrayDewLeaves();
         }
@@ -817,6 +836,8 @@ namespace Fabula.Incrementant.Save
             colony.RestoreStickInsectRetreat(HasStickInsect && StickInsectFleeing);
             colony.RestoreQueenDown(QueenDown, QueenSacrificesNeeded, QueenSacrificesLeft);
             colony.RestorePendingDirtSand(PendingDirtSandX, PendingDirtSandY, PendingDirtSandShades);
+            if (LegacyOpenings)
+                colony.NoteConnectedOpenings();
         }
 
         /// <summary>Linhas enterradas das plantas (chame depois de <c>MarkPopulated</c>; as células já vêm da grade).</summary>
@@ -1079,6 +1100,9 @@ namespace Fabula.Incrementant.Save
                     w.Write(b.X); w.Write(b.Y); w.Write(b.Sand); w.Write(b.Water);
                 }
                 w.Write(TreeListMode);
+                w.Write(ColonyOpenings.Length);
+                foreach (int x in ColonyOpenings)
+                    w.Write(x);
             }
         }
 
@@ -1633,6 +1657,19 @@ namespace Fabula.Incrementant.Save
                     }
                     if (version >= 61)
                         s.TreeListMode = r.ReadBoolean();
+                    if (version >= 64)
+                    {
+                        int openings = r.ReadInt32();
+                        if (openings < 0 || openings > s.GridWidth)
+                            throw new InvalidDataException("O save tem uma contagem de bocas do formigueiro inválida.");
+                        s.ColonyOpenings = new int[openings];
+                        for (int i = 0; i < openings; i++)
+                            s.ColonyOpenings[i] = r.ReadInt32();
+                    }
+                    else
+                    {
+                        s.LegacyOpenings = true;
+                    }
 
                     return s;
                 }

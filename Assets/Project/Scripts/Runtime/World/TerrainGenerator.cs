@@ -475,7 +475,10 @@ namespace Fabula.Incrementant.World
 
             for (int y = _chamberY; y <= top; y++)
             for (int x = _entranceX - 1; x <= _entranceX + 1; x++)
+            {
                 grid.Set(x, y, CellMaterial.Empty, 0);
+                grid.NoteDug(x, y); // o poço é a boca do formigueiro
+            }
 
             for (int y = _chamberY - ry; y <= _chamberY + ry; y++)
             for (int x = _entranceX - rx; x <= _entranceX + rx; x++)

@@ -440,6 +440,7 @@ namespace Fabula.Incrementant.Colony
                 }
                 _clawDamage.Remove(index);
                 _grid.Set(x, y, CellMaterial.Empty, 0);
+                _grid.NoteDug(x, y); // o rombo da garra no formigueiro também é boca
                 StickInsectCellsOpened++;
                 opened = true;
             }

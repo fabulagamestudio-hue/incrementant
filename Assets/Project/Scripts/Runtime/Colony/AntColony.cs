@@ -420,6 +420,8 @@ namespace Fabula.Incrementant.Colony
             Queen = new Ant { X = layout.Nest.x, Y = layout.Nest.y, FacingX = 1 };
             PushOutOfSolid(Queen);
             SnapVisual(Queen);
+            // Bocas que já existem ao nascer (poço do gerador, mapa desenhado, túnel de um save): as ligadas ao ninho.
+            NoteConnectedOpenings();
             // As faixas já existem desde o começo (os campos delas vêm no primeiro Tick).
             UpdateDumpSides();
 
@@ -2686,10 +2688,50 @@ namespace Fabula.Incrementant.Colony
             }
         }
 
+        /// <summary>
+        /// Boca do formigueiro: a célula do solo original está vazia e foi aberta pela colônia ou pelo ataque a ela
+        /// (<see cref="PixelGrid.IsColonyOpening"/>). A covinha que a água ou a areia abrem no chão não conta: antes ela
+        /// ganhava faixas de despejo e recebia o pouso dos cupins longe do formigueiro (KI-111).
+        /// </summary>
         bool IsOpenColumn(int x, RectInt area)
         {
             int y = _grid.GetSurfaceY(x);
-            return y >= area.yMin && y < area.yMax && _grid.Get(x, y) == CellMaterial.Empty;
+            return y >= area.yMin && y < area.yMax && _grid.IsColonyOpening(x);
+        }
+
+        /// <summary>
+        /// Para buracos que ninguém viu cavar (poço do gerador, mapa desenhado, save de antes da versão 64): vira boca do
+        /// formigueiro a célula vazia do solo original ligada ao ninho, à rainha ou a uma formiga por células vazias no chão
+        /// (no solo original ou abaixo dele). A covinha solta da água fica de fora; a colada num túnel continua contando.
+        /// </summary>
+        internal void NoteConnectedOpenings()
+        {
+            RectInt area = _grid.Active;
+            int w = _grid.Width;
+            var seen = new HashSet<int>();
+            var stack = new List<int>();
+            void Seed(int x, int y)
+            {
+                if (area.Contains(new Vector2Int(x, y)) && !_grid.IsSolid(x, y) && y <= _grid.GetSurfaceY(x) && seen.Add(y * w + x))
+                    stack.Add(y * w + x);
+            }
+            Seed(_layout.Nest.x, _layout.Nest.y);
+            if (Queen != null)
+                Seed(Queen.X, Queen.Y);
+            foreach (Ant ant in _ants)
+                Seed(ant.X, ant.Y);
+            while (stack.Count > 0)
+            {
+                int i = stack[stack.Count - 1];
+                stack.RemoveAt(stack.Count - 1);
+                int x = i % w, y = i / w;
+                if (y == _grid.GetSurfaceY(x))
+                    _grid.NoteDug(x, y);
+                Seed(x + 1, y);
+                Seed(x - 1, y);
+                Seed(x, y + 1);
+                Seed(x, y - 1);
+            }
         }
 
         static bool SameOpenings(List<Vector2Int> a, List<Vector2Int> b)
@@ -2975,7 +3017,7 @@ namespace Fabula.Incrementant.Colony
             for (int x = area.xMin; x < area.xMax; x++)
             {
                 int y = _grid.GetSurfaceY(x);
-                if (y < area.yMin || y >= area.yMax || _grid.IsSolid(x, y) || _grid.IsBuildMarked(x, y))
+                if (y < area.yMin || y >= area.yMax || !_grid.IsColonyOpening(x) || _grid.IsBuildMarked(x, y))
                     continue;
                 if (_homeField.Get(x, y) != FlowField.Unreachable || _homeField.Get(x, y + 1) != FlowField.Unreachable)
                     sources.Add(_grid.ToIndex(x, y));
@@ -4840,6 +4882,7 @@ namespace Fabula.Incrementant.Colony
             {
                 // O bloco não rendeu nada (pedido do desenvolvedor em 2026-10-26): a célula some e a mão fica como estava.
                 _grid.Set(ant.DigX, ant.DigY, CellMaterial.Empty, 0);
+                _grid.NoteDug(ant.DigX, ant.DigY);
                 Emit(SfxId.Dig, ant.DigX, ant.DigY);
                 EmitFx(FxId.Dig, ant.DigX, ant.DigY, material);
                 TryStartDig(ant);
@@ -4849,6 +4892,7 @@ namespace Fabula.Incrementant.Colony
             // Pixel solto de planta volta a ser planta na mão e vai para a sala de nutrientes (UpdateStoring).
             ant.PickUp(debris ? CellMaterials.FromDebris(material) : CellMaterials.ToCarried(material), _grid.GetShade(ant.DigX, ant.DigY), _grid.ToIndex(ant.DigX, ant.DigY));
             _grid.Set(ant.DigX, ant.DigY, CellMaterial.Empty, 0);
+            _grid.NoteDug(ant.DigX, ant.DigY);
             Emit(SfxId.Dig, ant.DigX, ant.DigY);
             EmitFx(FxId.Dig, ant.DigX, ant.DigY, ant.Carried);
             // Mão não cheia e mais um pixel do mesmo tipo ao alcance: continua antes de entregar.

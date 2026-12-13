@@ -101,6 +101,7 @@ namespace Fabula.Incrementant.Colony
             // Mesma chance de vir vazio que o bloco quebrado pela formiga, com as linhas de aproveitamento (BTE, BRO…).
             bool empty = BreaksEmpty(material);
             _grid.Set(x, y, CellMaterial.Empty, 0);
+            _grid.NoteDug(x, y); // o primeiro buraco do tutorial, em qualquer grama, já é boca do formigueiro
             // Uma planta guardada atrás da terra volta ao lugar (PixelGrid.Set): aí o item não tem onde ficar e só a terra sai.
             // A parede fortificada já deixou o material encaixado na célula: o item do bloco empilha ou vai para perto.
             if (!empty && !_grid.IsSolid(x, y) && !_grid.SetStored(x, y, StoredItems.Of(item), shade))
