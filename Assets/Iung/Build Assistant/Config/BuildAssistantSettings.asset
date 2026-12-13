@@ -901,29 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: 
     Removed: 
-    Modified: 'Plant spacing
-
-      New tall grass art
-
-      New flower art
-
-      New
-      clover art
-
-      Fix: gaps at grass steps
-
-      Fix: HP bars stuck white
-
-      Bug
-      fixes'
+    Modified: "Built walls can be broken\nRoom walls visible in the dark"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: 
       Removed: 
-      Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
-        flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xE3o:
-        barras de vida sempre brancas\nCorre\xE7\xF5es de bugs"
+      Modified: "Paredes constru\xEDdas podem ser quebradas\nParedes rebocadas vis\xEDveis no escuro"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
