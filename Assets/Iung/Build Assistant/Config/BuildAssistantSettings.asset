@@ -897,17 +897,17 @@ MonoBehaviour:
     VersioningMode: 0
     MajorVersion: 0
     MinorVersion: 3
-    PatchVersion: 4
+    PatchVersion: 5
     ManualVersionSuffix: 
     Added: 
     Removed: 
-    Modified: "Plant spacing\nFix: tall grass root\nFix: plant base on slopes\nNew tall grass art\nNew flower art\nNew clover art\nFix: false anthill entrances"
+    Modified: "Plant spacing\nNew tall grass art\nNew flower art\nNew clover art\nBug fixes"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: 
       Removed: 
-      Modified: "Espa\xE7amento das plantas\nCorre\xE7\xE3o: raiz da grama alta\nCorre\xE7\xE3o: base das plantas na encosta\nNova arte da grama alta\nNova arte das flores\nNova arte dos trevos\nCorre\xE7\xE3o: entradas falsas do formigueiro"
+      Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das flores\nNova arte dos trevos\nCorre\xE7\xF5es de bugs"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
