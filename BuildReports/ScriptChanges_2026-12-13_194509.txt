@@ -1,0 +1,38 @@
+﻿Timestamp: 2026-12-13 19:45:09
+Product: Incrementant
+Build Profile: StandaloneWindows64
+Version: v0.3.5
+Added: 3 | Modified: 23 | Removed: 0
+
+Added Scripts:
+- Assets/Project/Scripts/Tests/EditMode/ColonyOpeningTests.cs
+- Assets/Project/Scripts/Tests/EditMode/VegetationRootTests.cs
+- Assets/Project/Scripts/Tests/EditMode/VegetationSpacingTests.cs
+
+Modified Scripts:
+- Assets/Project/Scripts/Editor/AntFarm/SceneryArtImporter.cs
+- Assets/Project/Scripts/Editor/Diagnostics/SimBenchmark.cs
+- Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
+- Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
+- Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
+- Assets/Project/Scripts/Runtime/AntFarm/MenuShowcase.cs
+- Assets/Project/Scripts/Runtime/AntFarm/PlantSprites.cs
+- Assets/Project/Scripts/Runtime/AntFarm/SceneryArtSet.cs
+- Assets/Project/Scripts/Runtime/AntFarm/SurfaceSceneryView.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Lining.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Raids.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Work.cs
+- Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
+- Assets/Project/Scripts/Runtime/World/NectarDrip.cs
+- Assets/Project/Scripts/Runtime/World/PixelGrid.cs
+- Assets/Project/Scripts/Runtime/World/TerrainGenerator.cs
+- Assets/Project/Scripts/Runtime/World/VegetationSimulation.cs
+- Assets/Project/Scripts/Tests/EditMode/StickInsectTests.cs
+- Assets/Project/Scripts/Tests/EditMode/SurfaceSceneryTests.cs
+- Assets/Project/Scripts/Tests/EditMode/WorkPriorityTests.cs
+
+Removed Scripts:
+- None
