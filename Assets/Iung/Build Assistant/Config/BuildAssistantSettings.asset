@@ -901,13 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: 
     Removed: 
-    Modified: "Plant spacing\nFix: tall grass root"
+    Modified: "Plant spacing\nFix: tall grass root\nFix: plant base on slopes"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: 
       Removed: 
-      Modified: "Espa\xE7amento das plantas\nCorre\xE7\xE3o: raiz da grama alta"
+      Modified: "Espa\xE7amento das plantas\nCorre\xE7\xE3o: raiz da grama alta\nCorre\xE7\xE3o: base das plantas na encosta"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
