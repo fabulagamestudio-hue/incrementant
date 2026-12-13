@@ -13,7 +13,7 @@
 
 A grama colhível usa um pixel por célula nas 18 variantes, pintadas no padrão do Tuft_00 desenhado à mão, com a fibra do atlas do terreno nas células (REQ-212 VERIFIED, ART-053, PRG-197 e PRG-201). Os 63 testes de cenário e vegetação passaram, as capturas em Play Mode conferem a arte e o desenvolvedor aprovou o conjunto no jogo em 2026-12-13.
 
-As 4 flores passaram a uma célula por pixel, com caule e folhas lisos e pétalas em leque suave (REQ-216 VERIFIED, ART-054; 40 testes EditMode, Play Mode e aprovação do desenvolvedor em 2026-12-13). Os trevos são a próxima planta.
+As 4 flores passaram a uma célula por pixel, com caule e folhas lisos e pétalas em leque suave (REQ-216 VERIFIED, ART-054; 40 testes EditMode, Play Mode e aprovação do desenvolvedor em 2026-12-13). Os 6 trevos passaram a uma célula por pixel, redesenhados em blocos limpos sobre a silhueta do original (metade na luz e metade na sombra, nervura central clara e laterais em V, caule liso); a cúpula lisa e as manchas do original foram reprovadas (REQ-217 VERIFIED, ART-055; 40 testes EditMode, Play Mode e aprovação do desenvolvedor em 2026-12-13).
 
 No jogo, o desenvolvedor pediu três ajustes (2026-12-13). O primeiro foi aprovado pelo desenvolvedor num mapa novo: plantas não nascem sobre laguinhos nem encostadas na vizinha (REQ-213 VERIFIED, PRG-198; save versão 62; suíte sem falha nova). O ponto de crescimento foi corrigido: a raiz da grama passou para o centro da base (REQ-214 VERIFIED, PRG-199; testes, Play Mode e aprovação do desenvolvedor no jogo). A junção com terra e água foi implementada: a planta nasce no chão mais baixo sob a base, com o lado mais alto enterrado (REQ-215 VERIFIED, PRG-200; save versão 63; testes, Play Mode e aprovação do desenvolvedor no jogo).
 

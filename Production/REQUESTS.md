@@ -215,6 +215,7 @@
 | REQ-214 | 2026-12-13 | Corrigir o ponto de crescimento da planta (raiz no chão, na coluna certa) | PROGRAMMING | UNDEFINED | VERIFIED |
 | REQ-215 | 2026-12-13 | Corrigir a junção da planta com a terra e a água | PROGRAMMING, ART | UNDEFINED | VERIFIED |
 | REQ-216 | 2026-12-13 | Flores com um pixel por célula | ART | UNDEFINED | VERIFIED |
+| REQ-217 | 2026-12-13 | Trevos com um pixel por célula | ART | UNDEFINED | VERIFIED |
 
 ## Registros
 
@@ -268,6 +269,25 @@
   - 2026-12-13 — o desenvolvedor escolheu afundar a planta até o chão mais baixo sob a base (opção 1, entre esticar a base e barrar chão desnivelado).
   - 2026-12-13 — implementado: a linha da raiz é o chão mais baixo sob a base (`VegetationSimulation.GetRootY`), com o lado mais alto enterrado atrás do terreno; save versão 63 marca a regra e saves antigos mantêm a anterior. 75 testes direcionados passaram (`VegetationRootTests` novo) e, num mapa novo em Play Mode, a grama numa encosta de 3 células assentou sem vão. Falta a avaliação do desenvolvedor no jogo.
   - 2026-12-13 — aprovado pelo desenvolvedor no jogo.
+
+### REQ-217 — Trevos com um pixel por célula
+
+- **Data de registro:** 2026-12-13
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** ART
+- **Descrição:** Tarefa 3 da triagem da série de plantas ("vamos fazer as outras plantas que faltam"): os 6 trevos (`Art/Scenery/Clovers`, `PlantKind.Leafy`) passam a uma célula por pixel, no padrão aprovado das flores (REQ-216).
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** REQ-216
+- **Itens relacionados:** ART-055
+- **Referências:** [Cenário](../Assets/Project/Art/Scenery/README.md)
+- **Decisões pendentes:** nenhuma.
+- **Histórico:**
+  - 2026-12-13 — implementado: `Source~/clover_hand.py` reduz os originais de 8 PPU (guardados em `Source~/Clovers8PPU/`) e repinta sem contorno nem nervura: caule liso sobre a linha central suavizada, folíolos em cúpula lisa com luz no alto à esquerda e um tom abaixo na borda. `SceneryArtImporter` passa `Clovers/` a 6 PPU; pivôs no centro da coluna da raiz. 40 testes EditMode de cenário, vegetação, biomas e caminhada passaram; captura em Play Mode com o quicksave. Falta a avaliação do desenvolvedor.
+  - 2026-12-13 — primeira versão reprovada pelo desenvolvedor ("esse ficou o pior"): a cúpula lisa transformou os folíolos em bolhas e tirou a nervura e o contraste. Com o antes e depois, ele escolheu a opção A: manter o desenho do original (forma, nervura em V, rampa inteira), só sem o contorno pintado, com as manchas limpas e o caule liso. Refeito; 40 testes EditMode passaram e captura em Play Mode com o quicksave.
+  - 2026-12-13 — o desenvolvedor achou a opção A melhor, mas "ainda muito irregular para algo que um humano faria em pixel art". Refeito em blocos limpos sobre a silhueta suavizada do original: metade de cima na luz e de baixo na sombra, nervura central clara reta, três pares de laterais em V de uma célula, sombra de contato no folíolo de trás. 40 testes EditMode passaram; captura em Play Mode com o quicksave.
+  - 2026-12-13 — o desenvolvedor achou melhor e pediu veios mais irregulares. Nervuras passaram a traços desenhados: central com curva leve (a divisão luz/sombra acompanha), de dois a quatro pares de laterais por lado com posição, ângulo, curva, comprimento e tremor próprios, semente fixa por trevo. Captura em Play Mode com o quicksave.
+  - 2026-12-13 — VERIFIED: aprovado pelo desenvolvedor ("aprovado"). Nota "Nova arte dos trevos" registrada no Build Assistant.
 
 ### REQ-216 — Flores com um pixel por célula
 
