@@ -901,47 +901,34 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: 
     Removed: 
-    Modified: 'Fix: gaps at grass steps'
+    Modified: 'Plant spacing
+
+      New tall grass art
+
+      New flower art
+
+      New
+      clover art
+
+      Fix: gaps at grass steps
+
+      Bug fixes'
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: 
       Removed: 
-      Modified: "Corre\xE7\xE3o: buracos nos degraus da grama"
+      Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
+        flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xF5es
+        de bugs"
       KnownBugs: 
     ScriptChangeReport:
-      AddedScripts:
-      - Assets/Project/Scripts/Tests/EditMode/ColonyOpeningTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/VegetationRootTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/VegetationSpacingTests.cs
-      ModifiedScripts:
-      - Assets/Project/Scripts/Editor/AntFarm/SceneryArtImporter.cs
-      - Assets/Project/Scripts/Editor/Diagnostics/SimBenchmark.cs
-      - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
-      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/MenuShowcase.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/PlantSprites.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/SceneryArtSet.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/SurfaceSceneryView.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Lining.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Raids.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsect.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Work.cs
-      - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
-      - Assets/Project/Scripts/Runtime/World/NectarDrip.cs
-      - Assets/Project/Scripts/Runtime/World/PixelGrid.cs
-      - Assets/Project/Scripts/Runtime/World/TerrainGenerator.cs
-      - Assets/Project/Scripts/Runtime/World/VegetationSimulation.cs
-      - Assets/Project/Scripts/Tests/EditMode/StickInsectTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/SurfaceSceneryTests.cs
-      - Assets/Project/Scripts/Tests/EditMode/WorkPriorityTests.cs
+      AddedScripts: []
+      ModifiedScripts: []
       RemovedScripts: []
       HasPreviousSnapshot: 1
       PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-      LastRefreshTime: 2026-12-13 19:44:30
+      LastRefreshTime: 2026-12-13 20:17:14
     FolderNameComposition:
     - Token: 0
       IsVisible: 1
@@ -992,6 +979,8 @@ MonoBehaviour:
         New
         clover art
 
+        Fix: gaps at grass steps
+
         Bug fixes'
       KnownBugs: 
       ChangelogTranslations:
@@ -999,118 +988,34 @@ MonoBehaviour:
         Added: 
         Removed: 
         Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte
-          das flores\nNova arte dos trevos\nCorre\xE7\xF5es de bugs"
+          das flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da
+          grama\nCorre\xE7\xF5es de bugs"
         KnownBugs: 
       ScriptChangeReport:
-        AddedScripts:
-        - Assets/Project/Scripts/Editor/Setup/ProgressBarArtSetup.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.EvolutionModes.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.RoomSheet.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Focus.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Inspect.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.Selection.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/BarFx.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/ProgressBarArt.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/WorldProgressBar.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Cribs.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Desks.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.PileItems.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Stalls.cs
-        - Assets/Project/Scripts/Runtime/UI/QueenPanel.cs
-        - Assets/Project/Scripts/Runtime/UI/RoomSheet.cs
-        - Assets/Project/Scripts/Runtime/UI/SkillListRow.cs
-        - Assets/Project/Scripts/Runtime/UI/SkillTreeFx.cs
-        - Assets/Project/Scripts/Runtime/UI/SkillTreeScreen.SearchList.cs
-        - Assets/Project/Scripts/Runtime/UI/SkillTreeScreen.Upgrades.cs
-        - Assets/Project/Scripts/Tests/EditMode/BarFxTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/CribTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/DeskTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/StallTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/WorkPriorityTests.cs
-        ModifiedScripts:
-        - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
-        - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.Glossary.cs
-        - Assets/Project/Scripts/Editor/Setup/AntFarmSceneSetup.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Alerts.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.ColonyPanel.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.Evolution.cs
-        - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.MainMenu.cs
-        - Assets/Project/Scripts/Editor/UI/UiSpriteImporter.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/AntSwarmView.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/ProgressBarsView.cs
-        - Assets/Project/Scripts/Runtime/AntFarm/WorkshopView.cs
-        - Assets/Project/Scripts/Runtime/Colony/Ant.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Anvils.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Care.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Corpses.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Cultivation.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Dew.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Fortify.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Furnaces.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Hits.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Hospital.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Kitchen.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Repair.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Routing.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.School.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Storage.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Waste.cs
-        - Assets/Project/Scripts/Runtime/Colony/AntColony.Work.cs
-        - Assets/Project/Scripts/Runtime/Colony/BroodCycle.cs
-        - Assets/Project/Scripts/Runtime/Colony/ColonyWork.cs
-        - Assets/Project/Scripts/Runtime/Colony/QueenTree.cs
-        - Assets/Project/Scripts/Runtime/Save/GameSnapshot.cs
-        - Assets/Project/Scripts/Runtime/Tutorial/TutorialDirector.cs
-        - Assets/Project/Scripts/Runtime/UI/AlertsPanel.cs
-        - Assets/Project/Scripts/Runtime/UI/AntFarmHud.cs
-        - Assets/Project/Scripts/Runtime/UI/ColonyAlerts.cs
-        - Assets/Project/Scripts/Runtime/UI/ColonyPanel.cs
-        - Assets/Project/Scripts/Runtime/UI/ColonyPanel.Production.cs
-        - Assets/Project/Scripts/Runtime/UI/ColonyPanel.Routes.cs
-        - Assets/Project/Scripts/Runtime/UI/ColonyPanel.School.cs
-        - Assets/Project/Scripts/Runtime/UI/HiveTreeInfo.cs
-        - Assets/Project/Scripts/Runtime/UI/HudTooltipTexts.cs
-        - Assets/Project/Scripts/Runtime/UI/SkillNodeWidget.cs
-        - Assets/Project/Scripts/Runtime/UI/SkillTreeScreen.cs
-        - Assets/Project/Scripts/Runtime/World/PixelGrid.Storage.cs
-        - Assets/Project/Scripts/Tests/EditMode/BroodTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/DewRoomTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/FarmTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/HospitalTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/NurseTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/QueenTreeTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/RaidTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/SchoolTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/SkillEffectTests.cs
-        - Assets/Project/Scripts/Tests/EditMode/StorageTests.cs
+        AddedScripts: []
+        ModifiedScripts: []
         RemovedScripts: []
         HasPreviousSnapshot: 1
         PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-        LastRefreshTime: 2026-12-12 19:56:56
+        LastRefreshTime: 2026-12-13 20:17:02
       FolderNameComposition:
       - Token: 0
         IsVisible: 1
       - Token: 2
         IsVisible: 1
-      PreviewBuildName: Incrementant.exe
-      PreviewBuildPath: H:\Fabula\Games\Incrementant\Build\Incrementant_v0.3.4\Incrementant.exe
-      ProgressTitle: Preparing
-      ProgressMessage: Applying Player Settings, collecting build scenes and comparing
-        script changes.
+      PreviewBuildName: 
+      PreviewBuildPath: 
+      ProgressTitle: Idle
+      ProgressMessage: 
       TechnicalLog: 
-      BuildStarted: 1
+      BuildStarted: 0
       LastBuildSucceeded: 0
   runtimeBuildProfileId: platform_StandaloneWindows64
   runtimeVersionLabel: v0.3.5
-  runtimeVersionTimestamp: 2026-12-13 1944
+  runtimeVersionTimestamp: 2026-12-13 2017
   runtimeChangelog:
   - VersionLabel: v0.3.5
-    Timestamp: 2026-12-13 1944
+    Timestamp: 2026-12-13 2017
     MajorVersion: 0
     MinorVersion: 3
     PatchVersion: 5
@@ -1129,6 +1034,8 @@ MonoBehaviour:
       New
       clover art
 
+      Fix: gaps at grass steps
+
       Bug fixes'
     KnownBugs: 
     LanguageCode: en
@@ -1137,7 +1044,8 @@ MonoBehaviour:
       Added: 
       Removed: 
       Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
-        flores\nNova arte dos trevos\nCorre\xE7\xF5es de bugs"
+        flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xF5es
+        de bugs"
       KnownBugs: 
   - VersionLabel: v0.3.4
     Timestamp: 2026-12-12 1956
