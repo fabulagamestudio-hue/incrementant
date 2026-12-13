@@ -914,21 +914,27 @@ MonoBehaviour:
 
       Fix: HP bars stuck white
 
-      Bug fixes'
+      Bug
+      fixes'
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: 
       Removed: 
-      Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xE3o: barras de vida sempre brancas\nCorre\xE7\xF5es de bugs"
+      Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
+        flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xE3o:
+        barras de vida sempre brancas\nCorre\xE7\xF5es de bugs"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
-      ModifiedScripts: []
+      ModifiedScripts:
+      - Assets/Project/Scripts/Runtime/AntFarm/AntSwarmView.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/BarFx.cs
+      - Assets/Project/Scripts/Tests/EditMode/BarFxTests.cs
       RemovedScripts: []
       HasPreviousSnapshot: 1
       PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-      LastRefreshTime: 2026-12-13 20:17:14
+      LastRefreshTime: 2026-12-13 20:27:02
     FolderNameComposition:
     - Token: 0
       IsVisible: 1
@@ -1012,10 +1018,10 @@ MonoBehaviour:
       LastBuildSucceeded: 0
   runtimeBuildProfileId: platform_StandaloneWindows64
   runtimeVersionLabel: v0.3.5
-  runtimeVersionTimestamp: 2026-12-13 2017
+  runtimeVersionTimestamp: 2026-12-13 2027
   runtimeChangelog:
   - VersionLabel: v0.3.5
-    Timestamp: 2026-12-13 2017
+    Timestamp: 2026-12-13 2027
     MajorVersion: 0
     MinorVersion: 3
     PatchVersion: 5
@@ -1036,7 +1042,10 @@ MonoBehaviour:
 
       Fix: gaps at grass steps
 
-      Bug fixes'
+      Fix: HP bars stuck white
+
+      Bug
+      fixes'
     KnownBugs: 
     LanguageCode: en
     Translations:
@@ -1044,8 +1053,8 @@ MonoBehaviour:
       Added: 
       Removed: 
       Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
-        flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xF5es
-        de bugs"
+        flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xE3o:
+        barras de vida sempre brancas\nCorre\xE7\xF5es de bugs"
       KnownBugs: 
   - VersionLabel: v0.3.4
     Timestamp: 2026-12-12 1956
