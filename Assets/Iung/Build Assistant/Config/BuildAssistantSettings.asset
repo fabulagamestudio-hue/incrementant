@@ -899,13 +899,13 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 5
     ManualVersionSuffix: 
-    Added: 
+    Added: Whip brush
     Removed: 
     Modified: "Aphid farm: one aphid per stall\nDigestion upgrade replaces Herd"
     KnownBugs: 
-    ChangelogTranslations:
-    - LanguageCode: pt-BR
-      Added: 
+    ChangelogTran    - LanguageCode: pt-BR
+      Added: Pincel Chicote
+  Added: 
       Removed: 
       Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o no lugar de Rebanho"
       KnownBugs: 
