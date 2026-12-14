@@ -901,24 +901,45 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: 
     Removed: 
-    Modified: "Built walls can be broken\nRoom walls visible in the dark"
+    Modified: 'Plant spacing
+
+      New tall grass art
+
+      New flower art
+
+      New
+      clover art
+
+      Fix: gaps at grass steps
+
+      Fix: HP bars stuck white
+
+      Built
+      walls can be broken
+
+      Room walls visible in the dark
+
+      Bug fixes'
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: 
       Removed: 
-      Modified: "Paredes constru\xEDdas podem ser quebradas\nParedes rebocadas vis\xEDveis no escuro"
+      Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
+        flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xE3o:
+        barras de vida sempre brancas\nParedes constru\xEDdas podem ser quebradas\nParedes
+        rebocadas vis\xEDveis no escuro\nCorre\xE7\xF5es de bugs"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
       ModifiedScripts:
-      - Assets/Project/Scripts/Runtime/AntFarm/AntSwarmView.cs
-      - Assets/Project/Scripts/Runtime/AntFarm/BarFx.cs
-      - Assets/Project/Scripts/Tests/EditMode/BarFxTests.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
+      - Assets/Project/Scripts/Tests/EditMode/FingerBreakTests.cs
       RemovedScripts: []
       HasPreviousSnapshot: 1
       PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-      LastRefreshTime: 2026-12-13 20:27:02
+      LastRefreshTime: 2026-12-13 21:01:21
     FolderNameComposition:
     - Token: 0
       IsVisible: 1
@@ -971,6 +992,14 @@ MonoBehaviour:
 
         Fix: gaps at grass steps
 
+        Fix: HP bars stuck
+        white
+
+        Built walls can be broken
+
+        Room walls visible in the
+        dark
+
         Bug fixes'
       KnownBugs: 
       ChangelogTranslations:
@@ -979,15 +1008,20 @@ MonoBehaviour:
         Removed: 
         Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte
           das flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da
-          grama\nCorre\xE7\xF5es de bugs"
+          grama\nCorre\xE7\xE3o: barras de vida sempre brancas\nParedes constru\xEDdas
+          podem ser quebradas\nParedes rebocadas vis\xEDveis no escuro\nCorre\xE7\xF5es
+          de bugs"
         KnownBugs: 
       ScriptChangeReport:
         AddedScripts: []
-        ModifiedScripts: []
+        ModifiedScripts:
+        - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
+        - Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
+        - Assets/Project/Scripts/Tests/EditMode/FingerBreakTests.cs
         RemovedScripts: []
         HasPreviousSnapshot: 1
         PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-        LastRefreshTime: 2026-12-13 20:17:02
+        LastRefreshTime: 2026-12-13 21:01:20
       FolderNameComposition:
       - Token: 0
         IsVisible: 1
@@ -1002,10 +1036,10 @@ MonoBehaviour:
       LastBuildSucceeded: 0
   runtimeBuildProfileId: platform_StandaloneWindows64
   runtimeVersionLabel: v0.3.5
-  runtimeVersionTimestamp: 2026-12-13 2027
+  runtimeVersionTimestamp: 2026-12-13 2101
   runtimeChangelog:
   - VersionLabel: v0.3.5
-    Timestamp: 2026-12-13 2027
+    Timestamp: 2026-12-13 2101
     MajorVersion: 0
     MinorVersion: 3
     PatchVersion: 5
@@ -1028,8 +1062,12 @@ MonoBehaviour:
 
       Fix: HP bars stuck white
 
-      Bug
-      fixes'
+      Built
+      walls can be broken
+
+      Room walls visible in the dark
+
+      Bug fixes'
     KnownBugs: 
     LanguageCode: en
     Translations:
@@ -1038,7 +1076,8 @@ MonoBehaviour:
       Removed: 
       Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
         flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xE3o:
-        barras de vida sempre brancas\nCorre\xE7\xF5es de bugs"
+        barras de vida sempre brancas\nParedes constru\xEDdas podem ser quebradas\nParedes
+        rebocadas vis\xEDveis no escuro\nCorre\xE7\xF5es de bugs"
       KnownBugs: 
   - VersionLabel: v0.3.4
     Timestamp: 2026-12-12 1956
