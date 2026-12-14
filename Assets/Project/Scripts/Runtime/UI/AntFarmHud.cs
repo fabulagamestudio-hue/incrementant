@@ -61,6 +61,18 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Image[] _brushImages;
         [Tooltip("Preenchimento da barra de área livre de cada pincel de ambiente (KI-043), na ordem de AntFarmGame; vazio nos outros. Opcional: cenas antigas não têm.")]
         [SerializeField] Image[] _brushFills;
+        [Tooltip("Sombra sobre o botão Chicote que recolhe durante a recarga (2 s). Opcional: cenas antigas não têm.")]
+        [SerializeField] Image _whipCooldownFill;
+        [Tooltip("Ícone do botão Chicote: pulsa a cada chicotada. Opcional.")]
+        [SerializeField] Image _whipIcon;
+        [Tooltip("Borda clara na ponta da sombra da recarga, que corre junto com ela. Opcional.")]
+        [SerializeField] RectTransform _whipCooldownEdge;
+
+        static readonly Color WhipShade = new Color(0.1f, 0.04f, 0.02f, 0.55f);
+        static readonly Color WhipReadyFlash = new Color(1f, 0.93f, 0.7f, 0.6f);
+        const float WhipReadySeconds = 0.3f;
+        bool _whipCooling;
+        float _whipReadyFlashStart = float.NegativeInfinity;
 
         [Header("Menu Ambientes (salas: rainha, nutrientes, berçário e resíduos)")]
         [SerializeField] Button _environmentButton;
@@ -167,9 +179,11 @@ namespace Fabula.Incrementant.UI
             PaintMenu, EnvironmentMenu, EvolutionMenu, NutrientsCard, AntsCard, QueenCard, QueenMenu,
             PauseButton, ColonyButton, RecallButton, RoomsButton, GlossaryButton,
             // Dentro dos submenus: só visíveis com o menu (e o submenu RESÍDUOS) aberto.
-            WasteMenu, FingerBrush, DigBrush, CollectBrush, LeafNutrientBrush, QueenRoomBrush,
+            WasteMenu, FingerBrush, WhipBrush, DigBrush, CollectBrush, LeafNutrientBrush, QueenRoomBrush,
             // Aba Trabalho do painel da colônia; seletor da Ocupação do submenu Rainha e a opção Operária da lista dele.
             ColonyWorkTab, QueenJobSelector, QueenWorkerJob,
+            // Seta de subir da segunda linha da aba Trabalho (só visível com a aba aberta).
+            WorkPriorityUp,
         }
 
         public bool TreeOpen => _treePanel != null && _treePanel.activeSelf;
@@ -196,11 +210,13 @@ namespace Fabula.Incrementant.UI
                 case Spot.GlossaryButton: c = _glossaryButton; break;
                 case Spot.WasteMenu: c = _wasteButton; break;
                 case Spot.FingerBrush: c = _brushButtons[AntFarmGame.FingerBrushIndex]; break;
+                case Spot.WhipBrush: c = _brushButtons[AntFarmGame.WhipBrushIndex]; break;
                 case Spot.DigBrush: c = _brushButtons[AntFarmGame.DigBrushIndex]; break;
                 case Spot.CollectBrush: c = _brushButtons[AntFarmGame.CollectBrushIndex]; break;
                 case Spot.LeafNutrientBrush: c = _brushButtons[AntFarmGame.LeafNutrientBrushIndex]; break;
                 case Spot.QueenRoomBrush: c = _brushButtons[AntFarmGame.QueenRoomBrushIndex]; break;
                 case Spot.ColonyWorkTab: return _colonyPanel != null ? _colonyPanel.WorkTabRect : null;
+                case Spot.WorkPriorityUp: return _colonyPanel != null ? _colonyPanel.SecondJobUpRect : null;
                 case Spot.QueenJobSelector: return _queenView != null ? _queenView.JobSelectorRect : null;
                 case Spot.QueenWorkerJob: return _queenView != null ? _queenView.JobOptionRect(QueenJob.Worker) : null;
                 default: c = _roomsButton; break;
@@ -435,6 +451,8 @@ namespace Fabula.Incrementant.UI
             }
             for (int i = 0; i < _brushButtons.Length; i++)
                 _brushButtons[i].onClick.AddListener(_brushHandlers[i]);
+            _game.Whipped += OnWhipped;
+            _game.WhipStillCooling += OnWhipStillCooling;
             if (HasSandbox)
             {
                 _sandboxNutrientsButton.onClick.AddListener(_game.SandboxAddNutrients);
@@ -484,6 +502,8 @@ namespace Fabula.Incrementant.UI
             }
             for (int i = 0; i < _brushButtons.Length; i++)
                 _brushButtons[i].onClick.RemoveListener(_brushHandlers[i]);
+            _game.Whipped -= OnWhipped;
+            _game.WhipStillCooling -= OnWhipStillCooling;
             if (HasSandbox)
             {
                 _sandboxNutrientsButton.onClick.RemoveListener(_game.SandboxAddNutrients);
@@ -823,6 +843,7 @@ namespace Fabula.Incrementant.UI
                     _brushButtons[i].interactable = unlocked;
             }
             RefreshAreaBars(colony);
+            RefreshWhipCooldown();
             _pauseImage.sprite = _game.Paused ? _iconButtonActive : _iconButtonIdle;
             if (_recallImage != null)
                 _recallImage.sprite = colony.Recalled ? _iconButtonActive : _iconButtonIdle;
@@ -830,6 +851,72 @@ namespace Fabula.Incrementant.UI
                 _colonyImage.sprite = _menu == Menu.Colony ? _buttonActive : _buttonIdle; // botão da coluna (REQ-206 etapa 7)
             if (_roomsImage != null)
                 _roomsImage.sprite = GameSettings.Current.ShowRooms ? _iconButtonActive : _iconButtonIdle;
+        }
+
+        /// <summary>
+        /// Recarga do chicote no botão: a sombra cobre a parte que falta e recolhe da direita para a esquerda, com a borda
+        /// clara correndo na ponta. Quando acaba, um clarão rápido cobre o botão e o ícone pulsa: pronto de novo.
+        /// </summary>
+        void RefreshWhipCooldown()
+        {
+            if (_whipCooldownFill == null)
+                return;
+            GameObject shade = _whipCooldownFill.gameObject;
+            float left = _game.WhipCooldown01;
+            if (left > 0f)
+            {
+                _whipCooling = true;
+                _whipReadyFlashStart = float.NegativeInfinity;
+                SetActive(shade, true);
+                _whipCooldownFill.color = WhipShade;
+                _whipCooldownFill.fillAmount = left;
+                if (_whipCooldownEdge != null)
+                {
+                    SetActive(_whipCooldownEdge.gameObject, true);
+                    _whipCooldownEdge.anchorMin = new Vector2(left, 0f);
+                    _whipCooldownEdge.anchorMax = new Vector2(left, 1f);
+                }
+                return;
+            }
+            if (_whipCooling)
+            {
+                _whipCooling = false;
+                if (Vfx.Motion)
+                    _whipReadyFlashStart = Time.unscaledTime;
+                if (_whipIcon != null)
+                    Pulse.Play(_whipIcon, Pulse.Gain, 1.25f);
+            }
+            float t = (Time.unscaledTime - _whipReadyFlashStart) / WhipReadySeconds;
+            bool flash = t >= 0f && t < 1f;
+            SetActive(shade, flash);
+            if (_whipCooldownEdge != null)
+                SetActive(_whipCooldownEdge.gameObject, false);
+            if (!flash)
+                return;
+            Color c = WhipReadyFlash;
+            c.a *= 1f - Easing.OutQuad(t);
+            _whipCooldownFill.color = c;
+            _whipCooldownFill.fillAmount = 1f;
+        }
+
+        static void SetActive(GameObject go, bool active)
+        {
+            if (go.activeSelf != active)
+                go.SetActive(active);
+        }
+
+        /// <summary>Chicotada aceita: o ícone do botão pulsa na cor de perda (a formiga levou dano).</summary>
+        void OnWhipped()
+        {
+            if (_whipIcon != null)
+                Pulse.Play(_whipIcon, Pulse.Loss, 1.3f);
+        }
+
+        /// <summary>Clique durante a recarga: o botão do chicote dá a tremidinha de negado.</summary>
+        void OnWhipStillCooling()
+        {
+            if (_brushButtons != null && AntFarmGame.WhipBrushIndex < _brushButtons.Length)
+                ButtonJuice.Deny(_brushButtons[AntFarmGame.WhipBrushIndex].gameObject);
         }
 
         static readonly Color AreaFree = new Color(0.55f, 0.78f, 0.35f);

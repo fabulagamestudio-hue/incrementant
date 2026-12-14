@@ -7,9 +7,15 @@
 - **Engine:** Unity 6000.3.11f1, URP 17.3.0
 - **Plataformas-alvo:** Pendente de definição
 - **Marco atual:** Pendente de definição
-- **Última avaliação:** 2026-12-13
+- **Última avaliação:** 2026-12-14
 
 ## Resumo executivo
+
+Fazenda de pulgões: cada baia pronta virou uma vaga de pulgão, e a linha ARB deixou de somar pulgões para encurtar a digestão depois da ordenha (10 s de base, ~4,2 s com a linha toda) (REQ-221 VERIFIED, PRG-205, GD-063; aprovado pelo desenvolvedor em 2026-12-14).
+
+Novo pincel Chicote abaixo do Dedo: fere 25% da vida das formigas na área e as deixa 50% mais rápidas por 10 s, com recarga de 2 s animada no botão e som próprio (REQ-220 VERIFIED, PRG-204; `WhipTests` 4/4). Aprovado pelo desenvolvedor em 2026-12-14.
+
+O dedo passou a quebrar a parede erguida pelo menu Construir, enquanto a fortificada e o reboco continuam de pé (REQ-218 VERIFIED, PRG-202; FingerBreakTests 15/15). A parede rebocada das salas ganhou um piso de luz e fica levemente visível na penumbra, para o jogador ver por que não a quebra (REQ-219 VERIFIED, PRG-203; capturas da Game view). As duas mudanças foram aprovadas pelo desenvolvedor em 2026-12-13.
 
 A grama colhível usa um pixel por célula nas 18 variantes, pintadas no padrão do Tuft_00 desenhado à mão, com a fibra do atlas do terreno nas células (REQ-212 VERIFIED, ART-053, PRG-197 e PRG-201). Os 63 testes de cenário e vegetação passaram, as capturas em Play Mode conferem a arte e o desenvolvedor aprovou o conjunto no jogo em 2026-12-13.
 
@@ -560,6 +566,9 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | REQ-214 | Corrigir o ponto de crescimento da planta (raiz no chão, na coluna certa) | VERIFIED | UNDEFINED |
 | REQ-215 | Corrigir a junção da planta com a terra e a água | VERIFIED | UNDEFINED |
 | REQ-211 | Dopamina na compra de habilidade da árvore de evolução | VERIFIED | UNDEFINED |
+| REQ-220 | Botão de chicote abaixo do dedo | VERIFIED | UNDEFINED |
+| REQ-222 | Etapa do chicote no tutorial | VERIFIED | UNDEFINED |
+| REQ-223 | Etapa de ordenar a prioridade (aba Trabalho) no tutorial | VERIFIED | UNDEFINED |
 
 Registro completo: [REQUESTS.md](REQUESTS.md)
 

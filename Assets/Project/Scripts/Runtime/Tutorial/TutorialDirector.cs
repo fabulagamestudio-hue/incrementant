@@ -9,8 +9,8 @@ namespace Fabula.Incrementant.Tutorial
 {
     /// <summary>
     /// Tutorial guiado do Novo jogo (REQ-182): a colônia começa sem formigueiro e o jogador aprende fazendo, nesta ordem, o
-    /// Dedo, cavar, a sala de folhas em nutrientes, a coleta da grama, o primeiro nutriente, a sala de nutrientes rebocada,
-    /// o berçário e a sala da rainha com o primeiro ovo. Cada etapa só avança pela ação (<see cref="TutorialProgress"/>); o
+    /// Dedo, o chicote, a função da rainha, cavar, a ordem da aba Trabalho, a sala de folhas em nutrientes, a coleta da grama, o
+    /// primeiro nutriente e a sala da rainha. Cada etapa só avança pela ação (<see cref="TutorialProgress"/>); o
     /// pop-up lateral destaca o menu a usar e o botão "Ver objetivo" leva a câmera ao lugar da etapa. O jogo corre; só os
     /// ataques de cupins ficam desligados até o fim. Os pop-ups e botões vêm montados pelo setup do HUD
     /// (<c>Incrementant/Setup/Montar HUD da partida</c>); a moldura de destaque é criada aqui. Regras: <c>TutorialGuide.md</c>.
@@ -61,9 +61,12 @@ namespace Fabula.Incrementant.Tutorial
         static readonly Stage[] Stages =
         {
             new Stage("tutorial.finger.title", "tutorial.finger", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.FingerBrush),
+            new Stage("tutorial.whip.title", "tutorial.whip", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.WhipBrush),
             new Stage("tutorial.profession.title", "tutorial.profession", AntFarmHud.Spot.QueenMenu,
                       AntFarmHud.Spot.QueenJobSelector, AntFarmHud.Spot.QueenWorkerJob),
             new Stage("tutorial.dig.title", "tutorial.dig", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.DigBrush),
+            new Stage("tutorial.priority.title", "tutorial.priority", AntFarmHud.Spot.ColonyButton,
+                      AntFarmHud.Spot.ColonyWorkTab, AntFarmHud.Spot.WorkPriorityUp),
             new Stage("tutorial.leafroom.title", "tutorial.leafroom",
                       AntFarmHud.Spot.EnvironmentMenu, AntFarmHud.Spot.WasteMenu, AntFarmHud.Spot.LeafNutrientBrush),
             new Stage("tutorial.collect.title", "tutorial.collect", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.CollectBrush),
@@ -108,7 +111,7 @@ namespace Fabula.Incrementant.Tutorial
                     return false;
                 AntFarmHud.Spot[] path = Stages[(int)_progress.Step].Path;
                 AntFarmHud.Spot? spot = path.Length > 0 ? path[0] : (AntFarmHud.Spot?)null;
-                return spot == AntFarmHud.Spot.PaintMenu || spot == AntFarmHud.Spot.EnvironmentMenu;
+                return spot == AntFarmHud.Spot.PaintMenu || spot == AntFarmHud.Spot.EnvironmentMenu || spot == AntFarmHud.Spot.ColonyButton;
             }
         }
 
@@ -339,7 +342,7 @@ namespace Fabula.Incrementant.Tutorial
             _sidePanel.anchoredPosition = SidePosition(_sidePanel.sizeDelta, anchor);
         }
 
-        /// <summary>Linha de estado embaixo do texto: a contagem das etapas contadas (Dedo e Cavar).</summary>
+        /// <summary>Linha de estado embaixo do texto: a contagem das etapas contadas (só o Dedo).</summary>
         string StatusText() =>
             _progress.Goal > 0 ? Loc.T("tutorial.status.count", _progress.Done, _progress.Goal) : null;
 

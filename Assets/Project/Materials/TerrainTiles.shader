@@ -391,21 +391,23 @@ Shader "Incrementant/TerrainTiles"
 
             // Transbordo numa célula vazia: rgb já com tom e luz, a = cobertura (0 = nada). O tom e a luz são os do texel de
             // cima do bloco de baixo, para a grama continuar o bloco (marca, umidade e sombra passam junto).
-            half4 Overhang(float2 cell, float2 inner, half fade)
+            // 'owner' é a célula vazia com a grama embaixo; worldX é a coluna do mundo do texel e innerY a linha dele. Fora da
+            // coluna de 'owner' (folha que entra na mordida da parede vizinha, ver LeafTexel), a luz é a do texel da ponta.
+            half4 Overhang(float2 owner, float worldX, float innerY, half fade)
             {
-                float2 below = cell - float2(0, 1);
+                float2 below = owner - float2(0, 1);
                 if (_OverhangMaterialId < 0 || MaterialAt(below) != _OverhangMaterialId)
                     return 0;
-                float worldX = (_WindowOrigin.x + cell.x) * _TexelsPerCell + inner.x;
-                float2 uv = float2((fmod(worldX, _OverhangSize) + 0.5) / _OverhangSize, (inner.y + 0.5) / _TexelsPerCell);
+                float2 uv = float2((fmod(worldX, _OverhangSize) + 0.5) / _OverhangSize, (innerY + 0.5) / _TexelsPerCell);
                 half4 art = SAMPLE_TEXTURE2D_LOD(_OverhangTex, sampler_OverhangTex, uv, 0);
                 if (art.a < 0.5)
                     return 0;
+                float innerX = clamp(worldX - (_WindowOrigin.x + owner.x) * _TexelsPerCell, 0, _TexelsPerCell - 1);
                 float2 belowUv = (below + 0.5) / _WindowOrigin.zw;
                 float3 tone = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, belowUv, 0).rgb
                     / max(RowColor(_OverhangMaterialId, 0), 0.0005);
                 float4 data = SAMPLE_TEXTURE2D_LOD(_CellMaterials, sampler_CellMaterials, belowUv, 0);
-                half3 light = data.a < 0.75 ? MapLight(below, float2(inner.x, _TexelsPerCell - 1), true) : half3(1, 1, 1);
+                half3 light = data.a < 0.75 ? MapLight(below, float2(innerX, _TexelsPerCell - 1), true) : half3(1, 1, 1);
                 return half4(art.rgb * tone * light, fade);
             }
 
@@ -668,22 +670,49 @@ Shader "Incrementant/TerrainTiles"
                 return true;
             }
 
-            // O texel é folha do transbordo da grama (mesmo teste e mesmo corte da quina roída do desenho).
+            // Folha do transbordo que nasce da célula vazia 'owner' (grama embaixo) na coluna do mundo worldX, linha innerY. Na
+            // coluna de 'owner', é cortada onde a quina roída comeu o topo do bloco de baixo; fora dela (dentro da mordida da
+            // parede vizinha), não há topo de baixo para cortar.
+            bool LeafArt(float2 owner, float worldX, float innerY)
+            {
+                float id = MaterialAt(owner);
+                float2 below = owner - float2(0, 1);
+                if ((id != SkyId && id != EmptyId) || MaterialAt(below) != _OverhangMaterialId)
+                    return false;
+                float2 uv = float2((fmod(worldX, _OverhangSize) + 0.5) / _OverhangSize, (innerY + 0.5) / _TexelsPerCell);
+                if (SAMPLE_TEXTURE2D_LOD(_OverhangTex, sampler_OverhangTex, uv, 0).a < 0.5)
+                    return false;
+                float innerX = worldX - (_WindowOrigin.x + owner.x) * _TexelsPerCell;
+                if (innerX < 0 || innerX > _TexelsPerCell - 1)
+                    return true;
+                ChipStyle style;
+                return !(_ChipEnabled > 0.5 && SignedDistanceAt(below) == 1.0 && ChipStyleOf(MaterialAt(below), style)
+                         && any(ChipFrom(below, float2(innerX, _TexelsPerCell - 1), style) != 0));
+            }
+
+            // Célula vazia de onde vêm as folhas que entram neste texel lascado de lado (junção de altura, 2026-12-13): na
+            // mordida da parede do degrau, as folhas do chão de baixo continuam no x do mundo, em vez de deixar um buraco de
+            // céu entre elas e a parede. (0, 0) quando o texel não é lascado de lado.
+            float2 ChipLeafOwner(float2 cell, float2 inner)
+            {
+                float2 owner = float2(0, 0);
+                ChipStyle style = MakeChipStyle(_ChipGrass, 0, 1);
+                if (_ChipEnabled > 0.5 && SignedDistanceAt(cell) == 1.0 && ChipStyleOf(MaterialAt(cell), style))
+                    owner.x = ChipFrom(cell, inner, style).x;
+                return owner;
+            }
+
+            // O texel é folha do transbordo da grama: na célula vazia com grama embaixo ou na mordida lateral de uma parede ao
+            // lado dela.
             bool LeafTexel(float2 cell, float2 inner)
             {
                 if (_OverhangMaterialId < 0)
                     return false;
-                float id = MaterialAt(cell);
-                float2 below = cell - float2(0, 1);
-                if ((id != SkyId && id != EmptyId) || MaterialAt(below) != _OverhangMaterialId)
-                    return false;
                 float worldX = (_WindowOrigin.x + cell.x) * _TexelsPerCell + inner.x;
-                float2 uv = float2((fmod(worldX, _OverhangSize) + 0.5) / _OverhangSize, (inner.y + 0.5) / _TexelsPerCell);
-                if (SAMPLE_TEXTURE2D_LOD(_OverhangTex, sampler_OverhangTex, uv, 0).a < 0.5)
-                    return false;
-                ChipStyle style;
-                return !(_ChipEnabled > 0.5 && SignedDistanceAt(below) == 1.0 && ChipStyleOf(MaterialAt(below), style)
-                         && any(ChipFrom(below, float2(inner.x, _TexelsPerCell - 1), style) != 0));
+                if (IsVoid(cell))
+                    return LeafArt(cell, worldX, inner.y);
+                float2 side = ChipLeafOwner(cell, inner);
+                return side.x != 0 && LeafArt(cell + side, worldX, inner.y);
             }
 
             // Contorno da terra: algum dos 4 texels vizinhos não é terra nem folha.
@@ -830,7 +859,8 @@ Shader "Incrementant/TerrainTiles"
                 float texelsPerPixel = max(fwidth(cellPos.x), fwidth(cellPos.y)) * _TexelsPerCell;
                 half fade = saturate((3.0 - texelsPerPixel) * 0.5);
 
-                half4 over = id == SkyId || id == EmptyId ? Overhang(cell, inner, fade) : half4(0, 0, 0, 0);
+                float worldTexelX = (_WindowOrigin.x + cell.x) * _TexelsPerCell + inner.x;
+                half4 over = id == SkyId || id == EmptyId ? Overhang(cell, worldTexelX, inner.y, fade) : half4(0, 0, 0, 0);
                 // As folhas só nascem onde o topo do bloco de baixo existe: na coluna em que a borda lascada comeu o texel de
                 // cima dele (quina roída), elas são cortadas, para não ficarem flutuando sobre o buraco.
                 if (over.a > 0 && _ChipEnabled > 0.5 && fade > 0.5)
@@ -863,8 +893,18 @@ Shader "Incrementant/TerrainTiles"
                         float2 voidCell = cell + from;
                         cellColor = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, (voidCell + 0.5) / _WindowOrigin.zw, 0);
                         id = MaterialAt(voidCell);
+                        // Junção de altura (2026-12-13): na mordida de lado, as folhas do chão vizinho entram nela (LeafTexel), com
+                        // o contorno por fora delas; sem isso ficava um buraco de céu entre as folhas e a parede do degrau.
+                        if (from.x != 0 && _OverhangMaterialId >= 0)
+                        {
+                            float2 owner = cell + float2(from.x, 0);
+                            if (LeafArt(owner, worldTexelX, inner.y))
+                                over = Overhang(owner, worldTexelX, inner.y, fade);
+                            else if (outline && LeafOutline(cell, inner))
+                                return half4(_OutlineColor.rgb, 1);
+                        }
                         if (id == SkyId)
-                            return ApplyWater(cell, inner, cellColor, true, fade, from);
+                            return ApplyWater(cell, inner, over.a > 0 ? OverlayOn(over, cellColor) : cellColor, true, fade, from);
                         chipped = true;
                         chipFrom = from;
                     }

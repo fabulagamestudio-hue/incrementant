@@ -21,6 +21,9 @@ namespace Fabula.Incrementant.AntFarm
         const float ShakeSeconds = 0.2f;
         const float BreathPeriod = 1.2f, ReducedBreathPeriod = 1.8f, BreathMinAlpha = 0.45f;
         const float HitFlashSeconds = 0.1f, LagDelaySeconds = 0.3f, LagSpeed = 1.5f;
+        // Sob golpes seguidos (escavação, várias formigas no mesmo alvo), o clarão só volta depois desta folga e o pedaço perdido
+        // não reinicia a espera: sem isso a barra ficava branca o tempo todo.
+        public const float HitFlashGapSeconds = 0.25f;
 
         public long Key { get; private set; }
         public Shape Kind { get; private set; }
@@ -101,9 +104,11 @@ namespace Fabula.Incrementant.AntFarm
             }
             if (health < Last - 1e-4f)
             {
+                if (Lag <= Last + 1e-4f)
+                    _lagHoldUntil = now + LagDelaySeconds; // golpe com o pedaço anterior já esvaziado: espera de novo
                 Lag = Mathf.Max(Lag, Last);
-                _lagHoldUntil = now + LagDelaySeconds;
-                FlashUntil = now + HitFlashSeconds;
+                if (now >= FlashUntil + HitFlashGapSeconds)
+                    FlashUntil = now + HitFlashSeconds;
             }
             Last = health;
             if (!motion || Lag < health)

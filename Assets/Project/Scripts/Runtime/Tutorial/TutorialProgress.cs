@@ -7,7 +7,7 @@ namespace Fabula.Incrementant.Tutorial
     /// <summary>Etapas do tutorial guiado (REQ-182), na ordem em que o jogador as faz.</summary>
     public enum TutorialStep
     {
-        Finger, Profession, Dig, LeafRoom, Collect, FirstNutrient, QueenRoom, Done,
+        Finger, Whip, Profession, Dig, Priority, LeafRoom, Collect, FirstNutrient, QueenRoom, Done,
     }
 
     /// <summary>
@@ -20,7 +20,10 @@ namespace Fabula.Incrementant.Tutorial
     {
         /// <summary>Blocos que o Dedo quebra na etapa do Dedo (decisão do desenvolvedor em 2026-12-10).</summary>
         public const int FingerBlocks = 3;
-        /// <summary>Células escavadas e alcançáveis a mais desde o começo do tutorial, contando as do Dedo (decisão de 2026-12-10).</summary>
+        /// <summary>
+        /// Células escavadas e alcançáveis a mais desde o começo, contando as do Dedo, que também fecham a etapa Cavar sem marca
+        /// (desde 2026-12-14 a etapa passa assim que o jogador marca a escavação).
+        /// </summary>
         public const int DigCells = 40;
         /// <summary>Até onde, em volta do ninho, as salas e a grama são procuradas (células).</summary>
         public const int ScanHalfWidth = 140, ScanDepth = 140, ScanAbove = 12;
@@ -31,7 +34,9 @@ namespace Fabula.Incrementant.Tutorial
         readonly PixelGrid _grid;
         readonly AntColony _colony;
         readonly Vector2Int _nest;
-        readonly int _fingerStart, _usableStart, _nutrientsStart;
+        readonly int _fingerStart, _usableStart, _nutrientsStart, _whipStart;
+        // Ordem da aba Trabalho no começo: a etapa da prioridade termina quando ela muda (pedido de 2026-12-14).
+        readonly WorkSection[] _jobOrderStart;
 
         public TutorialStep Step { get; private set; }
 
@@ -55,6 +60,8 @@ namespace Fabula.Incrementant.Tutorial
             _fingerStart = colony.FingerBrokenBlocks;
             _usableStart = colony.UsableCells;
             _nutrientsStart = colony.TotalNutrients;
+            _whipStart = colony.WhipHits;
+            _jobOrderStart = (WorkSection[])colony.Work.JobOrder.Clone();
             Step = TutorialStep.Finger;
         }
 
@@ -86,12 +93,17 @@ namespace Fabula.Incrementant.Tutorial
             switch (step)
             {
                 case TutorialStep.Finger: return _colony.FingerBrokenBlocks - _fingerStart >= FingerBlocks;
+                // Um clique do chicote que atingiu alguma formiga (pedido do desenvolvedor em 2026-12-14).
+                case TutorialStep.Whip: return _colony.WhipHits > _whipStart;
                 // A rainha ganha uma função (classe) no comportamento dela, em vez de ficar no ninho (pedido de 2026-12-10).
                 case TutorialStep.Profession: return _colony.QueenJob != QueenJob.Nest;
-                case TutorialStep.Dig: return _colony.UsableCells - _usableStart >= DigCells;
+                // Basta marcar a escavação; o tutorial não espera as formigas cavarem (pedido do desenvolvedor em 2026-12-14).
+                case TutorialStep.Dig: return _grid.MarkedCount - _grid.CollectMarkedCount > 0 || _colony.UsableCells - _usableStart >= DigCells;
                 case TutorialStep.LeafRoom: return _leafDug > 0;
                 case TutorialStep.Collect: return _leafStored > 0 || _colony.LeavesToNutrients > 0 || FirstNutrientIn;
                 case TutorialStep.FirstNutrient: return FirstNutrientIn;
+                // Qualquer mudança na ordem da aba Trabalho (setas de prioridade, REQ-193; pedido de 2026-12-14).
+                case TutorialStep.Priority: return JobOrderChanged;
                 // Sem berçário (travado na árvore), a etapa termina com a sala da rainha cavada; os ovos ficam só no texto (2026-12-10).
                 case TutorialStep.QueenRoom: return _queenDug > 0;
                 default: return false;
@@ -99,6 +111,18 @@ namespace Fabula.Incrementant.Tutorial
         }
 
         bool FirstNutrientIn => _colony.TotalNutrients > _nutrientsStart;
+
+        bool JobOrderChanged
+        {
+            get
+            {
+                WorkSection[] order = _colony.Work.JobOrder;
+                for (int i = 0; i < order.Length; i++)
+                    if (order[i] != _jobOrderStart[i])
+                        return true;
+                return false;
+            }
+        }
 
         void UpdateHint()
         {
@@ -109,22 +133,19 @@ namespace Fabula.Incrementant.Tutorial
                     Goal = FingerBlocks;
                     Done = Mathf.Clamp(_colony.FingerBrokenBlocks - _fingerStart, 0, Goal);
                     break;
-                case TutorialStep.Dig:
-                    Goal = DigCells;
-                    Done = Mathf.Clamp(_colony.UsableCells - _usableStart, 0, Goal);
-                    break;
             }
         }
 
         /// <summary>
         /// Onde o "Ver objetivo" leva a câmera na etapa atual: a sala pedida, se já foi pintada; a grama mais perto da entrada
-        /// na coleta; a rainha no Dedo e na escolha da função dela; senão, o ninho.
+        /// na coleta; a rainha no Dedo, no chicote (as operárias começam com ela) e na escolha da função dela; senão, o ninho.
         /// </summary>
         public Vector2 Objective()
         {
             switch (Step)
             {
                 case TutorialStep.Finger:
+                case TutorialStep.Whip:
                 case TutorialStep.Profession:
                     return new Vector2(_colony.Queen.X, _colony.Queen.Y - 2);
                 case TutorialStep.Collect:

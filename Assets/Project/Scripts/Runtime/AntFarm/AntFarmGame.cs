@@ -139,6 +139,8 @@ namespace Fabula.Incrementant.AntFarm
             WasteSoilRoom,
             // Hospital (REQ-142).
             Hospital,
+            // Chicote (2026-12-14): mora no FERRAMENTAS, abaixo do Dedo.
+            Whip,
         }
 
         static readonly string[] BrushLabels =
@@ -149,7 +151,7 @@ namespace Fabula.Incrementant.AntFarm
             "Armazém de ferramentas e armas", "Armazém de roupas e armaduras", "Folhas em água", "Terra em areia e água", "Folhas em nutrientes",
             "Coletar", "Vigia do soldado", "Vigia da cuspideira", "Reparar",
             "Terra batida", "Pedra", "Placa de cobre", "Placa de ferro", "Placa de ouro", "Escola", "Depósito de nutrientes",
-            "Cozinha", "Areia e água em terra fofa", "Hospital",
+            "Cozinha", "Areia e água em terra fofa", "Hospital", "Chicote",
         };
         static readonly string[] WeatherLabels = { "Seco", "Chuva leve", "Chuva forte" };
 
@@ -530,6 +532,28 @@ namespace Fabula.Incrementant.AntFarm
         /// <summary>O pincel atual é o dedo (o HUD troca o cursor do sistema enquanto ele estiver ativo).</summary>
         public bool FingerSelected => _brushMode == BrushMode.Finger;
 
+        /// <summary>Índice do pincel Chicote (o HUD anima a recarga no botão dele).</summary>
+        public const int WhipBrushIndex = (int)BrushMode.Whip;
+
+        // Hora (Time.unscaledTime) em que o chicote volta a funcionar.
+        float _whipReadyAt;
+
+        /// <summary>Recarga do chicote que falta, de 0 (pronto) a 1 (acabou de usar), em tempo real.</summary>
+        public float WhipCooldown01
+        {
+            get
+            {
+                float total = _colony != null ? _colony.RaidSettings.WhipCooldownSeconds : 0f;
+                return total > 0f ? Mathf.Clamp01((_whipReadyAt - Time.unscaledTime) / total) : 0f;
+            }
+        }
+
+        /// <summary>Disparado a cada chicotada aceita (o HUD dá o tranco no botão).</summary>
+        public event System.Action Whipped;
+
+        /// <summary>Clique do chicote recusado porque a recarga não acabou (o HUD treme o botão).</summary>
+        public event System.Action WhipStillCooling;
+
         /// <summary>O ponteiro está sobre o mapa, e não sobre o HUD, e o input está liberado.</summary>
         public bool PointerOverWorld => _pointerOverWorld;
 
@@ -553,8 +577,13 @@ namespace Fabula.Incrementant.AntFarm
         public void SetBrush(int index)
         {
             index = Mathf.Clamp(index, 0, BrushLabels.Length - 1);
-            if (IsBrushUnlocked(index))
-                _brushMode = (BrushMode)index;
+            if (!IsBrushUnlocked(index))
+                return;
+            _brushMode = (BrushMode)index;
+            // Pincel de ambiente com uma sala escolhida pelo Dedo: a ficha fecha e o destaque passa às salas do ambiente
+            // (pedido do desenvolvedor em 2026-12-14).
+            if (TryGetPaintRoom(index, out _))
+                ClearInspect();
         }
 
         /// <summary>Último aviso de salvar/carregar enquanto ainda vale (5 s); vazio depois.</summary>
@@ -1311,6 +1340,11 @@ namespace Fabula.Incrementant.AntFarm
                 else if (mouse.leftButton.isPressed && _fingerBrushStroke && !_paused)
                     _colony.BrushBreakAt(_brushCell.x, _brushCell.y, _brushRadius);
             }
+            else if (_brushMode == BrushMode.Whip)
+            {
+                if (mouse.leftButton.wasPressedThisFrame && !_colony.GameOver)
+                    WhipClick();
+            }
             else if (mouse.leftButton.isPressed)
             {
                 if (mouse.leftButton.wasPressedThisFrame)
@@ -1375,6 +1409,27 @@ namespace Fabula.Incrementant.AntFarm
         bool _fingerBrushStroke;
 
         /// <summary>
+        /// Clique do chicote: fere as formigas no círculo do pincel e as acelera (<see cref="AntColony.WhipAt"/>). Recusa com o
+        /// jogo pausado, durante a recarga e sem formiga na área; só a chicotada aceita começa a recarga.
+        /// </summary>
+        void WhipClick()
+        {
+            if (Time.unscaledTime < _whipReadyAt)
+            {
+                DenyAt(_brushCell);
+                WhipStillCooling?.Invoke();
+                return;
+            }
+            if (_paused || _colony.WhipAt(_brushCell.x, _brushCell.y, _brushRadius) == 0)
+            {
+                DenyAt(_brushCell);
+                return;
+            }
+            _whipReadyAt = Time.unscaledTime + _colony.RaidSettings.WhipCooldownSeconds;
+            Whipped?.Invoke();
+        }
+
+        /// <summary>
         /// Barras de progresso (KI-026) do que a colônia produz: canteiros brotando, crias no berçário e a gota da sala de orvalho.
         /// A da rainha é desenhada pela <see cref="AntSwarmView"/>. Mais a barra de HP de cada bloco com dano (golpes das formigas
         /// ou água numa obra da superfície; pedido do desenvolvedor em 2026-10-26), logo acima dele.
@@ -1433,6 +1488,15 @@ namespace Fabula.Incrementant.AntFarm
                     _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.Stove, st.MouthY * w + st.MouthX),
                                       origin + new Vector3(st.MouthX + 0.5f, st.MouthY + 0.5f, 0f) + (Vector3)(Vector2)WorkshopSite.Normal(st.Side) * 1.8f,
                                             2f, _colony.CookProgress(st), ProgressBarArt.Fill.Gold);
+            }
+            // Camas do hospital com paciente: o tratamento, em magenta como a cria; cinza enquanto espera a dose da médica.
+            foreach (Bed bed in _colony.Beds)
+            {
+                AntCorpse patient = bed.Patient;
+                if (patient != null)
+                    _progressBars.Add(ProgressBarsView.Key(ProgressBarsView.Source.HospitalBed, bed.MouthY * w + bed.MouthX),
+                                      origin + new Vector3(bed.MouthX + 0.5f, bed.MouthY + 0.5f, 0f) + (Vector3)(Vector2)WorkshopSite.Normal(FurnaceSide.Room) * 1.8f,
+                                            2f, _colony.TreatProgress(patient), ProgressBarArt.Fill.Magenta, _colony.NeedsDose(patient));
             }
             // Áreas de resíduos (2026-12-12): uma barra por item que se decompõe ou se converte, na célula de cima; turquesa
             // quando rende água.

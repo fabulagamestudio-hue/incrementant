@@ -183,6 +183,17 @@ namespace Fabula.Incrementant.Audio
                     b.Noise(0.45f, 1.1f, 0.6f, 0.02f, 0.15f, 3.2f);
                     b.Tone(0f, 1.3f, 62f, 44f, Wave.Saw, 0.35f, 0.03f, 2.8f);
                     break;
+                case SfxId.Whip:
+                    // Chicote: o zunido da tira cortando o ar (ruído abafado que cresce) e o estalo seco na ponta, com um
+                    // "tic" agudo por cima.
+                    // Zunido e cauda fortes perto do estalo: o clipe é normalizado pelo pico, então o corpo é o que dá volume
+                    // (pedido do desenvolvedor em 2026-12-14: "aumenta o som dele").
+                    b.Noise(0f, 0.12f, 0.9f, 0.18f, 0.08f, 6f);
+                    b.Noise(0.03f, 0.09f, 0.7f, 0.45f, 0.06f, 10f);
+                    b.Noise(0.11f, 0.07f, 1f, 0.95f, 0.0004f, 60f);
+                    b.Tone(0.11f, 0.04f, 2600f, 1400f, Wave.Square, 0.5f, 0.0004f, 90f);
+                    b.Noise(0.115f, 0.15f, 0.6f, 0.6f, 0.002f, 22f);
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, null);
             }
@@ -233,6 +244,7 @@ namespace Fabula.Incrementant.Audio
                 case SfxId.OreFall: return 0.1f;
                 case SfxId.RainStart: return 1.4f;
                 case SfxId.Thunder: return 1.8f;
+                case SfxId.Whip: return 0.3f;
                 default: return 0.5f;
             }
         }

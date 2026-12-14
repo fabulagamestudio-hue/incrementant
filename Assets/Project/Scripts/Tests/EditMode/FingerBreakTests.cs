@@ -137,6 +137,22 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(CellMaterial.Dirt, grid.Get(60, 4));
         }
 
+        [Test]
+        public void ABuiltWall_Breaks_ButAFortifiedOneIsRefused()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            Assert.IsTrue(grid.SetBuilt(50, 4, true));
+            Assert.IsTrue(grid.SetBuilt(70, 4, true));
+            Assert.IsTrue(grid.SetFortify(70, 4, 1));
+
+            Assert.IsTrue(colony.BreakBlockAt(50, 4), "Obra do menu Construir quebra no dedo.");
+            Assert.IsFalse(grid.IsBuilt(50, 4));
+            Assert.AreEqual(StoredItems.Of(CellMaterial.Dirt), grid.GetStored(50, 4));
+            Assert.IsFalse(colony.BreakBlockAt(70, 4), "Obra fortificada continua de pé.");
+            Assert.IsTrue(grid.IsBuilt(70, 4));
+        }
+
         [TestCase(GameDifficulty.Normal, false, false)]
         [TestCase(GameDifficulty.Hard, false, false)]
         [TestCase(GameDifficulty.Easy, true, false)]

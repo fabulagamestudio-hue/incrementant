@@ -83,6 +83,12 @@ def runs(row):
 
 def paint(cells):
     kind, fold = classify(cells)
+    # Célula de pétala solta abaixo da cabeça (cor do original perdida na conversão) vira folha.
+    blobs, nb = label(kind == PET, np.ones((3, 3)))
+    for i in range(1, nb + 1):
+        blob = blobs == i
+        if blob.sum() <= 3 and np.where(blob)[0].min() > np.where(kind == COR)[0].max() + 6:
+            kind[blob] = GRN
     h, w = kind.shape
     img = np.zeros((h, w, 4), np.uint8)
     rows = np.where(kind.any(axis=1))[0]
@@ -121,20 +127,36 @@ def paint(cells):
         fold &= ~stem
         kind[stem] = NONE
         stem[:] = False
-        for y in range(sy[0], sy[-1] + 1):
-            c = fit(y)
+        # Abaixo do ponto em que as folhas se juntam, o caule segue por cima delas até o chão (curva de Hermite que
+        # parte da direção do caule e chega ao centro do pé no original); parar ali deixava um bloco na base.
+        y0, y1 = sy[-1], bottom
+        foot = np.where(anygreen[y1])[0]
+        cb = foot.mean() + 0.5 if len(foot) else fit(y0)
+        c0, m0, m1 = fit(y0), fit.deriv()(y0) * max(1, y1 - y0), cb - fit(y0)
+
+        def center(y):
+            if y <= y0:
+                return fit(y)
+            t = (y - y0) / max(1, y1 - y0)
+            return (2 * t ** 3 - 3 * t ** 2 + 1) * c0 + (t ** 3 - 2 * t ** 2 + t) * m0 + (-2 * t ** 3 + 3 * t ** 2) * cb \
+                + (t ** 3 - t ** 2) * m1
+
+        for y in range(sy[0], y1 + 1):
+            c = center(y)
             for x in range(int(np.floor(c - half - 1)), int(np.ceil(c + half + 1))):
                 u = (x + 0.5 - c) / half
                 if abs(u) <= 1 and 0 <= x < w and kind[y, x] in (NONE, GRN):
                     stem[y, x] = True
                     kind[y, x] = GRN
                     i = 4 if u < -0.35 else 3 if u <= 0.35 else 2
-                    img[y, x] = (*GREEN[i], 255)
+                    if y >= bottom - 2:  # mesma sombra de contato das folhas
+                        i -= (y - (bottom - 3))
+                    img[y, x] = (*GREEN[max(0, i)], 255)
 
     # Folhas: lisas como o caule (pedido do desenvolvedor em 2026-12-13): em cada linha, o terço da esquerda na luz,
     # o meio no tom base e o terço da direita na sombra, em tons vizinhos. Sombra de contato só nas três linhas de baixo.
     for y in range(h):
-        for a, b in runs(green[y] & ~stem[y]):
+        for a, b in runs((kind[y] == GRN) & ~stem[y]):  # dobras do original entram na folha: folha lisa
             n = b - a + 1
             for k in range(n):
                 u = (k + 0.5) / n
@@ -142,8 +164,11 @@ def paint(cells):
                 if y >= bottom - 2:
                     i -= (y - (bottom - 3))
                 img[y, a + k] = (*GREEN[max(0, min(6, i))], 255)
-    for y, x in zip(*np.where((kind == GRN) & fold)):
-        img[y, x] = (*M, 255)
+    # Onde a folha encosta no caule, a célula da folha fica na sombra: separa as peças como o contorno do original
+    # (a conversão para 6 PPU perde essas linhas e a base virava uma mancha verde só).
+    sp = np.pad(stem, 1)
+    touch = (sp[:-2, 1:-1] | sp[2:, 1:-1] | sp[1:-1, :-2] | sp[1:-1, 2:]) & (kind == GRN) & ~stem
+    img[touch] = (*S, 255)
 
     # Miolo: o maior grupo de células do miolo; o resto do miolo do original (pontas tostadas) vira pétala.
     core = kind == COR

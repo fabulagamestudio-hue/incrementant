@@ -685,6 +685,8 @@ namespace Fabula.Incrementant.Colony
         public CellMaterial Tool, Weapon, Armor;
         /// <summary>Tempo simulado da última mordida recebida (a recuperação só começa um tempo depois).</summary>
         public float LastHitTime = float.NegativeInfinity;
+        /// <summary>Tempo simulado até quando vale o bônus do chicote (<see cref="AntColony.WhipAt"/>). Não vai para o save.</summary>
+        public float WhipUntil = float.NegativeInfinity;
         /// <summary>Está mordendo um cupim neste momento (só para o desenho: anima como quem trabalha, virada para DigX/DigY).</summary>
         public bool Biting;
         /// <summary>Cupim que este soldado/formiga está mordendo (conta em <see cref="Termite.Attackers"/> enquanto <see cref="Biting"/>). Não vai para o save.</summary>

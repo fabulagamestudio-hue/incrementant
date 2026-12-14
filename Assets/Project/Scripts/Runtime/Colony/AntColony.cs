@@ -3356,7 +3356,7 @@ namespace Fabula.Incrementant.Colony
                  PostingFor(ant.Role) || _stickInsectEngaged))
                 InterruptForCombat(ant);
 
-            ant.Cooldown -= deltaTime;
+            ant.Cooldown -= deltaTime * WhipRate(ant);
             if (ant.AssistOf != null && ant.State == AntState.Digging)
                 UpdateAssist(ant, deltaTime);
             if (ant.HitCell >= 0)
@@ -5293,7 +5293,8 @@ namespace Fabula.Incrementant.Colony
             int dx = AntNavigation.Dx[direction];
             int dy = AntNavigation.Dy[direction];
             float step = (dx != 0 && dy != 0 ? 1.4142f : 1f) / SpeedOf(ant);
-            BeginMove(ant, step);
+            // O chicote acelera a contagem do Cooldown (StepAnt): o desenho do passo acompanha.
+            BeginMove(ant, step / WhipRate(ant));
             ant.X += dx;
             ant.Y += dy;
             ant.LastMove = direction;

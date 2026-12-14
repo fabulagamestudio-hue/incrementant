@@ -107,9 +107,9 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(1)] int _dewPointsPerTender = 4;
 
         [Header("Fazenda de pulgões")]
-        [Tooltip("Pulgões que a fazenda cria sem upgrades (A+1 soma um por nível). Cada um ainda precisa de uma baia livre no chão da fazenda.")]
-        [SerializeField, Min(0)] int _aphidBaseCap = 2;
-        [Tooltip("Segundos (de jogo) entre um pulgão novo e o seguinte, enquanto houver vaga no limite e baia livre (A1 corta pela metade).")]
+        [Tooltip("Segundos (de jogo) que o pulgão leva, depois da ordenha, para poder comer de novo (a linha Digestão, ARB, corta 8% por nível). Desde 2026-12-14 o limite de pulgões é o número de baias prontas.")]
+        [SerializeField, Min(0f)] float _aphidDigestSeconds = 10f;
+        [Tooltip("Segundos (de jogo) entre um pulgão novo e o seguinte, enquanto houver baia pronta livre (A1 corta pela metade).")]
         [SerializeField, Min(1f)] float _aphidBreedSeconds = 60f;
         [Tooltip("Segundos (de jogo) entre uma água e a seguinte do pulgão sem fazendeira ordenhando (não come nada para isso).")]
         [SerializeField, Min(1f)] float _aphidDripSeconds = 40f;
@@ -242,7 +242,7 @@ namespace Fabula.Incrementant.Colony
         public float DewMaxWaterShare => _dewMaxWaterShare;
         public float DewTendBoost => _dewTendBoost;
         public int DewPointsPerTender => _dewPointsPerTender;
-        public int AphidBaseCap => _aphidBaseCap;
+        public float AphidDigestSeconds => _aphidDigestSeconds;
         public float AphidBreedSeconds => _aphidBreedSeconds;
         public float AphidDripSeconds => _aphidDripSeconds;
         public float AphidMilkSeconds => _aphidMilkSeconds;

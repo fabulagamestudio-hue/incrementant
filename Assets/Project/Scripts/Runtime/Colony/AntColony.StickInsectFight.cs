@@ -253,7 +253,7 @@ namespace Fabula.Incrementant.Colony
                 DropFromStickInsect(ant, insect);
                 return;
             }
-            ant.Cooldown -= deltaTime;
+            ant.Cooldown -= deltaTime * WhipRate(ant);
             bool atGoal = ant.BodyPart == ant.BodyGoalPart && Mathf.Abs(ant.BodyT - ant.BodyGoalT) < 1e-4f;
             if (atGoal)
             {

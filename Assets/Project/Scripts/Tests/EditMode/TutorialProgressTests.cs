@@ -51,6 +51,12 @@ namespace Fabula.Incrementant.Tests
             }
         }
 
+        /// <summary>Chicoteia as operárias em volta da rainha (etapa do chicote); devolve quantas foram atingidas.</summary>
+        int WhipAroundQueen() => _colony.WhipAt(_colony.Queen.X, _colony.Queen.Y, 40);
+
+        /// <summary>Sobe a segunda linha da aba Trabalho (etapa da ordem do trabalho).</summary>
+        void MoveAJobUp() => Assert.IsTrue(_colony.Work.Move(_colony.Work.JobOrder[1], -1));
+
         /// <summary>Esvazia uma câmara 12x5 ligada ao fundo do poço (como se as formigas a tivessem cavado).</summary>
         RectInt CarveChamber(int shaftDepth)
         {
@@ -80,12 +86,18 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
-        public void ThreeFingerBlocks_OpenTheQueenJobStep_AndGivingHerAJobOpensDig()
+        public void FingerWhipAndQueenJob_LeadToDig_AndMarkingTheDigOpensTheJobOrder()
         {
             var progress = new TutorialProgress(_grid, _colony, _layout.Nest);
             BreakShaft(TutorialProgress.FingerBlocks);
             Tick(1f);
 
+            Assert.IsTrue(progress.Refresh());
+            Assert.AreEqual(TutorialStep.Whip, progress.Step);
+            Assert.AreEqual(0, _colony.WhipAt(_colony.Queen.X, _grid.Height - 2, 3), "Chicote no céu vazio não atinge ninguém.");
+            progress.Refresh();
+            Assert.AreEqual(TutorialStep.Whip, progress.Step, "Chicotada sem formiga não conta.");
+            Assert.Greater(WhipAroundQueen(), 0);
             Assert.IsTrue(progress.Refresh());
             Assert.AreEqual(TutorialStep.Profession, progress.Step);
             _colony.SetQueenPolicy(QueenMode.Specific, AntRole.Worker);
@@ -96,8 +108,20 @@ namespace Fabula.Incrementant.Tests
             _colony.QueenJob = QueenJob.Worker;
             Assert.IsTrue(progress.Refresh());
             Assert.AreEqual(TutorialStep.Dig, progress.Step);
-            Assert.Greater(progress.Done, 0, "As células que o Dedo abriu contam para os 40 da escavação.");
-            Assert.Less(progress.Done, TutorialProgress.DigCells);
+
+            // Marcar a escavação basta; o tutorial não espera as formigas cavarem (pedido de 2026-12-14).
+            int x = _colony.Queen.X, y = _grid.GetSurfaceY(x) - 6;
+            Assert.IsTrue(_grid.SetMarked(x, y, true));
+            Assert.IsTrue(progress.Refresh());
+            Assert.AreEqual(TutorialStep.Priority, progress.Step);
+
+            // TUDO ATIVO não mexe na ordem; uma seta, sim.
+            _colony.Work.Reset(WorkPolicy.Jobs);
+            progress.Refresh();
+            Assert.AreEqual(TutorialStep.Priority, progress.Step);
+            MoveAJobUp();
+            Assert.IsTrue(progress.Refresh());
+            Assert.AreEqual(TutorialStep.LeafRoom, progress.Step);
         }
 
         [Test]
@@ -105,10 +129,12 @@ namespace Fabula.Incrementant.Tests
         {
             var progress = new TutorialProgress(_grid, _colony, _layout.Nest);
             BreakShaft(TutorialProgress.FingerBlocks);
+            WhipAroundQueen();
             _colony.QueenJob = QueenJob.Worker;
+            MoveAJobUp();
             RectInt chamber = CarveChamber(8);
             progress.Refresh();
-            Assert.AreEqual(TutorialStep.LeafRoom, progress.Step, "Com 40 células cavadas, a etapa seguinte é a sala de folhas.");
+            Assert.AreEqual(TutorialStep.LeafRoom, progress.Step, "Com a escavação feita e a ordem mudada, a etapa seguinte é a sala de folhas.");
 
             // Pintar fora do que foi cavado não basta: a sala precisa de vão.
             int solidY = chamber.yMin - 2;
@@ -199,7 +225,9 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(1, shown, "O +1 dourado aparece.");
             // Com o nutriente entregue, a etapa da coleta e a do primeiro nutriente passam juntas.
             BreakShaft(TutorialProgress.FingerBlocks);
+            WhipAroundQueen();
             _colony.QueenJob = QueenJob.Worker;
+            MoveAJobUp();
             RectInt chamber = CarveChamber(8);
             for (int x = chamber.xMin; x < chamber.xMin + 4; x++)
                 Assert.IsTrue(_grid.SetWasteRoom(x, chamber.yMin, true, (byte)WasteMode.LeavesToNutrient));

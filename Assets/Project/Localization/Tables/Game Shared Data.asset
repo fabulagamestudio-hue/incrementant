@@ -10335,6 +10335,34 @@ MonoBehaviour:
     m_Key: glossary.fortify
     m_Metadata:
       m_Items: []
+  - m_Id: 20546450800742400
+    m_Key: brush.whip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546450834296832
+    m_Key: tip.brush.whip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546463270408192
+    m_Key: brush.whip.U
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322173571072
+    m_Key: tutorial.whip.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765376
+    m_Key: tutorial.whip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765377
+    m_Key: tutorial.priority.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765378
+    m_Key: tutorial.priority
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

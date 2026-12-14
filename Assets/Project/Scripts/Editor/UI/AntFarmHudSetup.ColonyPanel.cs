@@ -22,6 +22,13 @@ namespace Fabula.Incrementant.EditorTools.UI
         const int ColonyJobsVisibleRows = 8;
         // Aba Depósitos: com 10 depósitos o TUDO ATIVO saía da página; 9 linhas e rolagem deixam o botão dentro (REQ-206).
         const int ColonyDepotsVisibleRows = 9;
+
+        /// <summary>
+        /// Altura da lista de seções na página. Com rolagem, a última linha visível fica cortada pela metade, para o jogador
+        /// ver que a lista continua (pedido do desenvolvedor em 2026-12-14).
+        /// </summary>
+        static float ColonyListHeight(int sections, int visibleRows) =>
+            visibleRows > 0 && sections > visibleRows ? (visibleRows - 0.5f) * ColonyRowStep : sections * ColonyRowStep;
         // Setas de prioridade à esquerda da linha (REQ-193); o resto da linha começa depois delas.
         const float ColonyUpX = 0f, ColonyDownX = 60f, ColonyRowX = 128f;
         // Controles do limite na linha: "-", slider, "+" e o texto do limite (página com 1572 px de largura).
@@ -119,7 +126,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetObject(so, "_toggleOff", Load("controls/toggle_off"));
 
             // TUDO ATIVO no mesmo lugar de antes; a ocupação da rainha que ficava ao lado foi para o submenu Rainha (REQ-206).
-            float resetTop = ColonyRowTop + Mathf.Min(WorkPolicy.Jobs.Length, ColonyJobsVisibleRows) * ColonyRowStep + 16 + 32;
+            float resetTop = ColonyRowTop + ColonyListHeight(WorkPolicy.Jobs.Length, ColonyJobsVisibleRows) + 16 + 32;
             SetObject(so, "_reset", BuildButton(settings, "TudoAtivo", new Vector2(0, 1), new Vector2(1210, -resetTop),
                                                 new Vector2(300, 42), "icons/play", LocalizationCatalog.Pt("colony.reset"), true, out _));
             SetObject(so, "_buttonIdle", Load("buttons/button_normal"));
@@ -127,7 +134,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetObject(so, "_settingsPage", settings.gameObject);
             settings.gameObject.SetActive(false);
 
-            float depotsResetTop = ColonyRowTop + Mathf.Min(WorkPolicy.Depots.Length, ColonyDepotsVisibleRows) * ColonyRowStep + 8 + 21;
+            float depotsResetTop = ColonyRowTop + ColonyListHeight(WorkPolicy.Depots.Length, ColonyDepotsVisibleRows) + 8 + 21;
             SetObject(so, "_depotsReset", BuildButton(depots, "TudoAtivo", new Vector2(0, 1), new Vector2(1210, -depotsResetTop),
                                                       new Vector2(300, 42), "icons/play", LocalizationCatalog.Pt("colony.reset"), true, out _));
             SetObject(so, "_depotsPage", depots.gameObject);
@@ -604,7 +611,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             if (visibleRows > 0 && sections.Length > visibleRows)
             {
                 ScrollRect scroll = BuildVersionScroll(page, "ListaSecoes", new Vector2(0, -ColonyRowTop),
-                                                       new Vector2(ColonyPanelSize.x - 2 * ColonyPageMargin, visibleRows * ColonyRowStep), 0, out content);
+                                                       new Vector2(ColonyPanelSize.x - 2 * ColonyPageMargin, ColonyListHeight(sections.Length, visibleRows)), 0, out content);
                 scroll.GetComponent<Image>().color = Color.clear; // sem o fundo das listas: a página fica igual, só rola
                 scroll.scrollSensitivity = ColonyRowStep;
                 content.GetComponent<VerticalLayoutGroup>().spacing = ColonyRowStep - ColonyRowHeight;

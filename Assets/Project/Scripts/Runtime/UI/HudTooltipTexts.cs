@@ -18,7 +18,7 @@ namespace Fabula.Incrementant.UI
             BrushFinger = 6, BrushDew = 7, BrushFoodStore = 8, BrushBlockStore = 9, BrushWaterStore = 10, BrushGlowMushroom = 11,
             BrushFarm = 12, BrushSandStore = 13, BrushMushroomStore = 14, BrushLitterStore = 15, BrushNectarStore = 16, BrushOreStore = 17, BrushSmelter = 18, BrushForge = 19, BrushArmory = 20, BrushWardrobe = 21,
             BrushWasteLeaves = 22, BrushWasteDirt = 23, BrushWasteNutrient = 24, BrushCollect = 25, BrushSoldierPost = 26,
-            BrushSpitterPost = 27, BrushRepair = 28, BrushSchool = 34, BrushNutrientStore = 35, BrushKitchen = 36, BrushWasteSoil = 37, BrushHospital = 38;
+            BrushSpitterPost = 27, BrushRepair = 28, BrushSchool = 34, BrushNutrientStore = 35, BrushKitchen = 36, BrushWasteSoil = 37, BrushHospital = 38, BrushWhip = 39;
 
         static string Join(string description, string status) =>
             string.IsNullOrEmpty(status) ? description : description + "\n\n" + status;
@@ -197,6 +197,7 @@ namespace Fabula.Incrementant.UI
                 case BrushRepair: return Join(Loc.T("tip.brush.repair"), RepairStatus(colony));
                 case BrushFinger: return Loc.T(colony == null || !colony.FingerBrush ? "tip.brush.finger"
                                          : colony.FreeFinger ? "tip.brush.finger.free" : "tip.brush.finger.brush");
+                case BrushWhip: return Loc.T("tip.brush.whip");
                 case BrushGlowMushroom: return Join(Loc.T("tip.brush.glowmushroom"), MushroomStatus(colony));
                 case BrushQueenRoom: return Join(Loc.T("tip.brush.queenroom"), QueenRoomStatus(colony, grid));
                 case BrushNutrientRoom: return Join(Loc.T("tip.brush.nutrientroom"), NutrientRoomStatus(colony, grid));

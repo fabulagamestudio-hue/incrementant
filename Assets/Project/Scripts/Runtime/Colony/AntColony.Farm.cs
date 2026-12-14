@@ -9,7 +9,7 @@ namespace Fabula.Incrementant.Colony
     /// <summary>
     /// Fazenda de pulgões (pedido do desenvolvedor em 2026-10-22). Desde o REQ-196 (etapa 3) as baias são construídas
     /// (<see cref="AphidStall"/>, AntColony.Stalls.cs): cocho de areia, cocho de água e o lugar do pulgão. A fazenda cria um
-    /// pulgão por vez até o limite (<see cref="AphidCap"/>) e as baias livres. Sem fazendeira, o pulgão só pinga água; com a
+    /// pulgão por vez, um por baia pronta (<see cref="AphidCap"/>). Sem fazendeira, o pulgão só pinga água; com a
     /// fazendeira ordenhando e os dois cochos cheios, ele come a areia, bebe a água e solta areia, folhas, água e às vezes um
     /// cogumelo luminoso, como itens soltos na fazenda (as formigas os levam aos depósitos). Mordido por um cupim, vira o
     /// pulgão preto e ataca as formigas até morrer. Guia: FarmGuide.md.
@@ -62,8 +62,14 @@ namespace Fabula.Incrementant.Colony
         /// <summary>Pulgões saudáveis da fazenda (o pulgão preto está em <see cref="Termites"/>).</summary>
         public IReadOnlyList<Aphid> Aphids => _aphids;
 
-        /// <summary>Quantos pulgões a fazenda cria no máximo: a base mais o A+1.</summary>
-        public int AphidCap => _settings.AphidBaseCap + Effects.AphidCapBonus;
+        /// <summary>
+        /// Quantos pulgões a fazenda cria no máximo: um por baia pronta (pedido do desenvolvedor em 2026-12-14; antes, 2 mais a
+        /// linha ARB, e as baias além do limite ficavam vazias).
+        /// </summary>
+        public int AphidCap => _stalls.Count;
+
+        /// <summary>Segundos, depois da ordenha, até o pulgão poder comer de novo: ColonySettings × a linha Digestão (ARB).</summary>
+        float DigestSeconds => _settings.AphidDigestSeconds * Effects.AphidDigestTime * ProductionTimeScale;
 
         /// <summary>Chance de cada ordenha soltar também um cogumelo luminoso: ColonySettings + a galeria.</summary>
         public float MilkMushroomChance => _settings.MilkMushroomChance + Effects.MilkMushroomBonus;
@@ -99,7 +105,7 @@ namespace Fabula.Incrementant.Colony
         public float AphidBreedProgress(out Vector2Int cell)
         {
             cell = default;
-            int stall = _aphids.Count < AphidCap ? FreeStall() : -1;
+            int stall = FreeStall();
             if (stall < 0 || BreedSeconds <= 0f)
                 return -1f;
             cell = AphidCell(stall);
@@ -125,7 +131,7 @@ namespace Fabula.Incrementant.Colony
             return Mathf.Clamp01(progress);
         }
 
-        bool CanBreedAphid => _aphids.Count < AphidCap && FreeStall() >= 0;
+        bool CanBreedAphid => FreeStall() >= 0;
 
         bool SandDepot => HasDepot(StorageKind.Sand);
 
@@ -566,6 +572,8 @@ namespace Fabula.Incrementant.Colony
                 return;
             }
 
+            if (aphid.DigestTimer > 0f)
+                aphid.DigestTimer -= deltaTime;
             Ant farmer = aphid.Farmer;
             bool milking = farmer != null && farmer.Interacting && farmer.State == AntState.TendingAphid;
             if (milking && aphid.Fed)
@@ -586,8 +594,8 @@ namespace Fabula.Incrementant.Colony
                 }
             }
 
-            // Com fome e os dois cochos cheios: vai até eles e come.
-            if (!aphid.Fed && TroughsFull(aphid))
+            // Com fome, digestão terminada e os dois cochos cheios: vai até eles e come.
+            if (!aphid.Fed && aphid.DigestTimer <= 0f && TroughsFull(aphid))
             {
                 Vector2Int home = AphidCell(aphid.Stall);
                 if (body.X == home.x && body.Y == home.y)
@@ -697,6 +705,7 @@ namespace Fabula.Incrementant.Colony
                 return false;
             aphid.MushroomRoll = -1;
             aphid.Fed = false;
+            aphid.DigestTimer = DigestSeconds;
             AphidMilkings++;
             if (mushroom)
                 MushroomsHarvested++;
@@ -1092,8 +1101,8 @@ namespace Fabula.Incrementant.Colony
             ant.Cooldown = _settings.CarePauseSeconds;
         }
 
-        /// <summary>Já comeu, ou vai comer agora (os dois cochos cheios): a ordenha vai correr.</summary>
-        bool CanMilk(Aphid aphid) => aphid.Fed || TroughsFull(aphid);
+        /// <summary>Já comeu, ou vai comer agora (digestão terminada e os dois cochos cheios): a ordenha vai correr.</summary>
+        bool CanMilk(Aphid aphid) => aphid.Fed || aphid.DigestTimer <= 0f && TroughsFull(aphid);
 
         /// <summary>Cocho de areia com areia e cocho de água com água.</summary>
         bool TroughsFull(Aphid aphid)

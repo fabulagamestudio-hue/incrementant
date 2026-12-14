@@ -154,15 +154,12 @@ namespace Fabula.Incrementant.Tests
             colony.Tick(Dt);
             Assert.AreEqual(grid.FarmRoomCount / AntColony.CellsPerStall, colony.StallSites.Count, "Um lugar de baia a cada 12 células.");
             Assert.AreEqual(colony.StallSites.Count, colony.StallCount, "Prontas, todas recebem pulgão.");
-            Assert.AreEqual(2, colony.AphidCap, "Sem upgrades, a fazenda cria 2 pulgões.");
+            Assert.AreEqual(colony.StallCount, colony.AphidCap, "Um pulgão por baia pronta (2026-12-14).");
 
-            Assert.IsTrue(TickUntil(colony, () => colony.Aphids.Count == 2, 200f), "Os pulgões nascem um por vez.");
+            int cap = colony.AphidCap;
+            Assert.IsTrue(TickUntil(colony, () => colony.Aphids.Count == cap, 200f * cap), "Os pulgões nascem um por vez.");
             TickFor(colony, 150f);
-            Assert.AreEqual(2, colony.Aphids.Count, "No limite, não nasce mais nenhum.");
-
-            colony.RestoreGalleries(new[] { "A+1" }, new[] { 1 });
-            Assert.AreEqual(3, colony.AphidCap, "A+1 soma um pulgão por nível.");
-            Assert.IsTrue(TickUntil(colony, () => colony.Aphids.Count == 3, 100f));
+            Assert.AreEqual(cap, colony.Aphids.Count, "Com todas as baias ocupadas, não nasce mais nenhum.");
             TickFor(colony, 10f);
             var stalls = new System.Collections.Generic.HashSet<int>();
             foreach (Aphid aphid in colony.Aphids)

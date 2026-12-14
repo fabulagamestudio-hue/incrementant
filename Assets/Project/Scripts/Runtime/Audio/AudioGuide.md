@@ -39,6 +39,7 @@ Como os SFX funcionam e como ligar um som novo. Onde estão os arquivos: [Runtim
 | `Rot` | resto de cupim e corpo inteiro que apodrecem em folhas |
 | `LeafFall`, `OreFall` | folha que repõe a serapilheira (`LitterFall.Fell`) e minério solto que para de cair (`LooseOreFall.Landed`, um aviso por queda) |
 | `RainStart`, `Thunder` | mudança de clima na partida (`AntFarmGame.PlayWeatherCue`): primeiras gotas quando começa a chuva leve, trovão quando começa a tempestade e a cada raio dela, de 8 a 20 s, tocado pelo `AntFarmGame.Update` quando `StormAtmosphere.Step` devolve true (o sorteio dá uma ou outra, ver [RaidGuide.md](../Colony/RaidGuide.md), "Tempestades"). O fim da chuva é o laço sumindo; carregar um save já chovendo não avisa |
+| `Whip` | chicotada aceita (`AntColony.WhipAt`, posicional no centro da área): zunido abafado da tira e o estalo seco na ponta, um por clique (2026-12-14, aprovado pelo desenvolvedor) |
 | `EmergencyBell` | sino do HUD ao ligar ou desligar o recolhimento (`AntFarmHud.ToggleRecall`). Sino de aldeia tocado por corda: 11 batidas de badalo (lados alternados, tempo e força levemente irregulares) com parciais inarmônicos e cauda de ~1,3 s (`SfxSynth.EmergencyBell` / `Buffer.BellStrike`) |
 
 ## Como adicionar um som

@@ -10,6 +10,9 @@ namespace Fabula.Incrementant.AntFarm
     /// Ficha da sala (REQ-206 etapa 7): o clique do Dedo numa célula aberta de ambiente pintado escolhe aquele trecho da sala.
     /// O trecho (células da sala ligadas pelos 4 vizinhos) fica destacado no mapa e é recalculado a cada segundo enquanto a
     /// ficha está aberta; se a célula deixa de ser sala, a escolha se desfaz. O HUD mostra a ficha pelos eventos.
+    /// Pincel de ambiente na mão (pedido do desenvolvedor em 2026-12-14): sem ficha aberta, todas as salas pintadas daquele
+    /// ambiente ganham o mesmo destaque, como se cada uma tivesse sido clicada com o Dedo, refeito a cada segundo.
+    /// Escolher o pincel de ambiente com uma sala escolhida fecha a ficha (<see cref="SetBrush"/>).
     /// </summary>
     public sealed partial class AntFarmGame
     {
@@ -23,6 +26,12 @@ namespace Fabula.Incrementant.AntFarm
         PaintRoom _inspectRoom;
         Vector2Int _inspectCell;
         float _inspectRefreshAt;
+
+        // Destaque do pincel de ambiente: o ambiente destacado (-1 = nenhum) e quando refazer.
+        const int MaxBrushHighlightCells = 65536;
+        readonly List<Vector2Int> _brushHighlightCells = new List<Vector2Int>();
+        int _brushHighlightRoom = -1;
+        float _brushHighlightRefreshAt;
 
         /// <summary>O Dedo escolheu um trecho de sala (ambiente e célula clicada).</summary>
         public event Action<PaintRoom, Vector2Int> RoomInspected;
@@ -65,12 +74,14 @@ namespace Fabula.Incrementant.AntFarm
             _inspectCells.Clear();
             if (_view != null)
                 _view.SetSelection(null);
+            _brushHighlightRoom = -1; // o destaque do pincel, se houver, volta no próximo frame
             RoomInspectCleared?.Invoke();
         }
 
         /// <summary>Uma vez por segundo (tempo real): refaz o trecho, que muda quando se pinta ou se apaga.</summary>
         void TickInspect()
         {
+            TickBrushHighlight();
             if (!_inspecting || Time.unscaledTime < _inspectRefreshAt)
                 return;
             if (_grid == null || !PaintBudget.IsRoom(_grid, _inspectRoom, _inspectCell.x, _inspectCell.y))
@@ -106,5 +117,37 @@ namespace Fabula.Incrementant.AntFarm
             if (_view != null)
                 _view.SetSelection(_inspectCells);
         }
-    }
+    
+        /// <summary>
+        /// Com um pincel de ambiente na mão e sem ficha aberta, destaca todas as salas pintadas dele (a troca de pincel
+        /// redesenha na hora; depois, uma vez por segundo, para acompanhar o que se pinta ou apaga). Trocar para um pincel
+        /// que não é de ambiente apaga o destaque.
+        /// </summary>
+        void TickBrushHighlight()
+        {
+            if (_inspecting)
+                return;
+            int room = _grid != null && !_showcase && TryGetPaintRoom((int)_brushMode, out PaintRoom r) ? (int)r : -1;
+            if (room == _brushHighlightRoom && (room < 0 || Time.unscaledTime < _brushHighlightRefreshAt))
+                return;
+            bool changed = room != _brushHighlightRoom;
+            _brushHighlightRoom = room;
+            _brushHighlightRefreshAt = Time.unscaledTime + InspectRefreshSeconds;
+            if (room < 0)
+            {
+                if (changed && _view != null)
+                    _view.SetSelection(null);
+                return;
+            }
+            _brushHighlightCells.Clear();
+            PixelGrid grid = _grid;
+            int w = grid.Width, h = grid.Height;
+            for (int y = 0; y < h && _brushHighlightCells.Count < MaxBrushHighlightCells; y++)
+            for (int x = 0; x < w; x++)
+                if (PaintBudget.IsRoom(grid, (PaintRoom)room, x, y))
+                    _brushHighlightCells.Add(new Vector2Int(x, y));
+            if (_view != null)
+                _view.SetSelection(_brushHighlightCells);
+        }
+}
 }

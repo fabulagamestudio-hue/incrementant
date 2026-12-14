@@ -115,7 +115,7 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Bloco que o dedo quebra. No Normal e no Difícil: material escavável (terra, grama, areia, terra despejada ou
-        /// compactada, lama, cascalho, minério), sem ser obra, reboco nem canteiro, que tenha um lado (4 vizinhas) dando para
+        /// compactada, lama, cascalho, minério), sem reboco, fortificação nem canteiro (a obra do menu Construir quebra), que tenha um lado (4 vizinhas) dando para
         /// o formigueiro; pedra, rocha-mãe, plantas, cogumelo luminoso e resíduos ficam de fora. Com o dedo livre
         /// (<see cref="FreeFinger"/>): qualquer sólido menos a rocha-mãe, a raiz das plantas (<see cref="VegetationSimulation.CanHarvest"/>)
         /// e o pixel de planta já solto, em qualquer lugar, obra, reboco, fortificação e canteiro incluídos.
@@ -134,8 +134,9 @@ namespace Fabula.Incrementant.Colony
             if (!CellMaterials.IsDiggable(material) || material == CellMaterial.GlowMushroom ||
                 material == CellMaterial.Litter || material == CellMaterial.Compost)
                 return false;
-            // Parede fortificada (REQ-104) é trabalho das formigas, como a obra e o reboco: o dedo não a desfaz.
-            if (_grid.IsBuilt(x, y) || _grid.GetLining(x, y) != 0 || _grid.GetBedStage(x, y) != BedStage.None ||
+            // Parede fortificada (REQ-104) e reboco são trabalho das formigas: o dedo não os desfaz. A obra do menu Construir
+            // sem fortificação quebra como terra comum (pedido do desenvolvedor em 2026-12-13).
+            if (_grid.GetLining(x, y) != 0 || _grid.GetBedStage(x, y) != BedStage.None ||
                 _grid.GetFortify(x, y) != 0)
                 return false;
             for (int k = 0; k < 4; k++)

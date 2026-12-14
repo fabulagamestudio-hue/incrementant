@@ -6325,43 +6325,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335238
-    m_Localized: Rebanho I
+    m_Localized: "Digest\xE3o I"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335239
-    m_Localized: "A fazenda cria +1 pulg\xE3o"
+    m_Localized: "Depois da ordenha, o pulg\xE3o volta a comer 8% mais cedo por n\xEDvel"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335240
-    m_Localized: Rebanho II
+    m_Localized: "Digest\xE3o II"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335241
-    m_Localized: "A fazenda cria +1 pulg\xE3o"
+    m_Localized: "Depois da ordenha, o pulg\xE3o volta a comer 8% mais cedo por n\xEDvel"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335242
-    m_Localized: Rebanho III
+    m_Localized: "Digest\xE3o III"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335243
-    m_Localized: "A fazenda cria +1 pulg\xE3o"
+    m_Localized: "Depois da ordenha, o pulg\xE3o volta a comer 8% mais cedo por n\xEDvel"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335244
-    m_Localized: Rebanho IV
+    m_Localized: "Digest\xE3o IV"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335245
-    m_Localized: "A fazenda cria +1 pulg\xE3o"
+    m_Localized: "Depois da ordenha, o pulg\xE3o volta a comer 8% mais cedo por n\xEDvel"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335246
-    m_Localized: Rebanho V
+    m_Localized: "Digest\xE3o V"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335247
-    m_Localized: "A fazenda cria +1 pulg\xE3o"
+    m_Localized: "Depois da ordenha, o pulg\xE3o volta a comer 8% mais cedo por n\xEDvel"
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335248
@@ -10282,7 +10282,7 @@ MonoBehaviour:
   - m_Id: 19127267013660676
     m_Localized: "Cavar muito \xE9 trabalho das formigas. Escolha o pincel Cavar
       e arraste sobre a terra, a partir do buraco, para marcar um t\xFAnel e uma
-      c\xE2mara. O bot\xE3o direito desmarca. O que o Dedo abriu tamb\xE9m conta."
+      c\xE2mara. O bot\xE3o direito desmarca."
     m_Metadata:
       m_Items: []
   - m_Id: 19127267013660677
@@ -11050,6 +11050,41 @@ MonoBehaviour:
       sobre uma parede com outro material troca o material, melhor ou pior, e o anterior
       volta solto. Feito o servi\xE7o, a marca some. O material vem guardado, solto
       ou rec\xE9m-cavado. Cavar a parede devolve o material."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546450800742400
+    m_Localized: Chicote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546450834296832
+    m_Localized: "Cada formiga na \xE1rea perde 25% da vida e faz tudo 50% mais r\xE1pido
+      por 10 s. Formiga muito ferida pode morrer. Recarga de 2 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546463270408192
+    m_Localized: CHICOTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322173571072
+    m_Localized: O chicote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765376
+    m_Localized: "Embaixo do Dedo, em FERRAMENTAS, fica o Chicote. Clique sobre as
+      formigas: cada uma perde 25% da vida, mas faz tudo 50% mais r\xE1pido por 10
+      segundos. Formiga muito ferida morre com o golpe. Chicoteie as oper\xE1rias
+      perto da rainha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765377
+    m_Localized: Ordem do trabalho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765378
+    m_Localized: "Abra COL\xD4NIA no menu Col\xF4nia e v\xE1 \xE0 aba TRABALHO. As
+      formigas livres preenchem a linha de cima antes de ir para a de baixo, e a
+      Escava\xE7\xE3o est\xE1 perto do fim. Use as setas \xE0 esquerda para subir
+      a Escava\xE7\xE3o: o t\xFAnel que voc\xEA marcou sai mais r\xE1pido."
     m_Metadata:
       m_Items: []
   references:

@@ -792,9 +792,13 @@ namespace Fabula.Incrementant.AntFarm
             if (fraction < bar.Fraction - 1e-4f)
             {
                 // Golpe: o pedaço perdido fica claro e espera; o preenchimento pisca.
+                // Sob golpes seguidos (várias formigas no bicho-pau), a espera não reinicia e o pisca respeita uma folga:
+                // sem isso a barra ficava branca o tempo todo.
+                if (bar.Shown <= bar.Fraction + 1e-4f)
+                    bar.LagHoldUntil = now + _healthLagDelay;
                 bar.Shown = Mathf.Max(bar.Shown, bar.Fraction);
-                bar.LagHoldUntil = now + _healthLagDelay;
-                bar.FlashUntil = now + HealthFlashSeconds;
+                if (now >= bar.FlashUntil + BarFx.HitFlashGapSeconds)
+                    bar.FlashUntil = now + HealthFlashSeconds;
             }
             bar.Fraction = fraction;
             if (!Juice.Vfx.Motion || bar.Shown < fraction)

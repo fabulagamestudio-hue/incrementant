@@ -88,6 +88,7 @@ namespace Fabula.Incrementant.Audio
             r[(int)SfxId.OreFall] = new Rule(0.25f, 0.12f, 0.15f);
             r[(int)SfxId.RainStart] = new Rule(0.4f, 2f);
             r[(int)SfxId.Thunder] = new Rule(0.7f, 3f, 0.08f);
+            r[(int)SfxId.Whip] = new Rule(1f, 0.1f, 0.08f);
             return r;
         }
 

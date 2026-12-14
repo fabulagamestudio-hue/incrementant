@@ -127,8 +127,8 @@ namespace Fabula.Incrementant.Upgrades
         // ---- fazenda de pulgões
         /// <summary>A fazenda existe (pincel liberado e a fazendeira pode ser comprada); desde o documento 49, a câmara PU.</summary>
         public bool FarmUnlocked;
-        /// <summary>A+1 e ARB: pulgões a mais no limite da fazenda.</summary>
-        public int AphidCapBonus;
+        /// <summary>ARB (Digestão, 2026-12-14; antes +1 pulgão no limite): fator sobre o tempo até o pulgão poder comer de novo.</summary>
+        public float AphidDigestTime;
         /// <summary>A1: fator sobre o tempo entre um pulgão novo e o seguinte. A+2: fator sobre o tempo da ordenha.</summary>
         public float AphidBreedTime, MilkTime;
         /// <summary>Z+1 e ZVL (REQ-102): velocidade da fazendeira.</summary>
@@ -368,7 +368,7 @@ namespace Fabula.Incrementant.Upgrades
             PaintRoomsBonus = LineSum(UpgradeCatalog.RoomsLine);
 
             FarmUnlocked = RoomUnlocked(PaintRoom.Farm);
-            AphidCapBonus = (int)Math.Round(Extra("A+1")) + LineSum("ARB"); // REQ-102: ARB, ANH, ZOR, ZVL e ZCG
+            AphidDigestTime = Line("ARB"); // REQ-102: ARB, ANH, ZOR, ZVL e ZCG
             AphidBreedTime = (Owns("A1") ? 0.5f : 1f) * Line("ANH");
             MilkTime = M("A+2") * Line("ZOR");
             FarmerSpeedRate = M("Z+1") * LineGain("ZVL");

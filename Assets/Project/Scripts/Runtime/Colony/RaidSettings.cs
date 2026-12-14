@@ -89,6 +89,15 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Min(0f)] float _fingerDamage = 2f;
         [Tooltip("Distância (células, em xadrez) do clique até o cupim para acertá-lo.")]
         [SerializeField, Range(1, 5)] int _fingerReach = 2;
+        [Header("Chicote (pedido do desenvolvedor em 2026-12-14)")]
+        [Tooltip("Dano do chicote em cada formiga na área, como parte da vida total dela (0.25 = 25%).")]
+        [SerializeField, Range(0f, 1f)] float _whipDamageShare = 0.25f;
+        [Tooltip("Velocidade de todas as ações da formiga chicoteada (1.5 = 50% mais rápida).")]
+        [SerializeField, Min(1f)] float _whipSpeedRate = 1.5f;
+        [Tooltip("Quanto dura o bônus de velocidade, em segundos de jogo. Outra chicotada renova o tempo, sem somar.")]
+        [SerializeField, Min(0f)] float _whipSeconds = 10f;
+        [Tooltip("Recarga do botão Chicote, em segundos reais.")]
+        [SerializeField, Min(0f)] float _whipCooldownSeconds = 2f;
 
         [Header("Corpos e resíduos")]
         [Tooltip("Folhas (pedaços de planta para os canteiros) que um cupim morto rende.")]
@@ -194,6 +203,10 @@ namespace Fabula.Incrementant.Colony
         public bool HuntQueen { get => _huntQueen; set => _huntQueen = value; }
         public float FingerDamage => _fingerDamage;
         public int FingerReach => _fingerReach;
+        public float WhipDamageShare => _whipDamageShare;
+        public float WhipSpeedRate => _whipSpeedRate;
+        public float WhipSeconds => _whipSeconds;
+        public float WhipCooldownSeconds => _whipCooldownSeconds;
         public int CorpseLeaves => _corpseLeaves;
         public int CorpseRemains => _corpseRemains;
         public float DismemberSeconds => _dismemberSeconds;

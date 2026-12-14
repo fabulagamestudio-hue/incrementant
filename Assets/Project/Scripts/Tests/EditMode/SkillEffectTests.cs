@@ -1763,17 +1763,50 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
-        public void Herd_TheFarmRaisesMoreAphids()
+        public void Digestion_AphidsEatAgainSooner()
         {
-            PixelGrid grid = FarmTests.MakeWorld();
-            AntColony colony = FarmTests.MakeColony(grid);
-            colony.RestoreGalleries(Ids(Stages("ARB", 3)), Levels(Stages("ARB", 3)));
+            // Pedido do desenvolvedor em 2026-12-14: o limite de pulgões são as baias prontas e a ARB (antes +1 pulgão por
+            // etapa) corta o tempo até o pulgão comer de novo depois da ordenha.
+            (AntColony full, _) = FarmWithFarmer(Stages("ARB"));
+            Assert.AreEqual(Mathf.Pow(0.84f, 5), full.Effects.AphidDigestTime, 1e-4f, "−8% por nível, 2 níveis por etapa: 0,84^5");
+
+            // Depois da ordenha, com os cochos cheios: quanto tempo até ele comer de novo.
+            float Wait(params (string id, int level)[] skills)
+            {
+                PixelGrid grid = null;
+                (AntColony colony, Aphid aphid) = FarmWithFarmer(g => grid = g, skills);
+                Assert.IsTrue(FarmTests.TickUntil(colony, () => aphid.DigestTimer > 0f, 300f), "A fazendeira ordenha o pulgão.");
+                Assert.IsFalse(aphid.Fed, "A ordenha deixa o pulgão com fome.");
+                AphidStall stall = FarmTests.StallOf(colony, grid, aphid);
+                // Cochos sempre cheios: enquanto digere, ele não come; depois, vai à baia e come.
+                float t = 0f, digested = -1f;
+                for (; t < 120f && !aphid.Fed; t += 0.1f)
+                {
+                    grid.SetStored(stall.SandTrough.x, stall.SandTrough.y, StoredItems.Sand);
+                    grid.SetStored(stall.WaterTrough.x, stall.WaterTrough.y, StoredItems.Water);
+                    colony.Tick(0.1f);
+                    if (digested < 0f && aphid.DigestTimer <= 0f)
+                        digested = t + 0.1f;
+                }
+                Assert.IsTrue(aphid.Fed, "Digerido, ele come de novo.");
+                Assert.GreaterOrEqual(t, digested, "Não come antes de digerir.");
+                return digested;
+            }
+            float slow = Wait(), fast = Wait(Stages("ARB"));
+            Assert.AreEqual(10f, slow, 0.3f, "sem ARB, 10 s de digestão");
+            Assert.AreEqual(10f * Mathf.Pow(0.84f, 5), fast, 0.3f, "com ARB, ~4,2 s");
+        }
+
+        [Test]
+        public void Farm_AphidCapIsTheBuiltStalls()
+        {
+            AntColony colony = FarmTests.MakeColony(FarmTests.MakeWorld());
             colony.Tick(0.1f);
-            Assert.AreEqual(5, colony.AphidCap, "2 + 3 etapas");
-            AntColony full = FarmTests.MakeColony(FarmTests.MakeWorld());
-            full.RestoreGalleries(Ids(Stages("ARB")), Levels(Stages("ARB")));
-            Assert.AreEqual(7, full.AphidCap, "com tudo, 7");
-            Assert.IsTrue(FarmTests.TickUntil(colony, () => colony.Aphids.Count == 5, 600f), $"Nascem 5 pulgões ({colony.Aphids.Count}).");
+            Assert.Greater(colony.StallCount, 2, "O mundo de teste tem mais baias que o limite antigo (2).");
+            Assert.AreEqual(colony.StallCount, colony.AphidCap, "Um pulgão por baia pronta.");
+            int cap = colony.AphidCap;
+            Assert.IsTrue(FarmTests.TickUntil(colony, () => colony.Aphids.Count == cap, 80f * cap),
+                          $"Nasce um pulgão por baia ({colony.Aphids.Count}/{cap}).");
         }
 
         [Test]

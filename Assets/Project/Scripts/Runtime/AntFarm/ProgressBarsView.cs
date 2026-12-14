@@ -23,7 +23,7 @@ namespace Fabula.Incrementant.AntFarm
         bool _warned;
 
         /// <summary>Origem da barra, para a chave não colidir entre elementos de tipos diferentes na mesma célula.</summary>
-        public enum Source : byte { Bed = 1, Brood, Furnace, Anvil, Stove, Dew, Damage, Cut, Waste, Corpse, Aphid, AphidBreed }
+        public enum Source : byte { Bed = 1, Brood, Furnace, Anvil, Stove, Dew, Damage, Cut, Waste, Corpse, Aphid, AphidBreed, HospitalBed }
 
         /// <summary>Chave estável de um elemento: a origem e um identificador dela (célula, id da cria ou do pulgão, ponto de queda).</summary>
         public static long Key(Source source, int id) => ((long)source << 32) | (uint)id;

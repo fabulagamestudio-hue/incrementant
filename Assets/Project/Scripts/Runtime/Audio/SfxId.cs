@@ -49,6 +49,8 @@ namespace Fabula.Incrementant.Audio
         OreFall,
         RainStart,
         Thunder,
+        // Pincel Chicote (2026-12-14)
+        Whip,
         Count,
     }
 }

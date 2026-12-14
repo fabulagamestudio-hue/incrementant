@@ -8,6 +8,7 @@ Código: `Colony/AntColony.Hospital.cs` (`Bed`, camas, campo, tratamento, save) 
 
 - Câmara **HO** (Hospital) na Evolução: coluna própria **Hospital** (`UpgradeDomain.Hospital`, salão no nível 3, entre a Escola e a Rainha; o Berçário nível 2 e a Guarda nível 3 já tinham 8 nós), custo 40, exige BE e o **primeiro ataque** (`UpgradeCondition.FirstRaid`, selo no nó). Libera o pincel **Hospital** no menu AMBIENTES, logo depois da Escola (índice 38 de `AntFarmGame.BrushLabels`; `StorageKind.Hospital` = 16, `PaintRoom.Hospital`). Ícone `icons/hospital` (cama com a cruz) e tinta rosada (`AntFarmView` → **Hospital Color**). Reboco próprio (`RoomStyle.Hospital`): ver "Arte".
 - Papel **Médica** (`AntRole.Medic` = 13, `QueenJob.Medic` = 14, nó `QueenNode.M0`, catálogo `M0`: coluna Hospital, nível 3, custo 40, exige HO). Velocidade 26 e cria 26 N, como a cuidadora (suposições). Arte em `Art/Ants/Medica` (ver "Arte").
+- Barra de progresso do tratamento acima de cada cama com paciente (`AntFarmGame.RenderProgressBars`, `ProgressBarsView.Source.HospitalBed`, desde 2026-12-14): `TreatProgress` em magenta, como a cria; cinza enquanto espera a dose (`NeedsDose`).
 - Dica do pincel e do ambiente: camas, ocupadas, esperando cama, esperando a médica e quantas voltaram (`tip.hospital.status`).
 
 ## Como funciona

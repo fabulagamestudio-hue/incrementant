@@ -134,6 +134,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "brush.nursery", "Berçário", "Nursery");
             Add(l, "brush.waste", "Resíduos", "Waste");
             Add(l, "brush.finger", "Dedo", "Finger");
+            Add(l, "brush.whip", "Chicote", "Whip");
             Add(l, "brush.dew", "Gotas de orvalho", "Dew drops");
             Add(l, "brush.foodstore", "Depósito de alimentos", "Food storage");
             Add(l, "brush.blockstore", "Depósito de construção", "Building storage");
@@ -595,6 +596,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.brush.finger", "Clique num cupim para feri-lo. Clicar na rainha força um ovo. Clicar num bloco encostado no formigueiro o quebra na hora, e as formigas só levam o bloco solto.", "Click a termite to hurt it. Clicking the queen forces an egg. Clicking a block next to the anthill breaks it at once, and the ants just carry the loose block away.");
             Add(l, "tip.brush.finger.brush", "Fere cupins e, na rainha, força um ovo. Quebra os blocos sob o pincel encostados no formigueiro; cada um vira item solto.", "Hurts termites and, on the queen, forces an egg. Breaks the blocks under the brush next to the anthill; each becomes a loose item.");
             Add(l, "tip.brush.finger.free", "Fere cupins e, na rainha, força um ovo. Quebra tudo sob o pincel, menos a rocha-mãe; cada bloco vira item solto.", "Hurts termites and, on the queen, forces an egg. Breaks everything under the brush except bedrock; each block becomes a loose item.");
+            Add(l, "tip.brush.whip", "Cada formiga na área perde 25% da vida e faz tudo 50% mais rápido por 10 s. Formiga muito ferida pode morrer. Recarga de 2 s.", "Each ant in the area loses 25% of its health and does everything 50% faster for 10 s. A badly hurt ant can die. 2 s cooldown.");
             Add(l, "tip.room.area", "Área: {0}/{1} células · salas: {2}/{3}.", "Area: {0}/{1} cells · rooms: {2}/{3}.");
             // Ficha da sala (REQ-206 etapa 7): clique do Dedo numa sala pintada.
             Add(l, "room.sheet.ok", "EM DIA", "ALL GOOD");
@@ -884,14 +886,18 @@ namespace Fabula.Incrementant.EditorTools.Localization
                 "The Finger");
             Add(l, "tutorial.finger", "Com poucas formigas, você ajuda com o próprio dedo. Abra FERRAMENTAS, escolha o Dedo e clique na terra logo abaixo da rainha para quebrar blocos.",
                 "With few ants, you help with your own finger. Open TOOL, pick the Finger and click the soil right below the queen to break blocks.");
+            Add(l, "tutorial.whip.title", "O chicote",
+                "The whip");
+            Add(l, "tutorial.whip", "Embaixo do Dedo, em FERRAMENTAS, fica o Chicote. Clique sobre as formigas: cada uma perde 25% da vida, mas faz tudo 50% mais rápido por 10 segundos. Formiga muito ferida morre com o golpe. Chicoteie as operárias perto da rainha.",
+                "Below the Finger, in TOOL, is the Whip. Click on the ants: each one loses 25% of its health but does everything 50% faster for 10 seconds. A badly hurt ant dies from the blow. Whip the workers near the queen.");
             Add(l, "tutorial.profession.title", "Função da rainha",
                 "The queen's job");
             Add(l, "tutorial.profession", "Sem sala própria, a rainha pode trabalhar como as outras formigas. Abra o menu RAINHA (no menu Colônia, à esquerda) e, em Ocupação, troque Botar ovos por Operária: ela passa a cavar e coletar junto com as operárias.",
                 "Without a room of her own, the queen can work like the other ants. Open the QUEEN menu (in the Colony menu, on the left) and, under Occupation, change Lay eggs to Worker: she starts digging and collecting with the workers.");
             Add(l, "tutorial.dig.title", "Cavar",
                 "Digging");
-            Add(l, "tutorial.dig", "Cavar muito é trabalho das formigas. Escolha o pincel Cavar e arraste sobre a terra, a partir do buraco, para marcar um túnel e uma câmara. O botão direito desmarca. O que o Dedo abriu também conta.",
-                "Digging a lot is the ants' job. Pick the Dig brush and drag over the soil, starting at the hole, to mark a tunnel and a chamber. The right button unmarks. What the Finger opened counts too.");
+            Add(l, "tutorial.dig", "Cavar muito é trabalho das formigas. Escolha o pincel Cavar e arraste sobre a terra, a partir do buraco, para marcar um túnel e uma câmara. O botão direito desmarca.",
+                "Digging a lot is the ants' job. Pick the Dig brush and drag over the soil, starting at the hole, to mark a tunnel and a chamber. The right button unmarks.");
             Add(l, "tutorial.leafroom.title", "Sala de folhas",
                 "Leaf room");
             Add(l, "tutorial.leafroom", "As folhas viram comida numa sala. Abra AMBIENTES, depois RESÍDUOS, escolha \"Folhas em nutrientes\" e pinte uma parte da câmara já cavada. O botão direito apaga a pintura.",
@@ -904,6 +910,10 @@ namespace Fabula.Incrementant.EditorTools.Localization
                 "First nutrient");
             Add(l, "tutorial.firstnutrient", "Com uma formiga cuidando, cada folha vira um nutriente em 30 segundos. Depois uma formiga o leva à rainha, que o come. Nutrientes pagam os ovos e a Evolução. Espere o primeiro chegar.",
                 "With an ant tending it, each leaf becomes a nutrient in 30 seconds. Then an ant carries it to the queen, who eats it. Nutrients pay for eggs and for Evolution. Wait for the first one to arrive.");
+            Add(l, "tutorial.priority.title", "Ordem do trabalho",
+                "Job order");
+            Add(l, "tutorial.priority", "Abra COLÔNIA no menu Colônia e vá à aba TRABALHO. As formigas livres preenchem a linha de cima antes de ir para a de baixo, e a Escavação está perto do fim. Use as setas à esquerda para subir a Escavação: o túnel que você marcou sai mais rápido.",
+                "Open COLONY in the Colony menu and go to the WORK tab. Free ants fill the row above before moving to the one below, and Digging is near the bottom. Use the arrows on the left to move Digging up: the tunnel you marked gets dug faster.");
             Add(l, "tutorial.queenroom.title", "Sala da rainha",
                 "Queen room");
             Add(l, "tutorial.queenroom", "Formigas novas nascem de ovos, e a rainha só bota dentro da sala dela. Em AMBIENTES, pinte a Sala da rainha numa câmara cavada. Para botar, ela precisa voltar a Botar ovos no painel da colônia, de nutrientes (cada ovo custa alguns) e de um berçário, liberado na Evolução: lá o ovo vira larva, pupa e formiga adulta.",
@@ -1207,7 +1217,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             ("ZOR", "Ordenha", "Fazendeiras ordenham 5% mais rápido por nível", "Milking", "Farmers milk 5% faster per level"),
             ("ZVL", "Passo da fazendeira", "Fazendeiras andam 5% mais rápido por nível", "Farmer stride", "Farmers walk 5% faster per level"),
             ("ZCG", "Cogumelo", "+5% de chance de cada ordenha render um cogumelo luminoso", "Mushroom", "+5% chance for each milking to yield a glowing mushroom"),
-            ("ARB", "Rebanho", "A fazenda cria +1 pulgão", "Herd", "The farm raises +1 more aphid"),
+            ("ARB", "Digestão", "Depois da ordenha, o pulgão volta a comer 8% mais cedo por nível", "Digestion", "After milking, aphids can eat again 8% sooner per level"),
             ("ANH", "Ninhada", "Os pulgões da fazenda nascem 8% mais rápido por nível", "Brood", "The farm's aphids are born 8% faster per level"),
             // Fundidora e ferreira (REQ-114, documento 51). UCG, UEC e HAP têm só 3 etapas: as chaves IV e V sobram sem uso.
             ("UVL", "Passo quente", "Fundidoras andam 5% mais rápido por nível", "Hot stride", "Smelters walk 5% faster per level"),

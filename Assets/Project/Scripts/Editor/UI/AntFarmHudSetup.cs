@@ -286,9 +286,12 @@ namespace Fabula.Incrementant.EditorTools.UI
                 "icons/shovel",
                 // Hospital (REQ-142): a cama com a cruz (REQ-145, Art/UI/Source~/hud_equip_icons.py).
                 "icons/hospital",
+                // Chicote (2026-12-14, Art/UI/Source~/whip_icon.py).
+                "icons/whip",
             };
-            // Cavar, Construir, Coletar, Reparar, Cogumelo luminoso, Dedo; a última linha, FORTIFICAR, abre o submenu dos materiais.
-            int[] paintBrushes = { 0, 1, 25, 28, 11, 6 };
+            // Cavar, Construir, Coletar, Reparar, Cogumelo luminoso, Dedo, Chicote; a última linha, FORTIFICAR, abre o submenu
+            // dos materiais.
+            int[] paintBrushes = { 0, 1, 25, 28, 11, 6, AntFarmGame.WhipBrushIndex };
             // Terra batida, pedra e placas de cobre, ferro e ouro (submenu FORTIFICAR, REQ-104)
             int[] fortifyBrushes = { 29, 30, 31, 32, 33 };
             // Sala da rainha, Sala de nutrientes, Berçário, Gotas de orvalho, Fazenda de pulgões, Fundição, Forja e os postos de
@@ -342,6 +345,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetObject(refs, "_depotPanel", depot.gameObject);
             SetArray(refs, "_brushButtons", brushButtons);
             SetArray(refs, "_brushImages", brushImages);
+            BuildWhipCooldown(refs, brushButtons[AntFarmGame.WhipBrushIndex]);
             SetArray(refs, "_brushFills", brushFills);
 
             BuildQueenPanel(root, refs, game);
@@ -1484,6 +1488,36 @@ namespace Fabula.Incrementant.EditorTools.UI
             image.raycastTarget = false;
             rect.sizeDelta = image.sprite != null ? image.sprite.rect.size * scale : Vector2.zero;
             return image;
+        }
+
+        /// <summary>
+        /// Sombra da recarga do Chicote: escura, por cima do botão inteiro, recolhendo da direita para a esquerda enquanto a
+        /// recarga corre (o HUD mexe no fillAmount). Sem raycast, para o clique continuar no botão.
+        /// </summary>
+        static void BuildWhipCooldown(SerializedObject refs, Button whip)
+        {
+            Image shade = BuildPlain(whip.transform, "Recarga", new Color(0.1f, 0.04f, 0.02f, 0.55f));
+            RectTransform rect = shade.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(4, 4);
+            rect.offsetMax = new Vector2(-4, -4);
+            shade.type = Image.Type.Filled;
+            shade.fillMethod = Image.FillMethod.Horizontal;
+            shade.fillOrigin = (int)Image.OriginHorizontal.Left;
+            shade.fillAmount = 0f;
+            // Borda clara na ponta da sombra: o HUD move as âncoras dela junto com o fillAmount.
+            Image edge = BuildPlain(shade.transform, "Borda", new Color(1f, 0.9f, 0.62f, 0.9f));
+            RectTransform edgeRect = edge.rectTransform;
+            edgeRect.anchorMin = new Vector2(1, 0);
+            edgeRect.anchorMax = new Vector2(1, 1);
+            edgeRect.pivot = new Vector2(0.5f, 0.5f);
+            edgeRect.sizeDelta = new Vector2(4, 0);
+            edgeRect.anchoredPosition = Vector2.zero;
+            shade.gameObject.SetActive(false);
+            SetObject(refs, "_whipCooldownFill", shade);
+            SetObject(refs, "_whipCooldownEdge", edgeRect);
+            SetObject(refs, "_whipIcon", whip.transform.Find("Icone").GetComponent<Image>());
         }
 
         static Image BuildPlain(Transform parent, string name, Color color)

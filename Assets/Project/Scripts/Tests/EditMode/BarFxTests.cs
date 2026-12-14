@@ -87,6 +87,25 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void ContinuousHitsDoNotKeepTheBarWhite()
+        {
+            var fx = new BarFx(BarFx.Shape.Health);
+            fx.TrackHealth(1f, 0f, Dt, true, true);
+            float health = 1f, now = 0f;
+            int flashFrames = 0, frames = 0;
+            for (; now < 2f; now += Dt)
+            {
+                health -= 0.2f * Dt; // um golpe por quadro, como na escavação
+                fx.TrackHealth(health, now, Dt, true, false);
+                frames++;
+                if (now < fx.FlashUntil)
+                    flashFrames++;
+            }
+            Assert.That(flashFrames, Is.LessThan(frames / 2), "o clarão não cobre a barra o tempo todo");
+            Assert.That(fx.Lag - health, Is.LessThan(0.1f), "o pedaço perdido acompanha o HP que desce");
+        }
+
+        [Test]
         public void FreshHealthBarIsNotAHit()
         {
             var fx = new BarFx(BarFx.Shape.Health);

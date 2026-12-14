@@ -16,6 +16,8 @@ namespace Fabula.Incrementant.Colony
         public int Stall = -1;
         /// <summary>Já comeu (areia e água dos cochos) e pode ser ordenhado; a ordenha o deixa com fome de novo.</summary>
         public bool Fed;
+        /// <summary>Segundos que faltam, depois da ordenha, para ele poder comer de novo (digestão, 2026-12-14). Não vai para o save.</summary>
+        public float DigestTimer;
         /// <summary>Segundos comendo nos cochos.</summary>
         public float EatTimer;
         /// <summary>Célula do chão da fazenda para onde está passeando; -1 = nenhuma (parado ou escolhendo).</summary>

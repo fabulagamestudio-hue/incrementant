@@ -490,13 +490,14 @@ namespace Fabula.Incrementant.Upgrades
 
             // Fazendeira (REQ-102), na coluna Fazenda, pelo Z0: ordenha (ZOR, −5% por nível: 20 s → ~12 s), passo (ZVL, +5% por
             // nível somado: 22 → 33) e cogumelo (ZCG, +5 pontos de chance por etapa: 25% → 50%). Pela sala (PU), como as vagas
-            // saem do berçário: rebanho (ARB, +1 pulgão por etapa: 2 → 7) e ninhada (ANH, −8% por nível no tempo entre um pulgão
-            // novo e o seguinte: 60 s → ~25 s). Valores e custos assumidos (documento 47).
+            // saem do berçário: digestão (ARB, −8% por nível no tempo até o pulgão comer de novo depois da ordenha: 10 s → ~4,2 s;
+            // até 2026-12-14 era o rebanho, +1 pulgão por etapa, e o limite passou a ser as baias prontas) e ninhada (ANH, −8% por
+            // nível no tempo entre um pulgão novo e o seguinte: 60 s → ~25 s). Valores e custos assumidos (documento 47).
             SpeedLine(UpgradeDomain.Farm, Jardineira, "ZOR", new[] { 3, 3, 4, 4, 5 }, new[] { 60, 80, 250, 320, 1000 }, -0.05f, "Z0");
             SpeedLine(UpgradeDomain.Farm, Jardineira, "ZVL", new[] { 3, 4, 4, 5, 5 }, new[] { 60, 250, 320, 1000, 1300 }, 0.05f, "Z0");
             LoadLine(UpgradeDomain.Farm, Jardineira, "ZCG", new[] { 3, 4, 4, 5, 5 }, new[] { 70, 280, 350, 1100, 1400 }, 0f, "Z0", k => null);
             EggCost("VZ", Jardineira, 3, 60, "Z0", UpgradeDomain.Farm);
-            LoadLine(UpgradeDomain.Farm, Jardineira, "ARB", new[] { 2, 3, 3, 4, 5 }, new[] { 25, 60, 80, 250, 1000 }, 2f, "PU", k => null);
+            SpeedLine(UpgradeDomain.Farm, Jardineira, "ARB", new[] { 2, 3, 3, 4, 5 }, new[] { 25, 60, 80, 250, 1000 }, -0.08f, "PU");
             SpeedLine(UpgradeDomain.Farm, Jardineira, "ANH", new[] { 2, 3, 4, 5, 5 }, new[] { 25, 60, 250, 1000, 1300 }, -0.08f, "PU");
 
             // Fundidora (REQ-114, seção 4 do documento 51), na coluna Minérios, pelo U0: passo (UVL, +5% por nível somado:

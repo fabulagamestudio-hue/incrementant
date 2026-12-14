@@ -216,8 +216,46 @@
 | REQ-215 | 2026-12-13 | Corrigir a junção da planta com a terra e a água | PROGRAMMING, ART | UNDEFINED | VERIFIED |
 | REQ-216 | 2026-12-13 | Flores com um pixel por célula | ART | UNDEFINED | VERIFIED |
 | REQ-217 | 2026-12-13 | Trevos com um pixel por célula | ART | UNDEFINED | VERIFIED |
+| REQ-218 | 2026-12-13 | Parede construída pelo menu Construir pode ser quebrada pelo dedo (a fortificada não) | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
+| REQ-219 | 2026-12-13 | Parede rebocada de sala levemente visível na penumbra | PROGRAMMING, ART | UNDEFINED | VERIFIED |
+| REQ-220 | 2026-12-14 | Botão de chicote abaixo do dedo: fere 25% da vida das formigas na área e as acelera 50%, recarga de 2 s | PROGRAMMING, GAME_DESIGN, ART | UNDEFINED | VERIFIED |
+| REQ-221 | 2026-12-14 | Fazenda de pulgões: limite de pulgões = baias prontas; linha ARB vira Digestão | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
+| REQ-222 | 2026-12-14 | Etapa do chicote no tutorial | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
+| REQ-223 | 2026-12-14 | Etapa de ordenar a prioridade (aba Trabalho) no tutorial | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
 
 ## Registros
+
+### REQ-218 — Parede construída pode ser quebrada pelo dedo
+
+- **Data de registro:** 2026-12-13
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "faça também com que as paredes construídas pelas formigas sejam possíveis de serem quebradas (as fortificadas não, apenas as construídas pelo menu Construir)".
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** PRG-202, PRG-109
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md) ("Dedo quebra bloco", "Fortificação das paredes")
+- **Decisões pendentes:** nenhuma; a obra quebrada larga o item no lugar como a terra comum e a sala pode ficar incompleta (suposição do agente, entregue junto e aprovada).
+- **Histórico:**
+  - 2026-12-13 — registrado na triagem (ordem 1/2) e implementado: `AntColony.CanFingerBreak` deixa de recusar a obra (`PixelGrid.IsBuilt`); reboco, fortificação e cama continuam recusados. `FingerBreakTests` 15/15 na Unity, com o teste novo `ABuiltWall_Breaks_ButAFortifiedOneIsRefused`.
+  - 2026-12-13 — VERIFIED: o desenvolvedor aprovou a entrega ("aprovado").
+
+### REQ-219 — Parede rebocada de sala levemente visível na penumbra
+
+- **Data de registro:** 2026-12-13
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, ART
+- **Descrição:** Pedido do desenvolvedor: "Paredes rebocadas nos ambientes vamos fazer ficar levemente reveladas, para o jogador poder ver por que ele não está conseguindo quebrar elas."
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** PRG-203, REQ-190
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md) ("Penumbra")
+- **Decisões pendentes:** nenhuma; piso 0,3 aprovado.
+- **Histórico:**
+  - 2026-12-13 — registrado na triagem (ordem 2/2) e implementado: `AntFarmView.ComputeCell` dá à célula com reboco o piso de luz **Lining Reveal** (0,3) e a ilumina na CPU (`lit`). Unity compilou sem erros; capturas da Game view no autosave do desenvolvedor, com e sem o piso, mostram o contorno das salas fundas.
+  - 2026-12-13 — VERIFIED: o desenvolvedor viu as capturas e aprovou ("aprovado").
 
 ### REQ-213 — Plantas sem sobrepor laguinhos nem outras plantas no sorteio
 
@@ -4081,3 +4119,73 @@
 - **Histórico:**
   - 2026-12-12 — Implementado (PRG-196): faíscas e anel no nó, estouro do nó, nós liberados entrando, faíscas no botão e pulso do saldo e do título; compilado e visto em Play Mode pelo agente. Falta o desenvolvedor conferir no jogo.
   - 2026-12-12 — Verificado: o desenvolvedor conferiu no jogo e aprovou. Nota no changelog do Build Assistant (commit dec364f).
+
+### REQ-220 — Botão de chicote abaixo do dedo
+
+- **Data de registro:** 2026-12-14
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN, ART
+- **Descrição:** Pedido do desenvolvedor: "Abaixo do dedo, cria um botão de chicote. Ele vai funcionar com base na área clicada, todas as formigas que estiverem ali tomam 25% de dano com base na vida total, mas ganham 50% de velocidade em todas as ações. Toda vez que usar, o botão entra em cooldown de 2 segundos, com uma animação no próprio botão."
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** PRG-204
+- **Referências:** [AntFarmGuide](../Assets/Project/Scripts/Runtime/AntFarm/AntFarmGuide.md) ("Chicote"), [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) (Ferramenta → Chicote)
+- **Decisões pendentes:** nenhuma; aprovadas com a entrega em 2026-12-14 as suposições do agente: o bônus dura 10 s de jogo e outra chicotada renova sem somar; a chicotada pode matar a formiga muito ferida; a rainha fica de fora; a recarga corre em tempo real; a área é o raio do pincel (Ctrl+scroll); clique sem formiga na área recusa sem gastar a recarga; ícone novo provisório.
+- **Histórico:**
+  - 2026-12-14 — Implementado (PRG-204): pincel Chicote abaixo do Dedo no FERRAMENTAS, sombra de recarga que recolhe no botão e pulso do ícone; HUD remontada por `Montar HUD da partida`. `WhipTests` 4/4 e mais 66 testes de dedo, hospital e ataques na Unity. Falta o desenvolvedor jogar.
+  - 2026-12-14 — Ajuste pedido pelo desenvolvedor ("o cooldown do chicote poderia ser animado, e faltou o SFX de chicote"): som sintetizado `SfxId.Whip`; recarga com borda clara correndo, clarão quando fica pronto e tremida no clique durante a recarga. `WhipTests` e `SfxSynthTests` 8/8. Falta o desenvolvedor jogar e ouvir.
+  - 2026-12-14 — Som mais alto a pedido do desenvolvedor (volume 1 e zunido e cauda mais fortes); `SfxSynthTests` 4/4.
+  - 2026-12-14 — VERIFIED: o desenvolvedor aprovou ("Aprovado"). Nota no changelog do Build Assistant (commits e4f78b8 e ed133d7).
+
+### REQ-221 — Fazenda de pulgões: limite de pulgões = baias prontas; linha ARB vira Digestão
+
+- **Data de registro:** 2026-12-14
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Relato do desenvolvedor: a fazenda constrói muitas baias, mas elas são inúteis, porque o limite de pulgões (2 + ARB) ficava abaixo do número de baias. Decisão do desenvolvedor: "a baia vira o limite, o upgrade pode virar a velocidade que o pulgão é liberado para se alimentar novamente".
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** REQ-196 (baias), REQ-102 (linha ARB)
+- **Itens relacionados:** PRG-205, GD-063
+- **Referências:** [FarmGuide](../Assets/Project/Scripts/Runtime/Colony/FarmGuide.md) ("Passeio e comida", "Nascimento"), [UpgradesGuide](../Assets/Project/Scripts/Runtime/Upgrades/UpgradesGuide.md)
+- **Decisões pendentes:** números do agente a confirmar: digestão base de 10 s depois da ordenha, ARB −8% por nível (10 níveis, ~4,2 s com tudo), custos e níveis da ARB mantidos; nome "Digestão" e ícone de tempo de sala.
+- **Histórico:**
+  - 2026-12-14 — Implementado (PRG-205).
+  - 2026-12-14 — Aprovado pelo desenvolvedor ("aprovado"); nota registrada no changelog da próxima build.
+
+### REQ-222 — Etapa do chicote no tutorial
+
+- **Data de registro:** 2026-12-14
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "Precisamos adicionar o chicote no tutorial".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-182 (tutorial), REQ-220 (chicote)
+- **Itens relacionados:** —
+- **Referências:** [TutorialGuide](../Assets/Project/Scripts/Runtime/Tutorial/TutorialGuide.md)
+- **Decisões pendentes:** nenhuma; o desenvolvedor aceitou a etapa logo depois do Dedo ("pode seguir", 2026-12-14).
+- **Histórico:**
+  - 2026-12-14 — registrado na triagem; sugestão: Opus, ordem 2/3.
+  - 2026-12-14 — Implementado: etapa Chicote depois do Dedo (`TutorialStep.Whip`, passa com `AntColony.WhipHits`), textos pt-BR/en. `TutorialProgressTests`, `TutorialStartTests` e `WhipTests` 22/22 na Unity. Falta o desenvolvedor jogar o tutorial.
+  - 2026-12-14 — VERIFIED: o desenvolvedor aprovou ("aprovado"). Nota no changelog da versão 0.3.6 do Build Assistant (commit f75c801).
+
+
+### REQ-223 — Etapa de ordenar a prioridade (aba Trabalho) no tutorial
+
+- **Data de registro:** 2026-12-14
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: "e também a possibilidade de ordenar prioridade no formigueiro". Em 2026-12-14 ele pediu a etapa logo depois de Cavar, que passa a terminar quando o jogador marca a escavação. Leitura do agente, a confirmar: ensinar no tutorial as setas de prioridade da aba Trabalho, que já existem (REQ-193).
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-222, REQ-193
+- **Itens relacionados:** —
+- **Referências:** [TutorialGuide](../Assets/Project/Scripts/Runtime/Tutorial/TutorialGuide.md)
+- **Decisões pendentes:** o desenvolvedor aceitou a leitura e a posição sugeridas ("pode seguir", 2026-12-14); falta ele conferir no jogo.
+- **Histórico:**
+  - 2026-12-14 — registrado na triagem; sugestão: Opus, ordem 3/3.
+  - 2026-12-14 — Implementado: etapa Ordem do trabalho depois do primeiro nutriente (`TutorialStep.Priority`, passa quando `WorkPolicy.JobOrder` muda), destaque em COLÔNIA → aba Trabalho → seta de subir da segunda linha; textos pt-BR/en. Testes 22/22 na Unity. Falta o desenvolvedor jogar o tutorial.
+  - 2026-12-14 — Ajuste pedido pelo desenvolvedor ("quando mandar cavar, ao invés de esperar elas coletarem, já passe para o tutorial de ordem de tarefas"): Cavar passa ao marcar a escavação e a Ordem do trabalho vem logo depois, sugerindo subir a Escavação. Testes 22/22 na Unity.
+  - 2026-12-14 — VERIFIED: o desenvolvedor aprovou ("aprovado"). Nota no changelog da versão 0.3.6 do Build Assistant (commit f75c801).

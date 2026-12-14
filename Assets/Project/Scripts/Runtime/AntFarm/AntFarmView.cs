@@ -56,6 +56,8 @@ namespace Fabula.Incrementant.AntFarm
         WasteSoil,
         /// <summary>Hospital (REQ-142).</summary>
         Hospital,
+        /// <summary>O chicote não pinta: o contorno é a área da chicotada.</summary>
+        Whip,
     }
 
     /// <summary>
@@ -155,6 +157,8 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField, Range(1, 8)] int _solidLightCost = 4;
         [Tooltip("Brilho mínimo do túnel longe da luz: a penumbra do formigueiro (0 = preto). A terra longe da luz fica sempre preta.")]
         [SerializeField, Range(0f, 0.5f)] float _interiorAmbient = 0.22f;
+        [Tooltip("Brilho mínimo da parede rebocada de sala longe da luz: fica levemente visível na penumbra, para o jogador ver que ela não se quebra (0 = some no preto como a terra).")]
+        [SerializeField, Range(0f, 1f)] float _liningReveal = 0.3f;
         [Tooltip("Nível de luz do cogumelo luminoso (0 a 16, o teto da regra de limite): espalha pela mesma regra da luz de fora, perdendo 1 por célula de túnel e Solid Light Cost por célula de terra.")]
         [SerializeField, Range(0, LightLevels)] int _glowMushroomLight = LightLevels;
         [Tooltip("Níveis que a luz do cogumelo perde ao entrar numa célula de terra (a de fora perde Solid Light Cost). Menor = a luz entra mais nas paredes.")]
@@ -1056,6 +1060,7 @@ namespace Fabula.Incrementant.AntFarm
             // Luz aplicada aqui ao túnel (1 = o shader ilumina).
             float tunnelLight = 1f;
             bool tunnelPaint = false;
+            bool liningWall = false;
             tileId = (byte)material;
             if (IsSpritePlant(grid, material, x, y))
             {
@@ -1121,6 +1126,7 @@ namespace Fabula.Incrementant.AntFarm
                 {
                     tileId = (byte)CellTileArt.RoomBlockRow(CellTileArt.StyleOf(lined));
                     color = CellMaterials.ShadedColor(CellMaterial.Dirt, grid.GetShade(x, y), _tileToneStrength);
+                    liningWall = true;
                 }
                 // Parede fortificada (REQ-104): com atlas, a linha do material encaixado (terra batida, pedra, placa de
                 // cobre, ferro ou ouro) sobre a cor de referência dele; sem atlas, a cor da etapa misturada à da terra.
@@ -1152,9 +1158,11 @@ namespace Fabula.Incrementant.AntFarm
             // Folha que chega aqui (a do teto da sala de orvalho, sem sprite): ilumina como o vão do túnel em que está pendurada,
             // senão some no escuro da terra.
             bool plant = solid && CellMaterials.IsPlant(material);
-            lit = _cellTiles != null && (overlay || tunnelPaint || glow || plant);
-            if (solid && !glow && (_cellTiles == null || overlay || plant))
-                color = Darken(color, LightFactor(light, plant));
+            // Reboco (pedido do desenvolvedor em 2026-12-13): sai iluminado daqui com um piso de luz, levemente visível na
+            // penumbra, para o jogador entender por que o dedo não o quebra.
+            lit = _cellTiles != null && (overlay || tunnelPaint || glow || plant || liningWall);
+            if (solid && !glow && (_cellTiles == null || overlay || plant || liningWall))
+                color = Darken(color, liningWall ? Mathf.Max(LightFactor(light, plant), _liningReveal) : LightFactor(light, plant));
             // A marca de cavar e a pintura de sala vêm depois da luz: não escurecem com ela.
             if (overlay)
             {

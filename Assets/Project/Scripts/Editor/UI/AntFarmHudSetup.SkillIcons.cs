@@ -84,7 +84,7 @@ namespace Fabula.Incrementant.EditorTools.UI
             ["WCR"] = ("class_waste", "load"), ["VW"] = ("class_waste", "cheap_egg"),
             // Fazendeira e os pulgões da fazenda.
             ["ZOR"] = ("class_farmer", "ant_speed"), ["ZVL"] = ("class_farmer", "move_speed"), ["ZCG"] = ("class_farmer", "yield"),
-            ["VZ"] = ("class_farmer", "cheap_egg"), ["ARB"] = (Aphid, "capacity"), ["ANH"] = (Aphid, "room_speed"),
+            ["VZ"] = ("class_farmer", "cheap_egg"), ["ARB"] = (Aphid, "room_speed"), ["ANH"] = (Aphid, "room_speed"),
             // Fundidora e ferreira.
             ["UVL"] = ("class_smelter", "move_speed"), ["UFO"] = ("class_smelter", "room_speed"), ["UCG"] = ("class_smelter", "load"),
             ["UEC"] = ("class_smelter", "save"), ["VU"] = ("class_smelter", "cheap_egg"),

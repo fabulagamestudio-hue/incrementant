@@ -6315,43 +6315,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335238
-    m_Localized: Herd I
+    m_Localized: Digestion I
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335239
-    m_Localized: The farm raises +1 more aphid
+    m_Localized: After milking, aphids can eat again 8% sooner per level
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335240
-    m_Localized: Herd II
+    m_Localized: Digestion II
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335241
-    m_Localized: The farm raises +1 more aphid
+    m_Localized: After milking, aphids can eat again 8% sooner per level
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335242
-    m_Localized: Herd III
+    m_Localized: Digestion III
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335243
-    m_Localized: The farm raises +1 more aphid
+    m_Localized: After milking, aphids can eat again 8% sooner per level
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335244
-    m_Localized: Herd IV
+    m_Localized: Digestion IV
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335245
-    m_Localized: The farm raises +1 more aphid
+    m_Localized: After milking, aphids can eat again 8% sooner per level
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335246
-    m_Localized: Herd V
+    m_Localized: Digestion V
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335247
-    m_Localized: The farm raises +1 more aphid
+    m_Localized: After milking, aphids can eat again 8% sooner per level
     m_Metadata:
       m_Items: []
   - m_Id: 16602003763335248
@@ -10252,7 +10252,7 @@ MonoBehaviour:
   - m_Id: 19127267013660676
     m_Localized: Digging a lot is the ants' job. Pick the Dig brush and drag over
       the soil, starting at the hole, to mark a tunnel and a chamber. The right button
-      unmarks. What the Finger opened counts too.
+      unmarks.
     m_Metadata:
       m_Items: []
   - m_Id: 19127267013660677
@@ -11109,6 +11109,40 @@ MonoBehaviour:
       it, better or worse, and the old one comes back loose. Once the job is done,
       the mark disappears. The material comes from storage, loose on the ground or
       freshly dug. Digging the wall gives the material back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546450800742400
+    m_Localized: Whip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546450834296832
+    m_Localized: Each ant in the area loses 25% of its health and does everything
+      50% faster for 10 s. A badly hurt ant can die. 2 s cooldown.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20546463270408192
+    m_Localized: WHIP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322173571072
+    m_Localized: The whip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765376
+    m_Localized: 'Below the Finger, in TOOL, is the Whip. Click on the ants: each
+      one loses 25% of its health but does everything 50% faster for 10 seconds.
+      A badly hurt ant dies from the blow. Whip the workers near the queen.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765377
+    m_Localized: Job order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20560322177765378
+    m_Localized: 'Open COLONY in the Colony menu and go to the WORK tab. Free ants
+      fill the row above before moving to the one below, and Digging is near the
+      bottom. Use the arrows on the left to move Digging up: the tunnel you marked
+      gets dug faster.'
     m_Metadata:
       m_Items: []
   references:

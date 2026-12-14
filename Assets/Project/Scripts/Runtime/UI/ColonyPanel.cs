@@ -264,6 +264,21 @@ namespace Fabula.Incrementant.UI
         /// <summary>Aba Trabalho, para o tutorial guiado (REQ-182).</summary>
         public RectTransform WorkTabRect => (RectTransform)_settingsTab.transform;
 
+        /// <summary>Seta de subir da segunda linha da aba Trabalho, na ordem de agora (destaque do tutorial; pedido de 2026-12-14).</summary>
+        public RectTransform SecondJobUpRect
+        {
+            get
+            {
+                foreach (WorkSection section in WorkPolicy.Jobs)
+                {
+                    RectTransform row = _sectionRows[(int)section];
+                    if (row != null && row.GetSiblingIndex() == 1)
+                        return (RectTransform)_moveUp[(int)section].transform;
+                }
+                return null;
+            }
+        }
+
         void ShowStats() => ShowPage(Page.Stats);
 
         void ShowWork() => ShowPage(Page.Work);

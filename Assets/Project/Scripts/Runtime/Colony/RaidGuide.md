@@ -41,6 +41,7 @@ O objetivo passa ao próximo quando não tem mais alvo, quando nenhum cupim prog
   - **Testes:** `Tests/EditMode/QueenRevivalTests.cs`.
 - **Postura** (`AntColony.QueenStance`, botões no menu Rainha, vai para o save, versão 14). **Defensiva** (padrão): só morde de volta o cupim que a mordeu há pouco. **Ofensiva:** com cupim dentro do formigueiro (`_nestIntruders`), sai da sala atrás do invasor mais perto (`HuntIntruder`, mesmo campo do combate) e morde qualquer cupim ao alcance; depois volta à sala pelo caminho de sempre.
 - **Dedo.** Sétimo pincel do menu Pintar: o clique esquerdo fere (**Finger Damage**, 2) o cupim vivo mais perto num raio de **Finger Reach** (2) células; sem cupim ao alcance, fere o bicho-pau com o mesmo dano se o clique cair a até **Finger Reach** células de um ponto do corpo ou das patas (`AntColony.HitStickInsectAt`, pela geometria aproximada de `StickInsectBody`; pedido do desenvolvedor em 2026-12-06). Não pinta nem desmarca. O dano do clique é `AntColony.FingerDamage`: **Finger Damage** vezes a linha Dedo forte (`DDN`, +20% por nível somado, 2 → 6; REQ-140, [UpgradesGuide](../Upgrades/UpgradesGuide.md)).
+- **Chicote.** Pincel abaixo do Dedo que fere as próprias formigas da área em troca de velocidade: **Whip Damage Share**, **Whip Speed Rate**, **Whip Seconds** e **Whip Cooldown Seconds** (grupo "Chicote" de `RaidSettings`). Como funciona: [AntFarmGuide](../AntFarm/AntFarmGuide.md), "Chicote".
 
 ## Combate
 
