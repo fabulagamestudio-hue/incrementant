@@ -903,9 +903,9 @@ MonoBehaviour:
     Removed: 
     Modified: "Aphid farm: one aphid per stall\nDigestion upgrade replaces Herd"
     KnownBugs: 
-    ChangelogTran    - LanguageCode: pt-BR
+    ChangelogTranslations:
+    - LanguageCode: pt-BR
       Added: Pincel Chicote
-  Added: 
       Removed: 
       Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o no lugar de Rebanho"
       KnownBugs: 
