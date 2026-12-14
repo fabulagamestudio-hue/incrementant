@@ -1,0 +1,42 @@
+﻿Timestamp: 2026-12-14 12:35:21
+Product: Incrementant
+Build Profile: StandaloneWindows64
+Version: v0.3.6
+Added: 2 | Modified: 28 | Removed: 0
+
+Added Scripts:
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Whip.cs
+- Assets/Project/Scripts/Tests/EditMode/WhipTests.cs
+
+Modified Scripts:
+- Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
+- Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.ColonyPanel.cs
+- Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.cs
+- Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.SkillIcons.cs
+- Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
+- Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Inspect.cs
+- Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
+- Assets/Project/Scripts/Runtime/AntFarm/ProgressBarsView.cs
+- Assets/Project/Scripts/Runtime/Audio/GameAudio.cs
+- Assets/Project/Scripts/Runtime/Audio/SfxId.cs
+- Assets/Project/Scripts/Runtime/Audio/SfxSynth.cs
+- Assets/Project/Scripts/Runtime/Colony/Ant.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsectFight.cs
+- Assets/Project/Scripts/Runtime/Colony/Aphid.cs
+- Assets/Project/Scripts/Runtime/Colony/ColonySettings.cs
+- Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs
+- Assets/Project/Scripts/Runtime/Tutorial/TutorialDirector.cs
+- Assets/Project/Scripts/Runtime/Tutorial/TutorialProgress.cs
+- Assets/Project/Scripts/Runtime/UI/AntFarmHud.cs
+- Assets/Project/Scripts/Runtime/UI/ColonyPanel.cs
+- Assets/Project/Scripts/Runtime/UI/HudTooltipTexts.cs
+- Assets/Project/Scripts/Runtime/Upgrades/UpgradeCatalog.cs
+- Assets/Project/Scripts/Runtime/Upgrades/UpgradeEffects.cs
+- Assets/Project/Scripts/Tests/EditMode/FarmTests.cs
+- Assets/Project/Scripts/Tests/EditMode/SkillEffectTests.cs
+- Assets/Project/Scripts/Tests/EditMode/TutorialProgressTests.cs
+
+Removed Scripts:
+- None

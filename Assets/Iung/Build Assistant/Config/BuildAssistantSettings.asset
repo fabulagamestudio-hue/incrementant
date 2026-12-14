@@ -899,33 +899,74 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 6
     ManualVersionSuffix: 
-    Added: "Whip brush\nTutorial: Whip and Job order steps"
+    Added: 'Whip brush
+
+      Tutorial: Whip and Job order steps'
     Removed: 
-    Modified: "Aphid farm: one aphid per stall\nDigestion upgrade replaces Herd\nScroll hint in Work and Depots lists\nTutorial: shorter Dig step"
+    Modified: 'Aphid farm: one aphid per stall
+
+      Digestion upgrade replaces
+      Herd
+
+      Scroll hint in Work and Depots lists
+
+      Tutorial: shorter Dig
+      step'
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: "Pincel Chicote\nTutorial: etapas do Chicote e da Ordem do trabalho"
+      Added: 'Pincel Chicote
+
+        Tutorial: etapas do Chicote e da Ordem do trabalho'
       Removed: 
-      Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o no lugar de Rebanho\nDica de rolagem nas listas de Trabalho e Dep\xF3sitos\nTutorial: etapa Cavar mais curta"
+      Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o
+        no lugar de Rebanho\nDica de rolagem nas listas de Trabalho e Dep\xF3sitos\nTutorial:
+        etapa Cavar mais curta"
       KnownBugs: 
     ScriptChangeReport:
-      AddedScripts: []
+      AddedScripts:
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Whip.cs
+      - Assets/Project/Scripts/Tests/EditMode/WhipTests.cs
       ModifiedScripts:
+      - Assets/Project/Scripts/Editor/Localization/LocalizationCatalog.cs
+      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.ColonyPanel.cs
+      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.cs
+      - Assets/Project/Scripts/Editor/UI/AntFarmHudSetup.SkillIcons.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/AntFarmGame.Inspect.cs
       - Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
-      - Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
-      - Assets/Project/Scripts/Tests/EditMode/FingerBreakTests.cs
+      - Assets/Project/Scripts/Runtime/AntFarm/ProgressBarsView.cs
+      - Assets/Project/Scripts/Runtime/Audio/GameAudio.cs
+      - Assets/Project/Scripts/Runtime/Audio/SfxId.cs
+      - Assets/Project/Scripts/Runtime/Audio/SfxSynth.cs
+      - Assets/Project/Scripts/Runtime/Colony/Ant.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.Farm.cs
+      - Assets/Project/Scripts/Runtime/Colony/AntColony.StickInsectFight.cs
+      - Assets/Project/Scripts/Runtime/Colony/Aphid.cs
+      - Assets/Project/Scripts/Runtime/Colony/ColonySettings.cs
+      - Assets/Project/Scripts/Runtime/Colony/RaidSettings.cs
+      - Assets/Project/Scripts/Runtime/Tutorial/TutorialDirector.cs
+      - Assets/Project/Scripts/Runtime/Tutorial/TutorialProgress.cs
+      - Assets/Project/Scripts/Runtime/UI/AntFarmHud.cs
+      - Assets/Project/Scripts/Runtime/UI/ColonyPanel.cs
+      - Assets/Project/Scripts/Runtime/UI/HudTooltipTexts.cs
+      - Assets/Project/Scripts/Runtime/Upgrades/UpgradeCatalog.cs
+      - Assets/Project/Scripts/Runtime/Upgrades/UpgradeEffects.cs
+      - Assets/Project/Scripts/Tests/EditMode/FarmTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/SkillEffectTests.cs
+      - Assets/Project/Scripts/Tests/EditMode/TutorialProgressTests.cs
       RemovedScripts: []
       HasPreviousSnapshot: 1
       PreviousSnapshotPath: H:\Fabula\Games\Incrementant\BuildReports\LastScriptSnapshot_platform_StandaloneWindows64.json
-      LastRefreshTime: 2026-12-13 21:01:21
+      LastRefreshTime: 2026-12-14 12:34:51
     FolderNameComposition:
     - Token: 0
       IsVisible: 1
     - Token: 2
       IsVisible: 1
     PreviewBuildName: Incrementant.exe
-    PreviewBuildPath: H:\Fabula\Games\Incrementant\Build\Incrementant_v0.3.5\Incrementant.exe
+    PreviewBuildPath: H:\Fabula\Games\Incrementant\Build\Incrementant_v0.3.6\Incrementant.exe
     ProgressTitle: Preparing
     ProgressMessage: Applying Player Settings, collecting build scenes and comparing
       script changes.
@@ -1014,9 +1055,43 @@ MonoBehaviour:
       BuildStarted: 0
       LastBuildSucceeded: 0
   runtimeBuildProfileId: platform_StandaloneWindows64
-  runtimeVersionLabel: v0.3.5
-  runtimeVersionTimestamp: 2026-12-13 2101
+  runtimeVersionLabel: v0.3.6
+  runtimeVersionTimestamp: 2026-12-14 1234
   runtimeChangelog:
+  - VersionLabel: v0.3.6
+    Timestamp: 2026-12-14 1234
+    MajorVersion: 0
+    MinorVersion: 3
+    PatchVersion: 6
+    Suffix: 
+    Profile: Development
+    BuildProfileId: platform_StandaloneWindows64
+    BuildProfileName: StandaloneWindows64
+    Added: 'Whip brush
+
+      Tutorial: Whip and Job order steps'
+    Removed: 
+    Modified: 'Aphid farm: one aphid per stall
+
+      Digestion upgrade replaces
+      Herd
+
+      Scroll hint in Work and Depots lists
+
+      Tutorial: shorter Dig
+      step'
+    KnownBugs: 
+    LanguageCode: en
+    Translations:
+    - LanguageCode: pt-BR
+      Added: 'Pincel Chicote
+
+        Tutorial: etapas do Chicote e da Ordem do trabalho'
+      Removed: 
+      Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o
+        no lugar de Rebanho\nDica de rolagem nas listas de Trabalho e Dep\xF3sitos\nTutorial:
+        etapa Cavar mais curta"
+      KnownBugs: 
   - VersionLabel: v0.3.5
     Timestamp: 2026-12-13 2101
     MajorVersion: 0

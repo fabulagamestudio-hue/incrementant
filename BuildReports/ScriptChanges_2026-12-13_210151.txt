@@ -1,0 +1,16 @@
+﻿Timestamp: 2026-12-13 21:01:51
+Product: Incrementant
+Build Profile: StandaloneWindows64
+Version: v0.3.5
+Added: 0 | Modified: 3 | Removed: 0
+
+Added Scripts:
+- None
+
+Modified Scripts:
+- Assets/Project/Scripts/Runtime/AntFarm/AntFarmView.cs
+- Assets/Project/Scripts/Runtime/Colony/AntColony.Finger.cs
+- Assets/Project/Scripts/Tests/EditMode/FingerBreakTests.cs
+
+Removed Scripts:
+- None
