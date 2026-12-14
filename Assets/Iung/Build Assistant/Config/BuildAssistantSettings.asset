@@ -897,17 +897,17 @@ MonoBehaviour:
     VersioningMode: 0
     MajorVersion: 0
     MinorVersion: 3
-    PatchVersion: 5
+    PatchVersion: 6
     ManualVersionSuffix: 
-    Added: Whip brush
+    Added: "Whip brush\nTutorial: Whip and Job order steps"
     Removed: 
-    Modified: "Aphid farm: one aphid per stall\nDigestion upgrade replaces Herd"
+    Modified: "Aphid farm: one aphid per stall\nDigestion upgrade replaces Herd\nScroll hint in Work and Depots lists\nTutorial: shorter Dig step"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: Pincel Chicote
+      Added: "Pincel Chicote\nTutorial: etapas do Chicote e da Ordem do trabalho"
       Removed: 
-      Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o no lugar de Rebanho"
+      Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o no lugar de Rebanho\nDica de rolagem nas listas de Trabalho e Dep\xF3sitos\nTutorial: etapa Cavar mais curta"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
