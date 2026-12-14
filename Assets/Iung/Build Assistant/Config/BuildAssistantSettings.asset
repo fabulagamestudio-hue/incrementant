@@ -901,34 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: 
     Removed: 
-    Modified: 'Plant spacing
-
-      New tall grass art
-
-      New flower art
-
-      New
-      clover art
-
-      Fix: gaps at grass steps
-
-      Fix: HP bars stuck white
-
-      Built
-      walls can be broken
-
-      Room walls visible in the dark
-
-      Bug fixes'
+    Modified: "Aphid farm: one aphid per stall\nDigestion upgrade replaces Herd"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: 
       Removed: 
-      Modified: "Espa\xE7amento das plantas\nNova arte da grama alta\nNova arte das
-        flores\nNova arte dos trevos\nCorre\xE7\xE3o: buracos nos degraus da grama\nCorre\xE7\xE3o:
-        barras de vida sempre brancas\nParedes constru\xEDdas podem ser quebradas\nParedes
-        rebocadas vis\xEDveis no escuro\nCorre\xE7\xF5es de bugs"
+      Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o no lugar de Rebanho"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts: []
