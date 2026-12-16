@@ -48,6 +48,9 @@ namespace Fabula.Incrementant.AntFarm
         [SerializeField] Color _stickInsectClawColor = new Color(1f, 0.25f, 0.2f, 0.45f);
         [Tooltip("Formiga em cima do bicho-pau (REQ-132): quanto o centro dela fica acima da linha da peça, em células.")]
         [SerializeField, Min(0f)] float _riderLift = 0.6f;
+        [Tooltip("Peças da lagarta (Art/Ants/Lagarta, REQ-234): viva, morta e o pedaço na boca. Incompletas = quadrados provisórios.")]
+        [SerializeField] CaterpillarArt _caterpillarArt = new CaterpillarArt();
+        [SerializeField] EarthwormArt _earthwormArt = new EarthwormArt();
         [Tooltip("Pulgões da fazenda: caminhada de lado e vista de cima (Art/Aphids), virados para a direita. Sem eles, os pulgões existem mas não aparecem.")]
         [SerializeField] Sprite[] _aphidWalk;
         [SerializeField] Sprite[] _aphidTop;
@@ -338,6 +341,427 @@ namespace Fabula.Incrementant.AntFarm
                 if (_antCorpseVisuals[i].GameObject.activeSelf)
                     _antCorpseVisuals[i].GameObject.SetActive(false);
                 _antCorpseVisuals[i].Initialized = false;
+            }
+        }
+
+        const float PreySegmentSize = 0.9f, PreyPieceSize = 0.6f;
+        readonly List<SpriteRenderer> _preyRenderers = new List<SpriteRenderer>();
+
+        /// <summary>Cor provisória de cada presa (REQ-233), até a arte do concept (REQ-232).</summary>
+        static Color PreyColor(PreyKind kind)
+        {
+            switch (kind)
+            {
+                case PreyKind.Earthworm: return new Color32(0xc4, 0x6e, 0x6a, 0xff);
+                default: return new Color32(0x7e, 0xa8, 0x3c, 0xff);
+            }
+        }
+
+        bool CaterpillarArtReady => _caterpillarArt != null && _caterpillarArt.Complete;
+        bool EarthwormArtReady => _earthwormArt != null && _earthwormArt.Complete;
+
+        /// <summary>A criatura tem as peças ligadas (as outras, até a arte delas, em quadrados).</summary>
+        bool PreyArtReady(PreyKind kind) =>
+            kind == PreyKind.Caterpillar ? CaterpillarArtReady
+            : kind == PreyKind.Earthworm && EarthwormArtReady;
+
+        /// <summary>Peça morta do segmento <paramref name="index"/> da criatura (o último segmento repete além do fim).</summary>
+        Sprite DeadPreySegment(PreyKind kind, int index) =>
+            kind == PreyKind.Earthworm
+                ? _earthwormArt.Segment(Mathf.Min(index, Earthworm.Segments - 1), Earthworm.Segments, true)
+                : _caterpillarArt.Segment(Mathf.Min(index, Caterpillar.Segments - 1), Caterpillar.Segments, true);
+
+        int PreySegmentCount(PreyKind kind) =>
+            kind == PreyKind.Earthworm ? Earthworm.Segments
+            : Caterpillar.Segments;
+
+        Sprite PreyChunk(PreyKind kind) =>
+            kind == PreyKind.Earthworm ? (EarthwormArtReady ? _earthwormArt.Chunk : null)
+            : kind == PreyKind.Caterpillar && CaterpillarArtReady ? _caterpillarArt.Chunk : null;
+
+        /// <summary>
+        /// Corpos de presa (REQ-233): a lagarta morta recortada em blocos de uma célula (REQ-234), cada bloco que resta no seu
+        /// lugar, e os pedaços no chão ou junto da rainha com o desenho do bloco que eram. As outras criaturas, até a arte
+        /// delas, num quadrado por bloco na cor da criatura. O pedaço na boca é desenhado com a formiga (<see cref="Render"/>).
+        /// </summary>
+        public void RenderPrey(IReadOnlyList<PreyCorpse> corpses, IReadOnlyList<PreyPiece> pieces, Vector3 origin)
+        {
+            int shown = 0;
+            _preyPosesInUse.Clear();
+            foreach (PreyCorpse corpse in corpses)
+            {
+                PreyPoseArt art = PoseArt(corpse.Kind, corpse.Pose);
+                Color color = PreyColor(corpse.Kind) * new Color(0.8f, 0.8f, 0.8f, 1f); // morto: um pouco apagado
+                foreach (Vector2Int cell in corpse.Blocks)
+                {
+                    Vector3 center = origin + new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0f);
+                    if (art != null)
+                    {
+                        PlacePreyRenderer(shown++, center, art.Block(cell), Vector3.one, Color.white, 0);
+                        continue;
+                    }
+                    EnsurePixelSprite();
+                    PlacePreyRenderer(shown++, center, _pixelSprite, new Vector3(PreySegmentSize, PreySegmentSize, 1f), color, 0);
+                }
+            }
+            foreach (PreyPiece piece in pieces)
+            {
+                Sprite block = PreyPieceSprite(piece);
+                if (piece.Carrier != null)
+                    continue;
+                if (block != null)
+                {
+                    PlacePreyRenderer(shown++, origin + new Vector3(piece.X + 0.5f, piece.Y + 0.5f, 0f), block, Vector3.one,
+                                      Color.white, 6);
+                    continue;
+                }
+                EnsurePixelSprite();
+                PlacePreyRenderer(shown++, origin + new Vector3(piece.X + 0.5f, piece.Y + PreyPieceSize * 0.5f, 0f), _pixelSprite,
+                                  new Vector3(PreyPieceSize, PreyPieceSize, 1f), PreyColor(piece.Kind), 6);
+            }
+            for (int i = shown; i < _preyRenderers.Count; i++)
+            {
+                if (_preyRenderers[i].gameObject.activeSelf)
+                    _preyRenderers[i].gameObject.SetActive(false);
+            }
+            ReleaseUnusedPoseArt();
+        }
+
+        /// <summary>
+        /// Desenho de uma pose de corpo morto: as peças mortas postas como na colônia (<see cref="PreyShape.Texel"/>), da cauda
+        /// para a cabeça (a da frente cobre a de trás), numa textura alinhada às células, e um sprite de 8x8 texels por bloco.
+        /// </summary>
+        sealed class PreyPoseArt
+        {
+            public Texture2D Texture;
+            public int OriginX, OriginY;
+            public readonly Dictionary<Vector2Int, Sprite> Blocks = new Dictionary<Vector2Int, Sprite>();
+
+            public Sprite Block(Vector2Int cell)
+            {
+                if (Blocks.TryGetValue(cell, out Sprite sprite))
+                    return sprite;
+                const int Size = PreyShape.TexelsPerCell;
+                int x = cell.x * Size - OriginX, y = cell.y * Size - OriginY;
+                if (x < 0 || y < 0 || x + Size > Texture.width || y + Size > Texture.height)
+                    return Blocks[cell] = null;
+                sprite = Sprite.Create(Texture, new Rect(x, y, Size, Size), new Vector2(0.5f, 0.5f), Size, 0, SpriteMeshType.FullRect);
+                sprite.name = $"PreyBlock_{cell.x}_{cell.y}";
+                return Blocks[cell] = sprite;
+            }
+
+            public void Destroy()
+            {
+                foreach (Sprite sprite in Blocks.Values)
+                {
+                    if (sprite != null)
+                        Object.Destroy(sprite);
+                }
+                Blocks.Clear();
+                if (Texture != null)
+                    Object.Destroy(Texture);
+            }
+        }
+
+        /// <summary>Texels de uma peça morta lida da textura (legível pelo importador), de baixo para cima.</summary>
+        sealed class PreyPieceTexels
+        {
+            public PreyShape.Piece Shape;
+            public Color32[] Pixels;
+        }
+
+        readonly Dictionary<PreyPose, PreyPoseArt> _preyPoseArt = new Dictionary<PreyPose, PreyPoseArt>();
+        readonly HashSet<PreyPose> _preyPosesInUse = new HashSet<PreyPose>();
+        readonly List<PreyPose> _preyPosesToRelease = new List<PreyPose>();
+        readonly Dictionary<Sprite, PreyPieceTexels> _preyPieceTexels = new Dictionary<Sprite, PreyPieceTexels>();
+        bool _preyTexelsWarned;
+
+        /// <summary>
+        /// Registra a forma do corpo morto da lagarta (<see cref="PreyShape"/>) a partir das peças mortas, para a colônia
+        /// recortar o corpo nos mesmos blocos do desenho. Sem as peças (ou sem texturas legíveis), a colônia usa um bloco por
+        /// segmento.
+        /// </summary>
+        public void RegisterPreyShapes()
+        {
+            RegisterPreyShape(PreyKind.Caterpillar);
+            RegisterPreyShape(PreyKind.Earthworm);
+        }
+
+        void RegisterPreyShape(PreyKind kind)
+        {
+            PreyShape shape = null;
+            if (PreyArtReady(kind))
+            {
+                var pieces = new PreyShape.Piece[PreySegmentCount(kind)];
+                for (int i = 0; i < pieces.Length; i++)
+                {
+                    PreyPieceTexels texels = PieceTexels(DeadPreySegment(kind, i));
+                    if (texels == null)
+                    {
+                        pieces = null;
+                        break;
+                    }
+                    pieces[i] = texels.Shape;
+                }
+                if (pieces != null)
+                    shape = new PreyShape(pieces);
+            }
+            PreyShape.Register(kind, shape);
+        }
+
+        PreyPieceTexels PieceTexels(Sprite sprite)
+        {
+            if (sprite == null)
+                return null;
+            if (_preyPieceTexels.TryGetValue(sprite, out PreyPieceTexels cached))
+                return cached;
+            Texture2D texture = sprite.texture;
+            if (!texture.isReadable)
+            {
+                if (!_preyTexelsWarned)
+                    Debug.LogWarning($"{name}: as peças das presas precisam de Read/Write (AntSpriteImporter) para o corpo em blocos.", this);
+                _preyTexelsWarned = true;
+                return _preyPieceTexels[sprite] = null;
+            }
+            Rect rect = sprite.rect;
+            int width = Mathf.RoundToInt(rect.width), height = Mathf.RoundToInt(rect.height);
+            Color[] colors = texture.GetPixels(Mathf.RoundToInt(rect.x), Mathf.RoundToInt(rect.y), width, height);
+            var pixels = new Color32[colors.Length];
+            var opaque = new bool[colors.Length];
+            for (int i = 0; i < colors.Length; i++)
+            {
+                pixels[i] = colors[i];
+                opaque[i] = pixels[i].a > 0;
+            }
+            var result = new PreyPieceTexels
+            {
+                Shape = new PreyShape.Piece(width, height, Mathf.RoundToInt(sprite.pivot.x), opaque), Pixels = pixels,
+            };
+            return _preyPieceTexels[sprite] = result;
+        }
+
+        /// <summary>Desenho da pose (montado uma vez e guardado enquanto houver corpo ou pedaço dela). null = sem arte.</summary>
+        PreyPoseArt PoseArt(PreyKind kind, PreyPose pose)
+        {
+            if (pose == null || !PreyArtReady(kind))
+                return null;
+            _preyPosesInUse.Add(pose);
+            if (_preyPoseArt.TryGetValue(pose, out PreyPoseArt art))
+                return art;
+            const int Size = PreyShape.TexelsPerCell;
+            int count = pose.Anchors.Length;
+            var pieces = new PreyPieceTexels[count];
+            int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
+            for (int i = 0; i < count; i++)
+            {
+                pieces[i] = PieceTexels(DeadPreySegment(kind, i));
+                if (pieces[i] == null)
+                    return _preyPoseArt[pose] = null;
+                PreyShape.Piece shape = pieces[i].Shape;
+                Vector2Int a = PreyShape.Texel(pose.Anchors[i], shape, pose.Facing, 0, 0);
+                Vector2Int b = PreyShape.Texel(pose.Anchors[i], shape, pose.Facing, shape.Width - 1, shape.Height - 1);
+                minX = Mathf.Min(minX, Mathf.Min(a.x, b.x));
+                maxX = Mathf.Max(maxX, Mathf.Max(a.x, b.x));
+                minY = Mathf.Min(minY, a.y);
+                maxY = Mathf.Max(maxY, b.y);
+            }
+            int originX = Mathf.FloorToInt(minX / (float)Size) * Size, originY = Mathf.FloorToInt(minY / (float)Size) * Size;
+            int width = Mathf.CeilToInt((maxX + 1 - originX) / (float)Size) * Size;
+            int height = Mathf.CeilToInt((maxY + 1 - originY) / (float)Size) * Size;
+            var pixels = new Color32[width * height];
+            for (int i = 0; i < count; i++)
+            {
+                PreyShape.Piece shape = pieces[i].Shape;
+                Color32[] source = pieces[i].Pixels;
+                for (int y = 0; y < shape.Height; y++)
+                for (int x = 0; x < shape.Width; x++)
+                {
+                    Color32 c = source[y * shape.Width + x];
+                    if (c.a == 0)
+                        continue;
+                    Vector2Int t = PreyShape.Texel(pose.Anchors[i], shape, pose.Facing, x, y);
+                    pixels[(t.y - originY) * width + (t.x - originX)] = c;
+                }
+            }
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = "PreyPose", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp,
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            art = new PreyPoseArt { Texture = texture, OriginX = originX, OriginY = originY };
+            return _preyPoseArt[pose] = art;
+        }
+
+        /// <summary>
+        /// Desenho do bloco que o pedaço era; null = sem recorte (pedaço de save antigo ou sem arte).
+        /// </summary>
+        Sprite PreyPieceSprite(PreyPiece piece)
+        {
+            PreyPoseArt art = PoseArt(piece.Kind, piece.Pose);
+            return art?.Block(piece.Block);
+        }
+
+        /// <summary>Solta as texturas das poses sem corpo nem pedaço (chamado depois de desenhar as presas).</summary>
+        void ReleaseUnusedPoseArt()
+        {
+            _preyPosesToRelease.Clear();
+            foreach (PreyPose pose in _preyPoseArt.Keys)
+            {
+                if (!_preyPosesInUse.Contains(pose))
+                    _preyPosesToRelease.Add(pose);
+            }
+            foreach (PreyPose pose in _preyPosesToRelease)
+            {
+                _preyPoseArt[pose]?.Destroy();
+                _preyPoseArt.Remove(pose);
+            }
+        }
+
+        /// <summary>Um desenho de presa no chão; <paramref name="layer"/> sobe a ordem (a cabeça cobre o segmento de trás).</summary>
+        void PlacePreyRenderer(int index, Vector3 position, Sprite sprite, Vector3 scale, Color color, int layer)
+        {
+            if (index >= _preyRenderers.Count)
+            {
+                var go = new GameObject($"Prey_{_preyRenderers.Count:000}");
+                go.transform.SetParent(transform, false);
+                _preyRenderers.Add(go.AddComponent<SpriteRenderer>());
+            }
+            SpriteRenderer renderer = _preyRenderers[index];
+            renderer.sprite = sprite;
+            renderer.sortingOrder = _sortingOrder - 8 + layer;
+            renderer.transform.position = position;
+            renderer.transform.localScale = scale;
+            renderer.color = color;
+            if (!renderer.gameObject.activeSelf)
+                renderer.gameObject.SetActive(true);
+        }
+
+        readonly SpriteRenderer[] _caterpillarRenderers = new SpriteRenderer[Caterpillar.Segments];
+        readonly Vector2[] _caterpillarPoints = new Vector2[Caterpillar.Segments];
+        readonly Vector2[] _caterpillarTangents = new Vector2[Caterpillar.Segments];
+
+        /// <summary>
+        /// Lagarta viva (REQ-234): cada segmento no seu ponto do rastro, girado com o corpo (no caule ela sobe de pé), com uma
+        /// onda de 1 texel andando da cauda para a cabeça enquanto anda e a cabeça mexendo enquanto come. Pisca na mordida.
+        /// Sem as peças, quadrados provisórios.
+        /// </summary>
+        public void RenderCaterpillar(Caterpillar caterpillar, Vector3 origin)
+        {
+            bool art = CaterpillarArtReady;
+            if (caterpillar != null)
+                for (int i = 0; i < Caterpillar.Segments; i++)
+                    _caterpillarPoints[i] = caterpillar.SegmentPoint(i, out _caterpillarTangents[i]);
+            for (int i = 0; i < Caterpillar.Segments; i++)
+            {
+                SpriteRenderer renderer = _caterpillarRenderers[i];
+                if (caterpillar == null)
+                {
+                    if (renderer != null && renderer.gameObject.activeSelf)
+                        renderer.gameObject.SetActive(false);
+                    continue;
+                }
+                if (renderer == null)
+                {
+                    var go = new GameObject($"Caterpillar_{i}");
+                    go.transform.SetParent(transform, false);
+                    renderer = _caterpillarRenderers[i] = go.AddComponent<SpriteRenderer>();
+                    renderer.sortingOrder = _sortingOrder - 8 + i;
+                }
+                // Giro pela linha entre os vizinhos (a cauda e a cabeça, pelo vizinho e o próprio ponto): o segmento é mais
+                // largo que o passo do rastro, e o giro só do trecho dele o deixava de pé num degrau.
+                Vector2 point = _caterpillarPoints[i];
+                Vector2 chord = _caterpillarPoints[Mathf.Min(i + 1, Caterpillar.Segments - 1)] - _caterpillarPoints[Mathf.Max(i - 1, 0)];
+                // Na curva em U da descida os vizinhos ficam quase no mesmo ponto: ali vale o trecho do próprio segmento.
+                Vector2 tangent = chord.magnitude > Caterpillar.SegmentStep ? chord.normalized : _caterpillarTangents[i];
+                Vector2 normal = caterpillar.BodyNormal(tangent);
+                const float Texel = 1f / 8f;
+                float lift = caterpillar.Eating
+                    ? (i == Caterpillar.Segments - 1 && Mathf.Repeat(Time.time * 3f, 1f) < 0.5f ? Texel : 0f)
+                    : (Mathf.FloorToInt(caterpillar.Crawled * 2f) + Caterpillar.Segments - i) % 3 == 0 ? Texel : 0f;
+                float facing = caterpillar.Direction >= 0 ? 1f : -1f;
+                Vector2 forward = tangent * facing;
+                renderer.transform.position = origin + (Vector3)(point + normal * lift);
+                renderer.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg);
+                if (art)
+                {
+                    renderer.sprite = _caterpillarArt.Segment(i, Caterpillar.Segments, false);
+                    renderer.transform.localScale = new Vector3(facing, 1f, 1f);
+                    renderer.color = caterpillar.HitTimer > 0f ? _termiteHitColor : Color.white;
+                }
+                else
+                {
+                    EnsurePixelSprite();
+                    renderer.sprite = _pixelSprite;
+                    renderer.transform.localScale = new Vector3(2f, 2f, 1f);
+                    renderer.color = caterpillar.HitTimer > 0f ? _termiteHitColor : PreyColor(PreyKind.Caterpillar);
+                }
+                if (!renderer.gameObject.activeSelf)
+                    renderer.gameObject.SetActive(true);
+            }
+        }
+
+        readonly List<SpriteRenderer> _earthwormRenderers = new List<SpriteRenderer>();
+
+        /// <summary>
+        /// Minhocas à vista (REQ-235): cada segmento fora da terra no seu ponto da linha do corpo, girado com ela; os que estão
+        /// dentro da terra não aparecem. Onda de 1 texel enquanto anda; pisca na mordida. Sem as peças, quadrados provisórios.
+        /// </summary>
+        public void RenderEarthworms(IReadOnlyList<Earthworm> worms, Vector3 origin)
+        {
+            bool art = EarthwormArtReady;
+            int shown = 0;
+            foreach (Earthworm worm in worms)
+            {
+                if (!worm.Visible)
+                    continue;
+                for (int i = 0; i < Earthworm.Segments; i++)
+                {
+                    if (!worm.SegmentShown(i))
+                        continue;
+                    if (shown >= _earthwormRenderers.Count)
+                    {
+                        var go = new GameObject($"Earthworm_{_earthwormRenderers.Count:00}");
+                        go.transform.SetParent(transform, false);
+                        _earthwormRenderers.Add(go.AddComponent<SpriteRenderer>());
+                    }
+                    SpriteRenderer renderer = _earthwormRenderers[shown++];
+                    renderer.sortingOrder = _sortingOrder - 8 + i;
+                    Vector2 point = worm.SegmentPoint(i, out _);
+                    Vector2 back = worm.SegmentPoint(Mathf.Max(i - 1, 0), out _);
+                    Vector2 front = worm.SegmentPoint(Mathf.Min(i + 1, Earthworm.Segments - 1), out Vector2 tangent);
+                    Vector2 chord = front - back;
+                    if (chord.sqrMagnitude > 1e-4f)
+                        tangent = chord.normalized;
+                    float facing = tangent.x >= 0f ? 1f : -1f;
+                    Vector2 forward = tangent * facing;
+                    Vector2 normal = new Vector2(-forward.y, forward.x);
+                    const float Texel = 1f / 8f;
+                    float lift = (Mathf.FloorToInt(worm.Crawled * 2f) + Earthworm.Segments - i) % 3 == 0 ? Texel : 0f;
+                    renderer.transform.position = origin + (Vector3)(point + normal * lift);
+                    renderer.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg);
+                    Color tint = worm.HitTimer > 0f ? _termiteHitColor : Color.white;
+                    if (art)
+                    {
+                        renderer.sprite = _earthwormArt.Segment(i, Earthworm.Segments, false);
+                        renderer.transform.localScale = new Vector3(facing, 1f, 1f);
+                        renderer.color = tint;
+                    }
+                    else
+                    {
+                        EnsurePixelSprite();
+                        renderer.sprite = _pixelSprite;
+                        renderer.transform.localScale = new Vector3(3f, 1.75f, 1f);
+                        renderer.color = worm.HitTimer > 0f ? _termiteHitColor : PreyColor(PreyKind.Earthworm);
+                    }
+                    if (!renderer.gameObject.activeSelf)
+                        renderer.gameObject.SetActive(true);
+                }
+            }
+            for (int i = shown; i < _earthwormRenderers.Count; i++)
+            {
+                if (_earthwormRenderers[i].gameObject.activeSelf)
+                    _earthwormRenderers[i].gameObject.SetActive(false);
             }
         }
 
@@ -1076,10 +1500,29 @@ namespace Fabula.Incrementant.AntFarm
             Sprite stickArt = ant.StickPiece >= 0 && ant.CarriedCount > 0
                 ? StickInsectRig.PieceSprite(_stickInsectArt, ant.StickPiece, ant.StickPieces)
                 : null;
-            bool carrying = ant.CarriedCount > 0 || delivering || carryingEgg || carryingWater || wholeCorpse && corpseArt != null;
+            // Pedaço de presa indo à rainha (REQ-233): o bloco recortado da lagarta (REQ-234); sem recorte, o pedaço genérico
+            // da lagarta; as outras, quadrado na cor da criatura.
+            PreyPiece preyPiece = ant.CarriedPrey;
+            bool carrying = ant.CarriedCount > 0 || delivering || carryingEgg || carryingWater || wholeCorpse && corpseArt != null ||
+                            preyPiece != null;
             if (visual.Carried.gameObject.activeSelf != carrying)
                 visual.Carried.gameObject.SetActive(carrying);
-            if (carrying && stickArt != null)
+            if (carrying && preyPiece != null)
+            {
+                Sprite block = PreyPieceSprite(preyPiece);
+                Sprite genericChunk = PreyChunk(preyPiece.Kind);
+                bool chunk = block != null || genericChunk != null;
+                if (!chunk)
+                    EnsurePixelSprite();
+                visual.Carried.sprite = block != null ? block : chunk ? genericChunk : _pixelSprite;
+                visual.Carried.flipX = block == null && chunk && visual.FlipX;
+                visual.Carried.flipY = false;
+                visual.Carried.transform.localScale = chunk ? Vector3.one : new Vector3(PreyPieceSize, PreyPieceSize, 1f);
+                visual.Carried.color = chunk ? Color.white : PreyColor(preyPiece.Kind);
+                Vector2 offset = topView ? _carriedOffsetTop : _carriedOffset;
+                visual.Carried.transform.localPosition = new Vector3(visual.FlipX ? -offset.x : offset.x, offset.y + lift, 0f);
+            }
+            else if (carrying && stickArt != null)
             {
                 visual.Carried.sprite = stickArt;
                 visual.Carried.flipX = visual.FlipX;
@@ -1636,6 +2079,9 @@ namespace Fabula.Incrementant.AntFarm
             if (_pixelTexture != null)
                 Destroy(_pixelTexture);
             ClearBlockSprites();
+            foreach (PreyPoseArt art in _preyPoseArt.Values)
+                art?.Destroy();
+            _preyPoseArt.Clear();
             // A textura das fatias é a do sprite importado: só o sprite é destruído.
             foreach (Sprite slice in _corpseSlices.Values)
                 Destroy(slice);

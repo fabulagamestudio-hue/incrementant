@@ -16,7 +16,8 @@ namespace Fabula.Incrementant.Menu
     /// <summary>
     /// Escalas de cada dificuldade (REQ-185, premissa do desenvolvedor em 2026-12-10). Normal e Aprendiz valem 1 em todas.
     /// Fácil: ameaças 50% mais espaçadas, metade dos cupins, produção 50% mais rápida e conversões rendendo o dobro. Difícil:
-    /// ameaças duas vezes mais frequentes, o dobro de cupins e produção 50% mais lenta.
+    /// ameaças duas vezes mais frequentes, o dobro de cupins e produção 50% mais lenta. Presas (documento 56): ver
+    /// <see cref="PreyInterval"/> e <see cref="PreyHealth"/>.
     /// </summary>
     public static class GameDifficultyScales
     {
@@ -25,6 +26,25 @@ namespace Fabula.Incrementant.Menu
         {
             GameDifficulty.Easy => 1.5f,
             GameDifficulty.Hard => 0.5f,
+            _ => 1f,
+        };
+
+        /// <summary>
+        /// Multiplica o intervalo entre as criaturas que dão alimento (lagarta e minhoca, documento 56): vêm mais vezes no Fácil. Não
+        /// são ameaças: no Aprendiz valem os tempos do Normal.
+        /// </summary>
+        public static float PreyInterval(this GameDifficulty difficulty) => difficulty switch
+        {
+            GameDifficulty.Easy => 2f / 3f,
+            GameDifficulty.Hard => 1.5f,
+            _ => 1f,
+        };
+
+        /// <summary>Multiplica a vida da lagarta (documento 56). A minhoca usa a vida do bicho-pau.</summary>
+        public static float PreyHealth(this GameDifficulty difficulty) => difficulty switch
+        {
+            GameDifficulty.Easy => 0.5f,
+            GameDifficulty.Hard => 1.5f,
             _ => 1f,
         };
 

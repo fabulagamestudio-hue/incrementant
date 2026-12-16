@@ -28,10 +28,22 @@ namespace Fabula.Incrementant.Colony
         public int StickInsectRiderKills { get; private set; }
 
         /// <summary>
-        /// O bicho-pau está na área ativa e já começou o cerco (<see cref="StickInsect.Provoked"/>): as formigas largam o trabalho
-        /// e vão lutar. Vale para o passo atual.
+        /// O bicho-pau está na área ativa e alguém luta com ele: as guerreiras (soldado e cuspideira) desde que ele entra, o
+        /// resto só quando o cerco começa (<see cref="_stickInsectAllHands"/>). Vale para o passo atual.
         /// </summary>
         bool _stickInsectEngaged;
+
+        /// <summary>
+        /// O bicho-pau na área já começou o cerco (<see cref="StickInsect.Provoked"/>): todas as formigas largam o trabalho e
+        /// vão lutar. Antes disso, só as guerreiras vão (pedido do desenvolvedor em 2026-12-16: atacar antes de ele destruir).
+        /// </summary>
+        bool _stickInsectAllHands;
+
+        /// <summary>Quem vai ao bicho-pau desce o campo próprio dele, não o do combate (que aponta para cupins ou corpos).</summary>
+        bool UsesStickInsectField => _stickInsectEngaged && (_groundTermites > 0 || !_stickInsectAllHands);
+
+        /// <summary>O bicho-pau chama esta formiga para a luta agora (guerreira com ele na área; qualquer uma no cerco).</summary>
+        bool StickInsectCalls(Ant ant) => _stickInsectEngaged && (_stickInsectAllHands || AntRoles.IsWarrior(ant.Role));
 
         /// <summary>Formigas em cima do bicho-pau agora (depuração e testes).</summary>
         public int CountStickInsectRiders()
@@ -47,8 +59,9 @@ namespace Fabula.Incrementant.Colony
         {
             StickInsect insect = StickInsect;
             bool engaged = false;
-            // Só depois que o cerco começa (Provoked): enquanto ele anda até o ponto de onde cava, as formigas trabalham.
-            if (insect != null && insect.Provoked)
+            // Na área, as guerreiras já vão a ele enquanto anda até o ponto de onde cava (com o posto de vigia, esperam lá até
+            // ele chegar perto, RefreshGuardPosts); as demais só largam o trabalho quando o cerco começa (Provoked).
+            if (insect != null)
             {
                 RectInt area = _grid.Active;
                 float half = RaidSettings.StickInsectSize.x * 0.5f;
@@ -57,6 +70,7 @@ namespace Fabula.Incrementant.Colony
             if (engaged != _stickInsectEngaged)
                 _raidDirty = true; // o campo do combate ganha (ou perde) os pés dele
             _stickInsectEngaged = engaged;
+            _stickInsectAllHands = engaged && insect.Provoked;
         }
 
         /// <summary>
@@ -81,8 +95,9 @@ namespace Fabula.Incrementant.Colony
                 ClimbStickInsect(ant, part, climbT);
                 return;
             }
-            // Com cupim no chão, o campo do combate aponta para os cupins; o caminho até ele é o campo próprio.
-            FlowField field = _groundTermites > 0 ? _stickInsectField : _combatField;
+            // Com cupim no chão (ou antes do cerco), o campo do combate aponta para os cupins ou os corpos; o caminho até ele é o
+            // campo próprio.
+            FlowField field = UsesStickInsectField ? _stickInsectField : _combatField;
             int d = field != null ? field.Get(ant.X, ant.Y) : FlowField.Unreachable;
             if (d != FlowField.Unreachable && d > 0 && StepDownhill(ant, field))
                 return;

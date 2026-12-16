@@ -386,12 +386,12 @@ namespace Fabula.Incrementant.Colony
         /// A comum e a cuidadora constroem os berços (documento 53, regras iguais às das camas): pega o pedido de um berço em obra
         /// sem dona, o mais adiantado e, no empate, o mais perto. Vários berços sobem ao mesmo tempo, cada um com um item por
         /// vez (decisão do desenvolvedor em 2026-12-12, como os fornos). Folha e terra fofa vêm guardadas ou soltas; sem
-        /// depósito de construção, a terra pode vir da pilha de fora. Só com a seção Berçário liberada.
+        /// depósito de construção, a terra pode vir da pilha de fora. Só com a seção Obra dos berços liberada (REQ-231).
         /// </summary>
         bool TryStartCribWork(Ant ant)
         {
             if (_cribs.Count == 0 || _cribSiteIdle || Recalled || _cribSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable ||
-                !SectionAllows(WorkSection.Nursery, ant))
+                !SectionAllows(WorkSection.Cribs, ant))
                 return false;
             bool pileOpen = CribPileOpen && _soilPileField.Get(ant.X, ant.Y) != FlowField.Unreachable;
             Crib best = null;
@@ -458,17 +458,21 @@ namespace Fabula.Incrementant.Colony
         }
 
         /// <summary>Algum berço em obra pede item que existe e ninguém o leva: a cuidadora emprestada volta ao papel e a seção pede gente.</summary>
-        bool CribWorkWaiting
+        bool CribWorkWaiting => CribWorkCount > 0;
+
+        /// <summary>Berços em obra sem dona cujo item existe (guardado, solto ou, para a terra, na pilha de fora): a demanda da seção.</summary>
+        int CribWorkCount
         {
             get
             {
                 if (_cribSiteIdle)
-                    return false;
+                    return 0;
+                int n = 0;
                 foreach (Crib c in _cribs)
                     if (!c.Built && c.Claimant == null &&
                         (CribItemField(CribItemOf(c.Need)) != null || c.Need == CribNeed.Soil && CribPileOpen))
-                        return true;
-                return false;
+                        n++;
+                return n;
             }
         }
 
@@ -506,7 +510,7 @@ namespace Fabula.Incrementant.Colony
         {
             if (!_cribSoilWanted || ant.Carried == CellMaterial.TermiteRemains || ant.Carried == CellMaterial.Refuse ||
                 CellMaterials.ToDumped(ant.Carried) != CellMaterial.Spoil || _cribSiteIdle ||
-                _cribSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable || !SectionAllows(WorkSection.Nursery, ant))
+                _cribSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable || !SectionAllows(WorkSection.Cribs, ant))
                 return false;
             Crib c = null;
             // Da pilha: primeiro o berço reservado na saída.
@@ -528,7 +532,7 @@ namespace Fabula.Incrementant.Colony
         bool TryStartCribLeaf(Ant ant)
         {
             if (_cribLeafDemand == 0 || ant.FromStore || !CellMaterials.IsPlant(ant.Carried) || _cribSiteIdle ||
-                _cribSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable || !SectionAllows(WorkSection.Nursery, ant))
+                _cribSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable || !SectionAllows(WorkSection.Cribs, ant))
                 return false;
             Crib c = CribWanting(ant, CribNeed.Leaf);
             if (c == null)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.Texts;
 using Fabula.Incrementant.World;
@@ -8,329 +9,369 @@ using UnityEngine.UI;
 namespace Fabula.Incrementant.UI
 {
     /// <summary>
-    /// Aba Produção do painel da colônia (REQ-150): o que a fundição e a forja produzem, para o ambiente inteiro. Cinco
-    /// linhas de opções (fundição: metal da barra; fundição: conversão, REQ-151; forja: tipo; forja: metal; forja: conversão
-    /// em areia), com até <see cref="ProductionColumns"/> botões cada (<see cref="ProductionLineCount"/>); a opção escolhida
-    /// fica com o sprite de foco. As duas linhas da fundição são uma escolha só (<see cref="WorkshopProduction.Recipe"/>), e o
-    /// tipo da forja e a areia também (<see cref="WorkshopProduction.ForgeSand"/>). Os rótulos são estáticos (localizados
-    /// pela cena); o painel só troca o sprite e muda <see cref="AntColony.Production"/>. Guia: WorkshopGuide, "Escolha da produção".
+    /// Aba Produção do painel da colônia (REQ-231, mockup aprovado no REQ-230): uma linha por seção da fila do Trabalho, na
+    /// mesma ordem (<see cref="WorkPolicy.JobOrder"/>), com as setas e o interruptor da aba Trabalho, o que a seção faz agora,
+    /// o que pede, as formigas e o selo. Seções sem pedido ficam escondidas atrás de MOSTRAR, e as setas pulam as escondidas.
+    /// À direita, a ficha da seção escolhida, com cada estrutura. Os dados vêm do <see cref="ProductionReport"/>; a escolha da
+    /// fundição e da forja fica na ficha da sala (<see cref="WorkshopSheet"/>). Guia: HudGuide, "Produção".
     /// </summary>
     public sealed partial class ColonyPanel
     {
-        /// <summary>Linhas da aba: fundição (barra), fundição (conversão), tipo da forja, metal da forja, forja (conversão).</summary>
-        public const int ProductionLines = 5;
-        /// <summary>Mais opções numa linha (automático e as três escolhas); a de conversão tem 2.</summary>
-        public const int ProductionColumns = 4;
-        /// <summary>Barras da fundição: as 4 primeiras receitas de <see cref="WorkshopProduction.Recipes"/>; as conversões vêm depois.</summary>
-        const int BarRecipes = 4;
-
-        static readonly int[] LineCounts = { BarRecipes, 2, 4, 4, 1 };
-
-        /// <summary>Opções da linha.</summary>
-        public static int ProductionLineCount(int line) => LineCounts[line];
-
-        /// <summary>Índice do primeiro botão da linha.</summary>
-        public static int ProductionLineStart(int line)
-        {
-            int start = 0;
-            for (int l = 0; l < line; l++)
-                start += LineCounts[l];
-            return start;
-        }
-
-        public static int ProductionOptions => ProductionLineStart(ProductionLines);
-
-        static void ProductionCell(int option, out int line, out int column)
-        {
-            line = 0;
-            while (option >= LineCounts[line])
-                option -= LineCounts[line++];
-            column = option;
-        }
-
-        [Header("Produção: botões em ordem de linha (fundição: barra, conversão; forja: tipo, metal, conversão), ProductionLineCount por linha")]
+        [Header("Produção")]
         [SerializeField] Button _productionTab;
         [SerializeField] Image _productionTabImage;
         [SerializeField] GameObject _productionPage;
-        [SerializeField] Button[] _productionOptions;
-        [SerializeField] Image[] _productionOptionImages;
-
-        [Header("Produção: cartões Fundição (0) e Forja (1), com o estado tirado dos avisos (REQ-206, etapa 6)")]
-        [Tooltip("Marca vermelha na aba quando a fundição ou a forja está parada.")]
+        [Tooltip("Marca vermelha na aba quando alguma seção com pedido está PARADA.")]
         [SerializeField] GameObject _productionTabAlert;
-        [Tooltip("Selo do estado de cada cartão: fundo e texto.")]
+        [SerializeField] Button _productionReset;
+
+        [Header("Produção: uma linha por seção, na ordem de WorkPolicy.Jobs")]
+        [SerializeField] RectTransform[] _productionRows;
+        [Tooltip("Fundo da linha: clicar escolhe a seção da ficha; a cor marca a escolhida.")]
+        [SerializeField] Button[] _productionSelect;
+        [SerializeField] Image[] _productionSelectImages;
+        [SerializeField] Button[] _productionUp;
+        [SerializeField] Button[] _productionDown;
+        [SerializeField] Button[] _productionToggles;
+        [SerializeField] Image[] _productionToggleImages;
+        [SerializeField] Text[] _productionNames;
+        [SerializeField] Text[] _productionNow;
+        [SerializeField] Text[] _productionNeeds;
+        [SerializeField] Text[] _productionAnts;
         [SerializeField] Image[] _productionStateImages;
         [SerializeField] Text[] _productionStateLabels;
-        [Tooltip("O que a escolha de agora faz (texto da dica da opção escolhida).")]
-        [SerializeField] Text[] _productionChoiceTexts;
-        [Tooltip("Avisos do ambiente (até 2, o pior primeiro), embaixo do cartão.")]
-        [SerializeField] Text[] _productionStatusTexts;
-        [Tooltip("Ação do pior aviso (VER, PINTAR...).")]
-        [SerializeField] Button[] _productionActions;
-        [SerializeField] Text[] _productionActionLabels;
 
-        static readonly PaintRoom[] ProductionRooms = { PaintRoom.Smelter, PaintRoom.Forge };
-        const int ProductionStatusLines = 2;
+        [Header("Produção: linha das seções escondidas (a última da lista)")]
+        [SerializeField] RectTransform _productionHiddenRow;
+        [SerializeField] Text _productionHiddenText;
+        [SerializeField] Button _productionShow;
+        [SerializeField] Text _productionShowLabel;
+
+        [Header("Produção: ficha da seção escolhida")]
+        [SerializeField] Text _productionCardTitle;
+        [SerializeField] Image _productionCardState;
+        [SerializeField] Text _productionCardStateLabel;
+        [Tooltip("O que a escolha da fundição ou da forja faz (vazio nas outras seções).")]
+        [SerializeField] Text _productionCardChoice;
+        [SerializeField] Text[] _productionDetailNames;
+        [SerializeField] Text[] _productionDetailTexts;
+        [Tooltip("Fundo da barra de progresso de cada linha da ficha; o preenchimento é o filho, esticado até a parte feita.")]
+        [SerializeField] Image[] _productionDetailBars;
+        [SerializeField] Image[] _productionDetailFills;
+        [Tooltip("Estruturas além das linhas e os avisos do ambiente da seção.")]
+        [SerializeField] Text _productionCardAlerts;
+        [SerializeField] Button _productionCardView;
+
+        /// <summary>Linhas da ficha; o setup do HUD monta este número.</summary>
+        public const int ProductionDetailRows = 7;
+        const int ProductionAlertLines = 2;
         const float ProductionAlertsSeconds = 1f;
         static readonly Color[] StateColors =
         {
             new Color32(0x3e, 0x7a, 0x1e, 0xff), new Color32(0xb9, 0xaa, 0x92, 0xff), new Color32(0xc0, 0x6a, 0x12, 0xff),
             new Color32(0xa8, 0x3a, 0x2a, 0xff), new Color32(0xb9, 0xaa, 0x92, 0xff),
         };
+        static readonly Color SelectedRow = new Color32(0x6a, 0xa2, 0x32, 0x40);
 
-        UnityAction[] _productionHandlers;
-        UnityAction[] _productionActionHandlers;
+        int ProductionCount => WorkPolicy.Jobs.Length;
+
+        UnityAction[] _productionSelectHandlers, _productionUpHandlers, _productionDownHandlers, _productionToggleHandlers;
         readonly ColonyAlerts _productionAlerts = new ColonyAlerts();
+        readonly ProductionReport _productionReport = new ProductionReport();
+        readonly List<ProductionDetail> _productionDetails = new List<ProductionDetail>(16);
         readonly System.Text.StringBuilder _productionText = new System.Text.StringBuilder(256);
-        readonly AlertAction[] _productionAction = new AlertAction[2];
-        readonly PaintRoom[] _productionTarget = new PaintRoom[2];
-        readonly int[] _productionFocusVisits = new int[2];
+        WorkSection _productionSelected = WorkPolicy.Jobs[0];
+        bool _productionShowAll;
+        // Sem escolha do jogador, a ficha abre na primeira seção visível da lista.
+        bool _productionPicked;
+        int _productionFocusVisits;
         float _nextProductionAlerts;
 
-        bool ProductionValid() =>
-            _productionTab != null && _productionTabImage != null && _productionPage != null &&
-            Has(_productionOptions, ProductionOptions) && Has(_productionOptionImages, ProductionOptions) &&
-            _productionTabAlert != null && Has(_productionStateImages, 2) && Has(_productionStateLabels, 2) &&
-            Has(_productionChoiceTexts, 2) && Has(_productionStatusTexts, 2) && Has(_productionActions, 2) &&
-            Has(_productionActionLabels, 2);
+        bool ProductionValid()
+        {
+            int n = ProductionCount, d = ProductionDetailRows;
+            return _productionTab != null && _productionTabImage != null && _productionPage != null && _productionTabAlert != null &&
+                   _productionReset != null && Has(_productionRows, n) && Has(_productionSelect, n) && Has(_productionSelectImages, n) &&
+                   Has(_productionUp, n) && Has(_productionDown, n) && Has(_productionToggles, n) && Has(_productionToggleImages, n) &&
+                   Has(_productionNames, n) && Has(_productionNow, n) && Has(_productionNeeds, n) && Has(_productionAnts, n) &&
+                   Has(_productionStateImages, n) && Has(_productionStateLabels, n) && _productionHiddenRow != null &&
+                   _productionHiddenText != null && _productionShow != null && _productionShowLabel != null &&
+                   _productionCardTitle != null && _productionCardState != null && _productionCardStateLabel != null &&
+                   _productionCardChoice != null && Has(_productionDetailNames, d) && Has(_productionDetailTexts, d) &&
+                   Has(_productionDetailBars, d) && Has(_productionDetailFills, d) && _productionCardAlerts != null &&
+                   _productionCardView != null;
+        }
 
         void InitProduction()
         {
-            _productionHandlers = new UnityAction[ProductionOptions];
-            for (int i = 0; i < ProductionOptions; i++)
+            int n = ProductionCount;
+            _productionSelectHandlers = new UnityAction[n];
+            _productionUpHandlers = new UnityAction[n];
+            _productionDownHandlers = new UnityAction[n];
+            _productionToggleHandlers = new UnityAction[n];
+            for (int i = 0; i < n; i++)
             {
-                int option = i;
-                _productionHandlers[i] = () => ChooseProduction(option);
-            }
-            _productionActionHandlers = new UnityAction[2];
-            for (int c = 0; c < 2; c++)
-            {
-                int card = c;
-                _productionActionHandlers[c] = () => RunProductionAction(card);
+                WorkSection section = WorkPolicy.Jobs[i];
+                _productionSelectHandlers[i] = () => SelectProduction(section);
+                _productionUpHandlers[i] = () => MoveProduction(section, -1);
+                _productionDownHandlers[i] = () => MoveProduction(section, +1);
+                _productionToggleHandlers[i] = () => Toggle(section);
             }
         }
 
         void BindProduction(bool bind)
         {
             Bind(_productionTab, ShowProduction, bind);
-            for (int i = 0; i < ProductionOptions; i++)
-                Bind(_productionOptions[i], _productionHandlers[i], bind);
-            for (int c = 0; c < 2; c++)
-                Bind(_productionActions[c], _productionActionHandlers[c], bind);
+            Bind(_productionReset, ResetProductionOrder, bind);
+            Bind(_productionShow, ToggleShowAll, bind);
+            Bind(_productionCardView, ViewProduction, bind);
+            for (int i = 0; i < ProductionCount; i++)
+            {
+                Bind(_productionSelect[i], _productionSelectHandlers[i], bind);
+                Bind(_productionUp[i], _productionUpHandlers[i], bind);
+                Bind(_productionDown[i], _productionDownHandlers[i], bind);
+                Bind(_productionToggles[i], _productionToggleHandlers[i], bind);
+            }
         }
 
         void AttachProductionTooltips(HudTooltips tooltips)
         {
-            for (int i = 0; i < ProductionOptions; i++)
+            for (int i = 0; i < ProductionCount; i++)
             {
-                ProductionCell(i, out int line, out int column);
-                string key = ProductionTipKey(line, column);
-                tooltips.Attach(_productionOptions[i], () => Loc.T(key));
+                WorkSection section = WorkPolicy.Jobs[i];
+                tooltips.Attach(_productionToggles[i], () => Loc.T(SectionTipKey(section)) + "\n" + Loc.T("tip.colony.toggle"));
+                tooltips.Attach(_productionUp[i], () => Loc.T("tip.colony.up"));
+                tooltips.Attach(_productionDown[i], () => Loc.T("tip.colony.down"));
             }
+            tooltips.Attach(_productionReset, () => Loc.T("tip.colony.prod.reset"));
         }
 
         void ShowProduction() => ShowPage(Page.Production);
 
-        void ChooseProduction(int option)
+        void SelectProduction(WorkSection section)
+        {
+            _productionSelected = section;
+            _productionPicked = true;
+            _nextRefresh = 0f;
+        }
+
+        void ToggleShowAll()
+        {
+            _productionShowAll = !_productionShowAll;
+            _nextRefresh = 0f;
+        }
+
+        void ResetProductionOrder()
+        {
+            _game.Colony?.Work.ResetJobOrder();
+            _nextRefresh = 0f;
+        }
+
+        bool ProductionVisible(WorkSection section) => _productionShowAll || _productionReport.Rows[(int)section].HasRequest;
+
+        /// <summary>
+        /// Setas da aba Produção: trocam de lugar com a seção visível de cima (ou de baixo), passando pelas escondidas no
+        /// caminho; mexem na mesma fila da aba Trabalho.
+        /// </summary>
+        void MoveProduction(WorkSection section, int delta)
         {
             AntColony colony = _game.Colony;
             if (colony == null)
                 return;
-            ProductionCell(option, out int line, out int column);
-            WorkshopProduction production = colony.Production;
-            switch (line)
-            {
-                case 0: production.SetRecipe(WorkshopProduction.Recipes[column]); break;
-                case 1: production.SetRecipe(WorkshopProduction.Recipes[BarRecipes + column]); break;
-                case 2: production.SetForgeKind(WorkshopProduction.Kinds[column]); break;
-                case 3: production.SetForgeMetal(WorkshopProduction.Metals[column]); break;
-                default: production.SetForgeSand(); break;
-            }
+            WorkSection[] order = colony.Work.JobOrder;
+            int from = System.Array.IndexOf(order, section), to = from + delta;
+            while (to >= 0 && to < order.Length && !ProductionVisible(order[to]))
+                to += delta;
+            if (from < 0 || to < 0 || to >= order.Length)
+                return;
+            for (int step = 0; step < Mathf.Abs(to - from); step++)
+                colony.Work.Move(section, delta);
             _nextRefresh = 0f;
         }
 
-        /// <summary>
-        /// Marca a opção escolhida de cada linha (nas duas da fundição, só a da receita escolhida; no tipo da forja e na areia,
-        /// só a que vale).
-        /// </summary>
-        void RefreshProduction(AntColony colony)
-        {
-            WorkshopProduction production = colony.Production;
-            for (int i = 0; i < ProductionOptions; i++)
-            {
-                ProductionCell(i, out int line, out int column);
-                bool chosen;
-                switch (line)
-                {
-                    case 0: chosen = production.Recipe == WorkshopProduction.Recipes[column]; break;
-                    case 1: chosen = production.Recipe == WorkshopProduction.Recipes[BarRecipes + column]; break;
-                    case 2: chosen = !production.ForgeSand && production.ForgeKind == WorkshopProduction.Kinds[column]; break;
-                    case 3: chosen = production.ForgeMetal == WorkshopProduction.Metals[column]; break;
-                    default: chosen = production.ForgeSand; break;
-                }
-                _productionOptionImages[i].sprite = chosen ? _buttonActive : _buttonIdle;
-                // Convertendo pedra em areia, o metal da forja não vale: a linha fica apagada.
-                bool faded = line == 3 && production.ForgeSand;
-                _productionOptionImages[i].color = faded ? FadedButton : Color.white;
-                _productionOptions[i].interactable = !faded;
-                if (chosen)
-                    _productionChoiceTexts[line < 2 ? 0 : 1].text = line == 3 ? _productionChoiceTexts[1].text : Loc.T(ProductionTipKey(line, column));
-            }
-            RefreshProductionCards();
-        }
-
-        static readonly Color FadedButton = new Color(1f, 1f, 1f, 0.45f);
-
-        /// <summary>Refaz os avisos (1x por segundo, com o painel aberto em qualquer aba) para a marca da aba e os cartões.</summary>
+        /// <summary>Avisos (1x por segundo, com o painel aberto em qualquer aba): marca da aba e o texto da ficha.</summary>
         void RefreshProductionAlerts(AntColony colony)
         {
             if (Time.unscaledTime < _nextProductionAlerts)
                 return;
             _nextProductionAlerts = Time.unscaledTime + ProductionAlertsSeconds;
             _productionAlerts.Build(colony, _game.Grid);
+            _productionReport.Build(colony, _game.Grid);
             bool blocked = false;
-            foreach (AlertGroup group in _productionAlerts.Rooms)
-                if (group.HasRoom && System.Array.IndexOf(ProductionRooms, group.Room) >= 0 && group.Worst == AlertLevel.Blocked)
-                    blocked = true;
+            foreach (WorkSection section in WorkPolicy.Jobs)
+            {
+                ProductionRow row = _productionReport.Rows[(int)section];
+                blocked |= row.HasRequest && row.State == ProductionState.Blocked;
+            }
             if (_productionTabAlert.activeSelf != blocked)
                 _productionTabAlert.SetActive(blocked);
         }
 
-        /// <summary>Selo, avisos e ação de cada cartão, a partir do grupo do ambiente nos avisos.</summary>
-        void RefreshProductionCards()
+        void RefreshProduction(AntColony colony)
         {
-            AntColony colony = _game.Colony;
-            for (int c = 0; c < 2; c++)
+            _productionReport.Build(colony, _game.Grid);
+            WorkPolicy work = colony.Work;
+            WorkSection[] order = work.JobOrder;
+            int hidden = 0, sibling = 0, firstVisible = -1, lastVisible = -1;
+            for (int rank = 0; rank < order.Length; rank++)
             {
-                PaintRoom room = ProductionRooms[c];
-                AlertGroup group = null;
-                foreach (AlertGroup g in _productionAlerts.Rooms)
-                    if (g.HasRoom && g.Room == room)
-                        group = g;
-                bool painted = colony.PaintBudget.Used(room) > 0;
-                // 0 produzindo, 1 esperando (só dicas), 2 atenção, 3 parada, 4 sem sala.
-                int state = !painted ? 4 : group == null ? 0 : group.Worst == AlertLevel.Blocked ? 3
-                    : group.Worst == AlertLevel.Warning ? 2 : 1;
-                _productionStateImages[c].color = StateColors[state];
-                _productionStateLabels[c].color = state == 1 || state == 4 ? Ink : Color.white;
-                _productionStateLabels[c].text = Loc.T(state == 0 ? "colony.prod.state.ok" : state == 1 ? "colony.prod.state.waiting"
-                    : state == 2 ? "colony.prod.state.warning" : state == 3 ? "colony.prod.state.blocked" : "colony.prod.state.none");
-                _productionText.Clear();
-                AlertAction action = painted ? AlertAction.Focus : AlertAction.Paint;
-                PaintRoom target = room;
-                if (!painted)
-                    _productionText.Append(Loc.T("colony.prod.noroom"));
-                else if (group == null)
-                    _productionText.Append(Loc.T("colony.prod.ok"));
-                else
-                {
-                    // O pior primeiro: parado, atenção e só depois as dicas.
-                    int shown = 0;
-                    for (int level = (int)AlertLevel.Blocked; level >= 0 && shown < ProductionStatusLines; level--)
-                        for (int i = 0; i < group.Lines.Count && shown < ProductionStatusLines; i++)
-                        {
-                            if ((int)group.Levels[i] != level)
-                                continue;
-                            if (shown == 0 && group.Actions[i] != AlertAction.None)
-                            {
-                                action = group.Actions[i];
-                                target = group.Targets[i];
-                            }
-                            AppendStatus(group.Levels[i], group.Lines[i]);
-                            shown++;
-                        }
-                }
-                _productionStatusTexts[c].text = _productionText.ToString();
-                _productionAction[c] = action;
-                _productionTarget[c] = target;
-                _productionActionLabels[c].text = AlertsPanel.ActionLabel(action);
+                if (!ProductionVisible(order[rank]))
+                    continue;
+                firstVisible = firstVisible < 0 ? rank : firstVisible;
+                lastVisible = rank;
+            }
+            bool selectedVisible = false;
+            for (int rank = 0; rank < order.Length; rank++)
+            {
+                WorkSection section = order[rank];
+                int i = System.Array.IndexOf(WorkPolicy.Jobs, section);
+                ProductionRow row = _productionReport.Rows[(int)section];
+                bool visible = ProductionVisible(section);
+                if (!row.HasRequest)
+                    hidden++;
+                GameObject line = _productionRows[i].gameObject;
+                if (line.activeSelf != visible)
+                    line.SetActive(visible);
+                if (!visible)
+                    continue;
+                _productionRows[i].SetSiblingIndex(sibling++);
+                selectedVisible |= section == _productionSelected;
+                bool on = work.IsEnabled(section);
+                _productionToggleImages[i].sprite = on ? _toggleOn : _toggleOff;
+                _productionUp[i].interactable = rank > firstVisible;
+                _productionDown[i].interactable = rank < lastVisible;
+                _productionNames[i].text = Loc.T(SectionKey(section));
+                _productionNames[i].color = on ? Ink : InkOff;
+                _productionNow[i].text = row.Now;
+                _productionNeeds[i].text = row.Needs;
+                _productionAnts[i].text = row.Ants;
+                SetState(_productionStateImages[i], _productionStateLabels[i], row.State);
+                _productionSelectImages[i].color = section == _productionSelected ? SelectedRow : Color.clear;
+            }
+            _productionHiddenRow.SetSiblingIndex(sibling);
+            bool hiddenLine = hidden > 0;
+            if (_productionHiddenRow.gameObject.activeSelf != hiddenLine)
+                _productionHiddenRow.gameObject.SetActive(hiddenLine);
+            _productionHiddenText.text = Loc.T(hidden == 1 ? "colony.prod.hidden.one" : "colony.prod.hidden", hidden);
+            _productionShowLabel.text = Loc.T(_productionShowAll ? "colony.prod.hide" : "colony.prod.show");
+            if ((!selectedVisible || !_productionPicked) && firstVisible >= 0 && _productionSelected != order[firstVisible])
+            {
+                _productionSelectImages[System.Array.IndexOf(WorkPolicy.Jobs, _productionSelected)].color = Color.clear;
+                _productionSelected = order[firstVisible];
+                _productionSelectImages[System.Array.IndexOf(WorkPolicy.Jobs, _productionSelected)].color = SelectedRow;
+            }
+            RefreshProductionCard(colony);
+        }
+
+        static void SetState(Image image, Text label, ProductionState state)
+        {
+            int s = (int)state;
+            image.color = StateColors[s];
+            label.color = state == ProductionState.Waiting || state == ProductionState.Off ? Ink : Color.white;
+            label.text = Loc.T(StateKey(state));
+        }
+
+        static string StateKey(ProductionState state)
+        {
+            switch (state)
+            {
+                case ProductionState.Working: return "colony.prod.state.ok";
+                case ProductionState.Waiting: return "colony.prod.state.waiting";
+                case ProductionState.Warning: return "colony.prod.state.warning";
+                case ProductionState.Blocked: return "colony.prod.state.blocked";
+                default: return "colony.prod.state.off";
             }
         }
 
-        void AppendStatus(AlertLevel level, string line)
+        /// <summary>Ficha da seção escolhida: estruturas (ou os dados da seção), o que passou das linhas e os avisos do ambiente.</summary>
+        void RefreshProductionCard(AntColony colony)
         {
-            AlertsPanel.SplitSentence(line, out string main, out string detail);
-            if (_productionText.Length > 0)
-                _productionText.Append('\n');
-            string color = level == AlertLevel.Blocked ? "#a83a2a" : level == AlertLevel.Warning ? "#b0600c" : "#8c7a64";
-            _productionText.Append("<color=").Append(color).Append('>').Append(main).Append("</color>");
-            if (detail.Length > 0)
-                _productionText.Append("\n<size=12><color=#8c7a64>").Append(detail).Append("</color></size>");
+            WorkSection section = _productionSelected;
+            ProductionRow row = _productionReport.Rows[(int)section];
+            _productionCardTitle.text = Loc.T(SectionKey(section));
+            SetState(_productionCardState, _productionCardStateLabel, row.State);
+            _productionCardChoice.text = ChoiceText(colony, section);
+
+            if (!_productionReport.Details(colony, _game.Grid, section, _productionDetails))
+            {
+                _productionDetails.Add(new ProductionDetail { Name = Loc.T("colony.prod.col.now"), Text = row.Now, Progress = -1f });
+                if (row.Needs.Length > 0)
+                    _productionDetails.Add(new ProductionDetail { Name = Loc.T("colony.prod.col.needs"), Text = row.Needs, Progress = -1f });
+                _productionDetails.Add(new ProductionDetail { Name = Loc.T("colony.prod.col.ants"), Text = row.Ants, Progress = -1f });
+            }
+            for (int k = 0; k < ProductionDetailRows; k++)
+            {
+                bool used = k < _productionDetails.Count;
+                ProductionDetail detail = used ? _productionDetails[k] : default;
+                _productionDetailNames[k].text = used ? detail.Name : "";
+                _productionDetailTexts[k].text = used ? detail.Text : "";
+                _productionDetailTexts[k].color = detail.Red ? (Color)new Color32(0xa8, 0x3a, 0x2a, 0xff) : Ink;
+                bool bar = used && detail.Progress >= 0f;
+                if (_productionDetailBars[k].gameObject.activeSelf != bar)
+                    _productionDetailBars[k].gameObject.SetActive(bar);
+                if (bar)
+                    _productionDetailFills[k].rectTransform.anchorMax = new Vector2(Mathf.Clamp01(detail.Progress), 1f);
+            }
+
+            _productionText.Clear();
+            if (_productionDetails.Count > ProductionDetailRows)
+                _productionText.Append("<color=#8c7a64>").Append(Loc.T("colony.prod.more", _productionDetails.Count - ProductionDetailRows))
+                               .Append("</color>");
+            bool hasRoom = ProductionReport.TryGetRoom(section, out PaintRoom room);
+            if (hasRoom)
+                AppendRoomAlerts(room);
+            _productionCardAlerts.text = _productionText.ToString();
+            bool view = hasRoom && colony.PaintBudget.Used(room) > 0;
+            if (_productionCardView.gameObject.activeSelf != view)
+                _productionCardView.gameObject.SetActive(view);
         }
 
-        /// <summary>VER (cada clique, outro trecho da sala) fica aqui; o resto vai ao HUD.</summary>
-        void RunProductionAction(int card)
+        /// <summary>O que a escolha da fundição ou da forja faz (a dica da opção escolhida); vazio nas outras seções.</summary>
+        static string ChoiceText(AntColony colony, WorkSection section)
         {
-            AlertAction action = _productionAction[card];
-            PaintRoom room = _productionTarget[card];
-            if (action == AlertAction.Focus)
+            WorkshopProduction production = colony.Production;
+            if (section == WorkSection.Furnace)
             {
-                Close();
-                _game.FocusRoom(room, _productionFocusVisits[card]++, 0.6f);
+                int recipe = System.Array.IndexOf(WorkshopProduction.Recipes, production.Recipe);
+                return Loc.T(recipe <= 0 ? "tip.colony.prod.smelter.auto"
+                    : recipe < 4 ? "tip.colony.prod.smelter.metal" : recipe == 4 ? "tip.colony.prod.foodtodirt" : "tip.colony.prod.dirttostone");
+            }
+            if (section == WorkSection.Anvil)
+                return Loc.T(production.ForgeSand ? "tip.colony.prod.stonetosand"
+                    : production.ForgeKind == EquipKind.None ? "tip.colony.prod.kind.auto" : "tip.colony.prod.kind");
+            return "";
+        }
+
+        /// <summary>Os piores avisos do ambiente da seção (parado e atenção; as dicas ficam na janela de avisos).</summary>
+        void AppendRoomAlerts(PaintRoom room)
+        {
+            foreach (AlertGroup group in _productionAlerts.Rooms)
+            {
+                if (!group.HasRoom || group.Room != room)
+                    continue;
+                int shown = 0;
+                for (int level = (int)AlertLevel.Blocked; level > (int)AlertLevel.Hint && shown < ProductionAlertLines; level--)
+                    for (int i = 0; i < group.Lines.Count && shown < ProductionAlertLines; i++)
+                    {
+                        if ((int)group.Levels[i] != level)
+                            continue;
+                        AlertsPanel.SplitSentence(group.Lines[i], out string main, out _);
+                        if (_productionText.Length > 0)
+                            _productionText.Append('\n');
+                        _productionText.Append("<color=").Append(level == (int)AlertLevel.Blocked ? "#a83a2a" : "#b0600c").Append('>')
+                                       .Append(main).Append("</color>");
+                        shown++;
+                    }
+            }
+        }
+
+        /// <summary>VER: fecha o painel e leva a câmera à sala da seção (cada clique, outro trecho).</summary>
+        void ViewProduction()
+        {
+            if (!ProductionReport.TryGetRoom(_productionSelected, out PaintRoom room))
                 return;
-            }
-            if (action == AlertAction.Work || action == AlertAction.Depots || action == AlertAction.Routes || action == AlertAction.Production)
-            {
-                ShowTab(action);
-                return;
-            }
-            ActionRequested?.Invoke(action, room);
-        }
-
-        // ---------------------------------------------------------------- chaves (literais: o teste de chaves lê os literais)
-
-        /// <summary>
-        /// Rótulo da opção: na linha 1, a conversão; nas outras, a coluna 0 é o automático e as demais, o metal (linhas 0 e 3)
-        /// ou o tipo (linha 2).
-        /// </summary>
-        public static string ProductionOptionKey(int line, int column)
-        {
-            if (line == 1)
-                return column == 0 ? "colony.prod.foodtodirt" : "colony.prod.dirttostone";
-            if (line == 4)
-                return "colony.prod.stonetosand";
-            if (column == 0)
-                return "colony.prod.auto";
-            if (line == 2)
-            {
-                switch (WorkshopProduction.Kinds[column])
-                {
-                    case EquipKind.Tool: return "colony.prod.tool";
-                    case EquipKind.Weapon: return "colony.prod.weapon";
-                    default: return "colony.prod.armor";
-                }
-            }
-            switch (column)
-            {
-                case 1: return "colony.prod.copper";
-                case 2: return "colony.prod.iron";
-                default: return "colony.prod.gold";
-            }
-        }
-
-        /// <summary>Título da linha.</summary>
-        public static string ProductionLineKey(int line)
-        {
-            switch (line)
-            {
-                case 0: return "colony.prod.smelter";
-                case 1: return "colony.prod.convert";
-                case 2: return "colony.prod.forgekind";
-                case 3: return "colony.prod.forgemetal";
-                default: return "colony.prod.forgeconvert";
-            }
-        }
-
-        static string ProductionTipKey(int line, int column)
-        {
-            switch (line)
-            {
-                case 0: return column == 0 ? "tip.colony.prod.smelter.auto" : "tip.colony.prod.smelter.metal";
-                case 1: return column == 0 ? "tip.colony.prod.foodtodirt" : "tip.colony.prod.dirttostone";
-                case 2: return column == 0 ? "tip.colony.prod.kind.auto" : "tip.colony.prod.kind";
-                case 3: return column == 0 ? "tip.colony.prod.metal.auto" : "tip.colony.prod.metal";
-                default: return "tip.colony.prod.stonetosand";
-            }
+            Close();
+            _game.FocusRoom(room, _productionFocusVisits++, 0.6f);
         }
     }
 }

@@ -54,6 +54,9 @@ namespace Fabula.Incrementant.Colony
                 case AntState.Dismembering:
                 case AntState.CarryingAntCorpse:
                     return (int)WorkSection.Waste;
+                case AntState.CuttingPrey:
+                case AntState.CarryingPreyPiece:
+                    return (int)WorkSection.Prey;
                 case AntState.CarryingWaste:
                 case AntState.CarryingCorpse:
                     return (int)WorkSection.WasteRoom;
@@ -70,9 +73,11 @@ namespace Fabula.Incrementant.Colony
                 case AntState.MovingBrood:
                 case AntState.FeedingBrood:
                 case AntState.Teaching:
-                case AntState.TendingCrib:
-                case AntState.TendingDesk:
                     return (int)WorkSection.Nursery;
+                case AntState.TendingCrib:
+                    return (int)WorkSection.Cribs;
+                case AntState.TendingDesk:
+                    return (int)WorkSection.Desks;
                 case AntState.FetchingWater when ant.StallWaterJob:
                 case AntState.TendingStall:
                 case AntState.FeedingAphid:
@@ -107,8 +112,10 @@ namespace Fabula.Incrementant.Colony
                         return (int)WorkSection.Kitchen;
                     if (ant.StoreUse == StoreUse.HospitalBed)
                         return (int)WorkSection.Hospital;
-                    if (ant.StoreUse == StoreUse.NurseryCrib || ant.StoreUse == StoreUse.SchoolDesk)
-                        return (int)WorkSection.Nursery;
+                    if (ant.StoreUse == StoreUse.NurseryCrib)
+                        return (int)WorkSection.Cribs;
+                    if (ant.StoreUse == StoreUse.SchoolDesk)
+                        return (int)WorkSection.Desks;
                     if (ant.StoreUse == StoreUse.FarmStall || ant.StoreUse == StoreUse.FarmSand || ant.StoreUse == StoreUse.FarmWater)
                         return (int)WorkSection.Farm;
                     return ant.StoreUse == StoreUse.BedPlant || ant.StoreUse == StoreUse.Water ? (int)WorkSection.Garden : -1;
@@ -117,7 +124,7 @@ namespace Fabula.Incrementant.Colony
                 case AntState.BringingSoil:
                 case AntState.FetchingSoil:
                 case AntState.GatheringSoil:
-                    return (int)(ant.CribJob ? WorkSection.Nursery : ant.DewJob ? WorkSection.Dew : WorkSection.Garden);
+                    return (int)(ant.CribJob ? WorkSection.Cribs : ant.DewJob ? WorkSection.Dew : WorkSection.Garden);
 
                 case AntState.Gathering:
                     // Terra da pilha de fora para as paredes marcadas (TryFortifyFromPile) é da fortificação.
@@ -220,6 +227,8 @@ namespace Fabula.Incrementant.Colony
                 case WorkSection.Kitchen: return _stoves.Count > 0;
                 case WorkSection.Hospital: return _beds.Count > 0;
                 case WorkSection.Farm: return _grid.FarmRoomCount > 0;
+                case WorkSection.Cribs: return _cribs.Count > 0;
+                case WorkSection.Desks: return _desks.Count > 0;
                 case WorkSection.LeafRoom: return _wasteRoomCells[LeafNutrientMode] > 0;
                 case WorkSection.SoilRoom: return _wasteRoomCells[SoilMode] > 0;
                 case WorkSection.CorpseCare: return _grid.WasteRoomCount > 0;
@@ -229,6 +238,12 @@ namespace Fabula.Incrementant.Colony
         }
 
         void ClearSectionCounts() => Array.Clear(_sectionCounts, 0, _sectionCounts.Length);
+
+        /// <summary>Marcas de construção e revestimentos ao alcance: a demanda da Construção (aba Produção, REQ-231).</summary>
+        public int BuildWork => BuildWorkCount;
+
+        /// <summary>Pedras guardadas no depósito de construção (o resto do <see cref="DepotStock"/> dele é terra).</summary>
+        public int BlockDepotRocks => _blockDepotRocks;
 
         // ---------------------------------------------------------------- segunda função (KI-033)
 
@@ -250,8 +265,10 @@ namespace Fabula.Incrementant.Colony
         void UpdateSectionWanted()
         {
             Array.Clear(_sectionWanted, 0, _sectionWanted.Length);
-            _sectionWanted[(int)WorkSection.Nursery] = (_brood.HasEggToCarry ? 1 : 0) + Desired(_nursery.Blocks) + Desired(_school.Blocks) +
-                                                       (CribWorkWaiting ? 1 : 0) + (DeskWorkWaiting ? 1 : 0);
+            _sectionWanted[(int)WorkSection.Nursery] = (_brood.HasEggToCarry ? 1 : 0) + Desired(_nursery.Blocks) + Desired(_school.Blocks);
+            // Obra dos berços e das carteiras (REQ-231): como as baias, um pedido sem dona com o item à mão por formiga.
+            _sectionWanted[(int)WorkSection.Cribs] = CribWorkCount;
+            _sectionWanted[(int)WorkSection.Desks] = DeskWorkCount;
             _sectionWanted[(int)WorkSection.Garden] = _bedsAwaitingWater + (FoodDepot ? _bedsAwaitingPlant : 0) + Desired(_garden.Blocks) +
                                                       (_bedSpotCells.Count > 0 ? WantedSoilCarriers : 0);
             _sectionWanted[(int)WorkSection.QueenFeed] = UnityEngine.Mathf.Min(_grid.NutrientCount, MaxFetchers);
@@ -262,6 +279,7 @@ namespace Fabula.Incrementant.Colony
             _sectionWanted[(int)WorkSection.Harvest] = _harvestPaused ? 0 : UnityEngine.Mathf.Max(0, PlantSupplyDemand - _plantsInFlight - PlantsWaiting);
             _sectionWanted[(int)WorkSection.Dew] = _dewSoilSpots + _dewLeafSpots + (DewDripping ? DewBlockCount : 0);
             _sectionWanted[(int)WorkSection.Waste] = _corpsePieces;
+            _sectionWanted[(int)WorkSection.Prey] = _preyAvailable;
             _sectionWanted[(int)WorkSection.LeafRoom] = Desired(_leafCare.Blocks);
             // Fazenda de pulgões: a fila só dá à comum a obra das baias; encher cochos e ordenhar é da fazendeira.
             _sectionWanted[(int)WorkSection.Farm] = StallWorkCount;
@@ -375,9 +393,11 @@ namespace Fabula.Incrementant.Colony
             switch (section)
             {
                 case WorkSection.Nursery:
-                    return AntRoles.CarriesEggs(ant.TaskRole) && TryStartEggFetch(ant) ||
-                           (ant.TaskRole == AntRole.Worker || ant.TaskRole == AntRole.Nurse) && (TryStartCribWork(ant) || TryStartDeskWork(ant)) ||
-                           TryStartCare(ant);
+                    return AntRoles.CarriesEggs(ant.TaskRole) && TryStartEggFetch(ant) || TryStartCare(ant);
+                case WorkSection.Cribs:
+                    return (ant.TaskRole == AntRole.Worker || ant.TaskRole == AntRole.Nurse) && TryStartCribWork(ant);
+                case WorkSection.Desks:
+                    return (ant.TaskRole == AntRole.Worker || ant.TaskRole == AntRole.Nurse) && TryStartDeskWork(ant);
 
                 case WorkSection.Garden:
                     return TryStartGardenSupply(ant) || AntRoles.CarriesWater(ant.TaskRole) && TryStartWaterFetch(ant) ||
@@ -424,6 +444,8 @@ namespace Fabula.Incrementant.Colony
                     return TryStartSoilFetch(ant, dewOnly: true) || ant.Role != AntRole.Worker && TryStartDewCare(ant);
                 case WorkSection.Waste:
                     return TryStartDismember(ant);
+                case WorkSection.Prey:
+                    return TryStartPrey(ant);
                 default:
                     return false;
             }

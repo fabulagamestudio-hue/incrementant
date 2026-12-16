@@ -40,11 +40,11 @@ namespace Fabula.Incrementant.EditorTools.UI
         };
         const string Sprites = UiSpriteImporter.SpritesFolder;
 
-        // Coluna única de navegação (REQ-206 etapa 7): largura, três grupos (FERRAMENTAS e AMBIENTES · COLÔNIA, RAINHA e
-        // EVOLUÇÃO · AVISOS) com um filete entre eles, e o X dos submenus logo à direita dela.
+        // Coluna única de navegação (REQ-206 etapa 7): largura, três grupos (FERRAMENTAS, ORDENS e AMBIENTES · COLÔNIA, RAINHA
+        // e EVOLUÇÃO · AVISOS) com um filete entre eles, e o X dos submenus logo à direita dela.
         const float MenuWidth = 280f, MenuEntryStep = 50f, MenuTop = 24f, MenuGroupGap = 14f;
-        static readonly int[] MenuGroupStarts = { 2, 5 };
-        const float MenuHeight = MenuTop + 5 * MenuEntryStep + 2 * MenuGroupGap + 42f + 22f;
+        static readonly int[] MenuGroupStarts = { 3, 6 };
+        const float MenuHeight = MenuTop + 6 * MenuEntryStep + 2 * MenuGroupGap + 42f + 22f;
         const float SubmenuX = 16f + MenuWidth + 10f;
 
         static float MenuEntryY(int entry)
@@ -193,23 +193,21 @@ namespace Fabula.Incrementant.EditorTools.UI
             refs.FindProperty("_game").objectReferenceValue = game;
             Transform root = canvasObject.transform;
 
-            // --- cartões do topo
-            BuildCard(root, "CardNutrientes", new Vector2(0, 1), new Vector2(16, -16), new Vector2(380, 100),
-                      "icons/nutrient", "NUTRIENTES", out Text nv, out Text nd);
-            BuildCard(root, "CardFormigas", new Vector2(0.5f, 1), new Vector2(0, -16), new Vector2(560, 100),
-                      "icons/ant", "FORMIGAS", out Text av, out Text ad);
-            BuildCard(root, "CardRainha", new Vector2(1, 1), new Vector2(-16, -16), new Vector2(380, 100),
-                      "icons/crown", "RAINHA", out Text qv, out Text qd);
-            SetText(refs, "_nutrientsValue", nv); SetText(refs, "_nutrientsDetail", nd);
-            SetText(refs, "_antsValue", av); SetText(refs, "_antsDetail", ad);
-            SetText(refs, "_queenValue", qv); SetText(refs, "_queenDetail", qd);
+            // --- cartões do topo (pedido do desenvolvedor em 2026-12-16: sem consumidos, sem título e crias nas formigas,
+            // sem cartão da rainha; o detalhe continua na dica de cada cartão)
+            BuildCard(root, "CardNutrientes", new Vector2(0, 1), new Vector2(16, -16), new Vector2(380, CardHeight),
+                      "icons/nutrient", "NUTRIENTES", out Text nv);
+            BuildCard(root, "CardFormigas", new Vector2(0.5f, 1), new Vector2(0, -16), new Vector2(380, CardHeight),
+                      "icons/ant", null, out Text av);
+            SetText(refs, "_nutrientsValue", nv);
+            SetText(refs, "_antsValue", av);
 
-            // --- FPS e tempo jogado (canto superior direito, abaixo do cartão da rainha)
+            // --- FPS e tempo jogado (canto superior direito)
             Text stats = BuildText(root, "FpsTempo", "", TextSmall, Cream, TextAnchor.UpperRight);
             stats.lineSpacing = 1.5f;
             var statsRect = stats.rectTransform;
             statsRect.anchorMin = statsRect.anchorMax = statsRect.pivot = new Vector2(1, 1);
-            statsRect.anchoredPosition = new Vector2(-20, -124);
+            statsRect.anchoredPosition = new Vector2(-20, -20);
             statsRect.sizeDelta = new Vector2(360, 56);
             stats.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -1);
             SetText(refs, "_stats", stats);
@@ -218,8 +216,10 @@ namespace Fabula.Incrementant.EditorTools.UI
             // em três grupos separados por um filete (construir · colônia · avisos); a barra de baixo guarda só os controles.
             Image menu = BuildSprite(root, "MenuColonia", "panels/panel_header", new Vector2(0, 1), new Vector2(0, 1),
                                      new Vector2(16, -214), new Vector2(MenuWidth, MenuHeight));
-            string[] entries = { "FERRAMENTAS", "AMBIENTES", "COLÔNIA", "RAINHA", "EVOLUÇÃO", "AVISOS" };
-            string[] entryIcons = { "icons/shovel", "icons/mushroom", "icons/ant", "icons/crown", "icons/leaf", "icons/warning" };
+            // ORDENS (pedido do desenvolvedor em 2026-12-16): o que as formigas fazem sai do FERRAMENTAS, que fica com o Dedo e o
+            // Chicote; a pá passa para o ORDENS e o FERRAMENTAS leva a mão do Dedo.
+            string[] entries = { "FERRAMENTAS", "ORDENS", "AMBIENTES", "COLÔNIA", "RAINHA", "EVOLUÇÃO", "AVISOS" };
+            string[] entryIcons = { "icons/hand_index_up", "icons/shovel", "icons/mushroom", "icons/ant", "icons/crown", "icons/leaf", "icons/warning" };
             for (int i = 0; i < entries.Length; i++)
             {
                 Button b = BuildButton(menu.transform, entries[i], new Vector2(0.5f, 1), new Vector2(0, -MenuEntryY(i)),
@@ -231,18 +231,22 @@ namespace Fabula.Incrementant.EditorTools.UI
                         SetObject(refs, "_paintButtonImage", image);
                         break;
                     case 1:
+                        SetObject(refs, "_ordersButton", b);
+                        SetObject(refs, "_ordersButtonImage", image);
+                        break;
+                    case 2:
                         SetObject(refs, "_environmentButton", b);
                         SetObject(refs, "_environmentButtonImage", image);
                         break;
-                    case 2:
+                    case 3:
                         SetObject(refs, "_colonyButton", b);
                         SetObject(refs, "_colonyImage", image);
                         break;
-                    case 3:
+                    case 4:
                         SetObject(refs, "_queenButton", b);
                         SetObject(refs, "_queenButtonImage", image);
                         break;
-                    case 4:
+                    case 5:
                         SetObject(refs, "_treeButton", b);
                         SetObject(refs, "_treeButtonImage", image);
                         break;
@@ -289,9 +293,11 @@ namespace Fabula.Incrementant.EditorTools.UI
                 // Chicote (2026-12-14, Art/UI/Source~/whip_icon.py).
                 "icons/whip",
             };
-            // Cavar, Construir, Coletar, Reparar, Cogumelo luminoso, Dedo, Chicote; a última linha, FORTIFICAR, abre o submenu
-            // dos materiais.
-            int[] paintBrushes = { 0, 1, 25, 28, 11, 6, AntFarmGame.WhipBrushIndex };
+            // FERRAMENTAS: Dedo e Chicote, o que o jogador faz com a própria mão.
+            int[] paintBrushes = { 6, AntFarmGame.WhipBrushIndex };
+            // ORDENS (2026-12-16): Cavar, Construir, Coletar, Reparar, Cogumelo luminoso; a última linha, FORTIFICAR, abre o
+            // submenu dos materiais.
+            int[] ordersBrushes = { 0, 1, 25, 28, 11 };
             // Terra batida, pedra e placas de cobre, ferro e ouro (submenu FORTIFICAR, REQ-104)
             int[] fortifyBrushes = { 29, 30, 31, 32, 33 };
             // Sala da rainha, Sala de nutrientes, Berçário, Gotas de orvalho, Fazenda de pulgões, Fundição, Forja e os postos de
@@ -307,15 +313,16 @@ namespace Fabula.Incrementant.EditorTools.UI
             var brushButtons = new Button[brushCount];
             var brushImages = new Image[brushCount];
             var brushFills = new Image[brushCount];
-            Image paint = BuildBrushPanel(root, "SubmenuFerramenta", "FERRAMENTAS", paintBrushes, brushIcons, brushButtons, brushImages, brushFills,
-                                          extraRows: 1);
+            Image paint = BuildBrushPanel(root, "SubmenuFerramenta", "FERRAMENTAS", paintBrushes, brushIcons, brushButtons, brushImages, brushFills);
+            Image orders = BuildBrushPanel(root, "SubmenuOrdens", "ORDENS", ordersBrushes, brushIcons, brushButtons, brushImages, brushFills,
+                                           extraRows: 1);
             // Mesmo ícone do pincel de terra batida (decisão do desenvolvedor em 2026-12-03).
-            Button fortifyButton = BuildButton(paint.transform, "Fortificar", new Vector2(0.5f, 1),
-                                               new Vector2(0, -56 - paintBrushes.Length * 50), new Vector2(368, 42), "icons/fortify_earth",
+            Button fortifyButton = BuildButton(orders.transform, "Fortificar", new Vector2(0.5f, 1),
+                                               new Vector2(0, -56 - ordersBrushes.Length * 50), new Vector2(368, 42), "icons/fortify_earth",
                                                "FORTIFICAR", interactable: true, out Image fortifyImage);
             Image fortify = BuildBrushPanel(root, "SubmenuFortificar", "FORTIFICAR", fortifyBrushes, brushIcons, brushButtons, brushImages,
                                             brushFills);
-            fortify.rectTransform.anchoredPosition = new Vector2(696, FitTop(-214 - paintBrushes.Length * 50, fortify));
+            fortify.rectTransform.anchoredPosition = new Vector2(696, FitTop(-214 - ordersBrushes.Length * 50, fortify));
             Image environment = BuildBrushPanel(root, "SubmenuAmbientes", "AMBIENTES", environmentBrushes, brushIcons, brushButtons, brushImages,
                                                 brushFills, extraRows: 2);
             // Últimas linhas do Ambientes: RESÍDUOS e DEPÓSITO abrem os submenus, à direita do painel (um por vez).
@@ -333,6 +340,7 @@ namespace Fabula.Incrementant.EditorTools.UI
                                           brushFills, width: 456);
             depot.rectTransform.anchoredPosition = new Vector2(696, FitTop(-214 - (environmentBrushes.Length + 1) * 50, depot));
             SetObject(refs, "_paintPanel", paint.gameObject);
+            SetObject(refs, "_ordersPanel", orders.gameObject);
             SetObject(refs, "_fortifyButton", fortifyButton);
             SetObject(refs, "_fortifyButtonImage", fortifyImage);
             SetObject(refs, "_fortifyPanel", fortify.gameObject);
@@ -423,7 +431,7 @@ namespace Fabula.Incrementant.EditorTools.UI
         static void BuildRaidAlert(Transform root, SerializedObject refs)
         {
             Image panel = BuildSprite(root, "AlertaCupins", "panels/notification", new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                                      new Vector2(0, -116), new Vector2(1000, 52));
+                                      new Vector2(0, -16 - CardHeight), new Vector2(1000, 52));
             panel.raycastTarget = false;
             Image icon = BuildSprite(panel.transform, "Icone", "icons/warning", new Vector2(0, 0.5f), new Vector2(0, 0.5f),
                                      new Vector2(18, 0), new Vector2(36, 36));
@@ -1589,20 +1597,48 @@ namespace Fabula.Incrementant.EditorTools.UI
             rect.sizeDelta = size;
         }
 
+        /// <summary>Altura dos cartões do topo: título e valor (a linha de detalhe saiu em 2026-12-16).</summary>
+        const float CardHeight = 80;
+
+        /// <summary>Cartão do topo. Sem título (null), o valor fica centrado na altura do cartão.</summary>
         static void BuildCard(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, string icon, string title,
-                              out Text value, out Text detail)
+                              out Text value)
         {
             Image card = BuildSprite(parent, name, "panels/hud_card", anchor, anchor, position, size);
             Image iconImage = BuildSprite(card.transform, "Icone", icon, new Vector2(0, 0.5f), new Vector2(0, 0.5f),
                                           new Vector2(22, 0), new Vector2(44, 48));
             iconImage.type = Image.Type.Simple;
             iconImage.preserveAspect = true;
-            Text header = BuildText(card.transform, "Titulo", title, TextSmall, Ink, TextAnchor.UpperLeft);
-            Place(header.rectTransform, new Vector2(78, -16), new Vector2(size.x - 92, 20));
-            value = BuildText(card.transform, "Valor", "", TextMedium, Ink, TextAnchor.UpperLeft);
-            Place(value.rectTransform, new Vector2(78, -40), new Vector2(size.x - 92, 28));
-            detail = BuildText(card.transform, "Detalhe", "", TextSmall, Ink, TextAnchor.UpperLeft);
-            Place(detail.rectTransform, new Vector2(78, -74), new Vector2(size.x - 92, 20));
+            if (title != null)
+            {
+                Text header = BuildText(card.transform, "Titulo", title, TextSmall, Ink, TextAnchor.UpperLeft);
+                Place(header.rectTransform, new Vector2(78, -16), new Vector2(size.x - 92, 20));
+            }
+            if (title != null)
+            {
+                value = BuildText(card.transform, "Valor", "", TextMedium, Ink, TextAnchor.UpperLeft);
+                Place(value.rectTransform, new Vector2(78, -40), new Vector2(size.x - 92, 28));
+                return;
+            }
+
+            // Sem título: o cartão acompanha a largura do valor (pedido do desenvolvedor em 2026-12-16, "4000 / 4000"),
+            // a partir da largura dada, crescendo para os dois lados a partir da âncora.
+            value = BuildText(card.transform, "Valor", "", TextMedium, Ink, TextAnchor.MiddleLeft);
+            value.horizontalOverflow = HorizontalWrapMode.Overflow;
+            const int padLeft = 22, gap = 12, padRight = 24;
+            var layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(padLeft, padRight, 0, 0);
+            layout.spacing = gap;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            var iconLayout = iconImage.gameObject.AddComponent<LayoutElement>();
+            iconLayout.preferredWidth = 44;
+            iconLayout.preferredHeight = 48;
+            var valueLayout = value.gameObject.AddComponent<LayoutElement>();
+            valueLayout.minWidth = size.x - padLeft - 44 - gap - padRight;
+            valueLayout.preferredHeight = 28;
+            card.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
         }
 
         static Image BuildPanelWithHeader(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, string title)

@@ -1054,7 +1054,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 22553224814592
-    m_Localized: Marque o que cavar e construir. O Dedo fere cupins.
+    m_Localized: O Dedo quebra blocos e fere cupins. O Chicote apressa as formigas
+      e tira vida delas.
     m_Metadata:
       m_Items: []
   - m_Id: 22553245786112
@@ -1336,7 +1337,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 316986955370500
-    m_Localized: AGORA
+    m_Localized: TRABALHANDO
     m_Metadata:
       m_Items: []
   - m_Id: 316986955370501
@@ -2989,7 +2990,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797958
-    m_Localized: "Menu Ferramentas. Marque a terra que as formigas devem tirar. Bot\xE3o
+    m_Localized: "Menu Ordens. Marque a terra que as formigas devem tirar. Bot\xE3o
       esquerdo marca, direito desmarca. Escavadoras cavam na metade do tempo, mas
       outras formigas tamb\xE9m cavam."
     m_Metadata:
@@ -2999,7 +3000,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797960
-    m_Localized: "Menu Ferramentas. Marque c\xE9lulas vazias para as formigas preencherem
+    m_Localized: "Menu Ordens. Marque c\xE9lulas vazias para as formigas preencherem
       com terra, at\xE9 acima do solo. Bot\xE3o direito desmarca."
     m_Metadata:
       m_Items: []
@@ -3008,9 +3009,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797962
-    m_Localized: "Menu Ferramentas. Clique numa c\xE9lula do t\xFAnel encostada na
-      terra: uma formiga leva at\xE9 l\xE1 um cogumelo dos pulg\xF5es e o planta,
-      e ele ilumina os t\xFAneis em volta. Para tirar um cogumelo, cave-o."
+    m_Localized: "Menu Ordens. Clique numa c\xE9lula do t\xFAnel encostada na terra:
+      uma formiga leva at\xE9 l\xE1 um cogumelo dos pulg\xF5es e o planta, e ele
+      ilumina os t\xFAneis em volta. Para tirar um cogumelo, cave-o."
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797963
@@ -3156,8 +3157,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1425894828797982
     m_Localized: "P\xF5e os ovos de onde nascem todas as formigas. Precisa da pr\xF3pria
-      sala, de ber\xE7\xE1rio, de vaga e de nutrientes; o cart\xE3o Rainha diz o
-      que est\xE1 faltando. Se ela morrer, a partida acaba."
+      sala, de ber\xE7\xE1rio, de vaga e de nutrientes; a dica do cart\xE3o de formigas
+      diz o que est\xE1 faltando. Se ela morrer, a partida acaba."
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797983
@@ -3332,9 +3333,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828798020
-    m_Localized: "Nutrientes: saldo e quanto foi consumido. Formigas: adultas sobre
-      vagas, e ovos, larvas e pupas. Rainha: o estado dela e o que falta para p\xF4r
-      ovos. Pare o mouse sobre um cart\xE3o para ver os detalhes."
+    m_Localized: "Nutrientes: o saldo. Formigas: adultas sobre vagas. Pare o mouse
+      sobre um cart\xE3o para ver as crias e o que falta para a rainha p\xF4r ovos."
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828798021
@@ -9778,8 +9778,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18085210627215360
-    m_Localized: "Vale para todos os fornos e bigornas. No autom\xE1tico, a col\xF4nia
-      decide."
+    m_Localized: As formigas livres atendem de cima para baixo, na mesma ordem da
+      aba Trabalho.
     m_Metadata:
       m_Items: []
   - m_Id: 18085210627215361
@@ -10301,8 +10301,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 19127267013660680
     m_Localized: "As formigas s\xF3 buscam na superf\xEDcie o que voc\xEA marca.
-      Em FERRAMENTAS, escolha Coletar e pinte a grama do ch\xE3o: elas a cortam e
-      levam as folhas para a sala de folhas."
+      Em ORDENS, escolha Coletar e pinte a grama do ch\xE3o: elas a cortam e levam
+      as folhas para a sala de folhas."
     m_Metadata:
       m_Items: []
   - m_Id: 19127267013660681
@@ -10344,8 +10344,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 19155521963528192
     m_Localized: "Menu Ambientes, c\xE2mara Escola em Evolu\xE7\xE3o (20 N, depois
-      do ber\xE7\xE1rio e da cuidadora). Troca a classe das formigas: na aba ESCOLA
-      do painel da col\xF4nia, pe\xE7a de que classe para qual e quantas.\n\nCarteiras:
+      do ber\xE7\xE1rio e da cuidadora). Troca a classe das formigas: clique na escola
+      com o Dedo e, na ficha da sala, pe\xE7a de que classe para qual e quantas.\n\nCarteiras:
       1 a cada 12 c\xE9lulas, constru\xEDda pela comum e pela cuidadora com 2 pedras
       e 1 serapilheira. A aluna assiste \xE0 aula sentada na carteira; sem carteira
       pronta, nenhuma aluna \xE9 chamada.\nVagas: 1 aluna a cada 16 c\xE9lulas, at\xE9
@@ -10711,7 +10711,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19580847537491968
-    m_Localized: ORDEM
+    m_Localized: PRIORIDADE
     m_Metadata:
       m_Items: []
   - m_Id: 19580847541686272
@@ -11019,7 +11019,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19914197221478401
-    m_Localized: "Menu Ferramentas. Marque folhas, a grama do ch\xE3o, a serapilheira
+    m_Localized: "Menu Ordens. Marque folhas, a grama do ch\xE3o, a serapilheira
       e a \xE1gua da superf\xEDcie, fora dos dep\xF3sitos, para as formigas buscarem.
       Sem a marca, elas n\xE3o coletam nada l\xE1 fora. Terra e pedra ficam para
       o Cavar. A grama colhida volta a crescer."
@@ -11030,11 +11030,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19914197221478403
-    m_Localized: "Menu Ferramentas. Pinte a \xE1rea das constru\xE7\xF5es que quer
-      manter. Bloco rachado ali (golpe largado no meio ou a \xE1gua de uma po\xE7a
-      encostada numa obra da superf\xEDcie) recebe um gr\xE3o de areia de uma formiga
-      e volta inteiro. A areia vem do dep\xF3sito de areia, solta ou rec\xE9m-cavada.
-      A marca fica no lugar."
+    m_Localized: "Menu Ordens. Pinte a \xE1rea das constru\xE7\xF5es que quer manter.
+      Bloco rachado ali (golpe largado no meio ou a \xE1gua de uma po\xE7a encostada
+      numa obra da superf\xEDcie) recebe um gr\xE3o de areia de uma formiga e volta
+      inteiro. A areia vem do dep\xF3sito de areia, solta ou rec\xE9m-cavada. A marca
+      fica no lugar."
     m_Metadata:
       m_Items: []
   - m_Id: 19914197221478404
@@ -11042,7 +11042,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19914197221478405
-    m_Localized: "Bot\xE3o FORTIFICAR, no menu Ferramenta. Pinte as paredes de terra
+    m_Localized: "Bot\xE3o FORTIFICAR, no menu Ordens. Pinte as paredes de terra
       do formigueiro que a chuva n\xE3o pode derrubar; as formigas encaixam nelas
       o material escolhido: terra batida, pedra ou placas de cobre, ferro e ouro,
       cada etapa liberada na Evolu\xE7\xE3o. A terra batida faz a \xE1gua demorar
@@ -11085,6 +11085,337 @@ MonoBehaviour:
       formigas livres preenchem a linha de cima antes de ir para a de baixo, e a
       Escava\xE7\xE3o est\xE1 perto do fim. Use as setas \xE0 esquerda para subir
       a Escava\xE7\xE3o: o t\xFAnel que voc\xEA marcou sai mais r\xE1pido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21219964302102528
+    m_Localized: ORDENS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21219964327268352
+    m_Localized: Marque o que as formigas cavam, constroem, coletam e reparam.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21226704607350784
+    m_Localized: ATIVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822111215616
+    m_Localized: DEFESA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409920
+    m_Localized: Ataques repelidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409921
+    m_Localized: Mortes da rainha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409922
+    m_Localized: Mortas em combate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409923
+    m_Localized: Mortas pelo chicote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409924
+    m_Localized: Cupins mortos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409925
+    m_Localized: Cupins que fugiram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409926
+    m_Localized: Bichos-pau mortos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21241211744391168
+    m_Localized: O QUE OS FORNOS FAZEM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21241211748585472
+    m_Localized: O QUE AS BIGORNAS FAZEM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414183350272
+    m_Localized: DESLIGADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544576
+    m_Localized: "SE\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544577
+    m_Localized: AGORA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544578
+    m_Localized: PRECISA (GUARDADO)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544579
+    m_Localized: FORMIGAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544580
+    m_Localized: "{0} se\xE7\xF5es sem pedido agora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544581
+    m_Localized: "{0} se\xE7\xE3o sem pedido agora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544582
+    m_Localized: MOSTRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544583
+    m_Localized: ESCONDER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544584
+    m_Localized: E mais {0} na sala.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544585
+    m_Localized: 'Fornos prontos: {0} de {1}. Acesos: {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544586
+    m_Localized: 'Bigornas prontas: {0} de {1}. Forjando: {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544587
+    m_Localized: "Esta\xE7\xF5es prontas: {0} de {1}. Cozinhando: {2}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544588
+    m_Localized: 'Camas prontas: {0} de {1}. Pacientes: {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544589
+    m_Localized: 'Baias prontas: {0} de {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544590
+    m_Localized: "Ber\xE7os prontos: {0} de {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544591
+    m_Localized: 'Carteiras prontas: {0} de {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544592
+    m_Localized: 'Blocos com dano: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544593
+    m_Localized: "C\xE9lulas para construir: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544594
+    m_Localized: 'Paredes marcadas: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544595
+    m_Localized: "C\xE9lulas para cavar: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544596
+    m_Localized: "Itens no ch\xE3o: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544597
+    m_Localized: "Peda\xE7os de planta pedidos: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544598
+    m_Localized: 'Nutrientes prontos: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544599
+    m_Localized: 'Crias: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544600
+    m_Localized: "Partes de cupim no ch\xE3o: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544601
+    m_Localized: 'Pedidos: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544602
+    m_Localized: Em andamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544603
+    m_Localized: Sem pedido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544604
+    m_Localized: pedra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544605
+    m_Localized: areia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544606
+    m_Localized: "\xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544607
+    m_Localized: serapilheira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544608
+    m_Localized: "min\xE9rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544609
+    m_Localized: folha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544610
+    m_Localized: terra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544611
+    m_Localized: nutriente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544612
+    m_Localized: barra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544613
+    m_Localized: planta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544614
+    m_Localized: Forno {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544615
+    m_Localized: Bigorna {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544616
+    m_Localized: "Esta\xE7\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544617
+    m_Localized: Cama {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544618
+    m_Localized: Baia {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544619
+    m_Localized: "Ber\xE7o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544620
+    m_Localized: Carteira {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544621
+    m_Localized: Fundindo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544622
+    m_Localized: "Barra pronta, esperando algu\xE9m levar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544623
+    m_Localized: Forjando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544624
+    m_Localized: "Equipamento pronto, esperando algu\xE9m levar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544625
+    m_Localized: Cozinhando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544626
+    m_Localized: Carregada, esperando a cozinheira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544627
+    m_Localized: Com paciente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544628
+    m_Localized: Com aluna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544629
+    m_Localized: Sem pedido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544630
+    m_Localized: 'Obra {0}/{1}: pede {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544631
+    m_Localized: Pede {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544632
+    m_Localized: "Uma formiga est\xE1 levando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544633
+    m_Localized: Nada guardado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544634
+    m_Localized: "Obra dos ber\xE7os"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544635
+    m_Localized: Obra das carteiras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544636
+    m_Localized: "Volta a fila do Trabalho \xE0 ordem padr\xE3o. Interruptores e
+      limites n\xE3o mudam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414191738880
+    m_Localized: "Levar folha e terra fofa aos ber\xE7os em obra. Sem ber\xE7o pronto,
+      a rainha n\xE3o p\xF5e ovos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414191738881
+    m_Localized: "Levar pedra e serapilheira \xE0s carteiras em obra da Escola."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251431346442240
+    m_Localized: PEDRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240327671808
+    m_Localized: "Peda\xE7os de presa no ch\xE3o: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240331866112
+    m_Localized: Presas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240331866113
+    m_Localized: "Arrancar peda\xE7os de lagarta e minhoca mortas e levar \xE0 rainha,
+      que os come como nutriente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21313155940454400
+    m_Localized: MINHOCA NO FORMIGUEIRO
     m_Metadata:
       m_Items: []
   references:

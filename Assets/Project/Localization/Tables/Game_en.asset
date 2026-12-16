@@ -1045,7 +1045,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 22553224814592
-    m_Localized: Mark what to dig and build. The Finger hurts termites.
+    m_Localized: The Finger breaks blocks and hurts termites. The Whip speeds up
+      ants and costs them health.
     m_Metadata:
       m_Items: []
   - m_Id: 22553245786112
@@ -1327,7 +1328,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 316986955370500
-    m_Localized: NOW
+    m_Localized: WORKING
     m_Metadata:
       m_Items: []
   - m_Id: 316986955370501
@@ -2958,7 +2959,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797958
-    m_Localized: Tools menu. Mark the soil the ants must remove. Left button marks,
+    m_Localized: Orders menu. Mark the soil the ants must remove. Left button marks,
       right button unmarks. Diggers dig in half the time, but other ants dig too.
     m_Metadata:
       m_Items: []
@@ -2967,7 +2968,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797960
-    m_Localized: Tools menu. Mark empty cells for the ants to fill with soil, even
+    m_Localized: Orders menu. Mark empty cells for the ants to fill with soil, even
       above the ground. Right button unmarks.
     m_Metadata:
       m_Items: []
@@ -2976,7 +2977,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797962
-    m_Localized: 'Tools menu. Click a tunnel cell next to the soil: an ant brings
+    m_Localized: 'Orders menu. Click a tunnel cell next to the soil: an ant brings
       a mushroom from the aphids and plants it, and it lights the tunnels around
       it. To remove a mushroom, dig it.'
     m_Metadata:
@@ -3182,8 +3183,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1425894828797982
     m_Localized: Lays the eggs every ant hatches from. She needs her own room, a
-      nursery, a free slot and nutrients; the Queen card says what is missing. If
-      she dies, the game is over.
+      nursery, a free slot and nutrients; the ants card tooltip says what is missing.
+      If she dies, the game is over.
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828797983
@@ -3356,9 +3357,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828798020
-    m_Localized: 'Nutrients: balance and how much was consumed. Ants: adults over
-      slots, and eggs, larvae and pupae. Queen: her state and what she needs to lay
-      eggs. Rest the mouse over a card for details.'
+    m_Localized: 'Nutrients: the balance. Ants: adults over slots. Rest the mouse
+      over a card to see the brood and what the queen needs to lay eggs.'
     m_Metadata:
       m_Items: []
   - m_Id: 1425894828798021
@@ -9753,7 +9753,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18085210627215360
-    m_Localized: Applies to every furnace and anvil. On automatic, the colony decides.
+    m_Localized: Free ants work from the top down, in the same order as the Work
+      tab.
     m_Metadata:
       m_Items: []
   - m_Id: 18085210627215361
@@ -10270,7 +10271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19127267013660680
-    m_Localized: 'Ants only fetch on the surface what you mark. In TOOL, pick Collect
+    m_Localized: 'Ants only fetch on the surface what you mark. In ORDERS, pick Collect
       and paint the grass on the ground: they cut it and carry the leaves to the
       leaf room.'
     m_Metadata:
@@ -10313,24 +10314,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 19155521963528192
     m_Localized: 'Rooms menu, School chamber in Evolution (20 N, after the nursery
-      and the nurse). Changes the ants'' class: in the SCHOOL tab of the colony panel,
-      ask from which class to which and how many.
+      and the nurse). Changes the ants'' class: click the school with the Finger
+      and, in the room card, ask from which class to which and how many.
 
 
-      Desks: 1 per 12 cells,
-      built by workers and nurses with 2 stones and 1 leaf litter. The student attends
-      class seated at the desk; without a finished desk, no student is called.
+      Desks:
+      1 per 12 cells, built by workers and nurses with 2 stones and 1 leaf litter.
+      The student attends class seated at the desk; without a finished desk, no student
+      is called.
 
-      Slots:
-      1 student per 16 cells, up to 1 per finished desk.
+      Slots: 1 student per 16 cells, up to 1 per finished desk.
 
-      Time: 24 s of class,
-      the same for every class.
+      Time:
+      24 s of class, the same for every class.
 
-      Ants: class only moves on with a nurse or
-      worker inside the room, 1 student per ant; a nurse teaches 1/3 faster. The
-      student does not work during class and leaves with the new class, keeping its
-      equipment.
+      Ants: class only moves on with
+      a nurse or worker inside the room, 1 student per ant; a nurse teaches 1/3 faster.
+      The student does not work during class and leaves with the new class, keeping
+      its equipment.
 
       Starting area: 200 cells.'
     m_Metadata:
@@ -10772,7 +10773,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19580847537491968
-    m_Localized: ORDER
+    m_Localized: PRIORITY
     m_Metadata:
       m_Items: []
   - m_Id: 19580847541686272
@@ -11079,7 +11080,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19914197221478401
-    m_Localized: Tools menu. Mark leaves, the ground grass, leaf litter and water
+    m_Localized: Orders menu. Mark leaves, the ground grass, leaf litter and water
       on the surface, outside the storages, for the ants to fetch. Without the mark,
       they collect nothing outside. Soil and stone are left to Dig. Harvested grass
       grows back.
@@ -11090,7 +11091,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19914197221478403
-    m_Localized: Tools menu. Paint over the buildings you want to keep. A cracked
+    m_Localized: Orders menu. Paint over the buildings you want to keep. A cracked
       block there (a hit left halfway or water from a puddle touching a surface building)
       gets a grain of sand from an ant and is whole again. The sand comes from the
       sand storage, loose or freshly dug. The mark stays in place.
@@ -11101,7 +11102,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19914197221478405
-    m_Localized: 'FORTIFY button, in the Tools menu. Paint the anthill''s soil walls
+    m_Localized: 'FORTIFY button, in the Orders menu. Paint the anthill''s soil walls
       the rain must not bring down; ants pack the chosen material into them: packed
       soil, stone or copper, iron and gold plates, each stage unlocked in Evolution.
       Packed soil makes water take three times as long to soften the wall; stone
@@ -11143,6 +11144,337 @@ MonoBehaviour:
       fill the row above before moving to the one below, and Digging is near the
       bottom. Use the arrows on the left to move Digging up: the tunnel you marked
       gets dug faster.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21219964302102528
+    m_Localized: ORDERS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21219964327268352
+    m_Localized: Mark what the ants dig, build, collect and repair.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21226704607350784
+    m_Localized: ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822111215616
+    m_Localized: DEFENSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409920
+    m_Localized: Raids repelled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409921
+    m_Localized: Queen deaths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409922
+    m_Localized: Killed in combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409923
+    m_Localized: Killed by the whip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409924
+    m_Localized: Termites killed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409925
+    m_Localized: Termites that fled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409926
+    m_Localized: Stick insects killed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21241211744391168
+    m_Localized: WHAT THE FURNACES MAKE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21241211748585472
+    m_Localized: WHAT THE ANVILS MAKE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414183350272
+    m_Localized: OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544576
+    m_Localized: SECTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544577
+    m_Localized: NOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544578
+    m_Localized: NEEDS (STORED)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544579
+    m_Localized: ANTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544580
+    m_Localized: '{0} sections with nothing to do now'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544581
+    m_Localized: '{0} section with nothing to do now'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544582
+    m_Localized: SHOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544583
+    m_Localized: HIDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544584
+    m_Localized: '{0} more in the room.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544585
+    m_Localized: 'Furnaces built: {0} of {1}. Lit: {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544586
+    m_Localized: 'Anvils built: {0} of {1}. Forging: {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544587
+    m_Localized: 'Stations built: {0} of {1}. Cooking: {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544588
+    m_Localized: 'Beds built: {0} of {1}. Patients: {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544589
+    m_Localized: 'Stalls built: {0} of {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544590
+    m_Localized: 'Cribs built: {0} of {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544591
+    m_Localized: 'Desks built: {0} of {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544592
+    m_Localized: 'Damaged blocks: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544593
+    m_Localized: 'Cells to build: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544594
+    m_Localized: 'Marked walls: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544595
+    m_Localized: 'Cells to dig: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544596
+    m_Localized: 'Items on the ground: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544597
+    m_Localized: 'Plant pieces wanted: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544598
+    m_Localized: 'Nutrients ready: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544599
+    m_Localized: 'Brood: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544600
+    m_Localized: 'Termite parts on the ground: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544601
+    m_Localized: 'Requests: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544602
+    m_Localized: In progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544603
+    m_Localized: Nothing to do
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544604
+    m_Localized: stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544605
+    m_Localized: sand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544606
+    m_Localized: water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544607
+    m_Localized: leaf litter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544608
+    m_Localized: ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544609
+    m_Localized: leaf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544610
+    m_Localized: soil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544611
+    m_Localized: nutrient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544612
+    m_Localized: bar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544613
+    m_Localized: plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544614
+    m_Localized: Furnace {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544615
+    m_Localized: Anvil {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544616
+    m_Localized: Station {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544617
+    m_Localized: Bed {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544618
+    m_Localized: Stall {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544619
+    m_Localized: Crib {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544620
+    m_Localized: Desk {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544621
+    m_Localized: Smelting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544622
+    m_Localized: Bar ready, waiting to be carried off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544623
+    m_Localized: Forging
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544624
+    m_Localized: Equipment ready, waiting to be carried off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544625
+    m_Localized: Cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544626
+    m_Localized: Loaded, waiting for a cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544627
+    m_Localized: Has a patient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544628
+    m_Localized: Has a student
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544629
+    m_Localized: Nothing needed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544630
+    m_Localized: 'Building {0}/{1}: needs {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544631
+    m_Localized: Needs {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544632
+    m_Localized: An ant is bringing it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544633
+    m_Localized: None stored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544634
+    m_Localized: Crib building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544635
+    m_Localized: Desk building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544636
+    m_Localized: Puts the Work queue back in the default order. Switches and limits
+      stay as they are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414191738880
+    m_Localized: Bring leaves and soft soil to the cribs being built. Without a finished
+      crib, the queen lays no eggs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414191738881
+    m_Localized: Bring stone and leaf litter to the School desks being built.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251431346442240
+    m_Localized: STONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240327671808
+    m_Localized: 'Prey pieces on the ground: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240331866112
+    m_Localized: Prey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240331866113
+    m_Localized: Tear pieces off dead caterpillars and earthworms and bring them
+      to the queen, who eats them as nutrients.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21313155940454400
+    m_Localized: EARTHWORM IN THE NEST
     m_Metadata:
       m_Items: []
   references:

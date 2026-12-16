@@ -13,12 +13,17 @@ namespace Fabula.Incrementant.UI
     /// status do ambiente, o acabamento do trecho clicado, a área usada com uma barra, até dois avisos do ambiente (os
     /// mesmos de <see cref="ColonyAlerts"/>) e até dois botões: a ação do aviso mais grave e a aba que cuida do ambiente.
     /// Os botões passam pelo mesmo caminho dos Avisos (<see cref="ActionRequested"/>). A hierarquia é montada por
-    /// <c>Incrementant/Setup/Montar HUD da partida</c> (<c>AntFarmHudSetup.RoomSheet</c>).
+    /// <c>Incrementant/Setup/Montar HUD da partida</c> (<c>AntFarmHudSetup.RoomSheet</c>). Na escola, a ficha fica mais larga
+    /// e mostra os pedidos da Escola (<see cref="SchoolSheet"/>, REQ-228) logo abaixo da área; na fundição e na forja, com a
+    /// mesma largura, mostra as escolhas da produção (<see cref="WorkshopSheet"/>, REQ-229).
     /// </summary>
     public sealed class RoomSheet : MonoBehaviour
     {
         const float RefreshSeconds = 0.5f, AlertsSeconds = 1f;
         const int MaxLines = 2, MaxActions = 2;
+
+        /// <summary>Largura da ficha e a da ficha da escola, da fundição e da forja (com os controles); o setup usa as mesmas medidas.</summary>
+        public const float Width = 470f, SchoolWidth = 580f;
 
         [SerializeField] AntFarmGame _game;
         [SerializeField] Image _icon;
@@ -41,6 +46,10 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Text[] _actionLabels = new Text[MaxActions];
         [Tooltip("Ícone de cada ambiente, na ordem dos pincéis (AntFarmGame.BrushLabels); vazio usa o do primeiro.")]
         [SerializeField] Sprite[] _brushIcons;
+        [Tooltip("Pedidos da Escola, ligados só quando a sala inspecionada é a escola.")]
+        [SerializeField] SchoolSheet _school;
+        [Tooltip("Escolhas da produção, ligadas só quando a sala inspecionada é a fundição ou a forja.")]
+        [SerializeField] WorkshopSheet _workshop;
 
         static readonly Color ChipOk = new Color32(0x3e, 0x7a, 0x1e, 0xff);
         static readonly Color AreaOk = new Color32(0x3e, 0x7a, 0x1e, 0xff), AreaFull = new Color32(0xa8, 0x3a, 0x2a, 0xff);
@@ -49,6 +58,8 @@ namespace Fabula.Incrementant.UI
         readonly AlertAction[] _actionKinds = new AlertAction[MaxActions];
         readonly PaintRoom[] _actionTargets = new PaintRoom[MaxActions];
         float _nextRefresh, _nextAlerts;
+        // Ambiente cujas linhas o bloco da produção mostra agora (null fora da fundição e da forja).
+        PaintRoom? _workshopRoom;
 
         /// <summary>Botão da ficha: a ação e o ambiente alvo (o <see cref="AntFarmHud"/> executa, como nos Avisos).</summary>
         public event Action<AlertAction, PaintRoom> ActionRequested;
@@ -57,7 +68,8 @@ namespace Fabula.Incrementant.UI
 
         bool Valid =>
             _game != null && _icon != null && _title != null && _chip != null && _chipText != null && _close != null && _status != null &&
-            _finish != null && _area != null && _areaFill != null && _areaNote != null && _rule != null && _actionsRow != null;
+            _finish != null && _area != null && _areaFill != null && _areaNote != null && _rule != null && _actionsRow != null &&
+            _school != null && _workshop != null;
 
         void Awake()
         {
@@ -91,6 +103,15 @@ namespace Fabula.Incrementant.UI
 
         public void Hide() => gameObject.SetActive(false);
 
+        /// <summary>Dicas dos pedidos da Escola e das escolhas da produção (o <see cref="HudTooltips"/> é do HUD).</summary>
+        public void AttachTooltips(HudTooltips tooltips)
+        {
+            if (_school != null)
+                _school.AttachTooltips(tooltips);
+            if (_workshop != null)
+                _workshop.AttachTooltips(tooltips);
+        }
+
         void Update()
         {
             if (Time.unscaledTime >= _nextRefresh)
@@ -105,6 +126,20 @@ namespace Fabula.Incrementant.UI
                 return;
             PaintRoom room = _game.InspectedRoom;
             Vector2Int cell = _game.InspectedCell;
+
+            bool school = room == PaintRoom.School;
+            if (_school.gameObject.activeSelf != school)
+                _school.gameObject.SetActive(school);
+            bool workshop = room == PaintRoom.Smelter || room == PaintRoom.Forge;
+            if (_workshop.gameObject.activeSelf != workshop)
+                _workshop.gameObject.SetActive(workshop);
+            if (workshop && room != _workshopRoom)
+                _workshop.Show(room == PaintRoom.Forge);
+            _workshopRoom = workshop ? room : (PaintRoom?)null;
+            var rect = (RectTransform)transform;
+            float width = school || workshop ? SchoolWidth : Width;
+            if (!Mathf.Approximately(rect.sizeDelta.x, width))
+                rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
 
             int brush = AntFarmGame.BrushIndexOf(room);
             if (_brushIcons != null && brush >= 0 && brush < _brushIcons.Length && _brushIcons[brush] != null)
@@ -214,8 +249,8 @@ namespace Fabula.Incrementant.UI
 
         /// <summary>
         /// Aba ou tela que cuida do ambiente: os depósitos que são destino de recurso (construção, nutrientes, areia, água) →
-        /// Destinos; os outros depósitos com seção própria → Depósitos; fundição e forja → Produção; rainha e berçário → Rainha.
-        /// Hospital, cozinha, armazéns e as demais salas não têm aba (nada a escolher lá).
+        /// Destinos; os outros depósitos com seção própria → Depósitos; rainha e berçário → Rainha. Fundição e forja têm as
+        /// escolhas na própria ficha (REQ-229). Hospital, cozinha, armazéns e as demais salas não têm aba (nada a escolher lá).
         /// </summary>
         static AlertAction TabFor(PaintRoom room)
         {
@@ -226,9 +261,6 @@ namespace Fabula.Incrementant.UI
                 case PaintRoom.SandStore:
                 case PaintRoom.WaterStore:
                     return AlertAction.Routes;
-                case PaintRoom.Smelter:
-                case PaintRoom.Forge:
-                    return AlertAction.Production;
                 case PaintRoom.Queen:
                 case PaintRoom.Nursery:
                     return AlertAction.Queen;

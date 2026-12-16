@@ -760,9 +760,14 @@ namespace Fabula.Incrementant.AntFarm
                 _colony.AntCorpseEaten -= RelayAntCorpseEaten;
                 _colony.QueenNutrientsCredited -= RelayQueenNutrientsCredited;
             }
+            // A forma do corpo morto vem da arte; registrada antes de o save trazer um corpo de versão antiga.
+            if (_antsView != null)
+                _antsView.RegisterPreyShapes();
             _colony = new AntColony(_grid, _colonySettings, _layout, _seed, TutorialStart ? _colonySettings.TutorialAnts : -1)
             {
                 RaidSettings = _raidSettings, RaidsEnabled = _termiteRaids && Menu.GameDifficultyScales.HasThreats(Difficulty), Difficulty = Difficulty,
+                CaterpillarsEnabled = !_showcase, // a lagarta não é ameaça: vem também no Aprendiz (documento 56)
+                EarthwormsEnabled = !_showcase, // a minhoca também não (REQ-235)
             };
             _colony.AttachVegetation(_vegetation);
             snapshot?.ApplyTo(_colony);
@@ -1063,6 +1068,9 @@ namespace Fabula.Incrementant.AntFarm
                 _antsView.RenderTermites(_grid, _colony.Termites, _view.transform.position, _colony.SimulationTime + _accumulator,
                                          Time.deltaTime);
                 _antsView.RenderAntCorpses(_grid, _colony.AntCorpses, _view.transform.position, _colony.SimulationTime + _accumulator);
+                _antsView.RenderPrey(_colony.PreyCorpses, _colony.PreyPieces, _view.transform.position);
+                _antsView.RenderCaterpillar(_colony.Caterpillar, _view.transform.position);
+                _antsView.RenderEarthworms(_colony.Earthworms, _view.transform.position);
                 _antsView.RenderAphids(_grid, _colony.Aphids, _view.transform.position, _colony.SimulationTime + _accumulator,
                                        Time.deltaTime);
                 _antsView.RenderSpits(_colony.Spits, _view.transform.position);
@@ -1265,6 +1273,50 @@ namespace Fabula.Incrementant.AntFarm
             Debug.Log($"[AntFarmGame] Cheat F6: bicho-pau entrando pela {(insect.Direction > 0 ? "esquerda" : "direita")}, vida {insect.MaxHealth:0}.");
         }
 
+        /// <summary>
+        /// Cheat F7 (Editor e builds de desenvolvimento): deita uma lagarta morta de teste na superfície, com a cabeça 12 colunas
+        /// à direita da entrada, para testar a seção Presas sem caçar uma (REQ-233, REQ-234).
+        /// </summary>
+        void LayCheatPreyCorpse()
+        {
+            if (_colony == null || !Debug.isDebugBuild)
+                return;
+            int headX = _layout.EntranceX + 12;
+            PreyCorpse corpse = _colony.LayCaterpillarCorpse(headX + 0.5f, 1);
+            Debug.Log(corpse != null
+                ? $"[AntFarmGame] Cheat F7: lagarta morta de teste com {corpse.Left} blocos, cabeça em x {headX}."
+                : "[AntFarmGame] Cheat F7: sem lugar para o corpo de presa.");
+        }
+
+        /// <summary>Cheat F8 (Editor e builds de desenvolvimento): uma lagarta entra agora por uma borda sorteada (REQ-234).</summary>
+        void SpawnCheatCaterpillar()
+        {
+            if (_colony == null || !Debug.isDebugBuild)
+                return;
+            if (_colony.Caterpillar != null)
+            {
+                Debug.Log("[AntFarmGame] Cheat F8: já há uma lagarta no mapa.");
+                return;
+            }
+            int side = _colony.CaterpillarEntrySide(UnityEngine.Random.value < 0.5f ? 1 : -1);
+            Caterpillar caterpillar = _colony.SpawnCaterpillar(side != 0 ? side : 1); // sem planta: entra e vai embora
+            Debug.Log($"[AntFarmGame] Cheat F8: lagarta entrando pela {(caterpillar.Direction > 0 ? "esquerda" : "direita")}, vida {caterpillar.MaxHealth:0}.");
+        }
+
+        /// <summary>
+        /// Cheat F10 (Editor e builds de desenvolvimento): uma minhoca começa agora a atravessar o formigueiro pelo túnel mais
+        /// perto da câmara da rainha (REQ-235).
+        /// </summary>
+        void SpawnCheatEarthworm()
+        {
+            if (_colony == null || !Debug.isDebugBuild)
+                return;
+            Earthworm worm = _colony.SpawnEarthwormNear(_layout.Nest.x, _layout.Nest.y);
+            Debug.Log(worm != null
+                ? $"[AntFarmGame] Cheat F10: minhoca atravessando de x {worm.StartX:0} a {worm.EndX:0} pela linha {worm.BaseRow}, vida {worm.MaxHealth:0}."
+                : "[AntFarmGame] Cheat F10: sem túnel para a minhoca atravessar.");
+        }
+
         bool _typing;
 
         void HandleInput()
@@ -1281,6 +1333,9 @@ namespace Fabula.Incrementant.AntFarm
                 if (keyboard.f3Key.wasPressedThisFrame) AddCheatNutrients();
                 if (keyboard.f4Key.wasPressedThisFrame) ForceTermiteRaid();
                 if (keyboard.f6Key.wasPressedThisFrame) SpawnCheatStickInsect();
+                if (keyboard.f7Key.wasPressedThisFrame) LayCheatPreyCorpse();
+                if (keyboard.f8Key.wasPressedThisFrame) SpawnCheatCaterpillar();
+                if (keyboard.f10Key.wasPressedThisFrame) SpawnCheatEarthworm();
                 if (keyboard.f11Key.wasPressedThisFrame)
                 {
                     // F11: estatísticas; Ctrl+F11: linhas dos blocos 16x16 do mapa; Shift+F11: captura em arquivo.
@@ -1360,13 +1415,14 @@ namespace Fabula.Incrementant.AntFarm
         }
 
         /// <summary>
-        /// Clique do dedo, em ordem: cupim ao alcance, bicho-pau ao alcance (mesmo dano, desde 2026-12-06), rainha (força um ovo), célula aberta de sala (abre a ficha da sala, REQ-206 etapa 7), bloco sólido (quebra se estiver encostado no
+        /// Clique do dedo, em ordem: cupim ao alcance, bicho-pau ao alcance (mesmo dano, desde 2026-12-06), lagarta (REQ-234), minhoca (REQ-235), rainha (força um ovo), célula aberta de sala (abre a ficha da sala, REQ-206 etapa 7), bloco sólido (quebra se estiver encostado no
         /// formigueiro, <see cref="AntColony.BreakBlockAt"/>). Rainha sem ovo possível ou bloco que o dedo não quebra recusam.
         /// </summary>
         void FingerClick(int x, int y)
         {
             _fingerBrushStroke = false;
-            if (_colony.HitTermiteAt(x, y) || _colony.HitStickInsectAt(x, y))
+            if (_colony.HitTermiteAt(x, y) || _colony.HitStickInsectAt(x, y) || _colony.HitCaterpillarAt(x, y) ||
+                _colony.HitEarthwormAt(x, y))
                 return;
             // A rainha nunca ocupa célula sólida: clique num bloco colado nela é no bloco (o chão embaixo dela no começo do
             // tutorial, REQ-182; antes o clique caía no ovo forçado e era recusado).

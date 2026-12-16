@@ -46,6 +46,39 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void SaveFromBeforeReq231_PutsCribAndDeskWorkAboveTheNursery_WithItsSwitch()
+        {
+            var policy = new WorkPolicy();
+            // Save antigo: 29 seções, o Berçário parado e no topo da fila, sem a obra dos berços nem a das carteiras.
+            var enabled = new bool[(int)WorkSection.Cribs];
+            var limits = new int[enabled.Length];
+            for (int i = 0; i < enabled.Length; i++)
+            {
+                enabled[i] = true;
+                limits[i] = WorkPolicy.Unlimited;
+            }
+            enabled[(int)WorkSection.Nursery] = false;
+            var jobs = new System.Collections.Generic.List<byte> { (byte)WorkSection.Nursery };
+            foreach (WorkSection section in WorkPolicy.DefaultJobOrder)
+                if (section != WorkSection.Nursery && section != WorkSection.Cribs && section != WorkSection.Desks)
+                    jobs.Add((byte)section);
+            policy.Restore(enabled, limits);
+            policy.RestoreOrder(jobs.ToArray(), null);
+
+            Assert.IsFalse(policy.IsEnabled(WorkSection.Cribs), "A obra dos berços estava no Berçário parado.");
+            Assert.IsFalse(policy.IsEnabled(WorkSection.Desks));
+            Assert.AreEqual(WorkSection.Cribs, policy.JobOrder[0], "Logo acima do Berçário, onde a obra estava.");
+            Assert.AreEqual(WorkSection.Desks, policy.JobOrder[1]);
+            Assert.AreEqual(WorkSection.Nursery, policy.JobOrder[2]);
+            CollectionAssert.AreEquivalent(WorkPolicy.Jobs, policy.JobOrder);
+
+            policy.Move(WorkSection.Dig, -1);
+            policy.ResetJobOrder();
+            CollectionAssert.AreEqual(WorkPolicy.DefaultJobOrder, policy.JobOrder, "ORDEM PADRÃO da aba Produção.");
+            Assert.IsFalse(policy.IsEnabled(WorkSection.Cribs), "A ordem padrão não mexe nos interruptores.");
+        }
+
+        [Test]
         public void RestoreOrder_IgnoresJunk_AndAppendsMissingSectionsInTheDefaultOrder()
         {
             var policy = new WorkPolicy();

@@ -7,9 +7,19 @@
 - **Engine:** Unity 6000.3.11f1, URP 17.3.0
 - **Plataformas-alvo:** Pendente de definição
 - **Marco atual:** Pendente de definição
-- **Última avaliação:** 2026-12-14
+- **Última avaliação:** 2026-12-16
 
 ## Resumo executivo
+
+Lagarta-amiga (REQ-236 CANCELLED, PRG-216 e ART-059 CANCELLED): removida a pedido do desenvolvedor em 2026-12-16 depois de jogar as etapas; saíram código, arte, sala, câmara LA e textos, e o save foi para a versão 72.
+
+Minhoca que atravessa o formigueiro (REQ-235 VERIFIED, PRG-215, ART-058; mudança pedida em 2026-12-16 depois do vídeo da versão escondida): com 10 adultas, de tempos em tempos uma minhoca cruza o formigueiro cavando tudo à frente e deixando terra fofa atrás; as formigas por perto lutam, cada golpe solta um pedaço de 1 N e, morta, o resto vira blocos levados à rainha (save versão 70, cheat F10). Testes da minhoca, presa e lagarta na Unity; vídeo aprovado pelo desenvolvedor em 2026-12-16.
+
+Lagarta na superfície (REQ-234 VERIFIED, PRG-214, ART-057): com 10 adultas, a cada 3 a 8 min uma lagarta entra por uma borda, sobe na planta mais perto alcançável a seco, come 25 células e vai embora; os soldados caçam, o dedo fere e, morta, ela vira corpo de presa recortado em blocos de uma célula (42, 1 N cada) que as formigas levam à rainha um a um (save versão 68, cheats F7 e F8). `CaterpillarTests` 9/9 e suíte EditMode só com as 3 falhas conhecidas; aprovada pelo desenvolvedor no jogo em 2026-12-16.
+
+Os pedidos da Escola saíram da aba ESCOLA do painel da colônia e foram para a ficha que abre ao clicar na escola com o Dedo (REQ-228 VERIFIED, PRG-210; aprovado pelo desenvolvedor no jogo em 2026-12-16). As escolhas da Fundição e da Forja também foram para a ficha dessas salas, e a aba PRODUÇÃO ficou só com os cartões (REQ-229 VERIFIED, PRG-211; aprovado pelo desenvolvedor no jogo em 2026-12-16). A aba PRODUÇÃO nova está implementada: lista na ordem da fila do Trabalho com o que cada seção faz agora, o recurso que falta e quanto há guardado, e a ficha de cada forno, bigorna, estação, cama, baia, berço e carteira; a obra dos berços e a das carteiras viraram seções próprias (REQ-231 VERIFIED, PRG-212; aprovado pelo desenvolvedor no jogo em 2026-12-16).
+
+Painel da colônia e HUD: menu ORDENS na navegação (REQ-224), aba Trabalho com os depósitos na mesma lista e colunas novas (REQ-225) e tempo da partida do save abaixo do FPS (REQ-226), todos VERIFIED pelo desenvolvedor em Play Mode em 2026-12-16 (PRG-206 a PRG-208). Bloco DEFESA nas Estatísticas (ataques repelidos, mortes da rainha, mortas em combate e pelo chicote, cupins mortos e que fugiram, bichos-pau mortos), com save versão 65 e `DefenseStatsTests` 4/4; testado e aprovado pelo desenvolvedor em 2026-12-16 (REQ-227 VERIFIED, PRG-209, GD-064).
 
 Fazenda de pulgões: cada baia pronta virou uma vaga de pulgão, e a linha ARB deixou de somar pulgões para encurtar a digestão depois da ordenha (10 s de base, ~4,2 s com a linha toda) (REQ-221 VERIFIED, PRG-205, GD-063; aprovado pelo desenvolvedor em 2026-12-14).
 
@@ -569,6 +579,20 @@ Melhorias incrementais documentadas (GD-008, REQ-039): o [documento 39](../Docs/
 | REQ-220 | Botão de chicote abaixo do dedo | VERIFIED | UNDEFINED |
 | REQ-222 | Etapa do chicote no tutorial | VERIFIED | UNDEFINED |
 | REQ-223 | Etapa de ordenar a prioridade (aba Trabalho) no tutorial | VERIFIED | UNDEFINED |
+| REQ-224 | Menu ORDENS na navegação | VERIFIED | UNDEFINED |
+| REQ-225 | Aba Trabalho unificada com os depósitos | VERIFIED | UNDEFINED |
+| REQ-226 | Tempo da partida do save abaixo do FPS | VERIFIED | UNDEFINED |
+| REQ-227 | Bloco DEFESA nas Estatísticas | VERIFIED | UNDEFINED |
+| REQ-228 | Controles da Escola na ficha da sala | VERIFIED | UNDEFINED |
+| REQ-229 | Escolhas da Fundição e da Forja nas fichas das salas | VERIFIED | UNDEFINED |
+| REQ-230 | Mockup da aba PRODUÇÃO com o que está sendo produzido | VERIFIED | UNDEFINED |
+| REQ-231 | Implementar a aba PRODUÇÃO nova | VERIFIED | UNDEFINED |
+| REQ-232 | Concept de arte das três criaturas | VERIFIED | UNDEFINED |
+| REQ-233 | Corpo de presa que vira nutriente | VERIFIED | UNDEFINED |
+| REQ-234 | Lagarta | VERIFIED | UNDEFINED |
+| REQ-235 | Minhoca | VERIFIED | UNDEFINED |
+| REQ-236 | Lagarta-amiga | CANCELLED | UNDEFINED |
+| REQ-237 | Posto de vigia liberado perto do ponto onde o bicho-pau cava | PLANNED | UNDEFINED |
 
 Registro completo: [REQUESTS.md](REQUESTS.md)
 

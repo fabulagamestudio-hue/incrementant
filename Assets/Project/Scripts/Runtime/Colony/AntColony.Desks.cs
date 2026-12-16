@@ -334,12 +334,12 @@ namespace Fabula.Incrementant.Colony
         /// <summary>
         /// A comum e a cuidadora constroem as carteiras (documento 53, regras iguais às dos berços): pega o pedido de uma carteira
         /// em obra sem dona, a mais adiantada e, no empate, a mais perto. Várias carteiras sobem ao mesmo tempo, cada uma com um
-        /// item por vez. Pedra e serapilheira vêm guardadas ou soltas. Só com a seção Berçário liberada (a mesma da aula).
+        /// item por vez. Pedra e serapilheira vêm guardadas ou soltas. Só com a seção Obra das carteiras liberada (REQ-231).
         /// </summary>
         bool TryStartDeskWork(Ant ant)
         {
             if (_desks.Count == 0 || _deskSiteIdle || Recalled || _deskSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable ||
-                !SectionAllows(WorkSection.Nursery, ant))
+                !SectionAllows(WorkSection.Desks, ant))
                 return false;
             Desk best = null;
             int bestScore = int.MaxValue;
@@ -399,16 +399,20 @@ namespace Fabula.Incrementant.Colony
         }
 
         /// <summary>Alguma carteira em obra pede item que existe e ninguém o leva: a cuidadora emprestada volta ao papel e a seção pede gente.</summary>
-        bool DeskWorkWaiting
+        bool DeskWorkWaiting => DeskWorkCount > 0;
+
+        /// <summary>Carteiras em obra sem dona cujo item existe (guardado ou solto): a demanda da seção.</summary>
+        int DeskWorkCount
         {
             get
             {
                 if (_deskSiteIdle)
-                    return false;
+                    return 0;
+                int n = 0;
                 foreach (Desk d in _desks)
                     if (!d.Built && d.Claimant == null && DeskItemField(DeskItemOf(d.Need)) != null)
-                        return true;
-                return false;
+                        n++;
+                return n;
             }
         }
 
@@ -420,7 +424,7 @@ namespace Fabula.Incrementant.Colony
         {
             int k = ant.Carried == CellMaterial.Rock ? 0 : ant.Carried == CellMaterial.Litter ? 1 : -1;
             if (k < 0 || !_deskFreshWanted[k] || _deskSiteIdle || _deskSiteField.Get(ant.X, ant.Y) == FlowField.Unreachable ||
-                !SectionAllows(WorkSection.Nursery, ant))
+                !SectionAllows(WorkSection.Desks, ant))
                 return false;
             Desk d = DeskWanting(ant, k == 0 ? DeskNeed.Stone : DeskNeed.Litter);
             if (d == null)

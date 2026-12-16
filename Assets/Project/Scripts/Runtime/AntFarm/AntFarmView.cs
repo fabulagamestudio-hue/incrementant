@@ -659,6 +659,7 @@ namespace Fabula.Incrementant.AntFarm
                 if (colony != null)
                     DrawQueen(colony.Queen);
             }
+            DrawGuardSight();
             DrawSelection();
             DrawRegionPulse();
             if (showBrush)

@@ -50,6 +50,7 @@ namespace Fabula.Incrementant.Colony
         {
             if (GameOver || QueenDown)
                 return;
+            CountQueenDeath(); // antes de EndAttacksForFallenQueen: o ataque ainda está ativo
             EndAttacksForFallenQueen();
             int needed = Mathf.CeilToInt(_ants.Count * RaidSettings.QueenReviveShare);
             if (_ants.Count < RaidSettings.QueenReviveMinAnts || needed <= 0)

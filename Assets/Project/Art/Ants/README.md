@@ -97,6 +97,26 @@ python -I "Assets/Project/Art/Source~/stick_insect_parts.py" Assets/Project/Art/
 
 Depois, **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins**. O esqueleto e as poses estão no [RaidGuide](../../Scripts/Runtime/Colony/RaidGuide.md), "Bicho-pau". Visto em Play Mode pelo agente em 2026-12-06; aprovação visual do desenvolvedor pendente.
 
+## Lagarta (REQ-234, 2026-12-16)
+
+`Lagarta/Caterpillar_<Peça>.png`: as peças do [concept aprovado](../../../../Docs/02_World_Art_UI/Presas_conceito_2026-12-16.png) (`Tail` com o chifre, `Body`, `BodyBare` sem pernas, `Head`), vivas e mortas (`...Dead`, nos tons de terra do concept), mais o pedaço na boca (`Chunk`, 10x8, morto). Viradas para a direita, com os pés na última linha; a cabeça ganha colunas vazias à direita para o ponto de encaixe cair no meio da largura. O `AntSpriteImporter` importa a 8 PPU com pivô no meio da base (o `Chunk` no centro); o jogo encaixa as peças a cada 17 texels, como no concept. Gerar de novo (usa os desenhos de `prey_creatures_concept.py`):
+
+```powershell
+python -I "Assets/Project/Art/Source~/caterpillar_parts.py" Assets/Project/Art/Palette/MasterPalette.hex Assets/Project/Art/Terrain/TerrainAtlas.png Assets/Project/Art/Ants/Ant_Walk_0.png Assets/Project/Art/Ants/Lagarta
+```
+
+Depois, **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins** (campo X de **Caterpillar Art** ← `Caterpillar_X.png`). Como o corpo anda e come: [PreyGuide](../../Scripts/Runtime/Colony/PreyGuide.md), "Lagarta". Visto em Play Mode pelo agente em 2026-12-16; aprovação visual do desenvolvedor pendente.
+
+## Minhoca (REQ-235, 2026-12-16)
+
+`Minhoca/Earthworm_<Peça>.png`: as peças do [concept aprovado](../../../../Docs/02_World_Art_UI/Presas_conceito_2026-12-16.png) (`Tail`, `Body` com os anéis, `Clitellum` laranja, `Head` com a boca), vivas e mortas (`...Dead`), mais o pedaço na boca (`Chunk`, 10x8, morto). 32x14 texels (o clitelo 32x15), viradas para a direita, base do corpo na última linha. Importadas como as da lagarta (8 PPU, pivô no meio da base, legíveis); o jogo encaixa as peças a cada 30 texels, como no concept. Gerar de novo:
+
+```powershell
+python -I "Assets/Project/Art/Source~/earthworm_parts.py" Assets/Project/Art/Palette/MasterPalette.hex Assets/Project/Art/Terrain/TerrainAtlas.png Assets/Project/Art/Ants/Ant_Walk_0.png Assets/Project/Art/Ants/Minhoca
+```
+
+Depois, **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins** (campo X de **Earthworm Art** ← `Earthworm_X.png`). Como ela atravessa o formigueiro e morre: [PreyGuide](../../Scripts/Runtime/Colony/PreyGuide.md), "Minhoca". Vista em Play Mode pelo agente em 2026-12-16; aprovação visual do desenvolvedor pendente.
+
 ## Médica (REQ-145, 2026-12-07)
 
 `Medica/` (`Ant_Walk_0..5`, `Ant_Top_0..5`): a operária na rampa creme de avental (19, 14, 16) com a touca branca (46) e a cruz vermelha (33), posta por `role_recolor.py` (`NURSE_ROWS`) como o chapéu da cozinheira: de lado, no alto da cabeça; de cima, sobre a nuca. Ligada por **Incrementant/Arte/Ligar arte das formigas por papel e dos cupins** (`AntRole.Medic` → `Medica` em `AntFarmSceneSetup.RoleArtFolders`); a cor do papel no HUD (`AntSwarmView.RoleColor`) é o creme 14. [Prancha](../../../../Docs/02_World_Art_UI/Medica_2026-12-07.png) (fundidora, ferreira, cozinheira e médica). Aprovação visual pendente.

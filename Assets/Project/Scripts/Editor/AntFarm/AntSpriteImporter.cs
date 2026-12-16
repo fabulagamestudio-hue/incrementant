@@ -49,6 +49,16 @@ namespace Fabula.Incrementant.EditorTools.AntFarm
         /// </summary>
         public const string StickInsectFolder = AntsFolder + "BichoPau/";
 
+        /// <summary>
+        /// Peças da lagarta (REQ-234, <c>Source~/caterpillar_parts.py</c>): viradas para a direita, pivô no meio da base (os pés);
+        /// o pedaço na boca (<c>Caterpillar_Chunk</c>) com pivô no centro, como os itens. Uma unidade = uma célula. Legíveis
+        /// (Read/Write), para o corpo morto ser recortado em blocos.
+        /// </summary>
+        public const string CaterpillarFolder = AntsFolder + "Lagarta/";
+
+        /// <summary>Peças da minhoca (REQ-235, <c>Source~/earthworm_parts.py</c>): importadas como as da lagarta.</summary>
+        public const string EarthwormFolder = AntsFolder + "Minhoca/";
+
         /// <summary>Itens que a formiga leva na boca (1 célula, etapa 9; 8x8 no experimento 8x8): pivô no centro.</summary>
         public const string ItemPrefix = "Item_";
 
@@ -87,6 +97,18 @@ namespace Fabula.Incrementant.EditorTools.AntFarm
                 importer.GetSourceTextureWidthAndHeight(out int width, out _);
                 settings.spritePixelsPerUnit = WorldPixelsPerCell;
                 settings.spritePivot = new Vector2(0.5f / width, 0.5f);
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                settings.spriteExtrude = 0;
+                importer.SetTextureSettings(settings);
+                return;
+            }
+            if (assetPath.StartsWith(CaterpillarFolder) || assetPath.StartsWith(EarthwormFolder))
+            {
+                // Legíveis: a AntSwarmView lê as peças mortas para recortar o corpo em blocos de uma célula.
+                settings.readable = true;
+                settings.spritePixelsPerUnit = WorldPixelsPerCell;
+                bool middle = fileName.Contains("Chunk");
+                settings.spritePivot = middle ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 0f);
                 settings.spriteMeshType = SpriteMeshType.FullRect;
                 settings.spriteExtrude = 0;
                 importer.SetTextureSettings(settings);

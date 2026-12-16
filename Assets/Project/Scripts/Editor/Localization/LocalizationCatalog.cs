@@ -110,6 +110,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "ui.queen", "RAINHA", "QUEEN");
             Add(l, "ui.colony", "COLÔNIA", "COLONY");
             Add(l, "ui.paint", "FERRAMENTAS", "TOOLS");
+            Add(l, "ui.orders", "ORDENS", "ORDERS");
             Add(l, "ui.evolution", "EVOLUÇÃO", "EVOLUTION");
             Add(l, "ui.environments", "AMBIENTES", "ENVIRONMENTS");
             Add(l, "ui.alerts", "AVISOS", "ALERTS");
@@ -179,18 +180,11 @@ namespace Fabula.Incrementant.EditorTools.Localization
 
             // ---------------------------------------------------------------- HUD: textos que mudam durante o jogo
             Add(l, "hud.nutrients.value", "{0} N", "{0} N");
-            Add(l, "hud.nutrients.consumed", "CONSUMIDOS: {0}", "CONSUMED: {0}");
             Add(l, "hud.ants.adults", "ADULTAS {0} / {1}", "ADULTS {0} / {1}");
-            Add(l, "hud.brood", "OVOS {0} · LARVAS {1} · PUPAS {2}", "EGGS {0} · LARVAE {1} · PUPAE {2}");
-            Add(l, "hud.queen.room", "SALA: {0} PX", "ROOM: {0} PX");
-            Add(l, "hud.queen.room.none", "SALA: —", "ROOM: —");
             Add(l, "hud.type.locked", "Bloq. ({0})", "Locked ({0})");
             Add(l, "hud.type.count", "{0} · {1} N", "{0} · {1} N");
             Add(l, "hud.stats", "FPS {0}\nTEMPO {1}", "FPS {0}\nTIME {1}");
             Add(l, "queen.status.noroom", "SEM SALA", "NO ROOM");
-            Add(l, "queen.status.inroom", "NA SALA", "IN ROOM");
-            Add(l, "queen.status.going", "INDO À SALA", "GOING TO ROOM");
-            Add(l, "queen.status.nopath", "SEM CAMINHO", "NO PATH");
             Add(l, "breed.paused", "Pausada: sem ovos novos", "Paused: no new eggs");
             Add(l, "breed.noqueenroom", "Sem sala da rainha: pinte e escave", "No queen room: paint and dig");
             Add(l, "breed.queenout", "Rainha fora da sala", "Queen outside her room");
@@ -223,6 +217,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "raid.over", "ATAQUE DE CUPINS TERMINOU", "TERMITE ATTACK OVER");
             Add(l, "stick.warning", "BICHO-PAU SE APROXIMANDO! CHEGA EM {0} S", "STICK INSECT APPROACHING! ARRIVING IN {0} S");
             Add(l, "stick.active", "BICHO-PAU ATACANDO O FORMIGUEIRO", "STICK INSECT ATTACKING THE NEST");
+            Add(l, "worm.sight", "MINHOCA NO FORMIGUEIRO", "EARTHWORM IN THE NEST");
             Add(l, "raid.obj.brood", "ATRÁS DAS CRIAS", "AFTER THE BROOD");
             Add(l, "raid.obj.aphids", "ATRÁS DOS PULGÕES", "AFTER THE APHIDS");
             Add(l, "raid.obj.farms", "DESTRUINDO CANTEIROS", "DESTROYING BEDS");
@@ -232,7 +227,8 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "raid.obj.leave", "INDO EMBORA", "LEAVING");
 
             // ---------------------------------------------------------------- HUD: dicas (tooltips) dos botões e das seções
-            Add(l, "tip.menu.paint", "Marque o que cavar e construir. O Dedo fere cupins.", "Mark what to dig and build. The Finger hurts termites.");
+            Add(l, "tip.menu.paint", "O Dedo quebra blocos e fere cupins. O Chicote apressa as formigas e tira vida delas.", "The Finger breaks blocks and hurts termites. The Whip speeds up ants and costs them health.");
+            Add(l, "tip.menu.orders", "Marque o que as formigas cavam, constroem, coletam e reparam.", "Mark what the ants dig, build, collect and repair.");
             Add(l, "tip.menu.environments", "Pinte para que serve cada câmara cavada.", "Paint what each dug chamber is for.");
             Add(l, "tip.menu.depots", "O que as formigas trazem fica guardado aqui e sai daqui primeiro, sem fechar a passagem.", "What the ants bring is kept here and used from here first, without blocking the way.");
             Add(l, "tip.menu.queen", "Que formiga nasce e como a rainha reage aos cupins.", "Which ant hatches and how the queen reacts to termites.");
@@ -266,8 +262,6 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "alerts.act.production", "PRODUÇÃO", "PRODUCTION");
             Add(l, "alerts.act.queen", "RAINHA", "QUEEN");
             Add(l, "alerts.act.evolution", "EVOLUÇÃO", "EVOLUTION");
-            Add(l, "colony.prod.card.smelter", "FUNDIÇÃO", "SMELTER");
-            Add(l, "colony.prod.card.forge", "FORJA", "FORGE");
             Add(l, "colony.prod.bar", "Fazer barra de", "Make bars of");
             Add(l, "colony.prod.make", "Fazer", "Make");
             Add(l, "colony.prod.metal", "Metal", "Metal");
@@ -276,9 +270,66 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "colony.prod.state.warning", "ATENÇÃO", "WARNING");
             Add(l, "colony.prod.state.waiting", "ESPERANDO", "WAITING");
             Add(l, "colony.prod.state.ok", "PRODUZINDO", "WORKING");
-            Add(l, "colony.prod.state.none", "SEM SALA", "NO ROOM");
-            Add(l, "colony.prod.ok", "Nada impede a produção agora.", "Nothing is holding production back.");
-            Add(l, "colony.prod.noroom", "Pinte o ambiente para ter fornos ou bigornas.", "Paint the room to get furnaces or anvils.");
+            Add(l, "colony.prod.state.off", "DESLIGADA", "OFF");
+            Add(l, "colony.prod.col.section", "SEÇÃO", "SECTION");
+            Add(l, "colony.prod.col.now", "AGORA", "NOW");
+            Add(l, "colony.prod.col.needs", "PRECISA (GUARDADO)", "NEEDS (STORED)");
+            Add(l, "colony.prod.col.ants", "FORMIGAS", "ANTS");
+            Add(l, "colony.prod.hidden", "{0} seções sem pedido agora", "{0} sections with nothing to do now");
+            Add(l, "colony.prod.hidden.one", "{0} seção sem pedido agora", "{0} section with nothing to do now");
+            Add(l, "colony.prod.show", "MOSTRAR", "SHOW");
+            Add(l, "colony.prod.hide", "ESCONDER", "HIDE");
+            Add(l, "colony.prod.more", "E mais {0} na sala.", "{0} more in the room.");
+            Add(l, "colony.prod.now.furnace", "Fornos prontos: {0} de {1}. Acesos: {2}.", "Furnaces built: {0} of {1}. Lit: {2}.");
+            Add(l, "colony.prod.now.anvil", "Bigornas prontas: {0} de {1}. Forjando: {2}.", "Anvils built: {0} of {1}. Forging: {2}.");
+            Add(l, "colony.prod.now.kitchen", "Estações prontas: {0} de {1}. Cozinhando: {2}.", "Stations built: {0} of {1}. Cooking: {2}.");
+            Add(l, "colony.prod.now.hospital", "Camas prontas: {0} de {1}. Pacientes: {2}.", "Beds built: {0} of {1}. Patients: {2}.");
+            Add(l, "colony.prod.now.farm", "Baias prontas: {0} de {1}.", "Stalls built: {0} of {1}.");
+            Add(l, "colony.prod.now.cribs", "Berços prontos: {0} de {1}.", "Cribs built: {0} of {1}.");
+            Add(l, "colony.prod.now.desks", "Carteiras prontas: {0} de {1}.", "Desks built: {0} of {1}.");
+            Add(l, "colony.prod.now.repair", "Blocos com dano: {0}", "Damaged blocks: {0}");
+            Add(l, "colony.prod.now.build", "Células para construir: {0}", "Cells to build: {0}");
+            Add(l, "colony.prod.now.fortify", "Paredes marcadas: {0}", "Marked walls: {0}");
+            Add(l, "colony.prod.now.dig", "Células para cavar: {0}", "Cells to dig: {0}");
+            Add(l, "colony.prod.now.pickitems", "Itens no chão: {0}", "Items on the ground: {0}");
+            Add(l, "colony.prod.now.harvest", "Pedaços de planta pedidos: {0}", "Plant pieces wanted: {0}");
+            Add(l, "colony.prod.now.queenfeed", "Nutrientes prontos: {0}", "Nutrients ready: {0}");
+            Add(l, "colony.prod.now.nursery", "Crias: {0}", "Brood: {0}");
+            Add(l, "colony.prod.now.waste", "Partes de cupim no chão: {0}", "Termite parts on the ground: {0}");
+            Add(l, "colony.prod.now.prey", "Pedaços de presa no chão: {0}", "Prey pieces on the ground: {0}");
+            Add(l, "colony.prod.now.wanted", "Pedidos: {0}", "Requests: {0}");
+            Add(l, "colony.prod.now.busy", "Em andamento", "In progress");
+            Add(l, "colony.prod.now.idle", "Sem pedido", "Nothing to do");
+            Add(l, "colony.prod.item.stone", "pedra", "stone");
+            Add(l, "colony.prod.item.sand", "areia", "sand");
+            Add(l, "colony.prod.item.water", "água", "water");
+            Add(l, "colony.prod.item.litter", "serapilheira", "leaf litter");
+            Add(l, "colony.prod.item.ore", "minério", "ore");
+            Add(l, "colony.prod.item.leaf", "folha", "leaf");
+            Add(l, "colony.prod.item.soil", "terra", "soil");
+            Add(l, "colony.prod.item.nutrient", "nutriente", "nutrient");
+            Add(l, "colony.prod.item.bar", "barra", "bar");
+            Add(l, "colony.prod.item.plant", "planta", "plant");
+            Add(l, "colony.prod.site.furnace", "Forno {0}", "Furnace {0}");
+            Add(l, "colony.prod.site.anvil", "Bigorna {0}", "Anvil {0}");
+            Add(l, "colony.prod.site.stove", "Estação {0}", "Station {0}");
+            Add(l, "colony.prod.site.bed", "Cama {0}", "Bed {0}");
+            Add(l, "colony.prod.site.stall", "Baia {0}", "Stall {0}");
+            Add(l, "colony.prod.site.crib", "Berço {0}", "Crib {0}");
+            Add(l, "colony.prod.site.desk", "Carteira {0}", "Desk {0}");
+            Add(l, "colony.prod.site.smelting", "Fundindo", "Smelting");
+            Add(l, "colony.prod.site.bar", "Barra pronta, esperando alguém levar", "Bar ready, waiting to be carried off");
+            Add(l, "colony.prod.site.forging", "Forjando", "Forging");
+            Add(l, "colony.prod.site.item", "Equipamento pronto, esperando alguém levar", "Equipment ready, waiting to be carried off");
+            Add(l, "colony.prod.site.cooking", "Cozinhando", "Cooking");
+            Add(l, "colony.prod.site.cookwait", "Carregada, esperando a cozinheira", "Loaded, waiting for a cook");
+            Add(l, "colony.prod.site.patient", "Com paciente", "Has a patient");
+            Add(l, "colony.prod.site.student", "Com aluna", "Has a student");
+            Add(l, "colony.prod.site.idle", "Sem pedido", "Nothing needed");
+            Add(l, "colony.prod.site.build", "Obra {0}/{1}: pede {2}", "Building {0}/{1}: needs {2}");
+            Add(l, "colony.prod.site.need", "Pede {0}", "Needs {0}");
+            Add(l, "colony.prod.site.coming", "Uma formiga está levando", "An ant is bringing it");
+            Add(l, "colony.prod.site.nostock", "Nada guardado", "None stored");
             Add(l, "colony.route.tag.noroom", "SEM SALA", "NO ROOM");
             Add(l, "colony.route.tag.full", "CHEIO", "FULL");
             Add(l, "alerts.level.blocked", "[PARADO]", "[STOPPED]");
@@ -349,7 +400,6 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "colony.tab.work", "TRABALHO", "WORK");
             Add(l, "colony.tab.depots", "DEPÓSITOS", "STORAGE");
             Add(l, "colony.tab.attributes", "ATRIBUTOS", "ATTRIBUTES");
-            Add(l, "colony.tab.school", "ESCOLA", "SCHOOL");
             Add(l, "colony.tab.routes", "DESTINOS", "ROUTES");
             Add(l, "colony.route.intro", "Cada recurso vai ao 1º destino ligado, com sala e vaga; o destaque verde mostra qual é agora.", "Each resource goes to the first destination that is on, built and not full; the green highlight shows which one it is now.");
             Add(l, "colony.route.soil", "Terra cavada", "Dug soil");
@@ -369,14 +419,9 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "colony.route.mushroom", "Cogumelo luminoso", "Glowing mushroom");
             Add(l, "colony.route.reset", "ORDEM PADRÃO", "DEFAULT ORDER");
             Add(l, "colony.tab.production", "PRODUÇÃO", "PRODUCTION");
-            Add(l, "colony.prod.intro", "Vale para todos os fornos e bigornas. No automático, a colônia decide.", "Applies to every furnace and anvil. On automatic, the colony decides.");
-            Add(l, "colony.prod.smelter", "FUNDIÇÃO: BARRA DE", "SMELTER: BAR OF");
-            Add(l, "colony.prod.convert", "FUNDIÇÃO: CONVERTER", "SMELTER: CONVERT");
+            Add(l, "colony.prod.intro", "As formigas livres atendem de cima para baixo, na mesma ordem da aba Trabalho.", "Free ants work from the top down, in the same order as the Work tab.");
             Add(l, "colony.prod.foodtodirt", "PLANTA EM TERRA", "PLANT TO SOIL");
             Add(l, "colony.prod.dirttostone", "TERRA EM PEDRA", "SOIL TO STONE");
-            Add(l, "colony.prod.forgekind", "FORJA: EQUIPAMENTO", "FORGE: EQUIPMENT");
-            Add(l, "colony.prod.forgemetal", "FORJA: METAL", "FORGE: METAL");
-            Add(l, "colony.prod.forgeconvert", "FORJA: CONVERTER", "FORGE: CONVERT");
             Add(l, "colony.prod.stonetosand", "PEDRA EM AREIA", "STONE TO SAND");
             Add(l, "colony.prod.auto", "AUTOMÁTICO", "AUTOMATIC");
             Add(l, "colony.prod.copper", "COBRE", "COPPER");
@@ -400,11 +445,11 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "colony.school.progress.one", "{0} ALUNA  {1}%", "{0} STUDENT  {1}%");
             Add(l, "colony.col.section", "SEÇÃO DE TRABALHO", "WORK SECTION");
             Add(l, "colony.col.depot", "DEPÓSITO OU SALA", "STORAGE OR ROOM");
-            Add(l, "colony.col.now", "AGORA", "NOW");
-            Add(l, "colony.col.priority", "ORDEM", "ORDER");
+            Add(l, "colony.col.now", "TRABALHANDO", "WORKING");
+            Add(l, "colony.col.priority", "PRIORIDADE", "PRIORITY");
+            Add(l, "colony.col.active", "ATIVA", "ON");
             Add(l, "colony.col.limit", "LIMITE DE FORMIGAS", "ANT LIMIT");
             Add(l, "colony.queen.nest", "Botar ovos", "Lay eggs");
-            Add(l, "colony.reset", "TUDO ATIVO", "ALL ACTIVE");
             Add(l, "colony.stats.ants", "FORMIGAS", "ANTS");
             Add(l, "colony.stats.adults", "Adultas", "Adults");
             Add(l, "colony.stats.brood", "Crias", "Brood");
@@ -417,6 +462,14 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "colony.stats.recalled", "Sino tocado: recolhidas", "Bell rung: called back");
             Add(l, "colony.stats.places", "ONDE ESTÃO", "WHERE THEY ARE");
             Add(l, "colony.stats.rates", "PRODUÇÃO POR SEGUNDO", "PRODUCTION PER SECOND");
+            Add(l, "colony.stats.defense", "DEFESA", "DEFENSE");
+            Add(l, "colony.stats.defense.repelled", "Ataques repelidos", "Raids repelled");
+            Add(l, "colony.stats.defense.queendeaths", "Mortes da rainha", "Queen deaths");
+            Add(l, "colony.stats.defense.antscombat", "Mortas em combate", "Killed in combat");
+            Add(l, "colony.stats.defense.antswhip", "Mortas pelo chicote", "Killed by the whip");
+            Add(l, "colony.stats.defense.termiteskilled", "Cupins mortos", "Termites killed");
+            Add(l, "colony.stats.defense.termitesfled", "Cupins que fugiram", "Termites that fled");
+            Add(l, "colony.stats.defense.stickkilled", "Bichos-pau mortos", "Stick insects killed");
             Add(l, "colony.section.dig", "Escavação", "Digging");
             Add(l, "colony.section.build", "Construção", "Building");
             Add(l, "colony.section.harvest", "Coleta de plantas", "Plant gathering");
@@ -446,6 +499,9 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "colony.section.corpsecare", "Cuidar dos restos", "Tending remains");
             Add(l, "colony.section.pickitems", "Pegar itens", "Pick up items");
             Add(l, "colony.section.farm", "Fazenda de pulgões", "Aphid farm");
+            Add(l, "colony.section.cribs", "Obra dos berços", "Crib building");
+            Add(l, "colony.section.desks", "Obra das carteiras", "Desk building");
+            Add(l, "colony.section.prey", "Presas", "Prey");
             Add(l, "colony.place.outdoor", "Exterior", "Outdoors");
             Add(l, "colony.place.tunnels", "Túneis", "Tunnels");
             Add(l, "colony.place.queenroom", "Sala da rainha", "Queen's room");
@@ -511,7 +567,6 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.colony.school.add", "Põe o pedido na fila da Escola. Se o mesmo pedido já existe, soma a ele.", "Queues the order at the School. If the same order exists, adds to it.");
             Add(l, "tip.colony.school.minus", "Uma formiga a menos neste pedido. Se uma aluna sair, volta à classe antiga e perde o progresso.", "One ant fewer in this order. A student who leaves goes back to her old class and loses her progress.");
             Add(l, "tip.colony.school.cancel", "Cancela o pedido. As alunas voltam à classe antiga e perdem o progresso.", "Cancels the order. Students go back to their old class and lose their progress.");
-            Add(l, "tip.colony.reset", "Liga todas as linhas desta aba e tira os limites delas.", "Turns every row on this tab on and removes their limits.");
             Add(l, "tip.colony.route.toggle", "Desligado, as formigas pulam para o próximo da lista.", "When off, ants skip to the next one on the list.");
             Add(l, "tip.colony.route.up", "Sobe o destino na lista: ele passa a receber antes.", "Moves the destination up the list: it gets the resource first.");
             Add(l, "tip.colony.route.down", "Desce o destino na lista: ele passa a receber depois.", "Moves the destination down the list: it gets the resource later.");
@@ -519,6 +574,7 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.colony.prod.smelter.metal", "Os fornos só fundem minério deste metal. O de outro metal sai da fundição e volta ao depósito de minério.", "Furnaces only smelt ore of this metal. Other ore leaves the smelter and goes back to the ore storage.");
             Add(l, "tip.colony.prod.foodtodirt", "Os fornos transformam 1 pedaço de planta do depósito de alimentos em 5 terras, que vão ao depósito de construção. A serapilheira só acende o forno e não é gasta. Não fundem minério.", "Furnaces turn 1 plant piece from the food storage into 5 soil, which goes to the building storage. Leaf litter only lights the furnace and is not used up. They smelt no ore.");
             Add(l, "tip.colony.prod.dirttostone", "Os fornos transformam 1 terra do depósito de construção em 5 pedras, que voltam ao depósito de construção. A serapilheira só acende o forno e não é gasta. Não fundem minério.", "Furnaces turn 1 soil from the building storage into 5 stones, which go back to the building storage. Leaf litter only lights the furnace and is not used up. They smelt no ore.");
+            Add(l, "tip.colony.prod.reset", "Volta a fila do Trabalho à ordem padrão. Interruptores e limites não mudam.", "Puts the Work queue back in the default order. Switches and limits stay as they are.");
             Add(l, "tip.colony.prod.kind.auto", "A forja faz o equipamento que mais falta na colônia.", "The forge makes the equipment the colony needs most.");
             Add(l, "tip.colony.prod.kind", "A forja só faz este equipamento, enquanto faltar para alguma formiga ou o armazém dele tiver vaga.", "The forge only makes this equipment, while some ant lacks it or its storage has room.");
             Add(l, "tip.colony.prod.metal.auto", "A forja usa o melhor metal que tiver 2 barras.", "The forge uses the best metal with 2 bars available.");
@@ -570,6 +626,9 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.colony.section.leafroom", "Levar folhas à área de resíduos desse modo (da mão ou do depósito de alimentos) e cuidar delas até virarem nutriente.", "Carry leaves to waste areas of that mode (in hand or from the food storage) and tend them until they become nutrient.");
             Add(l, "tip.colony.section.soilroom", "Levar areia e água à área de resíduos desse modo, onde viram terra fofa.", "Carry sand and water to waste areas of that mode, where they become loose soil.");
             Add(l, "tip.colony.section.corpsecare", "A lixeira mexe nos corpos e restos das áreas de resíduos e acelera a decomposição.", "The midden worker turns over the bodies and scraps in the waste areas and speeds up decay.");
+            Add(l, "tip.colony.section.cribs", "Levar folha e terra fofa aos berços em obra. Sem berço pronto, a rainha não põe ovos.", "Bring leaves and soft soil to the cribs being built. Without a finished crib, the queen lays no eggs.");
+            Add(l, "tip.colony.section.desks", "Levar pedra e serapilheira às carteiras em obra da Escola.", "Bring stone and leaf litter to the School desks being built.");
+            Add(l, "tip.colony.section.prey", "Arrancar pedaços de lagarta e minhoca mortas e levar à rainha, que os come como nutriente.", "Tear pieces off dead caterpillars and earthworms and bring them to the queen, who eats them as nutrients.");
             Add(l, "tip.colony.section.farm", "Construir as baias, encher os cochos e ordenhar os pulgões. Parada, a fazendeira faz o trabalho da comum e os pulgões só pingam água.", "Build the stalls, fill the troughs and milk the aphids. Stopped, the farmer does the worker's job and the aphids only drip water.");
             Add(l, "tip.colony.section.pickitems", "Recolher os itens soltos no chão (blocos quebrados, pedra, planta, água) e levá-los ao depósito do tipo ou ao destino de sempre. Parado, eles ficam no chão.", "Collect the loose items on the ground (broken blocks, stone, plants, water) and carry them to their storage or usual destination. Stopped, they stay on the ground.");
             Add(l, "tip.brush.dig", "Marque a terra que as escavadoras devem tirar.", "Mark the soil the diggers must remove.");
@@ -600,6 +659,8 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.room.area", "Área: {0}/{1} células · salas: {2}/{3}.", "Area: {0}/{1} cells · rooms: {2}/{3}.");
             // Ficha da sala (REQ-206 etapa 7): clique do Dedo numa sala pintada.
             Add(l, "room.sheet.ok", "EM DIA", "ALL GOOD");
+            Add(l, "room.sheet.smelter.title", "O QUE OS FORNOS FAZEM", "WHAT THE FURNACES MAKE");
+            Add(l, "room.sheet.forge.title", "O QUE AS BIGORNAS FAZEM", "WHAT THE ANVILS MAKE");
             Add(l, "room.sheet.arealimit", "No limite: a área só cresce com melhorias na Evolução.", "At the limit: the area only grows with Evolution upgrades.");
             Add(l, "tip.room.area.full", "Sem área livre: apague uma parte ou compre mais área na Evolução.",
                 "No free area: erase some or buy more area in Evolution.");
@@ -666,7 +727,6 @@ namespace Fabula.Incrementant.EditorTools.Localization
             Add(l, "tip.card.nutrients.balance", "Saldo {0} N; a rainha preserva {1} N antes de pôr um ovo.", "Balance {0} N; the queen keeps {1} N in reserve before laying an egg.");
             Add(l, "tip.card.ants", "Vagas de adulta vêm da área escavada.", "Adult slots come from the dug area.");
             Add(l, "tip.card.ants.capacity", "Agora: {0} de {1} vagas; {2} crias em {3} vagas de berçário.", "Now: {0} of {1} slots; {2} brood in {3} nursery slots.");
-            Add(l, "tip.card.queen", "Precisa da própria sala, de berçário, de vaga e de nutrientes para pôr ovos.", "Needs her own room, a nursery, a free slot and nutrients to lay eggs.");
             Add(l, "tip.role.worker", "Faz de tudo um pouco e corta plantas quando está sem outra tarefa.", "Does a bit of everything and cuts plants when it has no other task.");
             Add(l, "tip.role.carrier", "A mais rápida; leva o dobro por viagem, enche os depósitos e entrega o que está neles.", "The fastest; hauls twice as much per trip, fills the depots and delivers from them.");
             Add(l, "tip.role.cutter", "Corta as plantas da superfície na metade do tempo e as leva à sala de nutrientes.", "Cuts surface plants in half the time and takes them to the nutrient room.");
@@ -904,8 +964,8 @@ namespace Fabula.Incrementant.EditorTools.Localization
                 "Leaves turn into food in a room. Open ENVIRONMENTS, then WASTE, pick \"Leaves to nutrients\" and paint part of the chamber you already dug. The right button erases the paint.");
             Add(l, "tutorial.collect.title", "Coletar grama",
                 "Collect grass");
-            Add(l, "tutorial.collect", "As formigas só buscam na superfície o que você marca. Em FERRAMENTAS, escolha Coletar e pinte a grama do chão: elas a cortam e levam as folhas para a sala de folhas.",
-                "Ants only fetch on the surface what you mark. In TOOL, pick Collect and paint the grass on the ground: they cut it and carry the leaves to the leaf room.");
+            Add(l, "tutorial.collect", "As formigas só buscam na superfície o que você marca. Em ORDENS, escolha Coletar e pinte a grama do chão: elas a cortam e levam as folhas para a sala de folhas.",
+                "Ants only fetch on the surface what you mark. In ORDERS, pick Collect and paint the grass on the ground: they cut it and carry the leaves to the leaf room.");
             Add(l, "tutorial.firstnutrient.title", "Primeiro nutriente",
                 "First nutrient");
             Add(l, "tutorial.firstnutrient", "Com uma formiga cuidando, cada folha vira um nutriente em 30 segundos. Depois uma formiga o leva à rainha, que o come. Nutrientes pagam os ovos e a Evolução. Espere o primeiro chegar.",

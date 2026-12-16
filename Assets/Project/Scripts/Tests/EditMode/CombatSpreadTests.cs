@@ -263,6 +263,58 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void Readiness_SoldiersSpreadAlongTheWholePost()
+        {
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            PaintPost(grid, GuardPosts.Soldier, 60, 89);
+            colony.RestoreGalleries(new[] { "GS", "SPT" }, new[] { 1, 1 });
+            var soldiers = new Ant[6];
+            for (int i = 0; i < soldiers.Length; i++)
+                soldiers[i] = colony.SpawnAt(AntRole.Soldier, 95, 2);
+            HoldRaidOpen(colony, 115);
+
+            Tick(colony, 30f);
+            var columns = new System.Collections.Generic.HashSet<int>();
+            int minX = int.MaxValue, maxX = int.MinValue;
+            foreach (Ant soldier in soldiers)
+            {
+                Assert.AreEqual(GuardPosts.Soldier, grid.GetGuardPost(soldier.X, soldier.Y), $"No posto (x = {soldier.X}).");
+                columns.Add(soldier.X);
+                minX = Mathf.Min(minX, soldier.X);
+                maxX = Mathf.Max(maxX, soldier.X);
+            }
+            Assert.AreEqual(soldiers.Length, columns.Count, "Cada uma numa coluna própria, sem se amontoar.");
+            Assert.GreaterOrEqual(maxX - minX, 20, $"Espalhadas pelo posto (de {minX} a {maxX}, posto de 60 a 89).");
+        }
+
+        [Test]
+        public void Readiness_SoldiersCrossAGapInThePaintedPost()
+        {
+            // Quicksave de 2026-12-16: com uma falha na pintura entre a borda de chegada e o lugar, o soldado saía do posto
+            // rumo ao lugar e o campo o devolvia à borda, num vai e vem sem fim.
+            PixelGrid grid = MakeWorld();
+            AntColony colony = MakeColony(grid);
+            PaintPost(grid, GuardPosts.Soldier, 60, 72);
+            PaintPost(grid, GuardPosts.Soldier, 78, 89);
+            colony.RestoreGalleries(new[] { "GS", "SPT" }, new[] { 1, 1 });
+            var soldiers = new Ant[6];
+            for (int i = 0; i < soldiers.Length; i++)
+                soldiers[i] = colony.SpawnAt(AntRole.Soldier, 95, 2);
+            HoldRaidOpen(colony, 115);
+
+            Tick(colony, 30f);
+            int left = 0;
+            foreach (Ant soldier in soldiers)
+            {
+                Assert.AreEqual(GuardPosts.Soldier, grid.GetGuardPost(soldier.X, soldier.Y), $"No posto (x = {soldier.X}).");
+                if (soldier.X <= 72)
+                    left++;
+            }
+            Assert.Greater(left, 0, "Alguma atravessou a falha até a parte de lá do posto.");
+        }
+
+        [Test]
         public void Readiness_SoldiersWaitInTheirPost_UntilATermiteGetsClose()
         {
             PixelGrid grid = MakeWorld();

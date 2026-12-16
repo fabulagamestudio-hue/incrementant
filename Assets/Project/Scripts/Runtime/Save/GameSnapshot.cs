@@ -151,8 +151,25 @@ namespace Fabula.Incrementant.Save
         /// (<see cref="PlantRootOnLowestBase"/>, REQ-215).
         /// 64: colunas abertas pela colônia (<see cref="ColonyOpenings"/>, KI-111), no fim do arquivo. Saves anteriores
         /// (<see cref="LegacyOpenings"/>) contam como boca só o buraco no solo original ligado ao ninho, à rainha ou a uma formiga.
+        /// 65: contadores do bloco DEFESA das Estatísticas (<see cref="DefenseCounters"/>), no fim do arquivo. Saves anteriores
+        /// (<see cref="LegacyDefense"/>) voltam com todo ataque terminado como repelido e o resto zerado.
+        /// 66: corpos e pedaços de presa (REQ-233, <see cref="PreyCorpses"/>, <see cref="PreyPieces"/>), no fim do arquivo.
+        /// Saves anteriores voltam sem nenhum; a seção Presas entra logo acima do desmembramento na fila do Trabalho.
+        /// 67: lagarta (REQ-234): liberação, relógio e a lagarta no mapa (<see cref="CaterpillarUnlocked"/>,
+        /// <see cref="CaterpillarTimer"/>, <see cref="Caterpillar"/>), no fim do arquivo. Saves anteriores voltam sem lagarta,
+        /// e a liberação vem no primeiro passo com 10 adultas.
+        /// 68: corpo de presa em blocos de uma célula (REQ-234): o lado e os blocos que restam de cada corpo, e a pose e o bloco
+        /// de cada pedaço, no fim do arquivo. Nos saves anteriores, os segmentos que restavam viram a pose, recortada de novo
+        /// em blocos a 1 nutriente, e o pedaço volta sem recorte.
+        /// 69: minhocas (REQ-235, <see cref="Earthworms"/>): estado, vida e a linha do corpo de cada uma, no fim do arquivo
+        /// (-1 = ainda não sorteadas). Saves anteriores sorteiam as minhocas no primeiro passo, só na terra ainda inteira.
+        /// 70: minhoca que atravessa o formigueiro (pedido de 2026-12-16): depois das minhocas, o relógio dela e, de cada uma,
+        /// o lado, a linha da onda e as colunas de começo e fim. As minhocas escondidas da versão 69 são descartadas.
+        /// 71: lagarta-amiga (REQ-236): o relógio, cada lagarta e se cada pedaço de presa era gota de néctar, no fim do arquivo.
+        /// 72: lagarta-amiga removida (2026-12-16): o arquivo volta ao formato da 70. Da 71, esses dados são lidos e descartados;
+        /// de qualquer versão, a pintura da sala dela (depósito 17) e os corpos e pedaços dela (presa 2) somem.
         /// </summary>
-        public const int CurrentVersion = 64;
+        public const int CurrentVersion = 72;
         /// <summary>
         /// Versão mais antiga que ainda carrega (a 2 volta sem sala pintada e com a rainha no ninho; a 2 e a 3 voltam sem
         /// sala de nutrientes e com 0 nutrientes).
@@ -349,6 +366,24 @@ namespace Fabula.Incrementant.Save
         public int[] ColonyOpenings = Array.Empty<int>();
         /// <summary>Lido de um save anterior à versão 64 (não vai para o arquivo): as bocas saem da ligação com o ninho.</summary>
         public bool LegacyOpenings;
+        /// <summary>Versão 65: contadores da DEFESA, na ordem de <c>AntColony.DefenseCounters</c>.</summary>
+        public int[] DefenseCounters = Array.Empty<int>();
+        /// <summary>Lido de um save anterior à versão 65 (não vai para o arquivo): ataques terminados contam como repelidos.</summary>
+        public bool LegacyDefense;
+        /// <summary>Versão 66: corpos de presa no chão (REQ-233): a pose; versão 68: o lado e os blocos que restam.</summary>
+        public PreyCorpseRecord[] PreyCorpses = Array.Empty<PreyCorpseRecord>();
+        /// <summary>Versão 66: pedaços de presa no chão ou junto da rainha (o que estava na boca volta no chão).</summary>
+        public PreyPieceRecord[] PreyPieces = Array.Empty<PreyPieceRecord>();
+        /// <summary>Versão 67: a lagarta já foi liberada (10 adultas alguma vez).</summary>
+        public bool CaterpillarUnlocked;
+        /// <summary>Versão 67: segundos até a próxima lagarta (&lt; 0 = ainda não sorteado).</summary>
+        public float CaterpillarTimer = -1f;
+        /// <summary>Versão 67: a lagarta no mapa (<see cref="CaterpillarRecord.Present"/> = false sem nenhuma).</summary>
+        public CaterpillarRecord Caterpillar;
+        /// <summary>Versão 69: as minhocas; desde a 70, só as que atravessam o formigueiro (as da 69 são descartadas).</summary>
+        public EarthwormRecord[] Earthworms;
+        /// <summary>Versão 70: segundos até a próxima minhoca (&lt; 0 = ainda não sorteado).</summary>
+        public float EarthwormTimer = -1f;
         /// <summary>
         /// Versão 32: marcas de fortificação, uma por célula marcada: índice na área ativa × 8 + material escolhido
         /// (<c>PixelGrid.GetFortifyTarget</c>). Saves anteriores: montadas do bit 3 de <see cref="Water"/> ao ler.
@@ -474,6 +509,7 @@ namespace Fabula.Incrementant.Save
                 WorkDepotOrder = new byte[WorkPolicy.Depots.Length],
                 SecondsToNextRaid = colony.RaidState == RaidState.Calm ? colony.SecondsToNextRaid : 0f,
                 TreeListMode = colony.TreeListMode,
+                DefenseCounters = colony.DefenseCounters(),
             };
             var openings = new List<int>();
             for (int x = 0; x < grid.Width; x++)
@@ -508,6 +544,17 @@ namespace Fabula.Incrementant.Save
             var antCorpses = new List<AntCorpseRecord>();
             colony.ExportAntCorpses(antCorpses);
             snapshot.AntCorpses = antCorpses.ToArray();
+            var preyCorpses = new List<PreyCorpseRecord>();
+            colony.ExportPreyCorpses(preyCorpses);
+            snapshot.PreyCorpses = preyCorpses.ToArray();
+            var preyPieces = new List<PreyPieceRecord>();
+            colony.ExportPreyPieces(preyPieces);
+            snapshot.PreyPieces = preyPieces.ToArray();
+            snapshot.CaterpillarUnlocked = colony.CaterpillarUnlocked;
+            snapshot.CaterpillarTimer = colony.SecondsToCaterpillar;
+            snapshot.Caterpillar = colony.ExportCaterpillar();
+            snapshot.Earthworms = colony.ExportEarthworms().ToArray();
+            snapshot.EarthwormTimer = colony.SecondsToEarthworm;
             var hospitalBeds = new List<AntColony.HospitalBedRecord>();
             colony.ExportBeds(hospitalBeds);
             snapshot.HospitalBeds = hospitalBeds.ToArray();
@@ -741,6 +788,9 @@ namespace Fabula.Incrementant.Save
                 // Depósitos e itens: troca o que o mapa tinha pelo do save (item só entra em célula sem material).
                 StorageKind room = grid.GetStorageRoom(x, y);
                 StorageKind savedRoom = StorageRoom.Length != 0 ? (StorageKind)StorageRoom[i] : StorageKind.None;
+                // A sala da lagarta-amiga (17, removida em 2026-12-16) ou um tipo de versão futura: sem pintura.
+                if (!Enum.IsDefined(typeof(StorageKind), savedRoom))
+                    savedRoom = StorageKind.None;
                 if (room != savedRoom)
                 {
                     grid.SetStorageRoom(x, y, room, false);
@@ -805,6 +855,10 @@ namespace Fabula.Incrementant.Save
             colony.Tree.Restore(TreeMask);
             colony.RestoreGalleries(GalleryIds, GalleryLevels);
             colony.RestoreRaids(RaidsUnlocked, RaidsSurvived, SecondsToNextRaid);
+            if (LegacyDefense)
+                colony.RestoreLegacyDefense();
+            else
+                colony.RestoreDefense(DefenseCounters);
             colony.QueenStance = (QueenStance)QueenStance;
             // Valor desconhecido (save de versão futura ou corrompido): rainha no ninho.
             colony.QueenJob = Enum.IsDefined(typeof(QueenJob), (QueenJob)QueenJob) ? (QueenJob)QueenJob : Colony.QueenJob.Nest;
@@ -816,6 +870,9 @@ namespace Fabula.Incrementant.Save
             colony.RestoreCorpses(Corpses);
             colony.RestoreBeds(HospitalBeds); // antes dos corpos: o corpo deitado volta à cama
             colony.RestoreAntCorpses(AntCorpses);
+            colony.RestorePrey(PreyCorpses, PreyPieces);
+            colony.RestoreCaterpillar(CaterpillarUnlocked, CaterpillarTimer, Caterpillar);
+            colony.RestoreEarthworms(EarthwormTimer, Earthworms);
             colony.RestoreSchool(SchoolOrders, SchoolStudents, SchoolMemories);
             colony.RestoreFurnaces(Furnaces);
             colony.RestoreAnvils(Anvils);
@@ -1103,7 +1160,76 @@ namespace Fabula.Incrementant.Save
                 w.Write(ColonyOpenings.Length);
                 foreach (int x in ColonyOpenings)
                     w.Write(x);
+                w.Write(DefenseCounters.Length);
+                foreach (int n in DefenseCounters)
+                    w.Write(n);
+                w.Write(PreyCorpses.Length);
+                foreach (PreyCorpseRecord c in PreyCorpses)
+                {
+                    int[] cells = c.Cells ?? Array.Empty<int>();
+                    w.Write(c.Kind); w.Write(c.Value); w.Write(cells.Length);
+                    foreach (int v in cells)
+                        w.Write(v);
+                }
+                w.Write(PreyPieces.Length);
+                foreach (PreyPieceRecord p in PreyPieces)
+                {
+                    w.Write(p.Kind); w.Write(p.Value); w.Write(p.X); w.Write(p.Y); w.Write(p.Eating); w.Write(p.EatTimer);
+                }
+                w.Write(CaterpillarUnlocked);
+                w.Write(CaterpillarTimer);
+                w.Write(Caterpillar.Present);
+                w.Write(Caterpillar.HeadX); w.Write(Caterpillar.Direction); w.Write(Caterpillar.Health);
+                w.Write(Caterpillar.MaxHealth); w.Write(Caterpillar.Eaten); w.Write(Caterpillar.Leaving);
+                foreach (PreyCorpseRecord c in PreyCorpses)
+                {
+                    w.Write(c.Facing);
+                    WriteInts(w, c.Blocks ?? Array.Empty<int>());
+                }
+                foreach (PreyPieceRecord p in PreyPieces)
+                {
+                    WriteInts(w, p.Pose ?? Array.Empty<int>());
+                    w.Write(p.Facing); w.Write(p.BlockX); w.Write(p.BlockY);
+                }
+                w.Write(Earthworms != null ? Earthworms.Length : -1);
+                if (Earthworms != null)
+                {
+                    foreach (EarthwormRecord e in Earthworms)
+                    {
+                        float[] trail = e.Trail ?? Array.Empty<float>();
+                        w.Write(e.State); w.Write(e.Health); w.Write(e.MaxHealth); w.Write(e.FleeTimer); w.Write(e.HeadLeads);
+                        w.Write(trail.Length);
+                        foreach (float v in trail)
+                            w.Write(v);
+                    }
+                }
+                w.Write(EarthwormTimer);
+                if (Earthworms != null)
+                {
+                    foreach (EarthwormRecord e in Earthworms)
+                    {
+                        w.Write(e.Direction); w.Write(e.BaseRow); w.Write(e.StartX); w.Write(e.EndX);
+                    }
+                }
             }
+        }
+
+        static void WriteInts(BinaryWriter w, int[] values)
+        {
+            w.Write(values.Length);
+            foreach (int v in values)
+                w.Write(v);
+        }
+
+        static int[] ReadPreyCells(BinaryReader r)
+        {
+            int count = r.ReadInt32();
+            if (count < 0 || count > 4096)
+                throw new InvalidDataException("O save tem um corpo de presa inválido.");
+            var values = new int[count];
+            for (int i = 0; i < count; i++)
+                values[i] = r.ReadInt32();
+            return values;
         }
 
         static void WritePath(BinaryWriter w, Vector2[] path)
@@ -1669,6 +1795,129 @@ namespace Fabula.Incrementant.Save
                     else
                     {
                         s.LegacyOpenings = true;
+                    }
+                    if (version >= 65)
+                    {
+                        int counters = r.ReadInt32();
+                        if (counters < 0 || counters > 64)
+                            throw new InvalidDataException("O save tem uma contagem de números da defesa inválida.");
+                        s.DefenseCounters = new int[counters];
+                        for (int i = 0; i < counters; i++)
+                            s.DefenseCounters[i] = r.ReadInt32();
+                    }
+                    else
+                    {
+                        s.LegacyDefense = true;
+                    }
+                    if (version >= 66)
+                    {
+                        int preyCorpses = r.ReadInt32();
+                        if (preyCorpses < 0 || preyCorpses > 4096)
+                            throw new InvalidDataException("O save tem uma contagem de corpos de presa inválida.");
+                        s.PreyCorpses = new PreyCorpseRecord[preyCorpses];
+                        for (int i = 0; i < preyCorpses; i++)
+                        {
+                            byte kind = r.ReadByte();
+                            int value = r.ReadInt32();
+                            int cells = r.ReadInt32();
+                            if (cells < 0 || cells > 4096)
+                                throw new InvalidDataException("O save tem um corpo de presa inválido.");
+                            var values = new int[cells];
+                            for (int c = 0; c < cells; c++)
+                                values[c] = r.ReadInt32();
+                            s.PreyCorpses[i] = new PreyCorpseRecord { Kind = kind, Value = value, Cells = values };
+                        }
+                        int preyPieces = r.ReadInt32();
+                        if (preyPieces < 0 || preyPieces > 4096)
+                            throw new InvalidDataException("O save tem uma contagem de pedaços de presa inválida.");
+                        s.PreyPieces = new PreyPieceRecord[preyPieces];
+                        for (int i = 0; i < preyPieces; i++)
+                        {
+                            s.PreyPieces[i] = new PreyPieceRecord
+                            {
+                                Kind = r.ReadByte(), Value = r.ReadInt32(), X = r.ReadInt32(), Y = r.ReadInt32(),
+                                Eating = r.ReadBoolean(), EatTimer = r.ReadSingle(),
+                            };
+                        }
+                    }
+                    if (version >= 67)
+                    {
+                        s.CaterpillarUnlocked = r.ReadBoolean();
+                        s.CaterpillarTimer = r.ReadSingle();
+                        s.Caterpillar = new CaterpillarRecord
+                        {
+                            Present = r.ReadBoolean(), HeadX = r.ReadSingle(), Direction = r.ReadInt32(), Health = r.ReadSingle(),
+                            MaxHealth = r.ReadSingle(), Eaten = r.ReadInt32(), Leaving = r.ReadBoolean(),
+                        };
+                    }
+                    if (version >= 68)
+                    {
+                        for (int i = 0; i < s.PreyCorpses.Length; i++)
+                        {
+                            s.PreyCorpses[i].Facing = r.ReadInt32();
+                            s.PreyCorpses[i].Blocks = ReadPreyCells(r);
+                        }
+                        for (int i = 0; i < s.PreyPieces.Length; i++)
+                        {
+                            int[] pose = ReadPreyCells(r);
+                            s.PreyPieces[i].Pose = pose.Length > 0 ? pose : null;
+                            s.PreyPieces[i].Facing = r.ReadInt32();
+                            s.PreyPieces[i].BlockX = r.ReadInt32();
+                            s.PreyPieces[i].BlockY = r.ReadInt32();
+                        }
+                    }
+                    if (version >= 69)
+                    {
+                        int worms = r.ReadInt32();
+                        if (worms < -1 || worms > 4096)
+                            throw new InvalidDataException("O save tem uma contagem de minhocas inválida.");
+                        if (worms >= 0)
+                        {
+                            s.Earthworms = new EarthwormRecord[worms];
+                            for (int i = 0; i < worms; i++)
+                            {
+                                var e = new EarthwormRecord
+                                {
+                                    State = r.ReadByte(), Health = r.ReadSingle(), MaxHealth = r.ReadSingle(),
+                                    FleeTimer = r.ReadSingle(), HeadLeads = r.ReadBoolean(),
+                                };
+                                int length = r.ReadInt32();
+                                if (length < 0 || length > 4096)
+                                    throw new InvalidDataException("O save tem uma minhoca inválida.");
+                                e.Trail = new float[length];
+                                for (int k = 0; k < length; k++)
+                                    e.Trail[k] = r.ReadSingle();
+                                s.Earthworms[i] = e;
+                            }
+                        }
+                    }
+                    if (version >= 70)
+                    {
+                        s.EarthwormTimer = r.ReadSingle();
+                        if (s.Earthworms != null)
+                        {
+                            for (int i = 0; i < s.Earthworms.Length; i++)
+                            {
+                                s.Earthworms[i].Direction = r.ReadInt32();
+                                s.Earthworms[i].BaseRow = r.ReadInt32();
+                                s.Earthworms[i].StartX = r.ReadSingle();
+                                s.Earthworms[i].EndX = r.ReadSingle();
+                            }
+                        }
+                    }
+                    if (version == 71)
+                    {
+                        // Lagarta-amiga (removida em 2026-12-16): o relógio, cada lagarta e a marca de gota de cada pedaço,
+                        // lidos só para chegar ao fim do arquivo.
+                        r.ReadSingle();
+                        int friends = r.ReadInt32();
+                        if (friends < 0 || friends > 4096)
+                            throw new InvalidDataException("O save tem uma contagem de lagartas-amigas inválida.");
+                        // Estado (1 byte), 11 valores de 4 bytes e o "já buscada" (1 byte).
+                        for (int i = 0; i < friends; i++)
+                            r.ReadBytes(1 + 4 * 4 + 1 + 4 * 8);
+                        for (int i = 0; i < s.PreyPieces.Length; i++)
+                            r.ReadBoolean();
                     }
 
                     return s;

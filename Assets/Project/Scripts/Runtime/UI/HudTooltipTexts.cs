@@ -277,13 +277,6 @@ namespace Fabula.Incrementant.UI
             return Join(Loc.T("tip.card.ants") + " " + capacity, BreedingStatus(colony));
         }
 
-        public static string QueenCard(AntColony colony, PixelGrid grid)
-        {
-            if (colony == null)
-                return null;
-            return Join(Loc.T("tip.card.queen"), QueenRoomStatus(colony, grid) + "\n" + BreedingStatus(colony));
-        }
-
         public static string Role(AntColony colony, AntRole role)
         {
             string text = Loc.T(RoleKey(role));

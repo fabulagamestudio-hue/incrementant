@@ -171,6 +171,16 @@ namespace Fabula.Incrementant.Colony
         /// não vai para o save (a areia na mão segue como carga comum; a água se perde).
         /// </summary>
         TendingStall,
+        /// <summary>
+        /// Seção Presas (REQ-233): indo a um corpo de presa pelo campo das presas, mordendo um segmento ou buscando um pedaço
+        /// solto. Valor novo: não renumerar; não vai para o save (volta ociosa).
+        /// </summary>
+        CuttingPrey,
+        /// <summary>
+        /// Levando um pedaço de presa (<see cref="Ant.CarriedPrey"/>) à rainha, que o come (REQ-233). Valor novo: não renumerar;
+        /// não vai para o save (volta ociosa, o pedaço no chão).
+        /// </summary>
+        CarryingPreyPiece,
     }
 
 
@@ -484,6 +494,8 @@ namespace Fabula.Incrementant.Colony
         public Termite CarriedCorpse;
         /// <summary>Corpo de formiga na boca, em <see cref="AntState.CarryingAntCorpse"/>; null = nenhum. Não vai para o save.</summary>
         public AntCorpse CarriedAntCorpse;
+        /// <summary>Pedaço de presa na boca, em <see cref="AntState.CarryingPreyPiece"/>; null = nenhum. Não vai para o save.</summary>
+        public PreyPiece CarriedPrey;
         /// <summary>
         /// Em <see cref="AntState.Dismembering"/>: vai buscar um corpo no chão do hospital para a cama reservada em
         /// <see cref="TargetX"/>/<see cref="TargetY"/>, sem o campo do combate (KI-099). Não vai para o save.

@@ -300,6 +300,32 @@ namespace Fabula.Incrementant.EditorTools.Setup
                 if (part.objectReferenceValue == null)
                     Debug.LogWarning($"[AntFarmSceneSetup] Peça do bicho-pau não encontrada: {path} (rode Source~/stick_insect_parts.py).");
             }
+            // Peças da lagarta (REQ-234): campo X de CaterpillarArt ← Art/Ants/Lagarta/Caterpillar_X.png.
+            SerializedProperty caterpillar = antsView.FindProperty("_caterpillarArt");
+            part = caterpillar.Copy();
+            end = caterpillar.GetEndProperty();
+            for (bool enter = true; part.NextVisible(enter) && !SerializedProperty.EqualContents(part, end); enter = false)
+            {
+                if (part.propertyType != SerializedPropertyType.ObjectReference)
+                    continue;
+                string path = $"{AntSpriteImporter.CaterpillarFolder}Caterpillar_{part.name}.png";
+                part.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (part.objectReferenceValue == null)
+                    Debug.LogWarning($"[AntFarmSceneSetup] Peça da lagarta não encontrada: {path} (rode Source~/caterpillar_parts.py).");
+            }
+            // Peças da minhoca (REQ-235): campo X de EarthwormArt ← Art/Ants/Minhoca/Earthworm_X.png.
+            SerializedProperty earthworm = antsView.FindProperty("_earthwormArt");
+            part = earthworm.Copy();
+            end = earthworm.GetEndProperty();
+            for (bool enter = true; part.NextVisible(enter) && !SerializedProperty.EqualContents(part, end); enter = false)
+            {
+                if (part.propertyType != SerializedPropertyType.ObjectReference)
+                    continue;
+                string path = $"{AntSpriteImporter.EarthwormFolder}Earthworm_{part.name}.png";
+                part.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (part.objectReferenceValue == null)
+                    Debug.LogWarning($"[AntFarmSceneSetup] Peça da minhoca não encontrada: {path} (rode Source~/earthworm_parts.py).");
+            }
         }
 
         /// <summary>Papel → pasta de arte em Art/Ants (a rainha fica de fora: tem os quadros dela, ver AssignQueenArt).</summary>

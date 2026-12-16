@@ -1,7 +1,7 @@
 # Solicitações do desenvolvedor
 
 **Projeto:** Incrementant
-**Última atualização:** 2026-12-13
+**Última atualização:** 2026-12-16
 
 ## Índice
 
@@ -222,8 +222,278 @@
 | REQ-221 | 2026-12-14 | Fazenda de pulgões: limite de pulgões = baias prontas; linha ARB vira Digestão | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
 | REQ-222 | 2026-12-14 | Etapa do chicote no tutorial | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
 | REQ-223 | 2026-12-14 | Etapa de ordenar a prioridade (aba Trabalho) no tutorial | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
+| REQ-224 | 2026-12-16 | Menu ORDENS na navegação, entre FERRAMENTAS e AMBIENTES | PROGRAMMING, ART | UNDEFINED | VERIFIED |
+| REQ-225 | 2026-12-16 | Aba Trabalho com os depósitos na mesma lista, colunas com filetes e sem TUDO ATIVO | PROGRAMMING | UNDEFINED | VERIFIED |
+| REQ-226 | 2026-12-16 | Tempo abaixo do FPS mostra o tempo da partida do save | PROGRAMMING | UNDEFINED | VERIFIED |
+| REQ-227 | 2026-12-16 | Bloco DEFESA nas Estatísticas do painel da colônia | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
+| REQ-228 | 2026-12-16 | Controles da Escola na ficha da sala; aba ESCOLA sai do painel da colônia | PROGRAMMING | UNDEFINED | VERIFIED |
+| REQ-229 | 2026-12-16 | Escolhas da Fundição e da Forja nas fichas das salas | PROGRAMMING | UNDEFINED | VERIFIED |
+| REQ-230 | 2026-12-16 | Mockup da aba PRODUÇÃO com o que está sendo produzido, a ordem e o recurso necessário | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
+| REQ-231 | 2026-12-16 | Implementar a aba PRODUÇÃO nova (obras, baias, paredes reforçadas, alimento de criaturas, coleta, barras e equipamento) | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
+| REQ-232 | 2026-12-16 | Concept de arte da lagarta, da minhoca e da lagarta-amiga | ART | UNDEFINED | VERIFIED |
+| REQ-233 | 2026-12-16 | Corpo de presa: criatura desmontada em pedaços que a rainha come como nutriente | PROGRAMMING, GAME_DESIGN | UNDEFINED | VERIFIED |
+| REQ-234 | 2026-12-16 | Lagarta: come as folhas das plantas da superfície e é caçada | PROGRAMMING, GAME_DESIGN, ART | UNDEFINED | VERIFIED |
+| REQ-235 | 2026-12-16 | Minhoca: atravessa o formigueiro destruindo tudo enquanto as formigas lutam com ela | PROGRAMMING, GAME_DESIGN, ART | UNDEFINED | VERIFIED |
+| REQ-236 | 2026-12-16 | Lagarta-amiga: escoltada à sala própria, solta néctar conforme o tamanho da sala e sai borboleta | PROGRAMMING, GAME_DESIGN, ART | UNDEFINED | CANCELLED |
+| REQ-237 | 2026-12-16 | Posto de vigia liberado com o bicho-pau perto do ponto onde vai cavar (formigueiros fundos) | PROGRAMMING, GAME_DESIGN | UNDEFINED | PLANNED |
 
 ## Registros
+
+### REQ-224 — Menu ORDENS na navegação
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, ART
+- **Descrição:** Pedido do desenvolvedor: menu ORDENS na coluna de navegação, entre FERRAMENTAS e AMBIENTES, com Cavar, Construir, Coletar, Reparar, Cogumelo luminoso e FORTIFICAR (submenu dos materiais); FERRAMENTAS fica só com Dedo e Chicote.
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** PRG-206
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) (menu Ordens)
+- **Decisões pendentes:** nenhuma; ícone do FERRAMENTAS = mão do Dedo e do ORDENS = pá (decisão do desenvolvedor).
+- **Histórico:**
+  - 2026-12-16 — implementado (`AntFarmHud` `Menu.Orders`, `AntFarmHudSetup`) e VERIFIED: validado pelo desenvolvedor em Play Mode.
+
+### REQ-225 — Aba Trabalho unificada com os depósitos
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor: incorporar a aba DEPÓSITOS à aba TRABALHO (uma lista só, depósitos logo abaixo das seções, sem título entre eles), colunas PRIORIDADE, ATIVA, SEÇÃO DE TRABALHO, TRABALHANDO e LIMITE DE FORMIGAS numa faixa com filetes, lista até o pé do painel e sem o botão TUDO ATIVO.
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** PRG-207
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) ("Trabalho e Depósitos")
+- **Decisões pendentes:** nenhuma; a prioridade continua separada por grupo (`WorkPolicy.JobOrder`/`DepotOrder`).
+- **Histórico:**
+  - 2026-12-16 — implementado (`ColonyPanel`, `AntFarmHudSetup.ColonyPanel`) e VERIFIED: validado pelo desenvolvedor em Play Mode.
+
+### REQ-226 — Tempo da partida do save abaixo do FPS
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** Pedido do desenvolvedor: o tempo abaixo do FPS mostra o tempo da partida guardado no save.
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** PRG-208
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md)
+- **Decisões pendentes:** nenhuma
+- **Histórico:**
+  - 2026-12-16 — implementado (`AntFarmGame.Timer`/`MatchTimer`) e VERIFIED: validado pelo desenvolvedor em Play Mode.
+
+### REQ-227 — Bloco DEFESA nas Estatísticas
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Pedido do desenvolvedor: bloco DEFESA nas Estatísticas com ataques repelidos e bem-sucedidos, formigas mortas em combate e pelo chicote. Debatido em 2026-12-16: ataque bem-sucedido = ataque que matou a rainha; entram cupins mortos, cupins que fugiram e bichos-pau mortos.
+- **Critérios de aceitação:** nenhum definido pelo desenvolvedor.
+- **Dependências:** nenhuma
+- **Itens relacionados:** PRG-209, GD-064
+- **Referências:** [RaidGuide](../Assets/Project/Scripts/Runtime/Colony/RaidGuide.md) ("Contadores da defesa"); [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) ("Estatísticas")
+- **Decisões pendentes:** nenhuma
+- **Histórico:**
+  - 2026-12-16 — implementado: `AntColony.Defense.cs`, save versão 65, `ColonyPanel.DefenseBlock`, 8 textos pt-BR/en. `DefenseStatsTests` 4/4, `QueenRevivalTests`, `WhipTests`, `RaidTests`, `ColonyOpeningTests`, `SaveLoadTests` e `LocalizationTests` passando na Unity. Falta o desenvolvedor ver na tela.
+  - 2026-12-16 — VERIFIED: o desenvolvedor testou no jogo ("Tudo funcionou").
+
+### REQ-228 — Controles da Escola na ficha da sala
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** Os controles da aba ESCOLA do painel da colônia (vagas, fila de pedidos, classes de origem e destino, quantidade, ADICIONAR) passam para a ficha que abre ao clicar na escola, e a aba sai do painel. Pedido do desenvolvedor em 2026-12-16: "Vamos tirar o menu de escola da janela de colonia e colocar no popup ao clicar na escola. A mesma coisa para Fundição e Forja. Vamos atualizar o menu de produção com as informações de o que está sendo produzido, a ordem e o recurso necessário, incluindo construção das baias do ambiente, paredes reforçadas, alimento para alguma criatura, coleta, etc".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** nenhuma
+- **Itens relacionados:** REQ-206 (etapas 6 e 7: cartões da Produção e ficha da sala)
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md)
+- **Decisões pendentes:** nenhuma
+- **Histórico:**
+  - 2026-12-16 — escolhida na triagem para fazer agora; sugestão: Opus, ordem 1/4.
+  - 2026-12-16 — IMPLEMENTED (PRG-210): bloco `SchoolSheet` na ficha da escola (origem, destino, quantas, ADICIONAR e até 4 pedidos com barra da aula), ficha de 580 px na escola, aba ESCOLA e `ColonyPanel.School.cs` removidos, glossário da Escola atualizado. HUD remontado; visto em Play Mode no quicksave; testes de localização e tutorial 39/39. Falta o desenvolvedor jogar.
+  - 2026-12-16 — VERIFIED: o desenvolvedor jogou e aprovou ("aprovado"). Nota no changelog do Build Assistant (commit ad88254).
+
+### REQ-229 — Escolhas da Fundição e da Forja nas fichas das salas
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING
+- **Descrição:** As escolhas dos cartões FUNDIÇÃO e FORJA da aba PRODUÇÃO (barra, conversão, equipamento e metal) passam para as fichas da fundição e da forja. Pedido do desenvolvedor em 2026-12-16: "Vamos tirar o menu de escola da janela de colonia e colocar no popup ao clicar na escola. A mesma coisa para Fundição e Forja. Vamos atualizar o menu de produção com as informações de o que está sendo produzido, a ordem e o recurso necessário, incluindo construção das baias do ambiente, paredes reforçadas, alimento para alguma criatura, coleta, etc".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-228
+- **Itens relacionados:** REQ-206 (etapas 6 e 7: cartões da Produção e ficha da sala)
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md)
+- **Decisões pendentes:** nenhuma
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 2/4.
+  - 2026-12-16 — mockup aprovado. Decisões do desenvolvedor: a ficha da fundição e da forja perde o botão PRODUÇÃO; a aba PRODUÇÃO fica sem as escolhas até o REQ-231. O aviso de forno ou bigorna parada já aparece pelos avisos da ficha.
+  - 2026-12-16 — IMPLEMENTED (PRG-211): bloco `WorkshopSheet` na ficha das duas salas, aba PRODUÇÃO só com os cartões. HUD remontado; visto em Play Mode no quicksave pelo agente; suíte EditMode na Unity com 3 falhas já conhecidas e fora da UI (`Mushroom_MoreMilkingsYieldAGlowingMushroom` e as duas de `TerrainRenderCacheTests`, KI-082). Falta o desenvolvedor jogar.
+  - 2026-12-16 — VERIFIED: o desenvolvedor jogou e aprovou ("aprovado"). Nota no changelog do Build Assistant.
+
+### REQ-230 — Mockup da aba PRODUÇÃO com o que está sendo produzido
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Mockup da aba PRODUÇÃO como lista do que está sendo produzido, com a ordem e o recurso necessário de cada item, levantando de onde vem cada dado. Pedido do desenvolvedor em 2026-12-16: "Vamos tirar o menu de escola da janela de colonia e colocar no popup ao clicar na escola. A mesma coisa para Fundição e Forja. Vamos atualizar o menu de produção com as informações de o que está sendo produzido, a ordem e o recurso necessário, incluindo construção das baias do ambiente, paredes reforçadas, alimento para alguma criatura, coleta, etc".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** nenhuma
+- **Itens relacionados:** REQ-206 (etapas 6 e 7: cartões da Produção e ficha da sala)
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md)
+- **Decisões pendentes:** nenhuma
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 3/4.
+  - 2026-12-16 — mockup HTML apresentado: lista na ordem da fila do Trabalho (variante A, recomendada) ou por sala (B), com o que cada seção faz agora, o recurso que pede e quanto há guardado, formigas, selo do estado e, à direita, cada forno, bigorna, baia, berço ou cocho com o pedido e o progresso. Aguarda a aprovação do desenvolvedor.
+  - 2026-12-16 — decisão do desenvolvedor: a ordem serve para priorizar a obra de um ambiente sobre a de outro, como a fila do Trabalho. Mockup v2: cada linha da aba tem as setas e o interruptor da aba Trabalho e mexe na mesma fila (`WorkPolicy.JobOrder`); variante por sala descartada. Aguarda a aprovação.
+  - 2026-12-16 — VERIFIED: mockup aprovado pelo desenvolvedor ([imagem](../Docs/02_World_Art_UI/Producao_mockup_aprovado_2026-12-16.png)). Decisões: seções sem pedido escondidas atrás de "N seções sem pedido agora"; separar em seções próprias a obra dos berços e a das carteiras (hoje na seção Berçário); setas de prioridade à esquerda, depois o interruptor, como na aba Trabalho.
+
+### REQ-231 — Implementar a aba PRODUÇÃO nova
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Implementar a aba PRODUÇÃO conforme o mockup aprovado no REQ-230 ([imagem](../Docs/02_World_Art_UI/Producao_mockup_aprovado_2026-12-16.png)): lista na ordem da fila do Trabalho, com setas e interruptor à esquerda que mexem em `WorkPolicy.JobOrder`, seções sem pedido escondidas, ficha da seção à direita; seções novas para a obra dos berços e a das carteiras (muda o save). Obras (baias dos ambientes, paredes reforçadas), alimento de criaturas, coleta, barras e equipamento, com ordem e recurso necessário. Pedido do desenvolvedor em 2026-12-16: "Vamos tirar o menu de escola da janela de colonia e colocar no popup ao clicar na escola. A mesma coisa para Fundição e Forja. Vamos atualizar o menu de produção com as informações de o que está sendo produzido, a ordem e o recurso necessário, incluindo construção das baias do ambiente, paredes reforçadas, alimento para alguma criatura, coleta, etc".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-229, REQ-230
+- **Itens relacionados:** REQ-206 (etapas 6 e 7: cartões da Produção e ficha da sala)
+- **Referências:** [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) ("Produção"), PRG-212
+- **Decisões pendentes:** nenhuma
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 4/4.
+  - 2026-12-16 — IMPLEMENTED (PRG-212): aba PRODUÇÃO refeita (`ProductionReport` + `ColonyPanel.Production.cs`, setup remontado), seções novas Obra dos berços e Obra das carteiras com migração do save, cinco chaves antigas `colony.prod.*` removidas. Testes novos em `CribTests` e `WorkPriorityTests`; suíte EditMode só com as 3 falhas conhecidas; Play Mode do agente no quicksave. Aguarda o desenvolvedor jogar.
+  - 2026-12-16 — VERIFIED: aprovado pelo desenvolvedor no jogo ("Tudo aprovado"). Nota no changelog do Build Assistant (commit a574883).
+
+### REQ-232 — Concept de arte das três criaturas
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** ART
+- **Descrição:** Prancha de concept das três criaturas, como a do bicho-pau (ART-042): corpo em segmentos para a lagarta e a minhoca, lagarta-amiga, borboleta e pedaços na boca da formiga. Pedido do desenvolvedor em 2026-12-16: "Precisamos de mais criaturas externas, preferencialmente que deem alimentos"; escolheu lagarta, minhoca e lagarta-amiga entre as sugestões do agente e decidiu que "a formiga já pega os pedaços dela direto em nutriente para a rainha".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** GD-065 (aprovação da proposta)
+- **Itens relacionados:** REQ-232 a REQ-236, GD-065
+- **Referências:** [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md), [prancha do concept](../Docs/02_World_Art_UI/Presas_conceito_2026-12-16.png), gerador `Assets/Project/Art/Source~/prey_creatures_concept.py`
+- **Decisões pendentes:** as da seção "Pendências" do [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 2/6.
+  - 2026-12-16 — proposta aprovada pelo desenvolvedor, com os números ajustados pela dificuldade, terra fofa na fuga da minhoca, sala própria da lagarta-amiga, lagarta com 10 adultas e corpo sem apodrecer na fila de prioridade (GD-065).
+  - 2026-12-16 — IMPLEMENTED (ART-056): prancha com as três criaturas em cena e ampliadas, segmentos desenhados à mão na paleta mestra; o formato em segmentos da base comum (REQ-233) se mantém. Aguarda a avaliação do desenvolvedor.
+  - 2026-12-16 — a pedido do desenvolvedor, criaturas aumentadas para perto do tamanho real (compressão do bicho-pau): lagarta ~12 × 2,5 células, minhoca ~30 × 1,75, lagarta-amiga ~6 × 1,5; mesmo número de segmentos, cada um com várias células. Aguarda avaliação.
+  - 2026-12-16 — VERIFIED: aprovado pelo desenvolvedor ("o tamanho está bom, a terra pode se manter. Aprovados").
+
+### REQ-233 — Corpo de presa que vira nutriente
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Base comum das três criaturas: corpo em segmentos, desmonte peça por peça pelas ociosas que levam corpo de formiga, pedaço comido pela rainha e somado ao saldo, save. Decisões do desenvolvedor em 2026-12-16: o corpo não apodrece, a coleta entra na fila de prioridade do Trabalho e é desmontada peça por peça como a do bicho-pau. Regras propostas na seção "Base comum" do [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md). Pedido do desenvolvedor em 2026-12-16: "Precisamos de mais criaturas externas, preferencialmente que deem alimentos"; escolheu lagarta, minhoca e lagarta-amiga entre as sugestões do agente e decidiu que "a formiga já pega os pedaços dela direto em nutriente para a rainha".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** GD-065
+- **Itens relacionados:** REQ-232 a REQ-236, GD-065
+- **Referências:** [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Decisões pendentes:** as da seção "Pendências" do [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 3/6.
+  - 2026-12-16 — proposta aprovada pelo desenvolvedor, com os números ajustados pela dificuldade, terra fofa na fuga da minhoca, sala própria da lagarta-amiga, lagarta com 10 adultas e corpo sem apodrecer na fila de prioridade (GD-065).
+  - 2026-12-16 — IMPLEMENTED (PRG-213): seção Presas (`WorkSection.Prey`) na fila do Trabalho acima de Cupins mortos, corpo em segmentos desmontado como o do bicho-pau, pedaços comidos pela rainha com os bônus de entrega, save versão 66, desenho provisório em quadrados e cheat F7. `PreyCorpseTests` 5/5 na Unity; suíte EditMode só com as 3 falhas conhecidas. O desenvolvedor pediu o concept (REQ-232) antes das criaturas.
+  - 2026-12-16 — VERIFIED: aprovado pelo desenvolvedor ("aprovado"), depois do F7 no jogo. Sem nota no changelog: nenhuma criatura usa a base ainda.
+
+### REQ-234 — Lagarta
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN, ART
+- **Descrição:** Criatura da superfície com relógio próprio que come as plantas até ser caçada ou ir embora; morta, vira corpo de presa. Regras propostas no [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md). Pedido do desenvolvedor em 2026-12-16: "Precisamos de mais criaturas externas, preferencialmente que deem alimentos"; escolheu lagarta, minhoca e lagarta-amiga entre as sugestões do agente e decidiu que "a formiga já pega os pedaços dela direto em nutriente para a rainha".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-233, GD-065, REQ-232 (concept antes, decisão do desenvolvedor em 2026-12-16)
+- **Itens relacionados:** REQ-232 a REQ-236, GD-065
+- **Referências:** [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Decisões pendentes:** as da seção "Pendências" do [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 4/6.
+  - 2026-12-16 — proposta aprovada pelo desenvolvedor, com os números ajustados pela dificuldade, terra fofa na fuga da minhoca, sala própria da lagarta-amiga, lagarta com 10 adultas e corpo sem apodrecer na fila de prioridade (GD-065).
+  - 2026-12-16 — IMPLEMENTED (PRG-214, ART-057): lagarta com relógio de 3 a 8 min liberado com 10 adultas, entra por uma borda, sobe na planta mais perto alcançável a seco e come 25 células de cima para baixo, depois sai; foge ao ser mordida; soldados caçam (cortadeiras só sem guerreira); o dedo fere; morta, vira corpo de presa de 6 segmentos de 2 nutrientes; save versão 67; cheat F8. Peças vivas e mortas exportadas do concept. `CaterpillarTests` 9/9 na Unity; suíte EditMode (1041) só com as 3 falhas conhecidas; Play Mode pelo agente em 2026-12-16 (anda, sobe, come 25 células e sai; morta pelo código vira corpo com as peças mortas; as 6 formigas levaram os pedaços à rainha). Falta a avaliação do desenvolvedor.
+  - 2026-12-16 — o desenvolvedor reprovou o andar (corpo dobrado de pé e cabeça solta nos degraus): ela passou a pisar no terreno de verdade (montes de terra, buraco raso), com rampa de até 45° nos degraus, e cada segmento gira pela linha entre os vizinhos. `CaterpillarTests` 10/10; Play Mode pelo agente sobre os montes da boca do formigueiro. Aguarda nova avaliação.
+  - 2026-12-16 — o desenvolvedor reprovou a subida nas folhas (ia em linha reta pelo ar até a ponta e o corpo se espalhava ao comer): ela passou a subir pelo caminho dentro da planta, do pé até a célula que come, e a descer de ré pelo mesmo rastro; o pé é a célula de planta junto ao chão mais perto da raiz. `CaterpillarTests` 11/11; Play Mode pelo agente numa folha grande (sobe pela folha, come 25 na ponta com o corpo junto, desce de ré). Aguarda nova avaliação.
+  - 2026-12-16 — a pedido do desenvolvedor, a lagarta deixou de descer de ré: vira no alto e desce de cabeça para baixo pela subida ao contrário, com o corpo em U em volta da folha (também ao largar a planta mordida). `CaterpillarTests` 12/12; Play Mode pelo agente no caule de um trevo. Aguarda nova avaliação.
+  - 2026-12-16 — pedido do desenvolvedor: a lagarta morta vira blocos de 1 célula recortados do próprio desenho (~30 por lagarta), que as formigas tiram um a um e levam à rainha, deixando buracos no corpo; decisão do desenvolvedor: 1 nutriente por bloco (antes 6 segmentos × 2). Implementado no mesmo dia: o corpo é recortado em blocos de 8×8 texels das peças mortas na pose deitada (`PreyShape`), sem as células vazias e sem as que caem no terreno, 42 blocos na lagarta deitada reta; a formiga tira o bloco ao alcance mais perto dela e leva o próprio recorte na boca; save versão 68 (pose e blocos que restam). `PreyCorpseTests` 7/7 e `CaterpillarTests` 12/12; suíte EditMode (1044) só com as 3 falhas conhecidas (KI-082 ×2 e `Mushroom_MoreMilkingsYieldAGlowingMushroom`) depois de corrigir os testes que herdavam a forma registrada; Play Mode pelo agente com o cheat F7 no monte da entrada (corpo desenhado em blocos, buracos, pedaço recortado na boca, 1 N por bloco).
+  - 2026-12-16 — VERIFIED: aprovado pelo desenvolvedor no jogo ("aprovado"), depois do corpo em blocos. Nota "Lagarta" no changelog da próxima build.
+
+### REQ-235 — Minhoca
+
+- **Data de registro:** 2026-12-16
+- **Estado:** VERIFIED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN, ART
+- **Descrição:** Criatura que atravessa o formigueiro destruindo tudo enquanto as formigas lutam com ela, até sair de cena (pedido de 2026-12-16, depois do vídeo; antes: gerada na terra natural, aparecia ao cavar e fugia); morta, vira corpo de presa. Regras propostas no [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md). Pedido do desenvolvedor em 2026-12-16: "Precisamos de mais criaturas externas, preferencialmente que deem alimentos"; escolheu lagarta, minhoca e lagarta-amiga entre as sugestões do agente e decidiu que "a formiga já pega os pedaços dela direto em nutriente para a rainha".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** REQ-233, GD-065, REQ-232 (concept antes, decisão do desenvolvedor em 2026-12-16)
+- **Itens relacionados:** REQ-232 a REQ-236, GD-065
+- **Referências:** [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Decisões pendentes:** as da seção "Pendências" do [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 5/6.
+  - 2026-12-16 — proposta aprovada pelo desenvolvedor, com os números ajustados pela dificuldade, terra fofa na fuga da minhoca, sala própria da lagarta-amiga, lagarta com 10 adultas e corpo sem apodrecer na fila de prioridade (GD-065).
+  - 2026-12-16 — decisões do desenvolvedor: as peças da minhoca no jogo vêm antes do código; 1 nutriente por bloco, como a lagarta (o corpo deitado dá cerca de 50 a 60 blocos, mais que os 24 do documento 56); o corpo morto deita pelo chão do túnel a partir da ponta que saiu e dobra onde o chão acaba (proposta do agente, sem objeção).
+  - 2026-12-16 — IMPLEMENTED (PRG-215, ART-058): minhocas sorteadas com o mapa (1 a cada 60 colunas, 40 no Fácil e 90 no Difícil), escondidas na terra natural entre 15 e 60 abaixo da superfície; aparecem quando uma formiga cava a até 2 células, saem na parede do túnel com metade do corpo e o aviso "MINHOCA SAIU DA TERRA"; sem mordida por 6 s, recuam 4 a 8 células além do corpo e deixam terra fofa; as formigas a até 3 passos mordem e soldado e cuspideira descem até ela; o dedo fere; morta, vira corpo de presa no chão do túnel a 1 N por bloco; save versão 69; cheat F10. `EarthwormTests` 6/6, `PreyCorpseTests` 7/7 e `CaterpillarTests` 12/12 na Unity; suíte EditMode (1050) só com as 3 falhas conhecidas (KI-082 ×2 e `Mushroom_MoreMilkingsYieldAGlowingMushroom`); Play Mode pelo agente com o cheat F10 na câmara inicial (sai do chão, aviso no topo, as formigas matam, o corpo dobra na câmara curta e os blocos chegam à rainha: 5 → 14 N). Falta a avaliação do desenvolvedor.
+
+  - 2026-12-16 — mudança pedida pelo desenvolvedor depois de ver o vídeo da primeira versão: "O que eu gostaria é que ela fosse andando pelo formigueiro destruindo tudo, enquanto as formigas lutam com ela enquanto ela passa até sair de cena." Escolhas dele: destrói terra e salas (atrás dela fica terra fofa); vem por evento, pela borda; cada mordida arranca um pedaço de nutriente que cai no chão (morta, o resto vira blocos). A minhoca escondida, o encontro ao cavar e a fuga saíram.
+  - 2026-12-16 — IMPLEMENTED de novo (PRG-215): relógio com 10 adultas (4 a 8 min pela dificuldade), travessia de 80 colunas a 2 células/s numa onda que passa por uma célula aberta sorteada longe da linha da rainha, cavando tudo menos a rocha-mãe; o rastro vira terra fofa quando a cauda passa (menos as células da rainha, da cria e com água); um pedaço de 1 N por golpe; aviso "MINHOCA NO FORMIGUEIRO"; save versão 70 (as minhocas escondidas da 69 são descartadas); cheat F10. `EarthwormTests` 5/5, `PreyCorpseTests` 7/7 e `CaterpillarTests` 12/12 na Unity; vídeo em Play Mode pelo agente (ninho inicial: cortou o poço, morreu nele, 44 N para a rainha). Falta a avaliação do desenvolvedor.
+  - 2026-12-16 — VERIFIED: travessia aprovada pelo desenvolvedor depois do vídeo ("aprovado").
+
+### REQ-236 — Lagarta-amiga
+
+- **Data de registro:** 2026-12-16
+- **Estado:** CANCELLED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN, ART
+- **Descrição:** Visitante que as formigas levam à sala própria dela (quanto maior a sala, mais néctar; decisão do desenvolvedor em 2026-12-16); alimentada com folhas, solta néctar que vira nutriente da rainha até virar borboleta e ir embora. Regras propostas no [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md). Pedido do desenvolvedor em 2026-12-16: "Precisamos de mais criaturas externas, preferencialmente que deem alimentos"; escolheu lagarta, minhoca e lagarta-amiga entre as sugestões do agente e decidiu que "a formiga já pega os pedaços dela direto em nutriente para a rainha".
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** GD-065, REQ-232 (concept antes, decisão do desenvolvedor em 2026-12-16)
+- **Itens relacionados:** REQ-232 a REQ-236, GD-065, ART-059
+- **Referências:** [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Decisões pendentes:** as da seção "Pendências" do [documento 56](../Docs/01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md)
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 6/6.
+  - 2026-12-16 — proposta aprovada pelo desenvolvedor, com os números ajustados pela dificuldade, terra fofa na fuga da minhoca, sala própria da lagarta-amiga, lagarta com 10 adultas e corpo sem apodrecer na fila de prioridade (GD-065).
+  - 2026-12-16 — decisões do desenvolvedor sobre as recomendações do agente ("pode fazer"): a gota é um pedaço de presa de 2 N levado à rainha pela seção Presas (o néctar das flores não muda); a fazendeira só escolta e traz as folhas; câmara na coluna Exterior, nível 2, depois da fazenda (PU), custo 25; arte antes do código; implementação em três etapas (sala, câmara, chegada e escolta; néctar e folhas; saída, cupins, morte, dificuldade e save).
+  - 2026-12-16 — o desenvolvedor pediu a borboleta maior, perto do tamanho real, andando pelo formigueiro até sair e só então abrindo as asas para voar, largando nutrientes pelo caminho (decisão 12 do documento 56); borboleta redesenhada (andando 4 quadros, voando 3).
+  - 2026-12-16 — o desenvolvedor aceitou os números do agente ("pode usar"): a borboleta larga 5 gotas de 2 N ao voar; morta, a lagarta-amiga vale 1 N por bloco (14 N) (decisão 13 do documento 56). Arte vista só em prévia; falta vê-la no jogo.
+  - 2026-12-16 — etapa da arte IMPLEMENTED (ART-059): peças vivas e mortas, pedaço, gota, pupa e borboleta exportadas do concept e ligadas na cena; o corpo morto vira 14 blocos. Suíte EditMode antes da etapa: 1049 testes, só as 3 falhas conhecidas.
+  - 2026-12-16 — etapa 1 IMPLEMENTED no código (sem Play Mode): sala da lagarta-amiga (pincel no AMBIENTES, câmara LA na coluna Exterior depois da PU, custo 25, limite de 150 células), relógio de 8 a 15 min com sala pintada e vazia, chegada ao pé da planta mais perto da entrada com aviso no topo, espera de 3 min e escolta pela fazendeira (sem fazendeira, a comum) até a sala vazia mais perto ([PreyGuide](../Assets/Project/Scripts/Runtime/Colony/PreyGuide.md), seção Lagarta-amiga). 7 testes EditMode novos passam (`FriendlyCaterpillarTests`). Pendentes: HUD remontado com o botão novo, tabelas de localização, Play Mode, etapas 2 e 3 e o save.
+  - 2026-12-16 — HUD remontado (botão "Sala da lagarta-amiga" no AMBIENTES) e tabelas de localização geradas. Suíte EditMode: só as falhas conhecidas. Play Mode pelo agente: a fazendeira buscou a lagarta-amiga ao pé de uma planta, levou-a nas costas pelo poço e a deitou na sala pintada. Falta o desenvolvedor ver no jogo (Shift+F8 chama uma); o ícone da câmara LA na árvore ainda não existe.
+  - 2026-12-16 — etapa 1 aprovada pelo desenvolvedor no jogo ("aprovado"). Seguem as etapas 2 e 3 e o save.
+  - 2026-12-16 — etapa 2 IMPLEMENTED: na sala, com N células de vão, a lagarta-amiga solta uma gota de néctar (pedaço de presa de 2 N que a seção Presas leva à rainha) a cada 720 ÷ N s, no corte em sala incompleta, e gasta meia folha por gota; a fazendeira (sem fazendeira, a comum) traz as folhas do depósito de alimentos até 2 guardadas. Sem folha, para de soltar ([PreyGuide](../Assets/Project/Scripts/Runtime/Colony/PreyGuide.md), etapa 2). 11 testes EditMode da lagarta-amiga passam. Falta Play Mode e a avaliação do desenvolvedor; dificuldade e save ficam na etapa 3.
+  - 2026-12-16 — teste do desenvolvedor: a lagarta-amiga ficava parada, sem dar nutriente. Causa: deitada no chão fora da área pintada, era dada como fora da sala e voltava a esperar a escolta (as formigas estavam todas num ataque de cupins). Corrigido, e ela passou a andar pela sala enquanto solta as gotas (pedido do desenvolvedor). 13 testes EditMode da lagarta-amiga passam; falta ver no jogo.
+  - 2026-12-16 — etapa 2 aprovada pelo desenvolvedor no jogo ("está tudo certo por enquanto"). Segue a etapa 3.
+  - 2026-12-16 — etapa 3 IMPLEMENTED (PRG-216): depois de 10 min na sala vira pupa por 30 s; a borboleta anda pelo formigueiro até a superfície, abre as asas lá fora e voa para o lado da rainha largando 5 gotas de 2 N; sem escolta em 3 min, vai embora voando sem gota; os cupins a mordem pelo objetivo Pulgões e ela vira corpo de presa a 1 N por bloco; tempo da gota pela dificuldade (Fácil 2/3, Difícil 1,5, Aprendiz como Normal); save versão 71. `FriendlyCaterpillarTests` 17/17. Falta o desenvolvedor ver no jogo.
+  - 2026-12-16 — CANCELLED pelo desenvolvedor: "A lagarta amiga, como um todo, ficou ruim. Vamos tirar ela e tudo relacionado à ela". Removidos código, testes, arte (ART-059), sala e pincel, câmara LA e as 5 áreas dela, cheat Shift+F8 e textos; save versão 72 lê e descarta os dados da 71 e apaga a pintura da sala. Decisão 14 do documento 56.
+
+### REQ-237 — Posto de vigia liberado com o bicho-pau perto do ponto onde vai cavar
+
+- **Data de registro:** 2026-12-16
+- **Estado:** PLANNED
+- **Prioridade:** UNDEFINED
+- **Setores:** PROGRAMMING, GAME_DESIGN
+- **Descrição:** Relato do desenvolvedor: "Elas ficam no posto, mas não atacam o bicho pau até ele começar a bater no formigueiro. O que poderiamos fazer para resolver formigueiros muito verticais?". O bicho-pau para ao lado da rainha, a ~0,7 × a profundidade dela, e o posto só é liberado a **Guard Range** (30) células dele; em formigueiro fundo isso só acontece no cerco. Opções levantadas: (A) liberar também quando ele chega perto do ponto onde vai cavar; (B) liberar assim que ele entra na área. O desenvolvedor preferiu antes testar a visão do posto na ficha da sala.
+- **Critérios de aceitação:** Pendente de definição
+- **Dependências:** —
+- **Itens relacionados:** —
+- **Referências:** [RaidGuide](../Assets/Project/Scripts/Runtime/Colony/RaidGuide.md) ("Postos de vigia e prontidão"), [HudGuide](../Assets/Project/Scripts/Runtime/UI/HudGuide.md) (Ficha da sala)
+- **Decisões pendentes:** se ainda é preciso depois da visão do posto; opção A ou B.
+- **Histórico:**
+  - 2026-12-16 — registrado na triagem; sugestão: Opus, ordem 1/2.
+  - 2026-12-16 — A visão do posto na ficha da sala (faixa de Guard Range) foi feita e aprovada pelo desenvolvedor, sem a marca de onde o bicho-pau cava (retirada a pedido). Junto: guerreiras vão ao bicho-pau antes do cerco e se espalham pelo posto. Falta decidir se este pedido ainda é preciso.
 
 ### REQ-218 — Parede construída pode ser quebrada pelo dedo
 

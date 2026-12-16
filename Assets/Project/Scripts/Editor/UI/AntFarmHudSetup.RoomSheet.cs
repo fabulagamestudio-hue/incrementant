@@ -9,11 +9,12 @@ namespace Fabula.Incrementant.EditorTools.UI
 {
     /// <summary>
     /// Ficha da sala (REQ-206 etapa 7): painel à direita, abaixo do cartão da rainha, que cresce com o conteúdo
-    /// (layout vertical). Ver <see cref="RoomSheet"/>.
+    /// (layout vertical). Na escola, traz os pedidos da Escola (<see cref="BuildSchoolSheet"/>); na fundição e na forja, as escolhas da
+    /// produção (<see cref="BuildWorkshopSheet"/>). Ver <see cref="RoomSheet"/>.
     /// </summary>
     public static partial class AntFarmHudSetup
     {
-        const float RoomSheetWidth = 470f, RoomSheetTop = 186f, RoomSheetSealWidth = 104f;
+        const float RoomSheetWidth = RoomSheet.Width, RoomSheetTop = 186f, RoomSheetSealWidth = 104f;
         static readonly Vector2 RoomSheetActionSize = new Vector2(200, 40);
 
         static RoomSheet BuildRoomSheet(Transform root, AntFarmGame game, string[] brushIcons)
@@ -65,6 +66,8 @@ namespace Fabula.Incrementant.EditorTools.UI
             fillRect.anchorMax = Vector2.one;
             fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
             Text areaNote = SheetText(panel.transform, "NotaArea", 12, InkSoft);
+            SchoolSheet school = BuildSchoolSheet(panel.transform, game, out SerializedObject schoolSo);
+            WorkshopSheet workshop = BuildWorkshopSheet(panel.transform, game);
 
             Image rule = BuildPlain(panel.transform, "Filete", QueenRule);
             rule.gameObject.AddComponent<LayoutElement>().minHeight = 2;
@@ -123,7 +126,12 @@ namespace Fabula.Incrementant.EditorTools.UI
             SetArray(so, "_actions", actions);
             SetArray(so, "_actionLabels", actionLabels);
             SetArray(so, "_brushIcons", icons);
+            SetObject(so, "_school", school);
+            SetObject(so, "_workshop", workshop);
             so.ApplyModifiedPropertiesWithoutUndo();
+            // Por último na ficha, para ficar por cima de avisos e botões.
+            BuildSchoolRoleList(panel.transform, schoolSo);
+            schoolSo.ApplyModifiedPropertiesWithoutUndo();
             panel.gameObject.SetActive(false);
             return sheet;
         }

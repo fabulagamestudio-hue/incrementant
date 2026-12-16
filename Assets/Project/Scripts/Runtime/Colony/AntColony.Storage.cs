@@ -104,7 +104,7 @@ namespace Fabula.Incrementant.Colony
         // _looseHeldItems: néctar e minério soltos com destino (IsHeldUntilDepot), limitados pelas vagas dos depósitos deles.
         int _looseFoodItems, _looseWaterItems, _looseHeldItems, _looseOtherItems;
         int _looseTakers;
-        // Itens soltos por tipo de depósito (prioridade da aba Depósitos, REQ-193): origens da última rodada e o campo de cada
+        // Itens soltos por tipo de depósito (prioridade dos depósitos na aba Trabalho, REQ-193): origens da última rodada e o campo de cada
         // tipo, refeito só quando alguma formiga o pede (LooseKindField), e quem já foi buscar um do tipo.
         readonly System.Collections.Generic.List<int>[] _looseKindSources = NewSourceLists(KindSlots);
         readonly FlowField[] _looseKindFields = new FlowField[KindSlots];

@@ -283,14 +283,22 @@ namespace Fabula.Incrementant.Colony
             mouth = 0;
             if (Queen == null)
                 return false;
-            RectInt area = _grid.Active;
-            float queenX = Queen.X + 0.5f;
-            side = insect.X < queenX ? 1 : -1;
-            float depth = Mathf.Max(0f, _grid.GetSurfaceY(Queen.X) - Queen.Y);
-            float lateral = depth / Mathf.Tan(RaidSettings.StickInsectTunnelAngle * Mathf.Deg2Rad);
-            mouth = Mathf.Clamp(Mathf.FloorToInt(queenX - side * lateral), area.xMin + 2, area.xMax - 3);
+            side = insect.X < Queen.X + 0.5f ? 1 : -1;
+            mouth = DigMouth(side);
             stopX = mouth + 0.5f - side * (StickMouthAhead + StickInsect.HeadAhead);
             return true;
+        }
+
+        /// <summary>
+        /// Coluna da boca do túnel quando o bicho-pau vem do lado <paramref name="side"/> (+1 = da esquerda). Precisa da rainha.
+        /// </summary>
+        int DigMouth(int side)
+        {
+            RectInt area = _grid.Active;
+            float queenX = Queen.X + 0.5f;
+            float depth = Mathf.Max(0f, _grid.GetSurfaceY(Queen.X) - Queen.Y);
+            float lateral = depth / Mathf.Tan(RaidSettings.StickInsectTunnelAngle * Mathf.Deg2Rad);
+            return Mathf.Clamp(Mathf.FloorToInt(queenX - side * lateral), area.xMin + 2, area.xMax - 3);
         }
 
         /// <summary>

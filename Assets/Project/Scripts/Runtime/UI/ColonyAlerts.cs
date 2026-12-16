@@ -118,7 +118,7 @@ namespace Fabula.Incrementant.UI
         static readonly WorkSection[] GeneralSections =
         {
             WorkSection.Dig, WorkSection.Build, WorkSection.Fortify, WorkSection.Repair, WorkSection.QueenFeed, WorkSection.Waste,
-            WorkSection.PickItems, WorkSection.Hospital, // o hospital não tem bloco de avisos próprio
+            WorkSection.Prey, WorkSection.PickItems, WorkSection.Hospital, // o hospital não tem bloco de avisos próprio
         };
 
         static readonly EquipKind[] EquipKinds = { EquipKind.Tool, EquipKind.Weapon, EquipKind.Armor };
@@ -348,6 +348,24 @@ namespace Fabula.Incrementant.UI
             else if (colony.Breeding == BreedingState.WaitingNursery)
                 Add(AlertLevel.Warning, Loc.T("tip.st.breed.nurseryfull"));
             SectionStopped(WorkSection.Nursery, AlertLevel.Blocked);
+            if (AnyUnbuilt(colony.Cribs))
+                SectionStopped(WorkSection.Cribs, AlertLevel.Blocked);
+        }
+
+        static bool AnyUnbuilt(IReadOnlyList<Crib> cribs)
+        {
+            foreach (Crib c in cribs)
+                if (!c.Built)
+                    return true;
+            return false;
+        }
+
+        static bool AnyUnbuilt(IReadOnlyList<Desk> desks)
+        {
+            foreach (Desk d in desks)
+                if (!d.Built)
+                    return true;
+            return false;
         }
 
         void NutrientRoom()
@@ -403,6 +421,8 @@ namespace Fabula.Incrementant.UI
                 Add(AlertLevel.Blocked, Loc.T("tip.st.school.noslot"));
             else if (colony.SchoolBlocks > 0 && colony.SchoolTenders == 0)
                 Add(AlertLevel.Blocked, Loc.T(colony.SchoolBlocks == 1 ? "tip.st.school.notender.one" : "tip.st.school.notender", colony.SchoolBlocks));
+            if (AnyUnbuilt(colony.Desks))
+                SectionStopped(WorkSection.Desks, AlertLevel.Blocked);
         }
 
         void WasteArea(WasteMode mode, bool hasSection)

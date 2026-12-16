@@ -126,6 +126,8 @@ namespace Fabula.Incrementant.Colony
         [SerializeField, Range(0f, 1f)] float _antCorpseNutrientShare = 0.5f;
         [Tooltip("Formiga morta (REQ-141): segundos que a rainha leva para comer o corpo deixado junto dela.")]
         [SerializeField, Min(0f)] float _antCorpseEatSeconds = 4f;
+        [Tooltip("Presas (REQ-233, documento 56): segundos que a rainha leva para comer um pedaço de lagarta ou minhoca deixado junto dela.")]
+        [SerializeField, Min(0f)] float _preyEatSeconds = 2f;
         [Tooltip("Hospital (REQ-142): segundos de tratamento de uma formiga morta na cama, sem contar a espera pelas doses (suposição do agente).")]
         [SerializeField, Min(1f)] float _hospitalTreatSeconds = 40f;
         [Tooltip("Hospital (REQ-142): doses de 1 nutriente da rainha no tratamento, no começo, no meio e no fim (como as mamadas da larva).")]
@@ -221,6 +223,7 @@ namespace Fabula.Incrementant.Colony
         public int CorpseTenders => Mathf.Max(1, _corpseTenders);
         public float AntCorpseNutrientShare { get => _antCorpseNutrientShare; set => _antCorpseNutrientShare = Mathf.Clamp01(value); }
         public float AntCorpseEatSeconds { get => _antCorpseEatSeconds; set => _antCorpseEatSeconds = Mathf.Max(0f, value); }
+        public float PreyEatSeconds { get => _preyEatSeconds; set => _preyEatSeconds = Mathf.Max(0f, value); }
         public float HospitalTreatSeconds { get => _hospitalTreatSeconds; set => _hospitalTreatSeconds = Mathf.Max(1f, value); }
         public int HospitalDoses { get => _hospitalDoses; set => _hospitalDoses = Mathf.Clamp(value, 1, 8); }
         public float StickInsectMinIntervalMinutes

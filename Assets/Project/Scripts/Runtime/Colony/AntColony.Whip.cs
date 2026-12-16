@@ -44,6 +44,7 @@ namespace Fabula.Incrementant.Colony
                 if (killed)
                 {
                     KillAnt(i);
+                    AntsKilledByWhip++;
                     Emit(SfxId.AntDie, ant.X, ant.Y);
                 }
             }

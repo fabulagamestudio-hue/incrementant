@@ -10363,6 +10363,334 @@ MonoBehaviour:
     m_Key: tutorial.priority
     m_Metadata:
       m_Items: []
+  - m_Id: 21219964302102528
+    m_Key: ui.orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21219964327268352
+    m_Key: tip.menu.orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21226704607350784
+    m_Key: colony.col.active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822111215616
+    m_Key: colony.stats.defense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409920
+    m_Key: colony.stats.defense.repelled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409921
+    m_Key: colony.stats.defense.queendeaths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409922
+    m_Key: colony.stats.defense.antscombat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409923
+    m_Key: colony.stats.defense.antswhip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409924
+    m_Key: colony.stats.defense.termiteskilled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409925
+    m_Key: colony.stats.defense.termitesfled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21231822115409926
+    m_Key: colony.stats.defense.stickkilled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21241211744391168
+    m_Key: room.sheet.smelter.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21241211748585472
+    m_Key: room.sheet.forge.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414183350272
+    m_Key: colony.prod.state.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544576
+    m_Key: colony.prod.col.section
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544577
+    m_Key: colony.prod.col.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544578
+    m_Key: colony.prod.col.needs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544579
+    m_Key: colony.prod.col.ants
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544580
+    m_Key: colony.prod.hidden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544581
+    m_Key: colony.prod.hidden.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544582
+    m_Key: colony.prod.show
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544583
+    m_Key: colony.prod.hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544584
+    m_Key: colony.prod.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544585
+    m_Key: colony.prod.now.furnace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544586
+    m_Key: colony.prod.now.anvil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544587
+    m_Key: colony.prod.now.kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544588
+    m_Key: colony.prod.now.hospital
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544589
+    m_Key: colony.prod.now.farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544590
+    m_Key: colony.prod.now.cribs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544591
+    m_Key: colony.prod.now.desks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544592
+    m_Key: colony.prod.now.repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544593
+    m_Key: colony.prod.now.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544594
+    m_Key: colony.prod.now.fortify
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544595
+    m_Key: colony.prod.now.dig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544596
+    m_Key: colony.prod.now.pickitems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544597
+    m_Key: colony.prod.now.harvest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544598
+    m_Key: colony.prod.now.queenfeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544599
+    m_Key: colony.prod.now.nursery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544600
+    m_Key: colony.prod.now.waste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544601
+    m_Key: colony.prod.now.wanted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544602
+    m_Key: colony.prod.now.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544603
+    m_Key: colony.prod.now.idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544604
+    m_Key: colony.prod.item.stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544605
+    m_Key: colony.prod.item.sand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544606
+    m_Key: colony.prod.item.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544607
+    m_Key: colony.prod.item.litter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544608
+    m_Key: colony.prod.item.ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544609
+    m_Key: colony.prod.item.leaf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544610
+    m_Key: colony.prod.item.soil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544611
+    m_Key: colony.prod.item.nutrient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544612
+    m_Key: colony.prod.item.bar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544613
+    m_Key: colony.prod.item.plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544614
+    m_Key: colony.prod.site.furnace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544615
+    m_Key: colony.prod.site.anvil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544616
+    m_Key: colony.prod.site.stove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544617
+    m_Key: colony.prod.site.bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544618
+    m_Key: colony.prod.site.stall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544619
+    m_Key: colony.prod.site.crib
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544620
+    m_Key: colony.prod.site.desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544621
+    m_Key: colony.prod.site.smelting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544622
+    m_Key: colony.prod.site.bar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544623
+    m_Key: colony.prod.site.forging
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544624
+    m_Key: colony.prod.site.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544625
+    m_Key: colony.prod.site.cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544626
+    m_Key: colony.prod.site.cookwait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544627
+    m_Key: colony.prod.site.patient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544628
+    m_Key: colony.prod.site.student
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544629
+    m_Key: colony.prod.site.idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544630
+    m_Key: colony.prod.site.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544631
+    m_Key: colony.prod.site.need
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544632
+    m_Key: colony.prod.site.coming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544633
+    m_Key: colony.prod.site.nostock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544634
+    m_Key: colony.section.cribs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544635
+    m_Key: colony.section.desks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414187544636
+    m_Key: tip.colony.prod.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414191738880
+    m_Key: tip.colony.section.cribs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251414191738881
+    m_Key: tip.colony.section.desks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21251431346442240
+    m_Key: colony.prod.item.stone.U
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240327671808
+    m_Key: colony.prod.now.prey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240331866112
+    m_Key: colony.section.prey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21269240331866113
+    m_Key: tip.colony.section.prey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21313155940454400
+    m_Key: worm.sight
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

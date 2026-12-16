@@ -56,6 +56,7 @@ namespace Fabula.Incrementant.World
         /// são deitadas nelas e a médica as trata até voltarem; a sala não guarda item.
         /// </summary>
         Hospital = 16,
+        // 17 foi a sala da lagarta-amiga (REQ-236, removida em 2026-12-16): não reaproveitar; o save descarta a pintura dela.
     }
 
     /// <summary>Item guardado numa célula (<see cref="PixelGrid.GetStored"/>): o valor do material, ou <see cref="Water"/>.</summary>

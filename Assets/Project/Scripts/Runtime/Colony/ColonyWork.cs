@@ -83,6 +83,20 @@ namespace Fabula.Incrementant.Colony
         /// ordenhar. Parada, a fazendeira faz o trabalho da comum e os pulgões só pingam água.
         /// </summary>
         Farm = 28,
+
+        // Obra dos berços e das carteiras (REQ-231, pedido do desenvolvedor em 2026-12-16), que era da seção Berçário. Levar os
+        // ovos, cuidar das crias e dar aula seguem no Berçário.
+
+        /// <summary>Obra dos berços do berçário: levar folha e terra fofa aos berços em obra.</summary>
+        Cribs = 29,
+        /// <summary>Obra das carteiras da Escola: levar pedra e serapilheira às carteiras em obra.</summary>
+        Desks = 30,
+
+        /// <summary>
+        /// Presas (REQ-233, documento 56): arrancar os segmentos dos corpos de lagarta e minhoca e levar os pedaços
+        /// à rainha, que os come como nutriente. Separada de <see cref="Waste"/> (corpos de cupim e de formiga).
+        /// </summary>
+        Prey = 31,
     }
 
     /// <summary>
@@ -154,7 +168,7 @@ namespace Fabula.Incrementant.Colony
             WorkSection.WasteRoom, WorkSection.NutrientDepot,
             WorkSection.Furnace, WorkSection.Anvil, WorkSection.Kitchen, WorkSection.Hospital,
             WorkSection.Fortify, WorkSection.Repair, WorkSection.LeafRoom, WorkSection.SoilRoom, WorkSection.CorpseCare,
-            WorkSection.PickItems, WorkSection.Farm,
+            WorkSection.PickItems, WorkSection.Farm, WorkSection.Cribs, WorkSection.Desks, WorkSection.Prey,
         };
 
         public static int Count => All.Length;
@@ -163,9 +177,9 @@ namespace Fabula.Incrementant.Colony
         public static readonly WorkSection[] Jobs =
         {
             WorkSection.Dig, WorkSection.Build, WorkSection.Fortify, WorkSection.Repair, WorkSection.PickItems,
-            WorkSection.Harvest, WorkSection.QueenFeed, WorkSection.Nursery, WorkSection.Garden, WorkSection.Dew, WorkSection.Waste,
-            WorkSection.Furnace, WorkSection.Anvil, WorkSection.Kitchen, WorkSection.Hospital, WorkSection.Farm,
-            WorkSection.LeafRoom, WorkSection.SoilRoom, WorkSection.CorpseCare,
+            WorkSection.Harvest, WorkSection.QueenFeed, WorkSection.Nursery, WorkSection.Garden, WorkSection.Dew, WorkSection.Prey,
+            WorkSection.Waste, WorkSection.Furnace, WorkSection.Anvil, WorkSection.Kitchen, WorkSection.Hospital, WorkSection.Farm,
+            WorkSection.Cribs, WorkSection.Desks, WorkSection.LeafRoom, WorkSection.SoilRoom, WorkSection.CorpseCare,
         };
 
         /// <summary>Aba Depósitos do painel: um depósito por linha e a sala de resíduos.</summary>
@@ -214,13 +228,14 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Prioridade padrão da aba Trabalho (REQ-193): a ordem fixa que a operária comum seguia antes das setas (reparo,
-        /// fortificação, obra, ambientes, cuidado, salas, rainha, itens soltos, escavação, coleta e orvalho).
+        /// fortificação, obra, ambientes, cuidado, salas, rainha, itens soltos, escavação, coleta e orvalho). A obra dos berços e
+        /// a das carteiras ficam logo antes do Berçário, onde estavam até o REQ-231.
         /// </summary>
         public static readonly WorkSection[] DefaultJobOrder =
         {
             WorkSection.Repair, WorkSection.Fortify, WorkSection.Build, WorkSection.Furnace, WorkSection.Anvil, WorkSection.Kitchen,
-            WorkSection.Hospital, WorkSection.Farm, WorkSection.Nursery, WorkSection.Garden, WorkSection.LeafRoom, WorkSection.SoilRoom, WorkSection.Waste,
-            WorkSection.CorpseCare, WorkSection.QueenFeed, WorkSection.PickItems, WorkSection.Dig, WorkSection.Harvest, WorkSection.Dew,
+            WorkSection.Hospital, WorkSection.Farm, WorkSection.Cribs, WorkSection.Desks, WorkSection.Nursery, WorkSection.Garden, WorkSection.LeafRoom, WorkSection.SoilRoom, WorkSection.Prey,
+            WorkSection.Waste, WorkSection.CorpseCare, WorkSection.QueenFeed, WorkSection.PickItems, WorkSection.Dig, WorkSection.Harvest, WorkSection.Dew,
         };
 
         readonly bool[] _enabled = new bool[All.Length];
@@ -252,6 +267,13 @@ namespace Fabula.Incrementant.Colony
             }
             Array.Copy(DefaultJobOrder, _jobOrder, _jobOrder.Length);
             Array.Copy(Depots, _depotOrder, _depotOrder.Length);
+            Version++;
+        }
+
+        /// <summary>Só a prioridade da aba Trabalho volta à padrão (botão ORDEM PADRÃO da aba Produção, REQ-231).</summary>
+        public void ResetJobOrder()
+        {
+            Array.Copy(DefaultJobOrder, _jobOrder, _jobOrder.Length);
             Version++;
         }
 
@@ -287,13 +309,34 @@ namespace Fabula.Incrementant.Colony
 
         /// <summary>
         /// Restaura as prioridades do save. Valor desconhecido, repetido ou de outra aba é ignorado; seções que o save não tem
-        /// (saves antigos, seção nova) entram no fim, na ordem padrão.
+        /// (saves antigos, seção nova) entram no fim, na ordem padrão. Exceção: save de antes do REQ-231 (sem a obra dos
+        /// berços) põe a obra dos berços e a das carteiras logo acima do Berçário, a posição em que a obra estava; save de antes
+        /// do REQ-233 (sem a seção Presas) a põe logo acima do desmembramento (<see cref="WorkSection.Waste"/>), como na padrão.
         /// </summary>
         public void RestoreOrder(byte[] jobs, byte[] depots)
         {
             RestoreOrder(_jobOrder, DefaultJobOrder, jobs);
+            if (jobs != null && jobs.Length > 0 && Array.IndexOf(jobs, (byte)WorkSection.Cribs) < 0)
+            {
+                PlaceAbove(WorkSection.Cribs, WorkSection.Nursery);
+                PlaceAbove(WorkSection.Desks, WorkSection.Nursery);
+            }
+            if (jobs != null && jobs.Length > 0 && Array.IndexOf(jobs, (byte)WorkSection.Prey) < 0)
+                PlaceAbove(WorkSection.Prey, WorkSection.Waste);
             RestoreOrder(_depotOrder, Depots, depots);
             Version++;
+        }
+
+        /// <summary>Tira <paramref name="section"/> do lugar e a põe logo acima de <paramref name="below"/> na fila do Trabalho.</summary>
+        void PlaceAbove(WorkSection section, WorkSection below)
+        {
+            int from = Array.IndexOf(_jobOrder, section);
+            if (from < 0 || Array.IndexOf(_jobOrder, below) < 0)
+                return;
+            Array.Copy(_jobOrder, from + 1, _jobOrder, from, _jobOrder.Length - from - 1);
+            int to = Array.IndexOf(_jobOrder, below, 0, _jobOrder.Length - 1);
+            Array.Copy(_jobOrder, to, _jobOrder, to + 1, _jobOrder.Length - 1 - to);
+            _jobOrder[to] = section;
         }
 
         static void RestoreOrder(WorkSection[] order, WorkSection[] defaults, byte[] saved)
@@ -359,7 +402,10 @@ namespace Fabula.Incrementant.Colony
             Array.Copy(_limits, limits, _limits.Length);
         }
 
-        /// <summary>Restaura do save; seções que o save não tem (versões antigas) ficam no padrão.</summary>
+        /// <summary>
+        /// Restaura do save; seções que o save não tem (versões antigas) ficam no padrão. Save de antes do REQ-231 (sem a obra
+        /// dos berços): a obra dos berços e a das carteiras começam ligadas ou paradas como o Berçário, de onde saíram.
+        /// </summary>
         public void Restore(bool[] enabled, int[] limits)
         {
             Reset();
@@ -369,6 +415,8 @@ namespace Fabula.Incrementant.Colony
                 _enabled[i] = enabled[i];
                 _limits[i] = limits[i] < 0 ? Unlimited : limits[i];
             }
+            if (n > (int)WorkSection.Nursery && n <= (int)WorkSection.Cribs)
+                _enabled[(int)WorkSection.Cribs] = _enabled[(int)WorkSection.Desks] = _enabled[(int)WorkSection.Nursery];
             Version++;
         }
     }

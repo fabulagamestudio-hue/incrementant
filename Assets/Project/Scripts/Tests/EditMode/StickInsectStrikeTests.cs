@@ -273,6 +273,26 @@ namespace Fabula.Incrementant.Tests
         }
 
         [Test]
+        public void TheWarriors_AttackIt_BeforeTheSiege()
+        {
+            PixelGrid grid = StickInsectTests.MakeWorld();
+            AntColony colony = StickInsectTests.MakeColony(grid);
+            Ant worker = colony.SpawnAt(AntRole.Worker, 30, 21);
+            for (int x = 10; x < 50; x += 8)
+                colony.SpawnAt(AntRole.Soldier, x, 21);
+            StickInsect insect = colony.SpawnStickInsect(1);
+
+            bool hit = false;
+            for (int i = 0; i < 400 && !insect.Sieging; i++)
+            {
+                Assert.AreNotEqual(AntState.Fighting, worker.State, "A operária só larga o trabalho no cerco.");
+                colony.Tick(Dt);
+                hit |= insect.Health < insect.MaxHealth || colony.CountStickInsectRiders() > 0;
+            }
+            Assert.IsTrue(hit, "As guerreiras sobem e mordem enquanto ele anda até o ponto de onde cava.");
+        }
+
+        [Test]
         public void ANewStickInsect_IsNotProvoked_AndTheFlagSurvivesSaveAndLoad()
         {
             PixelGrid grid = StickInsectTests.MakeWorld();

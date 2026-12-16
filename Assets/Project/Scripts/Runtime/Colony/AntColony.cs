@@ -878,7 +878,8 @@ namespace Fabula.Incrementant.Colony
                     ant.State == AntState.TendingDew || ant.State == AntState.TakingStored || ant.State == AntState.Rescuing ||
                     ant.State == AntState.CarryingCorpse || ant.State == AntState.FeedingBrood || ant.State == AntState.TendingLeaves ||
                     ant.State == AntState.TendingCorpse || ant.State == AntState.Studying || ant.State == AntState.Teaching || ant.State == AntState.Forging ||
-                    ant.State == AntState.Cooking || ant.State == AntState.CarryingAntCorpse || ant.State == AntState.Treating)
+                    ant.State == AntState.Cooking || ant.State == AntState.CarryingAntCorpse || ant.State == AntState.Treating ||
+                    ant.State == AntState.CuttingPrey || ant.State == AntState.CarryingPreyPiece)
                     ant.State = AntState.Idle;
                 // A areia do reparo e o material da fortificação seguem como carga comum (depósito ou despejo).
                 if (ant.State == AntState.Repairing || ant.State == AntState.Fortifying)
@@ -980,6 +981,7 @@ namespace Fabula.Incrementant.Colony
             _harvesters = 0;
             _diggers = 0;
             _dismemberers = 0;
+            _preyTakers = 0;
             _corpseCarriers = 0;
             ResetWasteCounts();
             ResetStorageCounts();
@@ -1026,6 +1028,9 @@ namespace Fabula.Incrementant.Colony
             TickStickInsectClock(deltaTime);
             TickStickInsect(deltaTime);
             TickStickCorpse();
+            TickCaterpillarClock(deltaTime);
+            TickCaterpillar(deltaTime);
+            TickEarthworms(deltaTime);
             Profiler.Add(ProfileStage.TickPrep, stageStart);
             RefreshFields(deltaTime);
             stageStart = SimProfiler.Now();
@@ -1052,6 +1057,7 @@ namespace Fabula.Incrementant.Colony
             if (GameOver)
                 return;
             TickAntCorpses(deltaTime);
+            TickPreyPieces(deltaTime);
             HealAnts(deltaTime);
             TickWaste(deltaTime);
             TickDew(deltaTime);
@@ -1148,6 +1154,8 @@ namespace Fabula.Incrementant.Colony
                 _fetchers++;
             else if (ant.State == AntState.Dismembering && !ant.BedTransfer)
                 _dismemberers++;
+            else if (ant.State == AntState.CuttingPrey)
+                _preyTakers++;
             else if (ant.State == AntState.CarryingCorpse)
                 _corpseCarriers++;
             CountWasteCarrier(ant);
@@ -1169,6 +1177,7 @@ namespace Fabula.Incrementant.Colony
             ReturnFood(ant);
             DropCorpse(ant); // o corpo inteiro na boca fica no chão
             DropAntCorpse(ant); // o corpo de formiga também
+            DropPreyPiece(ant); // e o pedaço de presa
             ant.WorkCall = 0; // não é chamada pelo trabalho (CallIdleAnts) depois de sair
             _ants.RemoveAt(index);
         }
@@ -3353,7 +3362,7 @@ namespace Fabula.Incrementant.Colony
             // em 2026-10-18).
             if (ant.State != AntState.Fighting && !(ant.State == AntState.Studying && !IsUnderAttack(ant)) &&
                 (_groundTermites > 0 && (AntRoles.IsWarrior(ant.Role) || _nestIntruders > 0 || IsUnderAttack(ant)) ||
-                 PostingFor(ant.Role) || _stickInsectEngaged))
+                 PostingFor(ant.Role) || StickInsectCalls(ant) || CaterpillarCalls(ant) || EarthwormCalls(ant)))
                 InterruptForCombat(ant);
 
             ant.Cooldown -= deltaTime * WhipRate(ant);
@@ -3395,6 +3404,12 @@ namespace Fabula.Incrementant.Colony
                     break;
                 case AntState.CarryingAntCorpse:
                     UpdateCarryingAntCorpse(ant);
+                    break;
+                case AntState.CuttingPrey:
+                    UpdateCuttingPrey(ant);
+                    break;
+                case AntState.CarryingPreyPiece:
+                    UpdateCarryingPreyPiece(ant);
                     break;
                 case AntState.TakingStored:
                     UpdateTaking(ant);
@@ -3633,7 +3648,7 @@ namespace Fabula.Incrementant.Colony
 
             // As guerreiras só lutam: fora do ataque, tiram as partes dos cupins mortos.
             if (AntRoles.IsWarrior(role))
-                return TryStartDismember(ant);
+                return TryStartDismember(ant) || TryStartPrey(ant);
 
             // A lixeira vive dos resíduos: corpos de cupim, o cuidado dos pontos de decomposição (logo depois de desmontar,
             // senão ela nunca chega a eles numa colônia cheia; o limite de lixeiras por ponto deixa as demais carregando),
@@ -3641,7 +3656,7 @@ namespace Fabula.Incrementant.Colony
             // pede. Sem nada disso, faz o trabalho da comum.
             Mark(11);
             if (role == AntRole.Midden)
-                return TryStartDismember(ant) || TryStartCorpseCare(ant) || TryStartLoose(ant) || TryStartWasteRestock(ant) ||
+                return TryStartDismember(ant) || TryStartPrey(ant) || TryStartCorpseCare(ant) || TryStartLoose(ant) || TryStartWasteRestock(ant) ||
                        TryStartLeafRoomSupply(ant) || TryStartSoilRoomSupply(ant) || TryStartCare(ant);
 
             // A fazendeira vive na fazenda de pulgões: enche os cochos e ordenha. Sem nada disso, faz o trabalho da comum.
@@ -3776,7 +3791,7 @@ namespace Fabula.Incrementant.Colony
 
             // Corpos de cupim: a comum e a carregadora os desmembram antes de buscar nutriente (as folhas viram planta).
             Mark(19);
-            if (TryStartDismember(ant))
+            if (TryStartDismember(ant) || TryStartPrey(ant))
                 return true;
 
             Mark(20);
@@ -3883,8 +3898,8 @@ namespace Fabula.Incrementant.Colony
                     return _grid.MarkedCount > 0 && Work.IsEnabled(WorkSection.Dig) || _hasSite && Work.IsEnabled(WorkSection.Build);
                 case AntRole.Nurse:
                     return (_nursery.Blocks > 0 && _nursery.Specialists < Desired(_nursery.Blocks) ||
-                            _school.Blocks > 0 && _school.Specialists < Desired(_school.Blocks) || CribWorkWaiting || DeskWorkWaiting) &&
-                           Work.IsEnabled(WorkSection.Nursery);
+                            _school.Blocks > 0 && _school.Specialists < Desired(_school.Blocks)) && Work.IsEnabled(WorkSection.Nursery) ||
+                           CribWorkWaiting && Work.IsEnabled(WorkSection.Cribs) || DeskWorkWaiting && Work.IsEnabled(WorkSection.Desks);
 
                 case AntRole.Gardener:
                     return _garden.Blocks > 0 && _garden.Specialists < Desired(_garden.Blocks) && Work.IsEnabled(WorkSection.Garden);

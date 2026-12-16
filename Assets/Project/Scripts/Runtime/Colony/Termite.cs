@@ -153,9 +153,21 @@ namespace Fabula.Incrementant.Colony
             Duration = duration;
         }
 
-        /// <summary>Cuspe num ponto do bicho-pau (REQ-132): fere o bicho-pau ao chegar, se ele ainda estiver no mapa.</summary>
-        public SpitShot(int fromX, int fromY, int toX, int toY, float duration, float damageFactor)
+        /// <summary>Cuspe num ponto da lagarta (REQ-234) em vez do bicho-pau (sem <see cref="Target"/>).</summary>
+        public readonly bool AtCaterpillar;
+
+        /// <summary>Cuspe num ponto de uma minhoca à vista (REQ-235).</summary>
+        public readonly bool AtEarthworm;
+
+        /// <summary>
+        /// Cuspe num ponto do bicho-pau (REQ-132) ou, com <paramref name="atCaterpillar"/>, da lagarta (REQ-234): fere quem
+        /// estiver no mapa ao chegar.
+        /// </summary>
+        public SpitShot(int fromX, int fromY, int toX, int toY, float duration, float damageFactor, bool atCaterpillar = false,
+                         bool atEarthworm = false)
         {
+            AtCaterpillar = atCaterpillar;
+            AtEarthworm = atEarthworm;
             DamageFactor = damageFactor;
             FromX = fromX;
             FromY = fromY;

@@ -60,6 +60,15 @@ namespace Fabula.Incrementant.Colony
         readonly bool[] _postTriggered = new bool[PixelGrid.GuardPostKinds];
         readonly int[] _postMinX = new int[PixelGrid.GuardPostKinds];
         readonly int[] _postMaxX = new int[PixelGrid.GuardPostKinds];
+        readonly int[] _postMinY = new int[PixelGrid.GuardPostKinds];
+        readonly int[] _postMaxY = new int[PixelGrid.GuardPostKinds];
+        // Lugares já dados em cada posto: a próxima guerreira recebe o seguinte de uma sequência que espalha por igual
+        // (proporção áurea sobre os lugares em ordem de X), em vez de um sorteio que juntava várias no mesmo trecho.
+        readonly int[] _postSlotCounter = new int[PixelGrid.GuardPostKinds];
+        // Caminho até o lugar quando o passo direto trava (degrau, buraco): busca em largura no entorno do posto.
+        int[] _guardPathDist = new int[0];
+        readonly Queue<int> _guardPathQueue = new Queue<int>();
+        const int GuardPathMargin = 8;
         // Células caminháveis de cada posto: a origem do campo e os lugares onde cada formiga espera (espalhadas, não na borda).
         readonly List<int>[] _postSpots = { null, new List<int>(), new List<int>() };
         readonly FlowField[] _postFields = new FlowField[PixelGrid.GuardPostKinds];
@@ -328,7 +337,11 @@ namespace Fabula.Incrementant.Colony
         /// </summary>
         void RefreshGuardPosts()
         {
-            bool raid = _nestIntruders == 0 && (RaidState == RaidState.Warning || RaidState == RaidState.Active && _liveTermites > 0);
+            StickInsect insect = StickInsect;
+            // O bicho-pau também chama a prontidão (pedido do desenvolvedor em 2026-12-16): do alerta dele até o cerco começar.
+            bool stickComing = StickInsectWarning || insect != null && !insect.Provoked;
+            bool raid = _nestIntruders == 0 &&
+                        (RaidState == RaidState.Warning || RaidState == RaidState.Active && _liveTermites > 0 || stickComing);
             for (byte kind = GuardPosts.Soldier; kind <= GuardPosts.Spitter; kind++)
             {
                 bool ready = kind == GuardPosts.Soldier ? Effects.SoldierReadiness : Effects.SpitterReadiness;
@@ -340,6 +353,17 @@ namespace Fabula.Incrementant.Colony
                 if (!wanted || _postSpots[kind].Count == 0)
                     continue;
                 int range = RaidSettings.GuardRange;
+                // Bicho-pau na área a GuardRange células em X do posto (ou já no cerco): o posto é liberado e elas o atacam
+                // antes de ele chegar ao ponto de onde cava.
+                if (insect != null && _stickInsectEngaged)
+                {
+                    float half = RaidSettings.StickInsectSize.x * 0.5f;
+                    if (insect.Provoked || insect.X + half >= _postMinX[kind] - range && insect.X - half <= _postMaxX[kind] + range)
+                    {
+                        _postTriggered[kind] = true;
+                        continue;
+                    }
+                }
                 foreach (Termite t in _termites)
                 {
                     if (t.OnGround && t.X >= _postMinX[kind] - range && t.X <= _postMaxX[kind] + range)
@@ -349,6 +373,38 @@ namespace Fabula.Incrementant.Colony
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Faixa em X que o posto de vigia do tipo <paramref name="kind"/> vigia: de todas as áreas pintadas dele, da primeira à
+        /// última coluna, mais <see cref="RaidSettings.GuardRange"/> de cada lado (o gatilho de <see cref="RefreshGuardPosts"/>).
+        /// <c>false</c> sem posto pintado. Varre a grade: chame só quando a ficha do posto pede.
+        /// </summary>
+        public bool TryGetGuardSight(byte kind, out int minX, out int maxX)
+        {
+            minX = int.MaxValue;
+            maxX = int.MinValue;
+            for (int cy = 0; cy < _grid.ChunkRows; cy++)
+            for (int cx = 0; cx < _grid.ChunkColumns; cx++)
+            {
+                if (_grid.GetChunkGuardPostCount(cx, cy) == 0)
+                    continue;
+                int x0 = cx << PixelGrid.ChunkShift, y0 = cy << PixelGrid.ChunkShift;
+                int x1 = Mathf.Min(_grid.Width, x0 + PixelGrid.ChunkSize), y1 = Mathf.Min(_grid.Height, y0 + PixelGrid.ChunkSize);
+                for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    if (_grid.GetGuardPost(x, y) != kind)
+                        continue;
+                    minX = Mathf.Min(minX, x);
+                    maxX = Mathf.Max(maxX, x);
+                }
+            }
+            if (minX > maxX)
+                return false;
+            minX -= RaidSettings.GuardRange;
+            maxX += RaidSettings.GuardRange;
+            return true;
         }
 
         /// <summary>A prontidão vale agora para o papel (soldado ou cuspideira com a câmara, o posto pintado e o ataque vindo).</summary>
@@ -374,6 +430,8 @@ namespace Fabula.Incrementant.Colony
                 any = true;
                 _postMinX[kind] = int.MaxValue;
                 _postMaxX[kind] = int.MinValue;
+                _postMinY[kind] = int.MaxValue;
+                _postMaxY[kind] = int.MinValue;
                 for (int cy = 0; cy < _grid.ChunkRows; cy++)
                 for (int cx = 0; cx < _grid.ChunkColumns; cx++)
                 {
@@ -388,11 +446,16 @@ namespace Fabula.Incrementant.Colony
                             continue;
                         _postMinX[kind] = Mathf.Min(_postMinX[kind], x);
                         _postMaxX[kind] = Mathf.Max(_postMaxX[kind], x);
+                        _postMinY[kind] = Mathf.Min(_postMinY[kind], y);
+                        _postMaxY[kind] = Mathf.Max(_postMaxY[kind], y);
                         int i = _grid.ToIndex(x, y);
                         if (_walkability.IsWalkableAt(i))
                             spots.Add(i);
                     }
                 }
+                // Em ordem de X (depois Y): a sequência dos lugares (_postSlotCounter) espalha as guerreiras ao longo do posto.
+                int width = _grid.Width;
+                spots.Sort((a, b) => a % width != b % width ? a % width - b % width : a / width - b / width);
                 _postFields[kind] ??= new FlowField(_grid.Width, _grid.Height, _fieldScratch);
                 UpdateField(_postFields[kind], spots);
             }
@@ -436,6 +499,7 @@ namespace Fabula.Incrementant.Colony
                 case AntState.BringingSoil:
                 case AntState.CarryingCorpse:
                 case AntState.CarryingAntCorpse:
+                case AntState.CarryingPreyPiece:
                     return true;
                 default:
                     return false;
@@ -448,6 +512,7 @@ namespace Fabula.Incrementant.Colony
         void BeginRaid()
         {
             RaidState = RaidState.Active;
+            _queenDiedThisRaid = false;
             Emit(SfxId.RaidStart);
             RaidObjective = RaidObjective.Brood;
             _stallTimer = 0f;
@@ -611,6 +676,7 @@ namespace Fabula.Incrementant.Colony
         {
             RaidState = RaidState.Calm;
             RaidsSurvived++;
+            CountRaidOutcome();
             Emit(SfxId.RaidEnd);
             Tree.SoldiersAvailable = true;
             _raidTimer = RollRaidInterval();
@@ -1580,6 +1646,8 @@ namespace Fabula.Incrementant.Colony
             BuildWasteField();
             // Antes da saída sem cupins: no aviso ainda não há cupim, e a prontidão já leva as guerreiras aos postos.
             BuildPostFields();
+            // Corpos de presa (REQ-233): campo próprio, da seção Presas, refeito em toda rodada destes campos.
+            BuildPreyField();
             if (_termites.Count == 0 && !_stickInsectEngaged && StickCorpse == null && _antCorpses.Count == 0)
             {
                 if (!_raidFieldsIdle)
@@ -1612,8 +1680,9 @@ namespace Fabula.Incrementant.Colony
             UpdateField(_combatField, _raidSources);
             _raidSources.Clear();
 
-            // Cupim no chão e bicho-pau no cerco ao mesmo tempo: as não caçadoras precisam de um caminho até ele.
-            if (_groundTermites > 0 && _stickInsectEngaged)
+            // Cupim no chão e bicho-pau no cerco ao mesmo tempo, ou ele ainda antes do cerco (só as guerreiras vão a ele): o
+            // campo do combate aponta para outro alvo, e quem vai ao bicho-pau precisa de um caminho próprio.
+            if (UsesStickInsectField)
             {
                 _raidSourceSeen.Clear();
                 CollectStickInsectSources();
@@ -1779,8 +1848,9 @@ namespace Fabula.Incrementant.Colony
             // Bicho-pau na área e nenhum cupim no chão: o campo aponta só para ele (REQ-132). Com os corpos (de cupim ou de
             // formiga) também nas origens, quem luta descia até um corpo, tomava a origem por "chegou ao bicho-pau", dava um
             // passo rumo a ele e voltava: vai e vem sem fim (save do desenvolvedor, 2026-12-08). Todas lutam, então ninguém
-            // retiraria os corpos agora; eles voltam às origens quando a luta acaba.
-            if (_groundTermites == 0 && _stickInsectEngaged)
+            // retiraria os corpos agora; eles voltam às origens quando a luta acaba. Antes do cerco só as guerreiras lutam, pelo
+            // campo próprio dele (_stickInsectField), e os corpos seguem nas origens para quem os retira.
+            if (_groundTermites == 0 && _stickInsectAllHands)
             {
                 CollectStickInsectSources();
                 return;
@@ -1913,11 +1983,25 @@ namespace Fabula.Incrementant.Colony
                 return;
             if (_groundTermites == 0)
             {
-                // Bicho-pau na área (REQ-132): todas vão a ele, como com o cupim dentro do ninho.
-                if (_stickInsectEngaged)
+                // Bicho-pau na área (REQ-132): as guerreiras vão a ele; no cerco, todas, como com o cupim dentro do ninho.
+                if (StickInsectCalls(ant))
                 {
                     ant.OnGuard = false;
                     FightStickInsect(ant);
+                    return;
+                }
+                // Lagarta na área (REQ-234): soldado e cuspideira caçam; sem eles, a cortadeira encostada morde.
+                if (CaterpillarCalls(ant))
+                {
+                    ant.OnGuard = false;
+                    FightCaterpillar(ant);
+                    return;
+                }
+                // Minhoca à vista (REQ-235): quem está a até 3 passos morde; soldado e cuspideira descem até ela.
+                if (EarthwormCalls(ant))
+                {
+                    ant.OnGuard = false;
+                    FightEarthworm(ant);
                     return;
                 }
                 ant.State = AntState.Idle;
@@ -1958,7 +2042,7 @@ namespace Fabula.Incrementant.Colony
             {
                 // Bicho-pau no cerco ao mesmo tempo: quem não caça cupim vai a ele. Voltar a ociosa aqui fazia a formiga ser
                 // puxada de novo para a luta no passo seguinte, sem nunca agir (relato do desenvolvedor em 2026-12-09).
-                if (_stickInsectEngaged)
+                if (StickInsectCalls(ant))
                 {
                     FightStickInsect(ant);
                     return;
@@ -2132,7 +2216,14 @@ namespace Fabula.Incrementant.Colony
                     continue;
                 _spits.RemoveAt(i);
                 float dealt = RaidSettings.SpitDamage * spit.DamageFactor;
-                if (spit.Target == null)
+                if (spit.Target == null && spit.AtEarthworm)
+                {
+                    if (!HitEarthwormNear(spit.ToX, spit.ToY, dealt))
+                        continue;
+                }
+                else if (spit.Target == null && spit.AtCaterpillar)
+                    HitCaterpillar(dealt, new Vector2(spit.ToX + 0.5f, spit.ToY + 0.5f));
+                else if (spit.Target == null)
                     HitStickInsect(dealt, new Vector2(spit.ToX, spit.ToY));
                 else if (spit.Target.OnGround)
                     HitTermite(spit.Target, dealt);
@@ -2155,6 +2246,12 @@ namespace Fabula.Incrementant.Colony
                 ant.OnGuard = true;
                 return true;
             }
+            // O bicho-pau à vista do posto: a cuspideira já cospe nele dali.
+            if (AntRoles.Spits(ant.Role) && _stickInsectEngaged && StickInsect != null && TrySpitAtStickInsect(ant, StickInsect))
+            {
+                ant.OnGuard = true;
+                return true;
+            }
             if (_postTriggered[kind] || TermiteInReach(ant.X, ant.Y) != null)
             {
                 ReleaseGuard(ant);
@@ -2170,9 +2267,10 @@ namespace Fabula.Incrementant.Colony
                 WanderHome(ant);
                 return true;
             }
-            // Cada uma espera num lugar próprio do posto (sorteado uma vez), para não se amontoarem na borda mais perto.
+            // Cada uma espera num lugar próprio do posto, para não se amontoarem na borda mais perto: a sequência áurea sobre os
+            // lugares em ordem de X espalha por igual, com qualquer número de guerreiras (pedido do desenvolvedor em 2026-12-16).
             if (ant.GuardGroup < 0 || ant.GuardGroup >= spots.Count)
-                ant.GuardGroup = _rng.Next(spots.Count);
+                ant.GuardGroup = NextGuardSlot(kind, spots.Count);
             int spot = spots[ant.GuardGroup];
             int sx = spot % _grid.Width, sy = spot / _grid.Width;
             if (ant.X == sx && ant.Y == sy)
@@ -2180,13 +2278,85 @@ namespace Fabula.Incrementant.Colony
                 Hold(ant);
                 return true;
             }
-            bool inside = _grid.GetGuardPost(ant.X, ant.Y) == kind;
-            if (!inside && d > 0 && StepDownhill(ant, post))
+            // Longe do posto, desce o campo até ele. Perto (no retângulo do posto com folga), vai direto ao lugar: o campo leva à
+            // célula pintada mais perto, e num posto com falhas na pintura isso a devolvia a cada passo para a borda de onde
+            // tinha saído, num vai e vem sem fim (quicksave do desenvolvedor em 2026-12-16).
+            bool outside = _grid.GetGuardPost(ant.X, ant.Y) != kind;
+            if (outside && d > 0 && !NearGuardPost(ant, kind) && StepDownhill(ant, post))
                 return true;
-            if (StepTowardsCell(ant, sx, sy, keepQueenRoom: false))
+            if (StepTowardsCell(ant, sx, sy, keepQueenRoom: false) || StepAlongGuardPath(ant, kind, sx, sy))
                 return true;
+            if (outside && d > 0 && StepDownhill(ant, post))
+                return true;
+            // Sem caminho até o lugar: fica com o seguinte da sequência.
+            ant.GuardGroup = NextGuardSlot(kind, spots.Count);
             Hold(ant);
             return true;
+        }
+
+        int NextGuardSlot(byte kind, int count)
+        {
+            float f = _postSlotCounter[kind]++ * 0.618034f;
+            return Mathf.Clamp((int)((f - Mathf.Floor(f)) * count), 0, count - 1);
+        }
+
+        /// <summary>
+        /// O passo direto até o lugar travou (degrau, buraco, planta): busca em largura do lugar até a formiga, pelas células
+        /// caminháveis do retângulo do posto com <see cref="GuardPathMargin"/> de folga, e dá o passo que encurta o caminho.
+        /// <c>false</c> se ela está fora do retângulo ou não há caminho.
+        /// </summary>
+        bool NearGuardPost(Ant ant, byte kind) =>
+            ant.X >= _postMinX[kind] - GuardPathMargin && ant.X <= _postMaxX[kind] + GuardPathMargin &&
+            ant.Y >= _postMinY[kind] - GuardPathMargin && ant.Y <= _postMaxY[kind] + GuardPathMargin;
+
+        bool StepAlongGuardPath(Ant ant, byte kind, int sx, int sy)
+        {
+            int x0 = Mathf.Max(0, _postMinX[kind] - GuardPathMargin), x1 = Mathf.Min(_grid.Width - 1, _postMaxX[kind] + GuardPathMargin);
+            int y0 = Mathf.Max(0, _postMinY[kind] - GuardPathMargin), y1 = Mathf.Min(_grid.Height - 1, _postMaxY[kind] + GuardPathMargin);
+            if (ant.X < x0 || ant.X > x1 || ant.Y < y0 || ant.Y > y1 || sx < x0 || sx > x1 || sy < y0 || sy > y1)
+                return false;
+            int w = x1 - x0 + 1, h = y1 - y0 + 1;
+            if (_guardPathDist.Length < w * h)
+                _guardPathDist = new int[w * h];
+            for (int i = 0; i < w * h; i++)
+                _guardPathDist[i] = -1;
+            _guardPathQueue.Clear();
+            int start = (sy - y0) * w + (sx - x0);
+            _guardPathDist[start] = 0;
+            _guardPathQueue.Enqueue(start);
+            int antCell = (ant.Y - y0) * w + (ant.X - x0);
+            while (_guardPathQueue.Count > 0 && _guardPathDist[antCell] < 0)
+            {
+                int c = _guardPathQueue.Dequeue();
+                int cx = c % w + x0, cy = c / w + y0;
+                for (int k = 0; k < 8; k++)
+                {
+                    int nx = cx + AntNavigation.Dx[k], ny = cy + AntNavigation.Dy[k];
+                    if (nx < x0 || nx > x1 || ny < y0 || ny > y1)
+                        continue;
+                    int n = (ny - y0) * w + (nx - x0);
+                    if (_guardPathDist[n] >= 0 || !AntNavigation.IsWalkable(_grid, nx, ny))
+                        continue;
+                    _guardPathDist[n] = _guardPathDist[c] + 1;
+                    _guardPathQueue.Enqueue(n);
+                }
+            }
+            int here = _guardPathDist[antCell];
+            if (here <= 0)
+                return false;
+            for (int k = 0; k < 8; k++)
+            {
+                int nx = ant.X + AntNavigation.Dx[k], ny = ant.Y + AntNavigation.Dy[k];
+                if (nx < x0 || nx > x1 || ny < y0 || ny > y1)
+                    continue;
+                int d = _guardPathDist[(ny - y0) * w + (nx - x0)];
+                if (d >= 0 && d < here)
+                {
+                    MoveTo(ant, k);
+                    return true;
+                }
+            }
+            return false;
         }
 
         void ReleaseGuard(Ant ant)

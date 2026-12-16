@@ -12,13 +12,12 @@ using UnityEngine.UI;
 namespace Fabula.Incrementant.UI
 {
     /// <summary>
-    /// Painel da colônia (botão à esquerda do sino), com sete abas: Estatísticas (formigas por papel, seção de trabalho e
+    /// Painel da colônia (botão à esquerda do sino), com cinco abas: Estatísticas (formigas por papel, seção de trabalho e
     /// lugar, e a produção por segundo), Atributos (os números de agora: chance de render de cada bloco, velocidade, tempo de
     /// trabalho e carga por tipo, nutrientes e crias), Trabalho (ligar, parar e limitar cada seção de <see cref="WorkPolicy.Jobs"/>, por
     /// "-"/"+" ou slider; a ocupação da rainha fica no <see cref="QueenPanel"/> desde o REQ-206) e Depósitos (o
-    /// mesmo controle para cada depósito e a sala de resíduos, <see cref="WorkPolicy.Depots"/>) e Escola (pedidos de troca de
-    /// classe, em <c>ColonyPanel.School.cs</c>) e Destinos (ordem e destinos ligados de cada recurso, em
-    /// <c>ColonyPanel.Routes.cs</c>) e Produção (o que a fundição e a forja produzem, em <c>ColonyPanel.Production.cs</c>). Só lê e muda
+    /// mesmo controle para cada depósito e a sala de resíduos, <see cref="WorkPolicy.Depots"/>, na mesma aba) e Destinos (ordem e destinos ligados de cada recurso, em
+    /// <c>ColonyPanel.Routes.cs</c>) e Produção (a fila do Trabalho com o que cada seção faz e pede, em <c>ColonyPanel.Production.cs</c>, REQ-231). Os pedidos da Escola ficam na ficha da sala (<see cref="SchoolSheet"/>, REQ-228). Só lê e muda
     /// <see cref="AntColony"/>; quem abre e fecha é o <see cref="AntFarmHud"/>. A hierarquia é montada por
     /// <c>Incrementant/Setup/Montar HUD da partida</c>.
     /// </summary>
@@ -32,14 +31,11 @@ namespace Fabula.Incrementant.UI
         [SerializeField] Image _statsTabImage;
         [SerializeField] Button _settingsTab;
         [SerializeField] Image _settingsTabImage;
-        [SerializeField] Button _depotsTab;
-        [SerializeField] Image _depotsTabImage;
         [SerializeField] Button _attributesTab;
         [SerializeField] Image _attributesTabImage;
         [SerializeField] GameObject _statsPage;
-        [Tooltip("Aba Trabalho (o nome do campo é de quando era a única aba de configurações).")]
+        [Tooltip("Aba Trabalho, com as seções e os depósitos (o nome do campo é de quando era a única aba de configurações).")]
         [SerializeField] GameObject _settingsPage;
-        [SerializeField] GameObject _depotsPage;
         [SerializeField] GameObject _attributesPage;
         [SerializeField] Sprite _tabActive;
         [SerializeField] Sprite _tabInactive;
@@ -52,7 +48,7 @@ namespace Fabula.Incrementant.UI
         [Header("Atributos (três colunas de texto)")]
         [SerializeField] Text[] _attributeColumns;
 
-        [Header("Trabalho e Depósitos: uma linha por seção, na ordem de WorkPolicy.All (cada uma na página do seu grupo)")]
+        [Header("Trabalho: uma linha por seção, na ordem de WorkPolicy.All (seções de trabalho e depósitos na mesma rolagem)")]
         [SerializeField] Button[] _toggles;
         [SerializeField] Image[] _toggleImages;
         [SerializeField] Text[] _sectionLabels;
@@ -66,10 +62,6 @@ namespace Fabula.Incrementant.UI
         [SerializeField] RectTransform[] _sectionRows;
         [SerializeField] Button[] _moveUp;
         [SerializeField] Button[] _moveDown;
-        [Tooltip("TUDO ATIVO da aba Trabalho.")]
-        [SerializeField] Button _reset;
-        [Tooltip("TUDO ATIVO da aba Depósitos.")]
-        [SerializeField] Button _depotsReset;
         [SerializeField] Sprite _toggleOn;
         [SerializeField] Sprite _toggleOff;
 
@@ -98,7 +90,7 @@ namespace Fabula.Incrementant.UI
         // Versão do WorkPolicy da última arrumação das linhas pela prioridade (-1 = arrumar na próxima atualização).
         int _orderedVersion = -1;
 
-        enum Page { Stats, Work, Depots, Attributes, School, Routes, Production }
+        enum Page { Stats, Work, Attributes, Routes, Production }
 
         /// <summary>Blocos com linha de aproveitamento (<see cref="UpgradeCatalog.BlockLineOf"/>), um por linha, na ordem da árvore.</summary>
         static readonly CellMaterial[] YieldBlocks =
@@ -109,7 +101,7 @@ namespace Fabula.Incrementant.UI
 
         public const int AttributeColumnCount = 3;
 
-        /// <summary>Topo da primeira linha das abas Trabalho e Depósitos e o passo entre linhas; o setup do HUD usa as mesmas medidas.</summary>
+        /// <summary>Topo da primeira linha da aba Trabalho e o passo entre linhas; o setup do HUD usa as mesmas medidas.</summary>
         public const float SectionRowTop = 36f, SectionRowStep = 56f;
 
         int Sections => WorkPolicy.Count;
@@ -120,14 +112,14 @@ namespace Fabula.Incrementant.UI
         void Awake()
         {
             int n = Sections;
-            _valid = _game != null && _close != null && _statsTab != null && _settingsTab != null && _depotsTab != null &&
-                     _statsTabImage != null && _settingsTabImage != null && _depotsTabImage != null && _statsPage != null &&
-                     _settingsPage != null && _depotsPage != null && _antsColumn != null && _workColumn != null &&
+            _valid = _game != null && _close != null && _statsTab != null && _settingsTab != null &&
+                     _statsTabImage != null && _settingsTabImage != null && _statsPage != null &&
+                     _settingsPage != null && _antsColumn != null && _workColumn != null &&
                      _placesColumn != null && _attributesTab != null && _attributesTabImage != null && _attributesPage != null &&
-                     Has(_attributeColumns, AttributeColumnCount) && _reset != null && _depotsReset != null &&
+                     Has(_attributeColumns, AttributeColumnCount) &&
                      Has(_toggles, n) && Has(_toggleImages, n) && Has(_sectionLabels, n) && Has(_sectionNow, n) &&
                      Has(_minus, n) && Has(_plus, n) && Has(_limitSliders, n) && Has(_limits, n) && Has(_sectionRows, n) &&
-                     Has(_moveUp, n) && Has(_moveDown, n) && SchoolValid() && RoutesValid() && ProductionValid();
+                     Has(_moveUp, n) && Has(_moveDown, n) && RoutesValid() && ProductionValid();
             if (!_valid)
             {
                 Debug.LogError($"{name}: ColonyPanel com referências faltando (rode Incrementant/Setup/Montar HUD da partida).", this);
@@ -154,9 +146,16 @@ namespace Fabula.Incrementant.UI
                 _upHandlers[i] = () => Move(section, -1);
                 _downHandlers[i] = () => Move(section, +1);
             }
-            InitSchool();
             InitRoutes();
             InitProduction();
+        }
+
+        static void Bind(Button button, UnityAction action, bool bind)
+        {
+            if (bind)
+                button.onClick.AddListener(action);
+            else
+                button.onClick.RemoveListener(action);
         }
 
         static bool Has<T>(T[] array, int length) where T : class
@@ -178,10 +177,7 @@ namespace Fabula.Incrementant.UI
             _close.onClick.AddListener(Close);
             _statsTab.onClick.AddListener(ShowStats);
             _settingsTab.onClick.AddListener(ShowWork);
-            _depotsTab.onClick.AddListener(ShowDepots);
             _attributesTab.onClick.AddListener(ShowAttributes);
-            _reset.onClick.AddListener(ResetJobs);
-            _depotsReset.onClick.AddListener(ResetDepots);
             for (int i = 0; i < Sections; i++)
             {
                 _toggles[i].onClick.AddListener(_toggleHandlers[i]);
@@ -192,7 +188,6 @@ namespace Fabula.Incrementant.UI
                 _moveDown[i].onClick.AddListener(_downHandlers[i]);
             }
             _orderedVersion = -1;
-            BindSchool(true);
             BindRoutes(true);
             BindProduction(true);
             ShowPage(_page);
@@ -205,10 +200,7 @@ namespace Fabula.Incrementant.UI
             _close.onClick.RemoveListener(Close);
             _statsTab.onClick.RemoveListener(ShowStats);
             _settingsTab.onClick.RemoveListener(ShowWork);
-            _depotsTab.onClick.RemoveListener(ShowDepots);
             _attributesTab.onClick.RemoveListener(ShowAttributes);
-            _reset.onClick.RemoveListener(ResetJobs);
-            _depotsReset.onClick.RemoveListener(ResetDepots);
             for (int i = 0; i < Sections; i++)
             {
                 _toggles[i].onClick.RemoveListener(_toggleHandlers[i]);
@@ -218,12 +210,11 @@ namespace Fabula.Incrementant.UI
                 _moveUp[i].onClick.RemoveListener(_upHandlers[i]);
                 _moveDown[i].onClick.RemoveListener(_downHandlers[i]);
             }
-            BindSchool(false);
             BindRoutes(false);
             BindProduction(false);
         }
 
-        /// <summary>Dicas dos controles das abas Trabalho e Depósitos (o <see cref="HudTooltips"/> é do HUD).</summary>
+        /// <summary>Dicas dos controles da aba Trabalho (seções e depósitos) (o <see cref="HudTooltips"/> é do HUD).</summary>
         public void AttachTooltips(HudTooltips tooltips)
         {
             if (!_valid)
@@ -237,9 +228,6 @@ namespace Fabula.Incrementant.UI
                 tooltips.Attach(_moveUp[i], () => Loc.T("tip.colony.up"));
                 tooltips.Attach(_moveDown[i], () => Loc.T("tip.colony.down"));
             }
-            tooltips.Attach(_reset, () => Loc.T("tip.colony.reset"));
-            tooltips.Attach(_depotsReset, () => Loc.T("tip.colony.reset"));
-            AttachSchoolTooltips(tooltips);
             AttachRouteTooltips(tooltips);
             AttachProductionTooltips(tooltips);
         }
@@ -255,7 +243,10 @@ namespace Fabula.Incrementant.UI
             switch (action)
             {
                 case AlertAction.Work: ShowPage(Page.Work); break;
-                case AlertAction.Depots: ShowPage(Page.Depots); break;
+                case AlertAction.Depots:
+                    ShowPage(Page.Work);
+                    ScrollToDepots();
+                    break;
                 case AlertAction.Routes: ShowPage(Page.Routes); break;
                 case AlertAction.Production: ShowPage(Page.Production); break;
             }
@@ -283,30 +274,38 @@ namespace Fabula.Incrementant.UI
 
         void ShowWork() => ShowPage(Page.Work);
 
-        void ShowDepots() => ShowPage(Page.Depots);
+        /// <summary>Aviso de depósito: a lista da aba Trabalho rola até o primeiro depósito.</summary>
+        void ScrollToDepots()
+        {
+            RectTransform firstDepot = _sectionRows[(int)WorkPolicy.Depots[0]];
+            ScrollRect scroll = firstDepot.GetComponentInParent<ScrollRect>();
+            if (scroll == null)
+                return;
+            RectTransform content = scroll.content;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+            float hidden = content.rect.height - scroll.viewport.rect.height;
+            if (hidden <= 0f)
+                return;
+            // O primeiro depósito vem uma linha por seção de trabalho abaixo do topo.
+            float offset = WorkPolicy.Jobs.Length * SectionRowStep;
+            scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(offset / hidden);
+        }
 
         void ShowAttributes() => ShowPage(Page.Attributes);
 
-        void ShowSchool() => ShowPage(Page.School);
-
         void ShowPage(Page page)
         {
-            CloseSchoolRoleList();
             _page = page;
             _statsPage.SetActive(page == Page.Stats);
             _settingsPage.SetActive(page == Page.Work);
-            _depotsPage.SetActive(page == Page.Depots);
             _attributesPage.SetActive(page == Page.Attributes);
-            _schoolPage.SetActive(page == Page.School);
             _routesPage.SetActive(page == Page.Routes);
             _productionPage.SetActive(page == Page.Production);
             if (_tabActive != null && _tabInactive != null)
             {
                 _statsTabImage.sprite = page == Page.Stats ? _tabActive : _tabInactive;
                 _settingsTabImage.sprite = page == Page.Work ? _tabActive : _tabInactive;
-                _depotsTabImage.sprite = page == Page.Depots ? _tabActive : _tabInactive;
                 _attributesTabImage.sprite = page == Page.Attributes ? _tabActive : _tabInactive;
-                _schoolTabImage.sprite = page == Page.School ? _tabActive : _tabInactive;
                 _routesTabImage.sprite = page == Page.Routes ? _tabActive : _tabInactive;
                 _productionTabImage.sprite = page == Page.Production ? _tabActive : _tabInactive;
             }
@@ -372,20 +371,6 @@ namespace Fabula.Incrementant.UI
             _nextRefresh = 0f;
         }
 
-        void ResetJobs() => ResetSections(WorkPolicy.Jobs);
-
-        void ResetDepots() => ResetSections(WorkPolicy.Depots);
-
-        /// <summary>TUDO ATIVO de cada aba: só as seções dela.</summary>
-        void ResetSections(WorkSection[] sections)
-        {
-            AntColony colony = _game.Colony;
-            if (colony == null)
-                return;
-            colony.Work.Reset(sections);
-            _nextRefresh = 0f;
-        }
-
         void Update()
         {
             AntColony colony = _game.Colony;
@@ -397,17 +382,17 @@ namespace Fabula.Incrementant.UI
             if (_orderedVersion != colony.Work.Version)
             {
                 _orderedVersion = colony.Work.Version;
-                OrderRows(colony.Work.JobOrder);
-                OrderRows(colony.Work.DepotOrder);
+                OrderRows(colony.Work.JobOrder, 0);
+                // Logo depois das seções de trabalho, na mesma lista.
+                OrderRows(colony.Work.DepotOrder, WorkPolicy.Jobs.Length);
             }
             if (_page == Page.Work)
+            {
                 RefreshSections(colony, WorkPolicy.Jobs);
-            else if (_page == Page.Depots)
                 RefreshSections(colony, WorkPolicy.Depots);
+            }
             else if (_page == Page.Attributes)
                 RefreshAttributes(colony);
-            else if (_page == Page.School)
-                RefreshSchool(colony);
             else if (_page == Page.Routes)
                 RefreshRoutes(colony);
             else if (_page == Page.Production)
@@ -443,12 +428,7 @@ namespace Fabula.Incrementant.UI
                     AddCount(Loc.T(SectionKey(section)), _census.Sections[(int)section]);
             }
             CountBlock(Loc.T("colony.stats.work"));
-            Title(Loc.T("colony.stats.queen"));
-            _text.Append(QueenJobStats(colony.QueenJob)).Append('\n');
-            Muted(Loc.T(PlaceKey(colony.QueenPlace)));
-            if (colony.Recalled)
-                _text.Append('\n').Append(Loc.T("colony.stats.recalled")).Append('\n');
-            _workColumn.text = _text.ToString();
+            string work = _text.ToString();
 
             _text.Clear();
             foreach (ColonyPlace place in Places)
@@ -459,7 +439,43 @@ namespace Fabula.Incrementant.UI
             RateLine(colony, ref rateTitle, "colony.rate.grown", ColonyRates.Counter.NutrientsGrown);
             RateLine(colony, ref rateTitle, "colony.rate.harvest", ColonyRates.Counter.PlantsHarvested);
             RateLine(colony, ref rateTitle, "colony.rate.soil", ColonyRates.Counter.SoilDumped);
-            _placesColumn.text = _text.ToString();
+            string places = _text.ToString();
+
+            // DEFESA e RAINHA vão, cada um, para a coluna (do meio ou da direita) que estiver mais curta: com muitas seções de
+            // trabalho a coluna do meio passava da borda de baixo do painel. A DEFESA, maior, escolhe primeiro.
+            _text.Clear();
+            DefenseBlock(colony);
+            AppendToShorter(ref work, ref places, _text.ToString());
+            _text.Clear();
+            Title(Loc.T("colony.stats.queen"));
+            _text.Append(QueenJobStats(colony.QueenJob)).Append('\n');
+            Muted(Loc.T(PlaceKey(colony.QueenPlace)));
+            if (colony.Recalled)
+                _text.Append('\n').Append(Loc.T("colony.stats.recalled")).Append('\n');
+            AppendToShorter(ref work, ref places, _text.ToString());
+
+            _workColumn.text = work;
+            _placesColumn.text = places;
+        }
+
+        /// <summary>Junta o bloco ao fim da coluna com menos linhas (empate fica na do meio), com uma linha em branco entre blocos.</summary>
+        static void AppendToShorter(ref string middle, ref string right, string block)
+        {
+            if (block.Length == 0)
+                return;
+            if (LineCount(middle) <= LineCount(right))
+                middle = middle.Length > 0 ? middle + "\n" + block : block;
+            else
+                right = right.Length > 0 ? right + "\n" + block : block;
+        }
+
+        static int LineCount(string text)
+        {
+            int lines = 0;
+            foreach (char c in text)
+                if (c == '\n')
+                    lines++;
+            return lines;
         }
 
         readonly System.Collections.Generic.List<(string label, int count)> _counts = new System.Collections.Generic.List<(string, int)>(32);
@@ -482,6 +498,31 @@ namespace Fabula.Incrementant.UI
             }
             _counts.Clear();
         }
+
+        /// <summary>
+        /// Bloco DEFESA, em ordem fixa (a de <see cref="AntColony.DefenseCounters"/>); números zerados somem e o bloco inteiro
+        /// some até o primeiro ataque. Mortes da rainha e formigas mortas ficam vermelhas.
+        /// </summary>
+        void DefenseBlock(AntColony colony)
+        {
+            int[] counters = colony.DefenseCounters();
+            bool any = false;
+            foreach (int n in counters)
+                any |= n > 0;
+            if (!any)
+                return;
+            Title(Loc.T("colony.stats.defense"));
+            for (int i = 0; i < counters.Length && i < DefenseKeys.Length; i++)
+                CountLine(Loc.T(DefenseKeys[i]), counters[i], i >= 1 && i <= 3 ? Tone.Bad : Tone.Plain);
+        }
+
+        /// <summary>Rótulos da DEFESA, na ordem de <see cref="AntColony.DefenseCounters"/>.</summary>
+        static readonly string[] DefenseKeys =
+        {
+            "colony.stats.defense.repelled", "colony.stats.defense.queendeaths", "colony.stats.defense.antscombat",
+            "colony.stats.defense.antswhip", "colony.stats.defense.termiteskilled", "colony.stats.defense.termitesfled",
+            "colony.stats.defense.stickkilled",
+        };
 
         void CountLine(string label, int count, Tone tone = Tone.Plain)
         {
@@ -651,7 +692,7 @@ namespace Fabula.Incrementant.UI
             }
         }
 
-        /// <summary>Formigas levando algo aos depósitos e à sala de resíduos (o detalhe está na aba Depósitos).</summary>
+        /// <summary>Formigas levando algo aos depósitos e à sala de resíduos (o detalhe está na parte dos depósitos da aba Trabalho).</summary>
         int DepotWorkers()
         {
             int n = 0;
@@ -700,17 +741,17 @@ namespace Fabula.Incrementant.UI
 
         /// <summary>Linhas da aba aberta. Depósito ou sala ainda não pintados aparecem apagados, com SEM SALA no lugar da contagem.</summary>
         /// <summary>
-        /// Linhas na ordem da prioridade: na rolagem (aba Trabalho), pela ordem dos irmãos no layout; fora dela (Depósitos),
-        /// pela posição. A seta da ponta fica desligada.
+        /// Linhas na ordem da prioridade: na rolagem, pela ordem dos irmãos no layout, a partir de <paramref name="firstSibling"/>
+        /// (cada grupo troca só entre as próprias linhas); fora dela (cenas antigas), pela posição. A seta da ponta fica desligada.
         /// </summary>
-        void OrderRows(WorkSection[] order)
+        void OrderRows(WorkSection[] order, int firstSibling)
         {
             for (int rank = 0; rank < order.Length; rank++)
             {
                 int i = (int)order[rank];
                 RectTransform row = _sectionRows[i];
                 if (row.parent.GetComponent<LayoutGroup>() != null)
-                    row.SetSiblingIndex(rank);
+                    row.SetSiblingIndex(firstSibling + rank);
                 else
                     row.anchoredPosition = new Vector2(row.anchoredPosition.x, -(SectionRowTop + rank * SectionRowStep));
                 _moveUp[i].interactable = rank > 0;
@@ -780,6 +821,9 @@ namespace Fabula.Incrementant.UI
                 case WorkSection.CorpseCare: return "colony.section.corpsecare";
                 case WorkSection.PickItems: return "colony.section.pickitems";
                 case WorkSection.Farm: return "colony.section.farm";
+                case WorkSection.Cribs: return "colony.section.cribs";
+                case WorkSection.Desks: return "colony.section.desks";
+                case WorkSection.Prey: return "colony.section.prey";
                 default: return "colony.section.wasteroom";
             }
         }
@@ -816,6 +860,9 @@ namespace Fabula.Incrementant.UI
                 case WorkSection.CorpseCare: return "tip.colony.section.corpsecare";
                 case WorkSection.PickItems: return "tip.colony.section.pickitems";
                 case WorkSection.Farm: return "tip.colony.section.farm";
+                case WorkSection.Cribs: return "tip.colony.section.cribs";
+                case WorkSection.Desks: return "tip.colony.section.desks";
+                case WorkSection.Prey: return "tip.colony.section.prey";
                 default: return "tip.colony.section.wasteroom";
             }
         }

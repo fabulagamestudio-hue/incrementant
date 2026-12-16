@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Fabula.Incrementant.Colony;
 using Fabula.Incrementant.Save;
+using Fabula.Incrementant.UI;
 using Fabula.Incrementant.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -316,6 +317,71 @@ namespace Fabula.Incrementant.Tests
             Assert.AreEqual(records[1].X, loaded.Cribs[1].MouthX);
             Assert.AreEqual(1, loaded.BuiltCribs);
             Assert.AreEqual(Crib.Capacity, loaded.CribSpotCount);
+        }
+
+        [Test]
+        public void CribWork_IsItsOwnSection_AndStopsWhenItIsOff()
+        {
+            PixelGrid grid = MakeWorld();
+            PaintDepots(grid);
+            StockEveryCrib(grid);
+            AntColony colony = MakeColony(grid);
+            colony.SetQueenPolicy(QueenMode.Paused, AntRole.Worker);
+            for (int i = 0; i < 3; i++)
+                colony.Spawn(AntRole.Worker);
+            // REQ-231: a obra dos berços saiu do Berçário. Parada, ninguém leva item, com o Berçário ligado.
+            colony.Work.SetEnabled(WorkSection.Cribs, false);
+            for (int i = 0; i < 300; i++)
+                colony.Tick(Dt);
+            Assert.IsTrue(colony.Work.IsEnabled(WorkSection.Nursery));
+            foreach (Crib c in colony.Cribs)
+                Assert.AreEqual(0, c.Leaf + c.Soil, "Obra dos berços parada: o berço não recebe item.");
+
+            colony.Work.SetEnabled(WorkSection.Cribs, true);
+            bool counted = false;
+            Assert.IsTrue(TickUntil(colony, () =>
+            {
+                counted |= colony.WorkersIn(WorkSection.Cribs) > 0;
+                foreach (Crib c in colony.Cribs)
+                    if (c.Leaf + c.Soil > 0)
+                        return true;
+                return false;
+            }, 60f), "Ligada, a obra anda.");
+            Assert.IsTrue(counted, "Quem leva item ao berço conta na seção Obra dos berços.");
+        }
+
+        [Test]
+        public void ProductionReport_ListsTheCribs_AndStopsTheRowWithoutAnythingStored()
+        {
+            // Com folha e terra fofa guardadas: a linha tem pedido, mostra o guardado e a ficha tem um berço por linha.
+            PixelGrid grid = MakeWorld();
+            PaintDepots(grid);
+            StockEveryCrib(grid);
+            AntColony colony = MakeColony(grid);
+            colony.SetQueenPolicy(QueenMode.Paused, AntRole.Worker);
+            colony.Tick(Dt);
+            colony.Tick(Dt);
+            var report = new ProductionReport();
+            report.Build(colony, grid);
+            ProductionRow row = report.Rows[(int)WorkSection.Cribs];
+            Assert.IsTrue(row.HasRequest, "Berço em obra é pedido.");
+            Assert.AreNotEqual(ProductionState.Blocked, row.State, "Há folha guardada.");
+            StringAssert.Contains("(", row.Needs, "PRECISA traz o guardado entre parênteses.");
+            var details = new List<ProductionDetail>();
+            Assert.IsTrue(report.Details(colony, grid, WorkSection.Cribs, details));
+            Assert.AreEqual(colony.Cribs.Count, details.Count, "Uma linha por berço.");
+            Assert.IsFalse(report.Rows[(int)WorkSection.Furnace].HasRequest, "Sem fundição, a linha fica escondida.");
+
+            // Sem nada guardado e ninguém trabalhando: PARADA.
+            PixelGrid empty = MakeWorld();
+            AntColony bare = MakeColony(empty);
+            bare.SetQueenPolicy(QueenMode.Paused, AntRole.Worker);
+            bare.Tick(Dt);
+            report.Build(bare, empty);
+            Assert.AreEqual(ProductionState.Blocked, report.Rows[(int)WorkSection.Cribs].State);
+            bare.Work.SetEnabled(WorkSection.Cribs, false);
+            report.Build(bare, empty);
+            Assert.AreEqual(ProductionState.Off, report.Rows[(int)WorkSection.Cribs].State);
         }
     }
 }

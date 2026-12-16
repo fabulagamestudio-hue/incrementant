@@ -52,7 +52,7 @@ namespace Fabula.Incrementant.AntFarm
         /// </summary>
         bool TryInspectAt(int x, int y)
         {
-            if (_grid != null && !_grid.IsSolid(x, y) && PaintBudget.TryGetRoomAt(_grid, x, y, out PaintRoom room))
+            if (_grid != null && !_grid.IsSolid(x, y) && PaintBudget.TryGetPaintedAt(_grid, x, y, out PaintRoom room))
             {
                 _inspecting = true;
                 _inspectRoom = room;
@@ -73,7 +73,10 @@ namespace Fabula.Incrementant.AntFarm
             _inspecting = false;
             _inspectCells.Clear();
             if (_view != null)
+            {
                 _view.SetSelection(null);
+                _view.ClearGuardSight();
+            }
             _brushHighlightRoom = -1; // o destaque do pincel, se houver, volta no próximo frame
             RoomInspectCleared?.Invoke();
         }
@@ -115,7 +118,24 @@ namespace Fabula.Incrementant.AntFarm
                 }
             }
             if (_view != null)
+            {
                 _view.SetSelection(_inspectCells);
+                RefreshGuardSight();
+            }
+        }
+
+        /// <summary>
+        /// Posto de vigia escolhido (pedido do desenvolvedor em 2026-12-16): a faixa que ele vigia, para o jogador ver até onde
+        /// o posto enxerga.
+        /// </summary>
+        void RefreshGuardSight()
+        {
+            _view.ClearGuardSight();
+            byte post = _inspectRoom == PaintRoom.SoldierPost ? GuardPosts.Soldier :
+                        _inspectRoom == PaintRoom.SpitterPost ? GuardPosts.Spitter : GuardPosts.None;
+            if (post == GuardPosts.None || _colony == null || !_colony.TryGetGuardSight(post, out int minX, out int maxX))
+                return;
+            _view.SetGuardSight(_grid, post, minX, maxX);
         }
     
         /// <summary>

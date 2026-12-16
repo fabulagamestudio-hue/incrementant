@@ -64,12 +64,12 @@ namespace Fabula.Incrementant.Tutorial
             new Stage("tutorial.whip.title", "tutorial.whip", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.WhipBrush),
             new Stage("tutorial.profession.title", "tutorial.profession", AntFarmHud.Spot.QueenMenu,
                       AntFarmHud.Spot.QueenJobSelector, AntFarmHud.Spot.QueenWorkerJob),
-            new Stage("tutorial.dig.title", "tutorial.dig", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.DigBrush),
+            new Stage("tutorial.dig.title", "tutorial.dig", AntFarmHud.Spot.OrdersMenu, AntFarmHud.Spot.DigBrush),
             new Stage("tutorial.priority.title", "tutorial.priority", AntFarmHud.Spot.ColonyButton,
                       AntFarmHud.Spot.ColonyWorkTab, AntFarmHud.Spot.WorkPriorityUp),
             new Stage("tutorial.leafroom.title", "tutorial.leafroom",
                       AntFarmHud.Spot.EnvironmentMenu, AntFarmHud.Spot.WasteMenu, AntFarmHud.Spot.LeafNutrientBrush),
-            new Stage("tutorial.collect.title", "tutorial.collect", AntFarmHud.Spot.PaintMenu, AntFarmHud.Spot.CollectBrush),
+            new Stage("tutorial.collect.title", "tutorial.collect", AntFarmHud.Spot.OrdersMenu, AntFarmHud.Spot.CollectBrush),
             new Stage("tutorial.firstnutrient.title", "tutorial.firstnutrient", AntFarmHud.Spot.NutrientsCard),
             new Stage("tutorial.queenroom.title", "tutorial.queenroom", AntFarmHud.Spot.EnvironmentMenu, AntFarmHud.Spot.QueenRoomBrush),
         };
@@ -111,7 +111,7 @@ namespace Fabula.Incrementant.Tutorial
                     return false;
                 AntFarmHud.Spot[] path = Stages[(int)_progress.Step].Path;
                 AntFarmHud.Spot? spot = path.Length > 0 ? path[0] : (AntFarmHud.Spot?)null;
-                return spot == AntFarmHud.Spot.PaintMenu || spot == AntFarmHud.Spot.EnvironmentMenu || spot == AntFarmHud.Spot.ColonyButton;
+                return spot == AntFarmHud.Spot.PaintMenu || spot == AntFarmHud.Spot.OrdersMenu || spot == AntFarmHud.Spot.EnvironmentMenu || spot == AntFarmHud.Spot.ColonyButton;
             }
         }
 

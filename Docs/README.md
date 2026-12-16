@@ -82,6 +82,7 @@ Os textos preservam a distinção original entre regras definidas, propostas de 
 | 51 | [Fundidora, ferreira, fornos e bigornas](01_Design/51_Fundidora_ferreira_fornos_e_bigornas.md) | Proposta do projeto de 2026-12-05 (REQ-114); direção do desenvolvedor (classes novas e estruturas construídas pelo espaço, inclusive nas paredes), desenho técnico e números assumidos pelo agente |
 | 52 | [Bicho-pau, o chefe que atravessa o mapa](01_Design/52_Bicho_pau_chefe_que_atravessa_o_mapa.md) | Proposta do projeto de 2026-12-06 (REQ-127); regras do desenvolvedor, vida e números propostos pelo agente |
 | 53 | [Postos de trabalho no berçário, na escola e na fazenda](01_Design/53_Postos_de_trabalho_bercario_escola_e_fazenda.md) | Proposta do projeto de 2026-12-11 (REQ-195); salas e função (posto de trabalho) escolhidas pelo desenvolvedor, materiais, capacidades e opções da fazenda propostos pelo agente |
+| 56 | [Lagarta, minhoca e lagarta-amiga: criaturas que dão alimento](01_Design/56_Lagarta_minhoca_e_lagarta_amiga.md) | Proposta do projeto de 2026-12-16; criaturas, destino do alimento e ajustes escolhidos pelo desenvolvedor; regras e números do agente aprovados; lagarta-amiga removida em 2026-12-16 (decisão 14) |
 
 ### 02_World_Art_UI/ — Mundo, arte, interface e áudio
 
