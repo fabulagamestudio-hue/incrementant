@@ -901,13 +901,13 @@ MonoBehaviour:
     ManualVersionSuffix: 
     Added: "Orders menu\nDefense stats\nSchool orders in the room card\nSmelter and forge choices in the room card\nNew Production tab\nCrib building and desk building sections"
     Removed: "Queen card in the top HUD\nConsumed and brood lines in the top cards\nStorage tab\nAll active button\nSchool tab\nChoices in the Production tab"
-    Modified: "Ants card fits its number\nStorage list in the Work tab\nWork tab columns\nPlay time from the save"
+    Modified: "Ants card fits its number\nStorage list in the Work tab\nWork tab columns\nPlay time from the save\nStatistics tab columns"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
       Added: "Menu Ordens\nEstat\xEDsticas de defesa\nPedidos da Escola na ficha da sala\nEscolhas da Fundi\xE7\xE3o e da Forja na ficha da sala\nAba Produ\xE7\xE3o nova\nSe\xE7\xF5es Obra dos ber\xE7os e Obra das carteiras"
       Removed: "Cart\xE3o Rainha do topo\nLinhas de consumidos e crias nos cart\xF5es do topo\nAba Dep\xF3sitos\nBot\xE3o Tudo ativo\nAba Escola\nEscolhas da aba Produ\xE7\xE3o"
-      Modified: "Cart\xE3o de formigas acompanha o n\xFAmero\nLista de dep\xF3sitos na aba Trabalho\nColunas da aba Trabalho\nTempo da partida vindo do save"
+      Modified: "Cart\xE3o de formigas acompanha o n\xFAmero\nLista de dep\xF3sitos na aba Trabalho\nColunas da aba Trabalho\nTempo da partida vindo do save\nColunas da aba Estat\xEDsticas"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
