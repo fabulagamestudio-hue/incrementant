@@ -899,15 +899,15 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 6
     ManualVersionSuffix: 
-    Added: 
-    Removed: "Queen card in the top HUD\nConsumed and brood lines in the top cards"
-    Modified: Ants card fits its number
+    Added: "Orders menu"
+    Removed: "Queen card in the top HUD\nConsumed and brood lines in the top cards\nStorage tab\nAll active button"
+    Modified: "Ants card fits its number\nStorage list in the Work tab\nWork tab columns\nPlay time from the save"
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: 
-      Removed: "Cart\xE3o Rainha do topo\nLinhas de consumidos e crias nos cart\xF5es do topo"
-      Modified: "Cart\xE3o de formigas acompanha o n\xFAmero"
+      Added: "Menu Ordens"
+      Removed: "Cart\xE3o Rainha do topo\nLinhas de consumidos e crias nos cart\xF5es do topo\nAba Dep\xF3sitos\nBot\xE3o Tudo ativo"
+      Modified: "Cart\xE3o de formigas acompanha o n\xFAmero\nLista de dep\xF3sitos na aba Trabalho\nColunas da aba Trabalho\nTempo da partida vindo do save"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
