@@ -899,29 +899,15 @@ MonoBehaviour:
     MinorVersion: 3
     PatchVersion: 6
     ManualVersionSuffix: 
-    Added: 'Whip brush
-
-      Tutorial: Whip and Job order steps'
-    Removed: 
-    Modified: 'Aphid farm: one aphid per stall
-
-      Digestion upgrade replaces
-      Herd
-
-      Scroll hint in Work and Depots lists
-
-      Tutorial: shorter Dig
-      step'
+    Added: 
+    Removed: "Queen card in the top HUD\nConsumed and brood lines in the top cards"
+    Modified: Ants card fits its number
     KnownBugs: 
     ChangelogTranslations:
     - LanguageCode: pt-BR
-      Added: 'Pincel Chicote
-
-        Tutorial: etapas do Chicote e da Ordem do trabalho'
-      Removed: 
-      Modified: "Fazenda de pulg\xF5es: um pulg\xE3o por baia\nMelhoria Digest\xE3o
-        no lugar de Rebanho\nDica de rolagem nas listas de Trabalho e Dep\xF3sitos\nTutorial:
-        etapa Cavar mais curta"
+      Added: 
+      Removed: "Cart\xE3o Rainha do topo\nLinhas de consumidos e crias nos cart\xF5es do topo"
+      Modified: "Cart\xE3o de formigas acompanha o n\xFAmero"
       KnownBugs: 
     ScriptChangeReport:
       AddedScripts:
